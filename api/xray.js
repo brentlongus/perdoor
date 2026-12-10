@@ -1,0 +1,69 @@
+// POST /api/xray — reads one OM, rent roll or T12 with Claude and returns structured numbers.
+// The file is held in memory only for this request. Nothing is written to disk or a database.
+import Anthropic from '@anthropic-ai/sdk';
+import { SYSTEM, TOOLS } from './_xray-schema.js';
+
+const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+const MAX_TEXT = 400000;
+
+const fail = (res, status, error) => res.status(status).json({ error });
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return fail(res, 405, 'Use POST.');
+  if (!process.env.ANTHROPIC_API_KEY) return fail(res, 500, 'X-Ray isn’t set up yet: the site is missing its AI key.');
+
+  const body = typeof req.body === 'string' ? safeJson(req.body) : req.body;
+  if (!body || typeof body !== 'object') return fail(res, 400, 'Nothing was uploaded.');
+  const { name, kind, data, text, note, expect } = body;
+  const fileName = String(name || 'file').slice(0, 200);
+
+  let docBlock;
+  if (kind === 'pdf' && typeof data === 'string' && data.length > 100) {
+    docBlock = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } };
+  } else if (kind === 'text' && typeof text === 'string' && text.trim().length > 20) {
+    docBlock = { type: 'text', text: `<document name="${fileName.replace(/"/g, '')}">\n${text.slice(0, MAX_TEXT)}\n</document>` };
+  } else {
+    return fail(res, 400, 'That file looks empty. Try another export.');
+  }
+
+  const hint = expect && ['om', 'rent_roll', 't12'].includes(expect)
+    ? `The user opened the ${expect === 'om' ? 'OM' : expect === 'rent_roll' ? 'rent roll' : 'T12'} X-Ray, so this is probably that kind of document, but decide from the content.`
+    : 'The user did not say what kind of document this is. Decide from the content.';
+
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  try {
+    const msg = await client.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      system: SYSTEM,
+      tools: TOOLS,
+      tool_choice: { type: 'any' },
+      messages: [{
+        role: 'user',
+        content: [
+          docBlock,
+          { type: 'text', text: `${hint}${note ? ' Note: ' + note : ''}\nFile name: ${fileName}\nRead the document and call exactly one tool with what you find.` },
+        ],
+      }],
+    });
+    const call = (msg.content || []).find((c) => c.type === 'tool_use');
+    if (!call) return fail(res, 502, 'We couldn’t read that file. Please try again.');
+    if (call.name === 'not_supported') {
+      return fail(res, 422, call.input && call.input.reason
+        ? `This doesn’t look like an OM, rent roll or T12. ${String(call.input.reason).slice(0, 300)}`
+        : 'This doesn’t look like an OM, rent roll or T12.');
+    }
+    const type = call.name === 'report_om' ? 'om' : call.name === 'report_rent_roll' ? 'rent_roll' : 't12';
+    return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens' });
+  } catch (err) {
+    const status = err && err.status;
+    console.error('xray error', status, err && err.message);
+    if (status === 413 || /too large|too long|exceeds/i.test(String(err && err.message))) return fail(res, 413, 'That file is too large to read in one go. Try a smaller export or just the key pages.');
+    if (status === 429 || status === 529) return fail(res, 503, 'perdoor is busy right now. Please try again in a minute.');
+    return fail(res, 502, 'We couldn’t read that file. Please try again.');
+  }
+}
+
+function safeJson(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+
+export const config = { api: { bodyParser: { sizeLimit: '4.5mb' } } };

@@ -1,0 +1,171 @@
+// Turns the raw numbers the AI read into the summary people see. All math happens here,
+// in plain code, so every result can be traced back to a number in the document.
+import { ok, usd, pct, signed, int, kfmt } from '../lib/fmt.js';
+
+const n = (x) => (ok(x) ? x : null);
+const sum = (arr) => arr.reduce((a, b) => a + (ok(b) ? b : 0), 0);
+const neutral = { tone: 'neutral' }, warn = { tone: 'warn' };
+const propLine = (p, extra) => [p && p.units ? int(p.units) + ' units' : null, p && p.year_built ? 'built ' + p.year_built : null, p && p.address, extra].filter(Boolean).join(' · ');
+
+/* ---------------- OM ---------------- */
+export function buildOm(d) {
+  const p = d.property || {}, pf = d.broker_pro_forma || {}, ac = d.actual || {};
+  const price = n(d.asking_price), units = n(p.units), sf = n(p.rentable_sf);
+  const opexDoor = (side) => n(side.opex_per_unit_annual) ?? (ok(side.opex_total_annual) && units ? side.opex_total_annual / units : null);
+  const pfNoi = n(pf.noi_annual), acNoi = n(ac.noi_annual);
+  const capPf = price && pfNoi ? pfNoi / price * 100 : null;
+  const capAc = price && acNoi ? acNoi / price * 100 : null;
+  const kpis = [];
+  if (price) kpis.push({ l: 'Asking price', v: usd(price), sub: d.offers_due ? 'offers due ' + d.offers_due : 'as marketed', ...neutral });
+  else kpis.push({ l: 'Asking price', v: 'Unpriced', sub: 'no price in the OM', ...neutral });
+  if (price && units) kpis.push({ l: 'Price per door', v: usd(price / units), sub: int(units) + ' units', ...neutral });
+  if (price && sf) kpis.push({ l: 'Price per SF', v: usd(price / sf, 2), sub: int(sf) + ' rentable SF', ...neutral });
+  if (capPf) kpis.push({ l: 'Broker cap rate', v: pct(capPf, 2), sub: 'on pro forma NOI', ...neutral });
+  if (capAc) kpis.push({ l: 'Cap rate on actuals', v: pct(capAc, 2), sub: 'on ' + (d.actual_basis || 'actual') + ' NOI', ...(capPf && capAc < capPf - 0.05 ? warn : neutral) });
+  if (pfNoi && acNoi) kpis.push({ l: 'NOI gap', v: usd(pfNoi - acNoi), sub: signed((pfNoi / acNoi - 1) * 100) + '% pro forma vs. actual', ...(pfNoi > acNoi * 1.03 ? warn : neutral) });
+  if (capPf && acNoi) { const val = acNoi / (capPf / 100); kpis.push({ l: 'Value at broker’s cap', v: usd(val), sub: (units ? usd(val / units) + ' per door, ' : '') + 'on actual NOI', ...neutral }); }
+  if (p.year_built || p.unit_mix) kpis.push({ l: 'Vintage', v: p.year_built ? String(p.year_built) : '—', sub: p.unit_mix || '', ...neutral });
+  if (!pfNoi && acNoi && units) kpis.push({ l: 'Actual NOI per door', v: usd(acNoi / units), sub: d.actual_basis || 'actual', ...neutral });
+
+  const spec = [
+    ['Average rent', pf.avg_rent_monthly, ac.avg_rent_monthly, 'usd'],
+    ['Occupancy', pf.occupancy_pct, ac.occupancy_pct, 'pct'],
+    ['Other income / door / mo', pf.other_income_per_unit_monthly, ac.other_income_per_unit_monthly, 'usd'],
+    ['Operating expenses / door', opexDoor(pf), opexDoor(ac), 'usd'],
+    ['Real estate taxes', pf.real_estate_taxes_annual, ac.real_estate_taxes_annual, 'usd'],
+    ['NOI', pfNoi, acNoi, 'usd'],
+  ].filter((r) => ok(r[1]) || ok(r[2]));
+  const fmt = (x, kind) => (!ok(x) ? '—' : kind === 'pct' ? pct(x) : usd(x));
+  const compare = spec.map((r) => {
+    const gap = !ok(r[1]) || !ok(r[2]) ? '—' : r[3] === 'pct' ? signed(r[1] - r[2]) + ' pts' : r[1] === r[2] ? '—' : signed((r[1] / r[2] - 1) * 100) + '%';
+    return { label: r[0], pf: fmt(r[1], r[3]), ac: fmt(r[2], r[3]), gap, total: r[0] === 'NOI' };
+  });
+  const tagTone = (t) => (t === 'PRICING' || t === 'OTHER' ? 'info' : 'warn');
+  const questions = (d.questions || []).filter((q) => q && q.text).map((q) => ({ tag: q.tag || 'OTHER', text: q.text, tone: tagTone(q.tag) }));
+
+  const name = p.name || 'Your OM';
+  const csv = [['OM summary', name], ['Address', p.address || ''], ['Asking price', price || ''], ['Units', units || ''], ['Rentable SF', sf || ''], ['Year built', p.year_built || ''], ['Offers due', d.offers_due || ''], []]
+    .concat(kpis.map((k) => [k.l, k.v, k.sub]))
+    .concat([[], ['Item', 'Broker pro forma', 'Actual', 'Gap']]).concat(compare.map((r) => [r.label, r.pf, r.ac, r.gap]))
+    .concat([[], ['Questions to ask']]).concat(questions.map((q) => [q.tag, q.text]))
+    .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
+  const share = [kpis.find((k) => k.l === 'Cap rate on actuals'), kpis.find((k) => k.l === 'NOI gap'), kpis.find((k) => k.l === 'Price per door')].filter(Boolean).map((k) => k.l + ' ' + k.v).join(' · ');
+  return { kind: 'om', title: 'OM X-Ray', name, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, compare, questions, csv, share: name + ' · ' + share };
+}
+
+/* ---------------- Rent roll ---------------- */
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monLabel = (ym) => { const m = /^(\d{4})-(\d{2})/.exec(String(ym || '')); return m ? MON[+m[2] - 1] + ' ’' + m[1].slice(2) : String(ym || ''); };
+
+export function buildRentRoll(d) {
+  const p = d.property || {};
+  const plans = (d.floor_plans || []).filter((f) => f && ok(f.units) && f.units > 0);
+  const units = sum(plans.map((f) => f.units)) || n(p.units) || 0;
+  const occ = sum(plans.map((f) => Math.min(f.occupied || 0, f.units)));
+  const withIn = plans.filter((f) => ok(f.avg_in_place_rent) && f.occupied > 0);
+  const occIn = sum(withIn.map((f) => f.occupied));
+  const inPlaceTotal = sum(withIn.map((f) => f.occupied * f.avg_in_place_rent));
+  const both = withIn.filter((f) => ok(f.avg_market_rent));
+  const ltlBase = sum(both.map((f) => f.occupied * f.avg_market_rent));
+  const ltl = ltlBase - sum(both.map((f) => f.occupied * f.avg_in_place_rent));
+  const withMkt = plans.filter((f) => ok(f.avg_market_rent));
+  const mktUnits = sum(withMkt.map((f) => f.units));
+  const marketAll = sum(withMkt.map((f) => f.units * f.avg_market_rent));
+  const withSf = plans.filter((f) => ok(f.avg_sf));
+  const sfUnits = sum(withSf.map((f) => f.units));
+  const sfAll = sum(withSf.map((f) => f.units * f.avg_sf));
+  const occSf = sum(withIn.filter((f) => ok(f.avg_sf)).map((f) => f.occupied * f.avg_sf));
+  const occInSf = sum(withIn.filter((f) => ok(f.avg_sf)).map((f) => f.occupied * f.avg_in_place_rent));
+
+  const kpis = [
+    { l: 'Units', v: int(units), sub: int(units - occ) + ' vacant' },
+    { l: 'Physical occupancy', v: units ? pct(occ / units * 100) : '—', sub: int(occ) + ' occupied' },
+  ];
+  if (occIn) kpis.push({ l: 'Avg in-place rent', v: usd(inPlaceTotal / occIn), sub: occSf ? usd(occInSf / occSf, 2) + ' / SF' : 'occupied units' });
+  if (mktUnits) kpis.push({ l: 'Avg market rent', v: usd(marketAll / mktUnits), sub: sfAll && withMkt.every((f) => ok(f.avg_sf)) ? usd(marketAll / sfAll, 2) + ' / SF' : 'all units' });
+  if (ltlBase) kpis.push({ l: 'Loss to lease', v: pct(ltl / ltlBase * 100), sub: usd(ltl) + ' / month' });
+  if (occIn) kpis.push({ l: 'In-place rent', v: usd(inPlaceTotal), sub: usd(inPlaceTotal * 12) + ' / year' });
+  if (sfUnits) kpis.push({ l: 'Avg unit size', v: int(sfAll / sfUnits) + ' SF', sub: int(sfAll) + ' SF total' });
+  if (ok(d.balances_owed_total)) kpis.push({ l: 'Balances owed', v: usd(d.balances_owed_total), sub: ok(d.units_with_balance) ? 'across ' + int(d.units_with_balance) + ' units' : 'total' , tone: d.balances_owed_total > 0 ? 'warn' : 'neutral' });
+
+  const mix = plans.map((f) => ({
+    name: f.name, units: int(f.units), sf: ok(f.avg_sf) ? int(f.avg_sf) : '—', occ: int(f.occupied),
+    inPlace: ok(f.avg_in_place_rent) ? usd(f.avg_in_place_rent) : '—', market: ok(f.avg_market_rent) ? usd(f.avg_market_rent) : '—',
+    ltl: ok(f.avg_in_place_rent) && ok(f.avg_market_rent) && f.avg_market_rent ? pct((f.avg_market_rent - f.avg_in_place_rent) / f.avg_market_rent * 100) : '—',
+  }));
+  const mixTotal = { name: 'Total / avg', units: int(units), sf: sfUnits ? int(sfAll / sfUnits) : '—', occ: int(occ), inPlace: occIn ? usd(inPlaceTotal / occIn) : '—', market: mktUnits ? usd(marketAll / mktUnits) : '—', ltl: ltlBase ? pct(ltl / ltlBase * 100) : '—' };
+
+  const exps = (d.lease_expirations || []).filter((e) => e && e.month).slice(0, 12);
+  const maxE = Math.max(1, ...exps.map((e) => e.count || 0));
+  const exp = exps.map((e) => ({ m: monLabel(e.month), n: int(e.count || 0), w: Math.round((e.count || 0) / maxE * 100) + '%' }));
+  const next90 = sum(exps.slice(0, 3).map((e) => e.count));
+  const mtm = n(d.month_to_month);
+  const expNote = exps.length ? int(next90) + ' leases expire in the next 90 days' + (occ ? ' (' + pct(next90 / occ * 100, 0) + ' of occupied units)' : '') + '.' + (mtm ? ' ' + int(mtm) + ' more are month-to-month or expired.' : '') : '';
+
+  const name = p.name || 'Your rent roll';
+  const asOf = d.as_of ? new Date(d.as_of + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const head = ['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', 'Market', 'Loss to lease'];
+  const csv = [['Rent roll summary', name], ['As of', asOf], []].concat(kpis.map((k) => [k.l, k.v, k.sub]))
+    .concat([[], head]).concat(mix.concat([mixTotal]).map((m) => [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl]))
+    .concat(exps.length ? [[], ['Lease expirations'], ...exps.map((e) => [monLabel(e.month), e.count])] : [])
+    .concat(mtm ? [['Month-to-month / expired', mtm]] : [])
+    .concat([[], ['What stands out'], ...(d.flags || []).map((f) => [f])])
+    .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
+  const share = kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ');
+  return { kind: 'rent_roll', title: 'Rent Roll X-Ray', name, facts: [asOf ? 'as of ' + asOf : null, p.address].filter(Boolean).join(' · '), kpis, mix, mixTotal, mixHead: head, exp, expNote, flags: d.flags || [], csv, share: name + ' · ' + share };
+}
+
+/* ---------------- T12 ---------------- */
+export function buildT12(d) {
+  const p = d.property || {};
+  const lines = (d.lines || []).filter((l) => l && ok(l.total));
+  const inc = lines.filter((l) => l.section === 'income');
+  const exp = lines.filter((l) => l.section !== 'income');
+  const egi = sum(inc.map((l) => l.total));
+  const opex = sum(exp.map((l) => l.total));
+  const noi = egi - opex;
+  const units = n(p.units);
+  const per = (x) => (units ? usd(x / units) : '—');
+  const gpr = sum(inc.filter((l) => l.kind === 'gpr').map((l) => l.total));
+  const other = sum(inc.filter((l) => l.kind === 'other_income').map((l) => l.total));
+  const ti = sum(exp.filter((l) => l.kind === 'taxes' || l.kind === 'insurance').map((l) => l.total));
+  const months = Array.isArray(d.months) ? d.months.slice(0, 12) : [];
+  const hasM = months.length >= 3 && lines.every((l) => Array.isArray(l.monthly) && l.monthly.length === months.length);
+  const egiM = hasM ? months.map((_, i) => sum(inc.map((l) => l.monthly[i]))) : [];
+  const opexM = hasM ? months.map((_, i) => sum(exp.map((l) => l.monthly[i]))) : [];
+  const noiM = hasM ? egiM.map((e, i) => e - opexM[i]) : [];
+  const t3 = hasM && months.length >= 12 ? sum(egiM.slice(-3)) * 4 - opex : null;
+
+  const kpis = [
+    { l: 'NOI (T12)', v: usd(noi), sub: units ? per(noi) + ' per door' : 'trailing 12 months' },
+    { l: 'Effective gross income', v: usd(egi), sub: units ? per(egi) + ' per door' : '' },
+    { l: 'Operating expenses', v: usd(opex), sub: units ? per(opex) + ' per door' : '' },
+    { l: 'Expense ratio', v: egi ? pct(opex / egi * 100) : '—', sub: 'of EGI' },
+  ];
+  if (gpr) kpis.push({ l: 'Economic occupancy', v: pct((egi - other) / gpr * 100), sub: 'rent collected vs. GPR' });
+  if (ti && units) kpis.push({ l: 'Taxes + insurance', v: usd(ti / units), sub: 'per door' });
+  if (egi) kpis.push({ l: 'NOI margin', v: pct(noi / egi * 100), sub: 'NOI ÷ EGI' });
+  if (ok(t3)) kpis.push({ l: 'T3 annualized NOI', v: usd(t3), sub: signed((t3 / noi - 1) * 100) + '% vs. T12 · last 3 months of income', tone: Math.abs(t3 / noi - 1) > 0.05 ? 'warn' : 'neutral' });
+
+  const share = (x) => (egi ? pct(x / egi * 100) : '—');
+  const table = []
+    .concat(inc.map((l) => ({ label: l.name, total: usd(l.total), door: per(l.total), pct: share(l.total) })))
+    .concat([{ label: 'Effective gross income', total: usd(egi), door: per(egi), pct: egi ? '100.0%' : '—', sub: true }])
+    .concat(exp.map((l) => ({ label: l.name, total: usd(l.total), door: per(l.total), pct: share(l.total) })))
+    .concat([{ label: 'Total operating expenses', total: usd(opex), door: per(opex), pct: share(opex), sub: true }, { label: 'Net operating income', total: usd(noi), door: per(noi), pct: share(noi), total_row: true }]);
+
+  const maxN = Math.max(1, ...noiM.map((x) => Math.abs(x)));
+  const minIdx = noiM.length ? noiM.indexOf(Math.min(...noiM)) : -1;
+  const bars = noiM.map((x, i) => ({ m: String(months[i]).replace(/\s*20(\d\d)$/, ' ’$1'), v: kfmt(x), h: Math.max(4, Math.round(Math.max(0, x) / maxN * 130)) + 'px', low: i === minIdx }));
+
+  const name = p.name || 'Your T12';
+  const csv = [['T12 summary', name], ['Period', d.period_label || ''], ['Units', units || ''], []].concat(kpis.map((k) => [k.l, k.v, k.sub]))
+    .concat([[], ['Line item', 'T12 total', 'Per door', '% of EGI']]).concat(table.map((r) => [r.label, r.total, r.door, r.pct]))
+    .concat(hasM ? [[], ['Month', 'EGI', 'Expenses', 'NOI'], ...months.map((m, i) => [m, Math.round(egiM[i]), Math.round(opexM[i]), Math.round(noiM[i])])] : [])
+    .concat(d.excluded_below_line ? [[], ['Left out (below the line)', d.excluded_below_line]] : [])
+    .concat([[], ['What stands out'], ...(d.flags || []).map((f) => [f])])
+    .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
+  return { kind: 't12', title: 'T12 X-Ray', name, facts: [d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The lightest bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
+}
+
+export const buildView = (type, data) => (type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data));
