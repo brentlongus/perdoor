@@ -1,19 +1,23 @@
-// The last few X-Rays, kept in this browser only (localStorage). Each entry is a result link,
+// Recent X-Rays, kept in this browser only (localStorage). Each entry is a result link,
 // so reopening one rebuilds the summary from the link. Nothing is stored on a server.
+// Starred runs stay at the front and are never pushed out; up to 5 unstarred are kept.
 const KEY = 'perdoor.recent';
 const MAX = 5;
+const order = (list) => [...list.filter((x) => x.starred), ...list.filter((x) => !x.starred)];
 export function listRecent() {
-  try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? order(a) : []; } catch (e) { return []; }
 }
+const write = (list) => {
+  const starred = list.filter((x) => x.starred);
+  const rest = list.filter((x) => !x.starred).slice(0, MAX);
+  try { localStorage.setItem(KEY, JSON.stringify([...starred, ...rest])); } catch (e) { /* storage full or private mode */ }
+  return order([...starred, ...rest]);
+};
 export function saveRecent(item) {
-  try {
-    const list = listRecent().filter((x) => x.url !== item.url);
-    list.unshift({ ...item, when: Date.now() });
-    localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX)));
-  } catch (e) { /* storage full or private mode */ }
+  const list = listRecent();
+  const old = list.find((x) => x.url === item.url);
+  return write([{ ...item, starred: !!(old && old.starred), when: Date.now() }, ...list.filter((x) => x.url !== item.url)]);
 }
-export function removeRecent(url) {
-  try { localStorage.setItem(KEY, JSON.stringify(listRecent().filter((x) => x.url !== url))); } catch (e) { /* ignore */ }
-  return listRecent();
-}
+export function toggleStar(url) { return write(listRecent().map((x) => (x.url === url ? { ...x, starred: !x.starred } : x))); }
+export function removeRecent(url) { return write(listRecent().filter((x) => x.url !== url)); }
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }

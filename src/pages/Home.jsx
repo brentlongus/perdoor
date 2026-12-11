@@ -5,7 +5,7 @@ import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
-import { listRecent, removeRecent } from '../xray/recent.js';
+import { listRecent, removeRecent, toggleStar } from '../xray/recent.js';
 
 export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
@@ -27,7 +27,7 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only</p>
+            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only · star one to keep it</p>
             <div className="recent-list">
               {recent.map((r) => {
                 const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
@@ -38,6 +38,9 @@ export default function Home({ onFeedback }) {
                       <strong>{r.name}</strong>
                       <span>{new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                     </a>
+                    <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.url))}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#E8A317' : 'none'} stroke={r.starred ? '#E8A317' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
+                    </button>
                     <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setRecent(removeRecent(r.url))}><Close size={13} /></button>
                   </div>
                 );
