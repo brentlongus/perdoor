@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import Share from '../components/Share.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
+import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
+import { Spinner } from '../components/icons.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { Download, Printer } from '../components/icons.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
@@ -65,20 +67,25 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated }) {
+export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated, units, uwInit }) {
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
   const [link, setLink] = useState(null);
-  const optKey = JSON.stringify(opts);
+  const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
+  const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit || {}) } : null));
+  const showUw = !!(opts.underwrite && uw);
+  const optKey = JSON.stringify(opts) + JSON.stringify(showUw ? uw : null);
   useEffect(() => {
     let off = false;
     if (sample) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
     if (!raw) { setLink('https://perdoor.com' + tool.path); return undefined; }
     setLink(null);
-    makeShareUrl(raw.type, raw.data, opts).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
+    makeShareUrl(raw.type, raw.data, opts, showUw ? uw : undefined).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
+  const unitRows = opts.unitDetail && units && units.status === 'done' ? [[], ['Every unit'], ['Unit', 'Floor plan', 'SF', 'Status', 'Lease rent', 'Market rent', 'Lease end', 'Balance owed'], ...units.list.map((x) => [x.u, x.p || '', x.sf ?? '', x.s, x.r ?? '', x.m ?? '', x.e || '', x.b ?? ''])] : [];
+  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], unitRows, view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
     <article className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -103,8 +110,17 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [r.label, r.pf, r.ac, r.gap], strong: r.total }))} />
         </Section> : null}
+        {showUw ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} /> : null}
       </>}
 
+      {view.kind === 'rent_roll' && opts.unitDetail ? (
+        <div role="status" className="no-print" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', fontSize: 14, color: 'var(--text3)' }}>
+          {!units || units.status === 'unavailable' ? <span>Unit-by-unit detail isn’t available here. {shared ? 'Shared links include the summary only.' : 'Upload the rent roll again to include every unit.'}</span>
+            : units.status === 'loading' ? <><Spinner size={18} /><span>Reading every unit for the download… about a minute.</span></>
+            : units.status === 'error' ? <span style={{ color: 'var(--err)' }}>{units.msg}</span>
+            : <span><strong style={{ color: 'var(--ink2)' }}>{units.list.length.toLocaleString('en-US')} units</strong> are included in Download CSV{units.truncated ? ' (the file was long, so some may be missing)' : ''}.</span>}
+        </div>
+      ) : null}
       {view.kind === 'rent_roll' && <>
         {opts.tables && view.mix.length ? <Section title="Unit mix"><Table head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.market, view.mixTotal.ltl], sub: true }])} /></Section> : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
@@ -148,7 +164,7 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
       <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
         <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included.'} />
         <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print / Save PDF</button>
-        <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(view.csv, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
+        <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
       </div>
     </article>
   );

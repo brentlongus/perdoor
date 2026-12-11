@@ -17,9 +17,9 @@ const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob
 // Trim floats so links stay short.
 const slim = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== '' && x !== undefined).map(([k, x]) => [k, slim(x)])) : v);
 
-export async function makeShareUrl(type, data, opts) {
-  const o = opts ? { flags: opts.flags, tables: opts.tables, charts: opts.charts, perDoor: opts.perDoor, preparedBy: opts.preparedBy || undefined, preparedFor: opts.preparedFor || undefined } : undefined;
-  const json = new TextEncoder().encode(JSON.stringify({ v: 1, t: type, d: slim(data), o: slim(o) }));
+export async function makeShareUrl(type, data, opts, uw) {
+  const o = opts ? { flags: opts.flags, tables: opts.tables, charts: opts.charts, perDoor: opts.perDoor, underwrite: opts.underwrite, preparedBy: opts.preparedBy || undefined, preparedFor: opts.preparedFor || undefined } : undefined;
+  const json = new TextEncoder().encode(JSON.stringify({ v: 1, t: type, d: slim(data), o: slim(o), a: uw || undefined }));
   let code;
   if (typeof CompressionStream !== 'undefined') {
     try { code = 'z' + b64url(await pipe(json, new CompressionStream('deflate-raw'))); } catch (e) { code = null; }

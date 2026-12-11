@@ -13,7 +13,7 @@ export default function Shared() {
   useEffect(() => {
     let off = false;
     readShareHash(window.location.hash)
-      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
+      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}), unitDetail: false } }); })
       .catch(() => { if (!off) setState({ step: 'error' }); });
     return () => { off = true; };
   }, []);
@@ -29,7 +29,7 @@ export default function Shared() {
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>
         </section>
       )}
-      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} opts={state.opts} shared onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
+      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={state.opts} shared onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
     </main>
   );
 }

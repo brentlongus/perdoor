@@ -8,25 +8,27 @@ import { loadOptions, saveOptions } from '../xray/options.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray } from '../xray/client.js';
 import { buildView } from '../xray/metrics.js';
-import { SAMPLES } from '../xray/samples.js';
+import { SAMPLES, sampleUnits } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { takePending } from '../lib/pending.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
 export default function XRay({ tool, sample }) {
-  const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), sample: true } : { step: 'upload' }));
+  const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true } : { step: 'upload' }));
   const [shown, setShown] = useState(tool);
   const [opts, setOptsRaw] = useState(loadOptions);
   const [showOpts, setShowOpts] = useState(false);
   const setOpts = (o) => { setOptsRaw(o); saveOptions(o); };
   const [deal, setDeal] = useState({ city: '', state: '', units: '' });
+  const prepRef = useRef(null);
+  const [units, setUnits] = useState(null);
   const timers = useRef([]);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; timers.current.forEach(clearInterval); }; }, []);
 
   useEffect(() => {
-    if (sample && tool) { setState({ step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), sample: true }); setShown(tool); }
+    if (sample && tool) { setState({ step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true }); setShown(tool); }
   }, [sample, tool]);
 
   const start = async (file) => {
@@ -35,6 +37,8 @@ export default function XRay({ tool, sample }) {
     setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps });
     try {
       const prepared = await prepareFile(file);
+      prepRef.current = prepared;
+      setUnits(null);
       const out = await runXray(prepared, t ? t.type : null);
       if (!live.current) return;
       const found = byType(out.type);
@@ -51,7 +55,18 @@ export default function XRay({ tool, sample }) {
   // A file dropped on the home page arrives here.
   useEffect(() => { const f = takePending(); if (f) start(f); /* eslint-disable-next-line */ }, []);
 
-  const again = () => { setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
+  // Unit-by-unit detail for rent rolls: a second read of the same file, only when asked for.
+  useEffect(() => {
+    if (!opts.unitDetail || state.step !== 'done' || !state.raw || state.raw.type !== 'rent_roll' || units) return;
+    if (state.sample) { setUnits({ status: 'done', list: sampleUnits() }); return; }
+    if (!prepRef.current) { setUnits({ status: 'unavailable' }); return; }
+    setUnits({ status: 'loading' });
+    runXray(prepRef.current, 'rent_roll', 'units')
+      .then((out) => { if (live.current) setUnits({ status: 'done', list: (out.data && out.data.units) || [], truncated: !!out.truncated }); })
+      .catch((e) => { if (live.current) setUnits({ status: 'error', msg: (e && e.message) || 'We couldn’t read every unit. Try again.' }); });
+  }, [opts.unitDetail, state, units]);
+
+  const again = () => { prepRef.current = null; setUnits(null); setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
   const head = shown || tool;
 
   return (
@@ -92,7 +107,7 @@ export default function XRay({ tool, sample }) {
           <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
           {showOpts ? <OptionsPanel value={opts} onChange={setOpts} title="Report options" sub="Changes apply right away, including to Print and Share." /> : null}
         </div>
-        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} opts={opts} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
+        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} units={units} opts={opts} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
       </>}
 
       {head && state.step !== 'working' ? (
