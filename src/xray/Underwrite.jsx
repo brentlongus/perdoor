@@ -45,7 +45,7 @@ export function uwCsv(d, a) {
   return [['Your underwriting'], ...FIELDS.map(([k, l, pre, suf]) => [l, pre + withCommas(a[k]) + suf]), ['Your NOI', usd(x.noi)], ['Value at your cap', usd(x.value)], ['Value per door', usd(x.value / x.units)], ['Vs. asking price', ok(x.price) && ok(x.value) ? signed((x.value / x.price - 1) * 100) + '%' : '—']];
 }
 
-export default function Underwrite({ data, value, onChange, defaults }) {
+export default function Underwrite({ data, value, onChange, defaults, onClose }) {
   const x = uwCalc(data, value);
   const set = (k, v) => onChange({ ...value, [k]: v.replace(/[^0-9.]/g, '') });
   const vsAsk = ok(x.price) && ok(x.value) ? (x.value / x.price - 1) * 100 : null;
@@ -53,7 +53,10 @@ export default function Underwrite({ data, value, onChange, defaults }) {
     <section className="uw" aria-label="Your underwriting" style={{ display: 'flex', flexDirection: 'column', gap: 14, breakInside: 'avoid' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Your underwriting</h2>
-        <button type="button" className="textlink no-print" style={{ fontSize: 13, minHeight: 32 }} onClick={() => onChange(defaults)}>Reset to the OM’s actuals</button>
+        <span className="no-print" style={{ display: 'inline-flex', gap: 14 }}>
+          <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32 }} onClick={() => onChange(defaults)}>Reset</button>
+          {onClose ? <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}
+        </span>
       </div>
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>Starts from the actual numbers in the OM. Change any of them to see your NOI and what the deal is worth at your cap rate. Taxes and other expenses are inside expenses per door.</p>
       <div className="uw-grid">

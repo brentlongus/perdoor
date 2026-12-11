@@ -4,13 +4,13 @@ import MixPie from './MixPie.jsx';
 import RentBars from './RentBars.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
-import ShareBar from '../components/ShareBar.jsx';
+import OptionsPanel from './OptionsPanel.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
-import { Download, Printer } from '../components/icons.jsx';
+import { Download } from '../components/icons.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
@@ -72,7 +72,10 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, optionsSlot }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits }) {
+  const [custom, setCustom] = useState(false);
+  const [uwOpen, setUwOpen] = useState(!!uwInit);
+  const [askOpen, setAskOpen] = useState(false);
   // Units: from the document, else what the person typed on the loading screen, else typed here.
   const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
@@ -89,7 +92,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const [pdfBusy, setPdfBusy] = useState(false);
   const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
   const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit || {}) } : null));
-  const showUw = !!(opts.underwrite && uw);
+  const showUw = !!(opts.underwrite && uw && uwOpen);
   const optKey = JSON.stringify(opts) + JSON.stringify(showUw ? uw : null);
   useEffect(() => {
     let off = false;
@@ -118,8 +121,13 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
-      <ShareBar url={link} title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} sample={sample} />
-      {optionsSlot || null}
+      <div className="xr-actions no-print">
+        <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included and perdoor stores nothing.'} />
+        <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
+        {onOpts ? <button type="button" className="xr-custom" aria-expanded={custom} onClick={() => setCustom((v) => !v)}>{custom ? 'Done customizing' : 'Customize report'}</button> : null}
+      </div>
+      {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} title="Customize report" sub="Turn sections on or off. The report, PDF and share link update right away." /> : null}
 
       {needUnits ? (
         <div className="units-ask">
@@ -129,15 +137,15 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       ) : null}
 
       {view.kind === 't12' && onOpts ? (
-        <div className="basis no-print" role="group" aria-label="Run on">
-          <span>Run on</span>
-          {[['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1'], ['cmp', 'Compare']].map(([k, l]) => (
+        <div className="basis no-print" role="group" aria-label="Income basis">
+          <span>Income basis</span>
+          {[['t12', 'Last 12 months'], ['t3', 'Last 3 months'], ['t1', 'Last month'], ['cmp', 'Compare']].map(([k, l]) => (
             <button key={k} type="button" aria-pressed={basis === k} className={basis === k ? 'on' : ''} disabled={k !== 't12' && !view.canAnn} onClick={() => onOpts({ ...opts, t12Basis: k })}>{l}</button>
           ))}
-          <em>{!view.canAnn ? 'T3 and T1 need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'Last 3 months of income × 4. Expenses stay on the full 12 months.' : basis === 't1' ? 'Last month of income × 12. Expenses stay on the full 12 months.' : basis === 'cmp' ? 'T12, T3 and T1 side by side. T3 and T1 annualize recent income; expenses stay on the full 12 months.' : 'Full 12 months of income and expenses.'}</em>
+          <em>{!view.canAnn ? 'The shorter periods need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'Income from the last 3 months, annualized. Expenses use the full 12 months.' : basis === 't1' ? 'Income from the last month, annualized. Expenses use the full 12 months.' : basis === 'cmp' ? 'All three side by side. Expenses always use the full 12 months.' : 'Income and expenses from the full 12 months.'}</em>
         </div>
       ) : null}
-      {cmp && view.canAnn ? <Section title="T12 vs. T3 vs. T1"><Table head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
+      {cmp && view.canAnn ? <Section title="Income basis compared"><Table head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
       <Kpis kpis={view.kpis} />
 
@@ -146,7 +154,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [r.label, r.pf, r.ac, r.gap], strong: r.total }))} />
         </Section> : null}
-        {showUw ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} /> : null}
+        {opts.underwrite && uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
+          : <button type="button" className="xr-expander no-print" onClick={() => setUwOpen(true)}><span><strong>Test your own underwriting</strong>Change rent, vacancy, expenses or cap rate and see what the deal is worth to you.</span><em>Open</em></button>) : null}
       </>}
 
       {view.kind === 'rent_roll' && <>
@@ -185,7 +194,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </Section> : null}
       </>}
 
-      {onAsk ? <Ask kind={view.kind} onAsk={onAsk} /> : null}
+      {onAsk ? (askOpen ? <Ask kind={view.kind} onAsk={onAsk} />
+        : <button type="button" className="xr-expander no-print" onClick={() => setAskOpen(true)}><span><strong>Ask a question about this document</strong>Answers come only from your file.</span><em>Open</em></button>) : null}
 
 
       <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
@@ -194,12 +204,6 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>For general information only. This is not an appraisal, valuation, underwriting, loan quote, offer, or legal, tax, accounting or investment advice, and it should not be the sole basis for any decision. Provided as is, without warranty. perdoor.com is not liable for any loss arising from its use. Consult qualified professionals before acting.</p>
       </section>
 
-      <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
-        <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included.'} />
-        <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
-        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print</button>
-        <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
-      </div>
     </article>
   );
 }

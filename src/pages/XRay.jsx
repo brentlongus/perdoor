@@ -3,7 +3,6 @@ import DropZone from '../components/DropZone.jsx';
 import { Lock } from '../components/icons.jsx';
 import Working from '../xray/Working.jsx';
 import SponsorCard from '../components/SponsorCard.jsx';
-import OptionsPanel from '../xray/OptionsPanel.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
 import { saveRecent } from '../xray/recent.js';
@@ -20,7 +19,6 @@ export default function XRay({ tool, sample }) {
   const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true } : { step: 'upload' }));
   const [shown, setShown] = useState(tool);
   const [opts, setOptsRaw] = useState(loadOptions);
-  const [showOpts, setShowOpts] = useState(false);
   const setOpts = (o) => { setOptsRaw(o); saveOptions(o); };
   const [deal, setDeal] = useState({ city: '', state: '', units: '' });
   const prepRef = useRef(null);
@@ -72,7 +70,7 @@ export default function XRay({ tool, sample }) {
   const head = shown || tool;
 
   return (
-    <main className={'tool-main' + (state.step === 'done' ? ' wide' : '')}>
+    <main className="tool-main">
 
       {state.step === 'upload' && <>
         <h1 className="page-title">{tool ? tool.name : 'X-Ray a deal'}</h1>
@@ -86,11 +84,8 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'working' && (
         <div className="work-wrap">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-            <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} />
-            <SponsorCard slot="xrayWorking" deal={deal} />
-          </div>
-          <OptionsPanel value={opts} onChange={setOpts} deal={deal} onDeal={setDeal} sub="Pick what goes in your report while we read the file. You can change these later." />
+          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} />
+          <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       )}
 
@@ -102,22 +97,10 @@ export default function XRay({ tool, sample }) {
         </section>
       )}
 
-      {state.step === 'done' && (
-        <div className="xr-layout">
-          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-            <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} optionsSlot={(
-            <div className="xr-opts-narrow no-print" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
-              {showOpts ? <OptionsPanel value={opts} onChange={setOpts} kind={state.view.kind} title="Report options" sub="Changes apply right away, including to the PDF, Print and Share." /> : null}
-            </div>
-            )} sample={state.sample} truncated={state.truncated} /></div>
-          </div>
-          <aside className="xr-side no-print" aria-label="Report options">
-            <OptionsPanel value={opts} onChange={setOpts} kind={state.view.kind} title="Report options" sub="Turn sections on or off. The report updates right away." />
-          </aside>
-        </div>
-      )}
+      {state.step === 'done' && <>
+        {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
+        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} sample={state.sample} truncated={state.truncated} />
+      </>}
 
       {head && state.step !== 'working' ? (
         <section className="how no-print" aria-label="How it works">
