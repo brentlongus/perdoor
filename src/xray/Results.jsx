@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
+import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
 import RentBars from './RentBars.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
@@ -76,6 +77,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!uwInit);
   const [askOpen, setAskOpen] = useState(false);
+  const [capOpen, setCapOpen] = useState(false);
+  const [capRange, setCapRange] = useState({ lo: 5, hi: 7, step: 0.25 });
   // Units: from the document, else what the person typed on the loading screen, else typed here.
   const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
@@ -103,7 +106,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
-  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], view.csv.slice(-3));
+  const capOn = capOpen && raw && raw.type === 't12';
+  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -184,6 +188,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             ))}
           </div>
         </Section> : null}
+        {raw ? (capOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
+          : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Value at a range of cap rates</strong>Pick a cap rate range and see the value grid on 12, 3 and 1-month NOI.</span><em>Open</em></button>) : null}
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
           <Table head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [r.label, r.total, r.pct] : [r.label, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
         </Section> : null}

@@ -384,3 +384,15 @@ button { font: inherit; }
 .xr-actions .xr-custom { margin-left: auto; }
 @media (max-width: 640px) { .share-pop.right { width: calc(100vw - 36px); max-width: none; } }
 .xr-result header .xr-custom { margin-left: 0; padding: 0; align-self: flex-start; min-height: 32px; font-size: 13px; margin-top: 2px; }
+.capg { display: flex; flex-direction: column; gap: 12px; break-inside: avoid; }
+.capg-ctl { display: flex; gap: 12px; flex-wrap: wrap; }
+.capg-ctl label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); width: 120px; }
+.capg-ctl select.field { height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; background: #FFFFFF; }
+.capg-t { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.capg-t th { padding: 10px 12px; background: #F4F6FB; font-size: 13px; font-weight: 700; color: var(--text3); text-align: right; vertical-align: bottom; }
+.capg-t th:first-child, .capg-t td:first-child { text-align: left; }
+.capg-t th small { display: block; font-weight: 500; color: var(--muted2); font-size: 11.5px; }
+.capg-t td { padding: 9px 12px; border-top: 1px solid var(--line); text-align: right; color: var(--ink2); }
+.capg-t td:first-child { font-weight: 700; }
+.capg-t td small { display: block; font-size: 11.5px; color: var(--muted2); }
+.capg-t tr:nth-child(even) td { background: #FAFBFD; }
