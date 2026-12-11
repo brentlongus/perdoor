@@ -501,3 +501,17 @@ button { font: inherit; }
 @media (max-width: 760px) { .loan-kv > div:last-child { grid-column: auto; } }
 @media (max-width: 640px) { .loan-eq { gap: 6px; flex-wrap: nowrap; } .loan-eq .loan-in { width: 84px; } .loan-eq .loan-rate { width: auto; } .loan-res { font-size: 18px; } .loan-uselive { display: none; } }
 @media (max-width: 760px) { .loan-kv { grid-template-columns: 1fr 1fr; } }
+
+/* Sponsor card: more noticeable */
+.spons { position: relative; gap: 10px; padding: 20px 22px 16px 26px; background: #FFFFFF; border: 1px solid #C7D3EA; box-shadow: 0 10px 28px -14px rgba(30,58,138,.35), 0 2px 6px rgba(15,23,42,.05); overflow: hidden; }
+.spons::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--navy); }
+.spons-k { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+.spons-k b { padding: 3px 8px; border-radius: 6px; background: #FFF4D6; color: #8A5A00; font-size: 11px; letter-spacing: .1em; }
+.spons-main { gap: 8px 18px; }
+.spons-name { font-size: 26px; }
+.spons-logo { height: 34px; }
+.spons-hook { font-size: 18px; letter-spacing: -0.01em; }
+.spons-line { font-size: 15px; color: var(--text3); }
+.spons-cta { margin-top: 4px; padding: 10px 16px; border-radius: 10px; background: var(--navy); color: #FFFFFF; font-size: 15px; transition: transform .15s, box-shadow .15s; }
+.spons-main:hover .spons-cta { text-decoration: none; transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgba(30,58,138,.6); }
+.spons-fine { padding-top: 6px; border-top: 1px solid var(--line); }

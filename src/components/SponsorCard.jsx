@@ -12,7 +12,7 @@ export default function SponsorCard({ slot, deal = {} }) {
     : '';
   return (
     <aside className="spons no-print" aria-label={'Sponsored by ' + s.name}>
-      <span className="spons-k">This X-Ray is sponsored by</span>
+      <span className="spons-k"><b>Sponsor</b>Brought to you by</span>
       <a className="spons-main" href={s.url} target="_blank" rel="sponsored noopener noreferrer">
         {s.logo ? <img src={s.logo} alt={s.name} className="spons-logo" /> : <span className="spons-name">{s.name}</span>}
         {hook ? <span className="spons-hook" key={hook}>{hook}</span> : null}
