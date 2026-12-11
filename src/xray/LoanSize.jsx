@@ -106,25 +106,20 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
       </div>
 
       {noi > 0 ? <>
-        <div className="uw-out">
-          <div><span>Max loan</span><strong>{usd(x.loan)}</strong><small>{units && ok(x.loan) ? usd(x.loan / units) + ' / door · ' : ''}sized by {x.by === 'dy' ? 'debt yield' : 'DSCR'}</small></div>
-          <div><span>Interest rate</span><strong>{pct(x.rate, 2)}</strong><small>{ok(x.base) ? pct(x.base, 2) + ' 10-yr Treasury + ' + pct(x.spread, 2) : 'Enter the 10-year rate'}</small></div>
-          <div><span>Annual debt service</span><strong>{usd(x.ds)}</strong><small>{ok(x.ds) ? usd(x.ds / 12) + ' / month' + (x.io ? ', interest only' : '') : ''}</small></div>
+        <div className="loan-hero">
+          <div><span>Loan amount</span><strong>{usd(x.loan)}</strong></div>
+          <div><span>Per door</span><strong>{units && ok(x.loan) ? usd(x.loan / units) : '—'}</strong>{!units ? <small>Add the unit count to see this</small> : null}</div>
+          <p>Sized at {x.by === 'dy' ? pct(num(a.y), 1) + ' debt yield' : num(a.d).toFixed(2) + 'x DSCR'} · {x.io ? 'interest only' : num(a.yrs) + '-year amortization'}{units ? ' · ' + units + ' units' : ''}</p>
         </div>
-        <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
-          <table className="capg-t loan-t">
-            <thead><tr><th>Test</th><th>Max loan</th><th></th></tr></thead>
-            <tbody>
-              <tr className={x.by === 'dscr' ? 'on' : ''}><td>DSCR at {num(a.d).toFixed(2)}x<small>NOI ÷ DSCR ÷ loan constant {x.constant ? pct(x.constant * 100, 2) : '—'}</small></td><td><strong>{usd(x.byDscr)}</strong></td><td>{x.by === 'dscr' ? <em className="loan-binds">Sets the loan</em> : null}</td></tr>
-              <tr className={x.by === 'dy' ? 'on' : ''}><td>Debt yield at {pct(num(a.y), 1)}<small>NOI ÷ debt yield</small></td><td><strong>{usd(x.byDy)}</strong></td><td>{x.by === 'dy' ? <em className="loan-binds">Sets the loan</em> : null}</td></tr>
-            </tbody>
-          </table>
+        <div className="loan-kv">
+          <div><span>Interest rate</span><b>{pct(x.rate, 2)}</b><small>{ok(x.base) ? pct(x.base, 2) + ' 10-yr + ' + pct(x.spread, 2) : 'Enter the 10-year rate'}</small></div>
+          <div><span>Debt service</span><b>{usd(x.ds)}</b><small>{ok(x.ds) ? usd(x.ds / 12) + ' / month' : ''}</small></div>
+          <div><span>DSCR</span><b>{ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'}</b><small>NOI ÷ debt service</small></div>
+          <div><span>Debt yield</span><b>{pct(x.dy, 1)}</b><small>NOI ÷ loan</small></div>
+          <div><span>Cash flow after debt</span><b>{usd(x.cf)}</b><small>per year</small></div>
         </div>
-        <div className="loan-stats">
-          <span>DSCR <b>{ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'}</b></span>
-          <span>Debt yield <b>{pct(x.dy, 1)}</b></span>
-          <span>Cash flow after debt <b>{usd(x.cf)}</b></span>
-        </div>
+        {(() => { const alt = x.by === 'dy' ? x.byDscr : x.byDy; return ok(alt) ? (
+          <p className="loan-alt">Sized by {x.by === 'dy' ? num(a.d).toFixed(2) + 'x DSCR' : pct(num(a.y), 1) + ' debt yield'} instead: <b>{usd(alt)}</b>{units ? ' (' + usd(alt / units) + ' / door)' : ''}. <button type="button" className="textlink no-print" onClick={() => set('by', x.by === 'dy' ? 'dscr' : 'dy')}>Switch</button></p>) : null; })()}
       </> : <p className="loan-muted" style={{ margin: 0 }}>NOI is zero or negative, so no loan can be sized.</p>}
 
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--muted2)' }}>Spreads are typical market estimates, not a quote. Lenders size on their own underwritten NOI and terms.</p>

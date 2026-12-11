@@ -448,3 +448,29 @@ button { font: inherit; }
 .loan-seg button + button { border-left: 1px solid var(--line); }
 .loan-seg button.on { background: var(--navy); color: #FFFFFF; }
 .loan-pay { grid-column: span 2; }
+.loan-hero { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--navy-line); border-radius: 14px; background: var(--navy-soft); overflow: hidden; }
+.loan-hero > div { padding: 16px 20px 6px; display: flex; flex-direction: column; gap: 2px; }
+.loan-hero > div + div { border-left: 1px solid var(--navy-line); }
+.loan-hero span { font-size: 13px; font-weight: 700; color: var(--navy); }
+.loan-hero strong { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.loan-hero small { font-size: 12px; color: var(--muted); }
+.loan-hero p { grid-column: 1 / -1; margin: 0; padding: 8px 20px 14px; font-size: 13px; color: var(--muted); }
+.loan-kv { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.loan-kv > div { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.loan-kv > div + div { border-left: 1px solid var(--line); }
+.loan-kv span { font-size: 12.5px; color: var(--muted); }
+.loan-kv b { font-size: 17px; font-weight: 800; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.loan-kv small { font-size: 11.5px; color: var(--muted2); }
+.loan-alt { margin: 0; font-size: 14px; color: var(--text3); }
+.loan-alt b { color: var(--ink2); }
+.loan-alt .textlink { font-size: 14px; margin-left: 4px; }
+@media (max-width: 760px) {
+  .loan-kv { grid-template-columns: 1fr 1fr; }
+  .loan-kv > div { border-left: none !important; border-top: 1px solid var(--line); }
+  .loan-kv > div:nth-child(-n+2) { border-top: none; }
+  .loan-kv > div:nth-child(even) { border-left: 1px solid var(--line) !important; }
+  .loan-kv > div:last-child { grid-column: 1 / -1; }
+  .loan-hero strong { font-size: 24px; }
+  .loan-hero > div { padding: 14px 14px 4px; }
+  .loan-hero p { padding: 8px 14px 12px; }
+}
