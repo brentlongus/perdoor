@@ -1,6 +1,6 @@
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
-import { Lock, Clock, Check, Arrow, House, Dollar, Chat, Close } from '../components/icons.jsx';
+import { Lock, Clock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
@@ -63,7 +63,7 @@ export default function Home({ onFeedback }) {
 
         <div className="facts">
           <div className="fact"><span className="ic"><House color="#8C95A8" /></span><div><strong>Built by an operator</strong><span className="t">25+ years in multifamily. It gives you what you need in a simple, clean format.</span></div></div>
-          <div className="fact"><span className="ic"><Dollar color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div>
+          <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div>
           <div className="fact"><span className="ic"><Chat color="#8C95A8" /></span><div><strong>Ideas or corrections?</strong><span className="t">A tool you wish we had, or a number that looks off. <button type="button" className="ulink" onClick={onFeedback}>Tell us</button></span></div></div>
         </div>
       </section>

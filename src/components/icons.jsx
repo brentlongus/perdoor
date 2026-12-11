@@ -11,6 +11,7 @@ export const Arrow = (p) => <S w={2.6} {...p}><path d="M5 12h14M13 6l6 6-6 6" />
 export const Back = (p) => <S w={2.6} {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></S>;
 export const House = (p) => <S w={1.8} {...p}><path d="M3 21h18" /><path d="M5 21V8l7-5 7 5v13" /><path d="M9 21v-6h6v6" /></S>;
 export const Dollar = (p) => <S w={1.8} {...p}><path d="M12 2v20" /><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></S>;
+export const Gift = (p) => <S w={1.8} {...p}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" /></S>;
 export const Chat = (p) => <S w={1.8} {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></S>;
 export const Close = (p) => <S w={2.4} {...p}><path d="M5 5l14 14M19 5L5 19" /></S>;
 export const ShareI = (p) => <S {...p}><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></S>;
