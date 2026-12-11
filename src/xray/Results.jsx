@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
 import RentBars from './RentBars.jsx';
@@ -6,6 +6,7 @@ import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
+import { buildView } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { Download, Printer } from '../components/icons.jsx';
@@ -70,7 +71,13 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated, uwInit, onAsk, mine }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits }) {
+  // Units: from the document, else what the person typed on the loading screen, else typed here.
+  const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
+  const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
+  const needUnits = !!givenRaw && !(docUnits > 0);
+  const raw = useMemo(() => (needUnits && Number(unitsIn) > 0 ? { ...givenRaw, data: { ...givenRaw.data, property: { ...(givenRaw.data.property || {}), units: Number(unitsIn) } } } : givenRaw), [givenRaw, needUnits, unitsIn]);
+  const rawView = useMemo(() => (raw && raw !== givenRaw ? buildView(raw.type, raw.data) : givenView), [raw, givenRaw, givenView]);
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
   const [link, setLink] = useState(null);
@@ -106,6 +113,13 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
       </header>
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
+
+      {needUnits ? (
+        <div className="units-ask">
+          <label htmlFor="units-in"><strong>Units</strong> <span>{Number(unitsIn) > 0 ? 'entered by you · used for every per-door figure' : 'not in the document. Add the unit count to see per-door figures.'}</span></label>
+          <input id="units-in" className="field" inputMode="numeric" placeholder="e.g. 120" value={unitsIn} maxLength={6} onChange={(e) => setUnitsIn(e.target.value.replace(/[^0-9]/g, ''))} />
+        </div>
+      ) : null}
 
       <Kpis kpis={view.kpis} />
 

@@ -103,7 +103,7 @@ export default function XRay({ tool, sample }) {
           <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
           {showOpts ? <OptionsPanel value={opts} onChange={setOpts} title="Report options" sub="Changes apply right away, including to Print and Share." /> : null}
         </div>
-        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
+        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} dealUnits={deal.units} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
       </>}
 
       {head && state.step !== 'working' ? (

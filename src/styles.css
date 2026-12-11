@@ -326,3 +326,9 @@ button { font: inherit; }
 .rb-om { background: #E8EEFB; color: #1E3A8A !important; }
 .rb-rr { background: #E3F4F1; color: #0F766E !important; }
 .rb-t12 { background: #FFF1D6; color: #7A4B00 !important; }
+
+.units-ask { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--warn-line); background: var(--warn-bg); }
+.units-ask label { font-size: 14px; color: var(--text3); }
+.units-ask label strong { color: var(--ink2); }
+.units-ask .field { width: 130px; padding: 9px 12px; background: #FFFFFF; font-weight: 600; }
+@media print { .units-ask { border: none; background: none; padding: 0; } .units-ask .field { border: none; padding: 0; width: auto; } }

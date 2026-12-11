@@ -21,7 +21,7 @@ const property = {
   properties: {
     name: str('Property name'),
     address: str('Street address, city, state'),
-    units: num('Total number of units'),
+    units: num('Total number of units. Look everywhere: titles, headers, footnotes, property summaries, per-unit or per-door lines, unit counts on a rent roll. null only if truly not stated.'),
     rentable_sf: num('Total rentable square feet'),
     year_built: num('Year built'),
     unit_mix: str('Short unit mix summary, e.g. "48 one-bed · 56 two-bed · 16 three-bed"'),
