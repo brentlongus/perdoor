@@ -19,7 +19,7 @@ export default function SponsorCard({ slot, deal = {} }) {
         <span className="spons-line">{s.line}</span>
         <span className="spons-cta">{s.cta}<Arrow size={14} /></span>
       </a>
-      <span className="spons-fine">Sponsored · never sees your file or your numbers</span>
+      <span className="spons-fine">Sponsor never sees your file or your numbers</span>
     </aside>
   );
 }
