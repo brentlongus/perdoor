@@ -407,3 +407,6 @@ button { font: inherit; }
 .recent { gap: 16px; }
 .recent-star.on { border-color: transparent !important; background: transparent !important; }
 .recent-wrap:has(.recent-star.on) .recent-item { border-color: #B9C8EC !important; }
+.recent-star { right: 8px !important; top: 8px; border-color: transparent !important; background: transparent !important; }
+.recent-x { top: auto !important; bottom: 8px; right: 8px; }
+.recent-wrap .recent-item { padding-right: 44px; }
