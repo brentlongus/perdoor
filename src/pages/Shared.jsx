@@ -15,7 +15,7 @@ export default function Shared() {
   useEffect(() => {
     let off = false;
     readShareHash(window.location.hash)
-      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
+      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, comments: Array.isArray(o.c) ? o.c : [], opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
       .catch(() => { if (!off) setState({ step: 'error' }); });
     return () => { off = true; };
   }, []);
@@ -31,7 +31,7 @@ export default function Shared() {
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>
         </section>
       )}
-      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
+      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} commentsInit={state.comments} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
     </main>
   );
 }

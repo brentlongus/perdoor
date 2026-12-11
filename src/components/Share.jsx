@@ -5,7 +5,7 @@ export const SIG = 'Made with perdoor.com';
 
 // Share uses the phone's or computer's own share sheet when it has one,
 // and otherwise opens a small panel: Copy, Email, Text, LinkedIn.
-export default function Share({ title, text, url, note }) {
+export default function Share({ title, text, url, note, label = 'Share' }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const body = text + '\n\n' + SIG + '\n' + url;
@@ -25,7 +25,7 @@ export default function Share({ title, text, url, note }) {
   const enc = encodeURIComponent;
   return (
     <div style={{ position: 'relative', display: 'inline-flex' }}>
-      <button type="button" className="btn btn-primary" onClick={go} aria-expanded={open} disabled={!url}><ShareI size={17} />{url ? 'Share' : 'Preparing link…'}</button>
+      <button type="button" className="btn btn-primary" onClick={go} aria-expanded={open} disabled={!url}><ShareI size={17} />{url ? label : 'Preparing link…'}</button>
       {open && (
         <div role="dialog" aria-label="Share" style={{ position: 'absolute', bottom: 'calc(100% + 10px)', left: 0, zIndex: 20, width: 320, maxWidth: '86vw', padding: 14, borderRadius: 14, background: '#FFFFFF', border: '1px solid var(--line)', boxShadow: '0 20px 50px rgba(15,23,42,0.18)', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

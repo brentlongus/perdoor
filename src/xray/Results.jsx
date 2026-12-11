@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import Thread from './Comments.jsx';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
 import RentBars from './RentBars.jsx';
@@ -14,9 +15,12 @@ import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
 const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
-const Section = ({ title, children, note }) => (
+const CommentCtx = createContext(null);
+const SectionThread = ({ sid }) => { const c = useContext(CommentCtx); return c && sid ? <Thread sid={sid} comments={c.comments} onAdd={c.onAdd} /> : null; };
+const Section = ({ title, children, note, sid }) => (
   <section className="xr-sec" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     <H>{title}</H>{children}{note ? <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>{note}</p> : null}
+    <SectionThread sid={sid || title} />
   </section>
 );
 
@@ -71,7 +75,11 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, commentsInit }) {
+  const [comments, setComments] = useState(() => commentsInit || []);
+  const [added, setAdded] = useState(0);
+  const addComment = (c) => { setComments((xs) => [...xs, c]); setAdded((n) => n + 1); };
+  const cmCtx = useMemo(() => ({ comments, onAdd: addComment }), [comments]);
   // Units: from the document, else what the person typed on the loading screen, else typed here.
   const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
@@ -89,19 +97,20 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
   const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit || {}) } : null));
   const showUw = !!(opts.underwrite && uw);
-  const optKey = JSON.stringify(opts) + JSON.stringify(showUw ? uw : null);
+  const optKey = JSON.stringify(opts) + JSON.stringify(showUw ? uw : null) + JSON.stringify(comments);
   useEffect(() => {
     let off = false;
-    if (sample) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
+    if (sample && !comments.length) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
     if (!raw) { setLink('https://perdoor.com' + tool.path); return undefined; }
     setLink(null);
-    makeShareUrl(raw.type, raw.data, opts, showUw ? uw : undefined).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
+    makeShareUrl(raw.type, raw.data, opts, showUw ? uw : undefined, comments).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
+    <CommentCtx.Provider value={cmCtx}>
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
@@ -136,6 +145,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {cmp && view.canAnn ? <Section title="T12 vs. T3 vs. T1"><Table head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
       <Kpis kpis={view.kpis} />
+      <SectionThread sid="Key numbers" />
 
       {view.kind === 'om' && <>
         {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} /></Section> : null}
@@ -183,6 +193,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
       {onAsk ? <Ask kind={view.kind} onAsk={onAsk} /> : null}
 
+      <Thread sid="General" comments={comments} onAdd={addComment} general />
+      {added ? <div role="status" className="cm-note no-print"><strong>{added === 1 ? 'Comment added.' : added + ' comments added.'}</strong> Click <strong>Share</strong> below to send this X-Ray with your comments.</div> : null}
+
       <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
         <strong style={{ fontSize: 13, color: 'var(--ink2)' }}>Important: please read</strong>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>This summary was produced automatically by AI from the document provided{shared ? ' to the sender' : ''}. AI can misread numbers, miss items, mix up periods or pick the wrong figure when a document is unclear, and calculations here rely entirely on what was read. perdoor does not verify the document, its source or its accuracy. Check every figure against the original documents and do your own due diligence before relying on it.</p>
@@ -190,11 +203,12 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </section>
 
       <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
-        <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included.'} />
+        <Share label={comments.length ? 'Share with ' + comments.length + (comments.length === 1 ? ' comment' : ' comments') : 'Share'} title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share + (comments.length ? '\n' + comments.length + (comments.length === 1 ? ' comment' : ' comments') + ' inside.' : '')} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included.'} />
         <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
         <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print</button>
         <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
       </div>
     </article>
+    </CommentCtx.Provider>
   );
 }
