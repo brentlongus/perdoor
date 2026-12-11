@@ -34,20 +34,22 @@ export default async function handler(req, res) {
 
   const client = new Anthropic({ apiKey: apiKey() });
   try {
-    const msg = await client.messages.create({
+    const ask = (extra) => client.messages.create({
       model: MODEL,
       max_tokens: 16000,
       system: SYSTEM,
       tools: TOOLS,
-      tool_choice: { type: 'any' },
+      tool_choice: { type: 'auto' },
       messages: [{
         role: 'user',
         content: [
           docBlock,
-          { type: 'text', text: `${hint}${note ? ' Note: ' + note : ''}\nFile name: ${fileName}\nRead the document and call exactly one tool with what you find.` },
+          { type: 'text', text: `${hint}${note ? ' Note: ' + note : ''}\nFile name: ${fileName}\nRead the document and call exactly one tool with what you find. Do not reply with text; your answer must be a tool call.${extra || ''}` },
         ],
       }],
     });
+    let msg = await ask();
+    if (!(msg.content || []).some((c) => c.type === 'tool_use')) msg = await ask(' Your previous reply had no tool call. Call one of the tools now.');
     const call = (msg.content || []).find((c) => c.type === 'tool_use');
     if (!call) return fail(res, 502, 'We couldn’t read that file. Please try again.');
     if (call.name === 'not_supported') {
