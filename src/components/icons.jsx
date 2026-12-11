@@ -16,6 +16,10 @@ export const Chat = (p) => <S w={1.8} {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L
 export const Close = (p) => <S w={2.4} {...p}><path d="M5 5l14 14M19 5L5 19" /></S>;
 export const ShareI = (p) => <S {...p}><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></S>;
 export const Printer = (p) => <S {...p}><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6z" /></S>;
+export const Sliders = (p) => <S {...p}><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" /></S>;
+export const Chevron = (p) => <S w={2.4} {...p}><path d="M6 9l6 6 6-6" /></S>;
+export const Table = (p) => <S {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 4v16" /></S>;
+export const FileI = (p) => <S {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></S>;
 export const Download = (p) => <S {...p}><path d="M12 4v12M7 11l5 5 5-5" /><path d="M4 20h16" /></S>;
 export const Spinner = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="spin"><circle cx="12" cy="12" r="9" fill="none" stroke="#DCE3F0" strokeWidth="3" /><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="#1E3A8A" strokeWidth="3" strokeLinecap="round" /></svg>

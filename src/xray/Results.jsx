@@ -12,7 +12,8 @@ import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
-import { Download, Printer } from '../components/icons.jsx';
+import { Sliders } from '../components/icons.jsx';
+import DownloadMenu from '../components/DownloadMenu.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
@@ -105,6 +106,15 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const view = applyOpts(rawView, opts);
   const [link, setLink] = useState(null);
   const artRef = useRef(null);
+  const toolsRef = useRef(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = toolsRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [pdfBusy, setPdfBusy] = useState(false);
   const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
   const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit || {}) } : null));
@@ -122,6 +132,19 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const capOn = capOpen && raw && raw.type === 't12';
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(rawView.noi, rawView.units, loan, loanRates), loan, rawView.basisLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
+  const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
+  const saveCsvNow = () => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv');
+  const toggleCustom = (fromSticky) => {
+    setCustom((v) => (fromSticky ? true : !v));
+    if (fromSticky && artRef.current) window.scrollTo({ top: artRef.current.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
+  };
+  const tools = (inSticky) => (
+    <div className="xr-tools">
+      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
+      <DownloadMenu onPdf={savePdfNow} onCsv={saveCsvNow} onPrint={() => window.print()} busy={pdfBusy} />
+      <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included and perdoor stores nothing.'} />
+    </div>
+  );
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
@@ -132,10 +155,12 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
           {view.facts ? <span style={{ fontSize: 14, color: 'var(--muted)' }}>{view.facts}</span> : null}
           {preparedLine ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{preparedLine}</span> : null}
-          {onOpts ? <button type="button" className="xr-custom no-print" aria-expanded={custom} onClick={() => setCustom((v) => !v)}>{custom ? 'Done customizing' : 'Customize report'}</button> : null}
         </div>
-        <div className="no-print" style={{ flex: '0 0 auto' }}><Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included and perdoor stores nothing.'} /></div>
+        <div ref={toolsRef} className="no-print xr-tools-slot">{tools(false)}</div>
       </header>
+      {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
+        <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}</small>{view.name}</span>{tools(true)}</div>
+      </div> : null}
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
@@ -222,11 +247,6 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>For general information only. This is not an appraisal, valuation, underwriting, loan quote, offer, or legal, tax, accounting or investment advice, and it should not be the sole basis for any decision. Provided as is, without warranty. perdoor.com is not liable for any loss arising from its use. Consult qualified professionals before acting.</p>
       </section>
 
-      <div className="xr-actions no-print">
-        <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
-        <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
-        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print</button>
-      </div>
     </article>
   );
 }

@@ -33,7 +33,7 @@ export default function Share({ title, text, url, note, align }) {
   const enc = encodeURIComponent;
   return (
     <div ref={box} style={{ position: 'relative', display: 'inline-flex' }}>
-      <button type="button" className="btn btn-primary" onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={!url}><ShareI size={17} />{url ? 'Share' : 'Preparing link…'}</button>
+      <button type="button" className="btn btn-primary" onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={!url}><ShareI size={17} /><span className="tool-lab">{url ? 'Share' : 'Preparing link…'}</span></button>
       {open && (
         <div role="dialog" aria-label="Share this X-Ray" className={'share-pop' + (align === 'right' ? ' right' : '')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -48,9 +48,8 @@ export default function Share({ title, text, url, note, align }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
             <a className="btn btn-ghost" style={{ textDecoration: 'none' }} href={`mailto:?subject=${enc(title)}&body=${enc(body)}`}>Email</a>
             <a className="btn btn-ghost" style={{ textDecoration: 'none' }} href={`sms:?&body=${enc(body)}`}>Text</a>
-            <button type="button" className="btn btn-ghost" onClick={toSlack}>Slack</button>
-            <a className="btn btn-ghost" style={{ textDecoration: 'none' }} target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`}>LinkedIn</a>
           </div>
+          <div className="share-more"><span>Also:</span><button type="button" className="textlink" onClick={toSlack}>Slack</button><a className="textlink" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`}>LinkedIn</a></div>
           {slack ? <p role="status" style={{ margin: 0, padding: '8px 10px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 13, color: 'var(--navy)' }}><strong>Copied for Slack.</strong> Paste it into any channel or DM.</p> : null}
           {note ? <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: 'var(--muted2)' }}>{note}</p> : null}
         </div>

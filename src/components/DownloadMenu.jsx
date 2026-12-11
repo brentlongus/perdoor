@@ -1,0 +1,31 @@
+import { useEffect, useRef, useState } from 'react';
+import { Download, Chevron, FileI, Table, Printer } from './icons.jsx';
+
+// One Download button with a short menu: PDF report, Spreadsheet (CSV), Print.
+export default function DownloadMenu({ onPdf, onCsv, onPrint, busy, compact }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', off); document.addEventListener('touchstart', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('touchstart', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const pick = (fn) => () => { setOpen(false); fn(); };
+  return (
+    <div ref={box} className="dl" style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" className="btn btn-ghost tool-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} disabled={busy}>
+        <Download size={17} /><span className="tool-lab">{busy ? 'Making PDF…' : 'Download'}</span><Chevron size={14} />
+      </button>
+      {open ? (
+        <div role="menu" className="dl-menu">
+          <button type="button" role="menuitem" onClick={pick(onPdf)}><FileI size={17} /><span><strong>PDF report</strong><small>The full summary, ready to send</small></span></button>
+          <button type="button" role="menuitem" onClick={pick(onCsv)}><Table size={17} /><span><strong>Spreadsheet (CSV)</strong><small>The numbers, for Excel or Sheets</small></span></button>
+          <hr />
+          <button type="button" role="menuitem" onClick={pick(onPrint)}><Printer size={17} /><span><strong>Print</strong></span></button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
