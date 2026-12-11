@@ -611,3 +611,4 @@ button { font: inherit; }
   .xr-tools .btn { font-size: 14px; padding-left: 10px; padding-right: 10px; gap: 6px; }
 }
 @media (max-width: 360px) { .xr-tools .tool-btn .tool-lab { display: none; } }
+body[data-result] .head-new { display: none; }

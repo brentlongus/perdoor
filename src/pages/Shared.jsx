@@ -37,6 +37,8 @@ export default function Shared() {
     return () => clearTimeout(t);
   }, [state.step, hasSponsor]);
   useEffect(() => { if (state.view) document.title = state.view.title + ' · ' + state.view.name + ' · perdoor'; }, [state.view]);
+  // Result pages hide the header's New X-Ray button.
+  useEffect(() => { const on = state.step === 'done'; document.body.toggleAttribute('data-result', on); return () => document.body.removeAttribute('data-result'); }, [state.step === 'done']);
   return (
     <main className="tool-main">
       {state.step === 'loading' && <p className="page-blurb" style={{ marginTop: 24 }}>Opening the summary…</p>}

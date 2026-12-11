@@ -73,6 +73,8 @@ export default function XRay({ tool, sample }) {
   const again = () => { prepRef.current = null; setDeal({ city: '', state: '', units: '' }); setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
   const head = shown || tool;
 
+  // Result pages hide the header's New X-Ray button.
+  useEffect(() => { const on = state.step === 'done'; document.body.toggleAttribute('data-result', on); return () => document.body.removeAttribute('data-result'); }, [state.step === 'done']);
   return (
     <main className="tool-main">
 
