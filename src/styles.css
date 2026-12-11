@@ -321,3 +321,8 @@ button { font: inherit; }
 .work-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink2); animation: pdUp .35s cubic-bezier(.2,.8,.2,1) both; }
 .work-size { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .work-doc-type { font-size: 14px; font-weight: 600; color: var(--text3); }
+
+.rbadge { align-self: flex-start; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; margin-bottom: 4px; border-radius: 6px; font-size: 11px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.rb-om { background: #E8EEFB; color: #1E3A8A !important; }
+.rb-rr { background: #E3F4F1; color: #0F766E !important; }
+.rb-t12 { background: #FFF1D6; color: #7A4B00 !important; }

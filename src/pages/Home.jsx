@@ -34,8 +34,9 @@ export default function Home({ onFeedback }) {
                 return (
                   <div key={r.url} className="recent-wrap">
                     <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
+                      <span className={'rbadge rb-' + (/^OM/.test(r.title) ? 'om' : /^Rent/.test(r.title) ? 'rr' : 't12')}>{String(r.title || '').replace(/ X-Ray$/, '')}</span>
                       <strong>{r.name}</strong>
-                      <span>{r.title} · {new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                      <span>{new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                     </a>
                     <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setRecent(removeRecent(r.url))}><Close size={13} /></button>
                   </div>
