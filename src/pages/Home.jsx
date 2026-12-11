@@ -4,9 +4,12 @@ import { Lock, Clock, Check, Arrow, House, Dollar, Chat } from '../components/ic
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
+import { useState } from 'react';
+import { listRecent, clearRecent } from '../xray/recent.js';
 
 export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
+  const [recent, setRecent] = useState(listRecent);
   return (
     <main>
       <section className="hero" aria-label="Upload a document">
@@ -22,6 +25,22 @@ export default function Home({ onFeedback }) {
       </section>
 
       <section className="wrap tools" aria-label="Tools">
+        {recent.length ? (
+          <section className="recent" aria-label="Your recent X-Rays">
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only</p><button type="button" className="ulink" style={{ fontSize: 13 }} onClick={() => { clearRecent(); setRecent([]); }}>Clear</button></div>
+            <div className="recent-list">
+              {recent.map((r) => {
+                const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
+                return (
+                  <a key={r.url} className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
+                    <strong>{r.name}</strong>
+                    <span>{r.title} · {new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
         <section aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <h2 className="h2-big">What you get back in <span className="accent"><Clock size={30} color="#1E3A8A" /><span className="ul">90 seconds</span></span></h2>
           <div className="prev-grid">

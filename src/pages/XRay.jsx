@@ -5,6 +5,8 @@ import Working from '../xray/Working.jsx';
 import SponsorCard from '../components/SponsorCard.jsx';
 import OptionsPanel from '../xray/OptionsPanel.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
+import { makeShareUrl } from '../xray/shareLink.js';
+import { saveRecent } from '../xray/recent.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray } from '../xray/client.js';
 import { buildView } from '../xray/metrics.js';
@@ -46,6 +48,8 @@ export default function XRay({ tool, sample }) {
       setShown(found);
       setState({ step: 'done', view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '' });
       window.scrollTo(0, 0);
+      const v = buildView(out.type, out.data);
+      makeShareUrl(out.type, out.data, opts).then((url) => saveRecent({ url, name: v.name, title: v.title })).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.' });
@@ -107,7 +111,7 @@ export default function XRay({ tool, sample }) {
           <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
           {showOpts ? <OptionsPanel value={opts} onChange={setOpts} title="Report options" sub="Changes apply right away, including to Print and Share." /> : null}
         </div>
-        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} units={units} opts={opts} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
+        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} units={units} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
       </>}
 
       {head && state.step !== 'working' ? (

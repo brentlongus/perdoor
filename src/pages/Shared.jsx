@@ -9,6 +9,7 @@ import { linkProps, navigate } from '../lib/router.js';
 
 // /r#... : a shared X-Ray summary, rebuilt entirely in the browser from the link.
 export default function Shared() {
+  const mine = new URLSearchParams(window.location.search).get('mine') === '1';
   const [state, setState] = useState({ step: 'loading' });
   useEffect(() => {
     let off = false;
@@ -29,7 +30,7 @@ export default function Shared() {
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>
         </section>
       )}
-      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={state.opts} shared onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
+      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={state.opts} shared mine={mine} onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
     </main>
   );
 }

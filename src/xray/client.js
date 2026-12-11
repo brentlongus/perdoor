@@ -78,13 +78,13 @@ export async function prepareFile(file) {
   throw new XrayError('That file type isn’t supported. Use a PDF, Excel (.xlsx) or CSV.');
 }
 
-export async function runXray(prepared, expect, mode) {
+export async function runXray(prepared, expect, mode, question) {
   let res;
   try {
     res = await fetch('/api/xray', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...prepared, expect: expect || null, mode: mode || null }),
+      body: JSON.stringify({ ...prepared, expect: expect || null, mode: mode || null, question: question || undefined }),
     });
   } catch (e) {
     throw new XrayError('We couldn’t reach perdoor. Check your connection and try again.');

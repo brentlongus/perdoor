@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Ask from './Ask.jsx';
+import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
@@ -67,10 +69,12 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated, units, uwInit }) {
+export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated, units, uwInit, onAsk, mine }) {
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
   const [link, setLink] = useState(null);
+  const artRef = useRef(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
   const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit || {}) } : null));
   const showUw = !!(opts.underwrite && uw);
@@ -88,9 +92,9 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], unitRows, view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
-    <article className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
-      {shared ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
+      {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', textTransform: 'uppercase' }}>{view.title}{sample ? ' · Sample' : ''}</span>
@@ -155,6 +159,8 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
         </Section> : null}
       </>}
 
+      {onAsk ? <Ask kind={view.kind} onAsk={onAsk} /> : null}
+
       <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
         <strong style={{ fontSize: 13, color: 'var(--ink2)' }}>Important: please read</strong>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>This summary was produced automatically by AI from the document provided{shared ? ' to the sender' : ''}. AI can misread numbers, miss items, mix up periods or pick the wrong figure when a document is unclear, and calculations here rely entirely on what was read. perdoor does not verify the document, its source or its accuracy. Check every figure against the original documents and do your own due diligence before relying on it.</p>
@@ -163,7 +169,8 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
 
       <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
         <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included.'} />
-        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print / Save PDF</button>
+        <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print</button>
         <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
       </div>
     </article>
