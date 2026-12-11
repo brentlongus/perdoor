@@ -44,7 +44,7 @@ button { font: inherit; }
 
 /* Hero */
 .hero { background: var(--dark); color: #FFFFFF; }
-.hero-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px 64px; align-items: center; padding-top: 32px; padding-bottom: 64px; }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px 64px; align-items: center; padding-top: 60px; padding-bottom: 64px; }
 .hero-copy { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .hero-mark { position: relative; width: 100%; max-width: 340px; padding: 4px 0; overflow: hidden; }
 .scan { position: absolute; top: 0; bottom: 0; left: -30%; width: 26%; background: linear-gradient(90deg, rgba(157,180,255,0) 0%, rgba(157,180,255,0.30) 50%, rgba(157,180,255,0) 100%); border-right: 2px solid rgba(157,180,255,0.75); animation: pdscan 3.8s ease-in-out infinite; pointer-events: none; }
@@ -165,7 +165,7 @@ button { font: inherit; }
 @media (max-width: 980px) { .prev-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) {
   .facts { grid-template-columns: minmax(0, 1fr); }
-  .hero-in { grid-template-columns: minmax(0, 1fr); padding-top: 22px; padding-bottom: 44px; }
+  .hero-in { grid-template-columns: minmax(0, 1fr); padding-top: 36px; padding-bottom: 44px; }
   .hero h1 { font-size: 34px; }
 }
 @media (max-width: 640px) {
