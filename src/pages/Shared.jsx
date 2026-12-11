@@ -4,12 +4,19 @@ import { buildView } from '../xray/metrics.js';
 import { readShareHash } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
 import { linkProps } from '../lib/router.js';
+import SponsorCard from '../components/SponsorCard.jsx';
+import { sponsorFor } from '../lib/sponsors.js';
+import { dealFromAddress } from '../xray/client.js';
+import { byType } from '../lib/tools.js';
+
+const INTRO_MS = 3000;
 
 // /r#... : a shared X-Ray summary, rebuilt entirely in the browser from the link.
 export default function Shared() {
   const [optsOverride, setOptsOverride] = useState(null);
   const mine = new URLSearchParams(window.location.search).get('mine') === '1';
   const [state, setState] = useState({ step: 'loading' });
+  const [intro, setIntro] = useState(true);
   useEffect(() => {
     let off = false;
     readShareHash(window.location.hash)
@@ -17,6 +24,16 @@ export default function Shared() {
       .catch(() => { if (!off) setState({ step: 'error' }); });
     return () => { off = true; };
   }, []);
+  // A short sponsor moment before the report, only when a sponsor applies.
+  const prop = (state.raw && state.raw.data && state.raw.data.property) || {};
+  const deal = { ...dealFromAddress(prop.address), units: prop.units ? String(prop.units) : '' };
+  const hasSponsor = state.step === 'done' && !!sponsorFor('xrayWorking', deal);
+  useEffect(() => {
+    if (state.step !== 'done') return undefined;
+    if (!hasSponsor) { setIntro(false); return undefined; }
+    const t = setTimeout(() => setIntro(false), INTRO_MS);
+    return () => clearTimeout(t);
+  }, [state.step, hasSponsor]);
   useEffect(() => { if (state.view) document.title = state.view.title + ' · ' + state.view.name + ' · perdoor'; }, [state.view]);
   return (
     <main className="tool-main">
@@ -28,7 +45,18 @@ export default function Shared() {
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>
         </section>
       )}
-      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
+      {state.step === 'done' && intro && hasSponsor ? (
+        <div className="reopen">
+          <div className="reopen-head">
+            <span className="work-kicker">Opening your {byType(state.raw.type).name}</span>
+            <strong>{state.view.name}</strong>
+            <div className="reopen-bar" aria-hidden="true"><span /></div>
+          </div>
+          <SponsorCard slot="xrayWorking" deal={deal} />
+          <button type="button" className="textlink" style={{ alignSelf: 'center' }} onClick={() => setIntro(false)}>Skip to the report</button>
+        </div>
+      ) : null}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
     </main>
   );
 }
