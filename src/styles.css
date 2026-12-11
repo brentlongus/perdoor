@@ -474,3 +474,30 @@ button { font: inherit; }
   .loan-hero > div { padding: 14px 14px 4px; }
   .loan-hero p { padding: 8px 14px 12px; }
 }
+.loan-form { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.loan-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 18px; }
+.loan-row + .loan-row { border-top: 1px solid var(--line); }
+.loan-lab { display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+.loan-lab small { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.loan-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+.loan-ctl { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.loan-row:not(:first-child) .loan-ctl { align-items: center; }
+.loan-in { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.loan-eq .loan-in { width: 118px; }
+.loan-small { width: 130px; }
+.loan-op { font-size: 18px; color: var(--muted2); padding-bottom: 10px; }
+.loan-res { height: 44px; display: flex; align-items: center; font-size: 20px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+.loan-uselive { font-size: 13px; padding-bottom: 12px; }
+.loan-ctl .loan-seg { width: 260px; }
+.loan-units { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; max-width: 220px; }
+.loan-units .uw-in { height: 40px; background: #FFFFFF; }
+@media (max-width: 640px) {
+  .loan-row { grid-template-columns: 1fr; gap: 10px; padding: 14px; }
+  .loan-eq .loan-in { width: 92px; }
+  .loan-ctl .loan-seg { width: 100%; }
+}
+.loan-kv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.loan-eq .loan-rate { width: auto; }
+@media (max-width: 760px) { .loan-kv > div:last-child { grid-column: auto; } }
+@media (max-width: 640px) { .loan-eq { gap: 6px; flex-wrap: nowrap; } .loan-eq .loan-in { width: 84px; } .loan-eq .loan-rate { width: auto; } .loan-res { font-size: 18px; } .loan-uselive { display: none; } }
+@media (max-width: 760px) { .loan-kv { grid-template-columns: 1fr 1fr; } }

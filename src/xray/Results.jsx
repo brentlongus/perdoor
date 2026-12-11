@@ -194,7 +194,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </Section> : null}
         {raw ? (capOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Value at a range of cap rates</strong>Pick a cap rate range and see the value grid on 12, 3 and 1-month NOI.</span><em>Open</em></button>) : null}
-        {loanOpen ? <LoanSize noi={rawView.noi} units={rawView.units} basisLabel={rawView.basisLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onClose={() => setLoanOpen(false)} />
+        {loanOpen ? <LoanSize noi={rawView.noi} units={rawView.units} basisLabel={rawView.basisLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
           <Table head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [r.label, r.total, r.pct] : [r.label, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />

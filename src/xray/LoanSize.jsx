@@ -51,7 +51,7 @@ export function loanCsv(x, a, basisLabel) {
     ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)]];
 }
 
-export default function LoanSize({ noi, units, basisLabel, value: a, onChange, onClose, onRates }) {
+export default function LoanSize({ noi, units, basisLabel, value: a, onChange, onClose, onRates, onUnits }) {
   const [rates, setRates] = useState(undefined); // undefined = loading, null = unavailable
   useEffect(() => { let on = true; loadRates().then((r) => { if (on) { setRates(r); onRates && onRates(r); } }); return () => { on = false; }; }, []);
   const x = loanCalc(noi, units, a, rates);
@@ -71,48 +71,51 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
         </span>
       </div>
 
-      <div className="loan-rates" aria-live="polite">
-        {rates === undefined ? <span className="loan-muted">Getting today’s rates…</span>
-          : !T ? <span className="loan-muted">The live 10-year rate isn’t available right now. Type it below.</span>
-          : <>
-            <span className="loan-live"><i />Live</span>
-            <span>10-year Treasury <b>{pct(T.y10, 2)}</b></span>
-            <small>As of {asOf(T.date)} · {T.source}</small>
-          </>}
-      </div>
-
-      <p className="loan-noi">Sized on NOI of <strong>{usd(noi)}</strong> <span>({basisLabel})</span></p>
-
-      <div className="uw-grid no-print">
-        <label className="uw-f"><span>10-yr Treasury{a.base !== '' && ok(x.live) ? <button type="button" className="loan-reset" onClick={() => set('base', '')}>use live</button> : ok(x.live) ? <em className="loan-tag">live</em> : null}</span>
-          <span className="uw-in"><input inputMode="decimal" value={a.base !== '' ? a.base : ok(x.live) ? x.live.toFixed(2) : ''} placeholder="Type rate" onChange={(e) => set('base', clean(e.target.value))} /><em>%</em></span>
-        </label>
-        {field('s', 'Spread over the 10-year', '%')}
-        <div className="uw-f loan-pay"><span>Payment</span>
-          <div className="loan-seg" role="group" aria-label="Payment">
-            <button type="button" aria-pressed={!a.io} className={!a.io ? 'on' : ''} onClick={() => set('io', false)}>Amortizing</button>
-            <button type="button" aria-pressed={!!a.io} className={a.io ? 'on' : ''} onClick={() => set('io', true)}>Interest only</button>
+      <div className="loan-form no-print">
+        <div className="loan-row">
+          <div className="loan-lab">Interest rate<small>{rates === undefined ? 'Getting today’s 10-year…' : T ? <><i className="loan-dot" />Live 10-year, {asOf(T.date)}</> : 'Live rate unavailable, type it in'}</small></div>
+          <div className="loan-ctl loan-eq">
+            <label className="loan-in"><span>10-yr Treasury</span><span className="uw-in"><input inputMode="decimal" aria-label="10-year Treasury" value={a.base !== '' ? a.base : ok(x.live) ? x.live.toFixed(2) : ''} placeholder="4.50" onChange={(e) => set('base', clean(e.target.value))} /><em>%</em></span></label>
+            <b className="loan-op">+</b>
+            <label className="loan-in"><span>Spread</span><span className="uw-in"><input inputMode="decimal" aria-label="Spread over the 10-year" value={a.s} onChange={(e) => set('s', clean(e.target.value))} /><em>%</em></span></label>
+            <b className="loan-op">=</b>
+            <div className="loan-in loan-rate"><span>Rate</span><strong className="loan-res">{pct(x.rate, 2)}</strong></div>
+            {a.base !== '' && ok(x.live) ? <button type="button" className="textlink loan-uselive" onClick={() => set('base', '')}>Use live {pct(x.live, 2)}</button> : null}
           </div>
         </div>
-        {!a.io ? field('yrs', 'Amortization', 'years') : null}
-        <div className="uw-f loan-pay"><span>Size by</span>
-          <div className="loan-seg" role="group" aria-label="Size by">
-            <button type="button" aria-pressed={x.by === 'dscr'} className={x.by === 'dscr' ? 'on' : ''} onClick={() => set('by', 'dscr')}>DSCR</button>
-            <button type="button" aria-pressed={x.by === 'dy'} className={x.by === 'dy' ? 'on' : ''} onClick={() => set('by', 'dy')}>Debt yield</button>
+        <div className="loan-row">
+          <div className="loan-lab">Payment</div>
+          <div className="loan-ctl">
+            <div className="loan-seg" role="group" aria-label="Payment">
+              <button type="button" aria-pressed={!a.io} className={!a.io ? 'on' : ''} onClick={() => set('io', false)}>Amortizing</button>
+              <button type="button" aria-pressed={!!a.io} className={a.io ? 'on' : ''} onClick={() => set('io', true)}>Interest only</button>
+            </div>
+            {!a.io ? <label className="loan-in loan-small"><span className="uw-in"><input inputMode="numeric" aria-label="Amortization years" value={a.yrs} onChange={(e) => set('yrs', clean(e.target.value))} /><em>years</em></span></label> : null}
           </div>
         </div>
-        {field('d', 'Min DSCR', 'x')}
-        {field('y', 'Min debt yield', '%')}
+        <div className="loan-row">
+          <div className="loan-lab">Size the loan by</div>
+          <div className="loan-ctl">
+            <div className="loan-seg" role="group" aria-label="Size the loan by">
+              <button type="button" aria-pressed={x.by === 'dscr'} className={x.by === 'dscr' ? 'on' : ''} onClick={() => set('by', 'dscr')}>DSCR</button>
+              <button type="button" aria-pressed={x.by === 'dy'} className={x.by === 'dy' ? 'on' : ''} onClick={() => set('by', 'dy')}>Debt yield</button>
+            </div>
+            {x.by === 'dscr'
+              ? <label className="loan-in loan-small"><span className="uw-in"><em>min</em><input inputMode="decimal" aria-label="Minimum DSCR" value={a.d} onChange={(e) => set('d', clean(e.target.value))} /><em>x</em></span></label>
+              : <label className="loan-in loan-small"><span className="uw-in"><em>min</em><input inputMode="decimal" aria-label="Minimum debt yield" value={a.y} onChange={(e) => set('y', clean(e.target.value))} /><em>%</em></span></label>}
+          </div>
+        </div>
       </div>
 
       {noi > 0 ? <>
         <div className="loan-hero">
           <div><span>Loan amount</span><strong>{usd(x.loan)}</strong></div>
-          <div><span>Per door</span><strong>{units && ok(x.loan) ? usd(x.loan / units) : '—'}</strong>{!units ? <small>Add the unit count to see this</small> : null}</div>
-          <p>Sized at {x.by === 'dy' ? pct(num(a.y), 1) + ' debt yield' : num(a.d).toFixed(2) + 'x DSCR'} · {x.io ? 'interest only' : num(a.yrs) + '-year amortization'}{units ? ' · ' + units + ' units' : ''}</p>
+          <div><span>Per door</span>{units ? <strong>{ok(x.loan) ? usd(x.loan / units) : '—'}</strong>
+            : onUnits ? <label className="loan-units"><small>Units aren’t in the file. Enter them:</small><span className="uw-in"><input inputMode="numeric" placeholder="e.g. 120" aria-label="Number of units" onChange={(e) => onUnits(e.target.value.replace(/[^0-9]/g, ''))} /><em>units</em></span></label>
+            : <strong>—</strong>}</div>
+          <p>Based on NOI of {usd(noi)} ({basisLabel.toLowerCase()}) · sized at {x.by === 'dy' ? pct(num(a.y), 1) + ' debt yield' : num(a.d).toFixed(2) + 'x DSCR'} · {x.io ? 'interest only' : num(a.yrs) + '-year amortization'}{units ? ' · ' + units + ' units' : ''}</p>
         </div>
         <div className="loan-kv">
-          <div><span>Interest rate</span><b>{pct(x.rate, 2)}</b><small>{ok(x.base) ? pct(x.base, 2) + ' 10-yr + ' + pct(x.spread, 2) : 'Enter the 10-year rate'}</small></div>
           <div><span>Debt service</span><b>{usd(x.ds)}</b><small>{ok(x.ds) ? usd(x.ds / 12) + ' / month' : ''}</small></div>
           <div><span>DSCR</span><b>{ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'}</b><small>NOI ÷ debt service</small></div>
           <div><span>Debt yield</span><b>{pct(x.dy, 1)}</b><small>NOI ÷ loan</small></div>
