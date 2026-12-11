@@ -117,7 +117,7 @@ function Dashboard({ onOut }) {
               <List rows={[['OM', sum.t['type:om']], ['Rent roll', sum.t['type:rent_roll']], ['T12', sum.t['type:t12']], ['Didn’t work', sum.fail]]} />
             </Card>
             <Card title="Sharing and downloads">
-              <List rows={[['Share links copied', sum.t['ev:share_copy']], ['Emailed / texted', (sum.t['ev:share_email'] || 0) + (sum.t['ev:share_text'] || 0)], ['Slack / LinkedIn', (sum.t['ev:share_slack'] || 0) + (sum.t['ev:share_linkedin'] || 0)], ['Shared links opened', sum.t['ev:shared_open']], ['PDF / CSV / print', `${int(sum.t['ev:download_pdf'])} / ${int(sum.t['ev:download_csv'])} / ${int(sum.t['ev:print'])}`]]} />
+              <List rows={[['Share links copied', sum.t['ev:share_copy']], ['Emailed / texted', (sum.t['ev:share_email'] || 0) + (sum.t['ev:share_text'] || 0)], ['Slack / LinkedIn', (sum.t['ev:share_slack'] || 0) + (sum.t['ev:share_linkedin'] || 0)], ['Shared links opened', sum.t['ev:shared_open']], ['PDF / Excel / print', `${int(sum.t['ev:download_pdf'])} / ${int((sum.t['ev:download_xlsx'] || 0) + (sum.t['ev:download_csv'] || 0))} / ${int(sum.t['ev:print'])}`]]} />
             </Card>
             <Card title="Top states (all time)">
               <List rows={Object.entries(data.states || {}).sort((a, b) => b[1] - a[1]).slice(0, 8)} empty="No locations yet." />

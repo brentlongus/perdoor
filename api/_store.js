@@ -73,7 +73,7 @@ export async function logRun(run) {
 }
 
 // Anonymous page events and sponsor views/clicks, counted per day.
-export const EVENTS = ['visit', 'upload', 'share_open', 'share_copy', 'share_email', 'share_text', 'share_slack', 'share_linkedin', 'download_pdf', 'download_csv', 'print', 'shared_open', 'sponsor_view', 'sponsor_click'];
+export const EVENTS = ['visit', 'upload', 'share_open', 'share_copy', 'share_email', 'share_text', 'share_slack', 'share_linkedin', 'download_pdf', 'download_csv', 'download_xlsx', 'print', 'shared_open', 'sponsor_view', 'sponsor_click'];
 export async function logEvent(e, sponsor) {
   if (!hasStore() || !EVENTS.includes(e)) return;
   const k = 'd:' + day();

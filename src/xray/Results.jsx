@@ -134,7 +134,12 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(rawView.noi, rawView.units, loan, loanRates), loan, rawView.basisLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
-  const saveCsvNow = () => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv');
+  const saveXlsxNow = async () => {
+    try {
+      const { downloadXlsx } = await import('../lib/xlsx.js');
+      await downloadXlsx(csvRows, { filename: 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.xlsx', title: view.title, name: view.name, facts: view.facts, prepared: preparedLine, url: sample ? '' : link });
+    } catch (e) { downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv'); }
+  };
   const toggleCustom = (fromSticky) => {
     setCustom((v) => (fromSticky ? true : !v));
     if (fromSticky && artRef.current) window.scrollTo({ top: artRef.current.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
@@ -142,7 +147,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const tools = (inSticky) => (
     <div className="xr-tools">
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
-      <DownloadMenu onPdf={savePdfNow} onCsv={saveCsvNow} onPrint={() => window.print()} busy={pdfBusy} />
+      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} busy={pdfBusy} />
       <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary lives only in the link.'} />
     </div>
   );
