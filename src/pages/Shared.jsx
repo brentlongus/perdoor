@@ -53,7 +53,6 @@ export default function Shared() {
             <div className="reopen-bar" aria-hidden="true"><span /></div>
           </div>
           <SponsorCard slot="xrayWorking" deal={deal} />
-          <button type="button" className="textlink" style={{ alignSelf: 'center' }} onClick={() => setIntro(false)}>Skip to the report</button>
         </div>
       ) : null}
       {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
