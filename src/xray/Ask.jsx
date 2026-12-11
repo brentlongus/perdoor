@@ -8,7 +8,7 @@ const IDEAS = {
 };
 
 // Follow-up questions about the uploaded document, answered from that document only.
-export default function Ask({ kind, onAsk }) {
+export default function Ask({ kind, onAsk, onClose }) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ export default function Ask({ kind, onAsk }) {
   };
   return (
     <section className="ask" aria-label="Ask about this document">
-      <div className="ask-head"><h2>Ask about this document</h2><span>Answers come only from your file. Each question reads the file again, so keep this page open.</span></div>
+      <div className="ask-head"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}><h2>Ask about this document</h2>{onClose ? <button type="button" className="textlink no-print" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}</div><span>Answers come only from your file. Each question reads the file again, so keep this page open.</span></div>
       {items.length ? (
         <ol className="ask-list">
           {items.map((x, i) => (

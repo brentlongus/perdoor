@@ -78,6 +78,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!uwInit);
   const [askOpen, setAskOpen] = useState(false);
+  const [askSeen, setAskSeen] = useState(false);
   const [capOpen, setCapOpen] = useState(false);
   const [capRange, setCapRange] = useState({ lo: 5, hi: 7, step: 0.25 });
   const [loanOpen, setLoanOpen] = useState(false);
@@ -201,8 +202,10 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </Section> : null}
       </>}
 
-      {onAsk ? (askOpen ? <Ask kind={view.kind} onAsk={onAsk} />
-        : <button type="button" className="xr-expander no-print" onClick={() => setAskOpen(true)}><span><strong>Ask a question about this document</strong>Answers come only from your file.</span><em>Open</em></button>) : null}
+      {onAsk ? <>
+        {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
+        {!askOpen ? <button type="button" className="xr-expander no-print" onClick={() => { setAskOpen(true); setAskSeen(true); }}><span><strong>Ask a question about this document</strong>Answers come only from your file.</span><em>Open</em></button> : null}
+      </> : null}
 
 
       <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
