@@ -12,4 +12,8 @@ export function saveRecent(item) {
     localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX)));
   } catch (e) { /* storage full or private mode */ }
 }
+export function removeRecent(url) {
+  try { localStorage.setItem(KEY, JSON.stringify(listRecent().filter((x) => x.url !== url))); } catch (e) { /* ignore */ }
+  return listRecent();
+}
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }

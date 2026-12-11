@@ -311,3 +311,10 @@ button { font: inherit; }
 .recent-item:hover { border-color: var(--navy); background: #FAFBFE; }
 .recent-item strong { font-size: 15px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent-item span { font-size: 12px; color: var(--muted2); }
+
+.recent-wrap { position: relative; }
+.recent-wrap .recent-item { padding-right: 40px; height: 100%; box-sizing: border-box; }
+.recent-x { all: unset; cursor: pointer; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); background: #FFFFFF; border: 1px solid var(--line); opacity: 0; transform: scale(.85); transition: opacity .15s, transform .15s, background-color .15s, color .15s; }
+.recent-wrap:hover .recent-x, .recent-x:focus-visible { opacity: 1; transform: none; }
+.recent-x:hover { background: #FEF2F2; border-color: #F5C2C0; color: var(--err); }
+@media (hover: none) { .recent-x { opacity: 1; transform: none; } }

@@ -1,11 +1,11 @@
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
-import { Lock, Clock, Check, Arrow, House, Dollar, Chat } from '../components/icons.jsx';
+import { Lock, Clock, Check, Arrow, House, Dollar, Chat, Close } from '../components/icons.jsx';
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
-import { listRecent, clearRecent } from '../xray/recent.js';
+import { listRecent, clearRecent, removeRecent } from '../xray/recent.js';
 
 export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
@@ -32,10 +32,13 @@ export default function Home({ onFeedback }) {
               {recent.map((r) => {
                 const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
                 return (
-                  <a key={r.url} className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
-                    <strong>{r.name}</strong>
-                    <span>{r.title} · {new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                  </a>
+                  <div key={r.url} className="recent-wrap">
+                    <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
+                      <strong>{r.name}</strong>
+                      <span>{r.title} · {new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                    </a>
+                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setRecent(removeRecent(r.url))}><Close size={13} /></button>
+                  </div>
                 );
               })}
             </div>
