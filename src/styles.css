@@ -515,3 +515,10 @@ button { font: inherit; }
 .spons-cta { margin-top: 4px; padding: 10px 16px; border-radius: 10px; background: var(--navy); color: #FFFFFF; font-size: 15px; transition: transform .15s, box-shadow .15s; }
 .spons-main:hover .spons-cta { text-decoration: none; transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgba(30,58,138,.6); }
 .spons-fine { padding-top: 6px; border-top: 1px solid var(--line); }
+.loan-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.loan-grid-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink2); letter-spacing: -0.01em; }
+.loan-grid-head span { font-size: 13px; color: var(--muted); }
+.loan-gt th.cur { color: var(--navy); }
+.loan-gt td.on { background: var(--navy-soft) !important; box-shadow: inset 0 0 0 2px var(--navy); }
+.loan-gt td.on strong { color: var(--navy); }
+.loan-gt td small, .loan-gt td strong { white-space: nowrap; }

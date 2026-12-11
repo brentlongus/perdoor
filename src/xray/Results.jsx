@@ -111,7 +111,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
   const capOn = capOpen && raw && raw.type === 't12';
-  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(rawView.noi, rawView.units, loan, loanRates), loan, rawView.basisLabel)] : [], view.csv.slice(-3));
+  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(rawView.noi, rawView.units, loan, loanRates), loan, rawView.basisLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>

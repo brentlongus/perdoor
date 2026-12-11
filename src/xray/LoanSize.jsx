@@ -45,10 +45,30 @@ export function loanCalc(noi, units, a, rates) {
 
 const asOf = (d) => { if (!d) return ''; const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
 
-export function loanCsv(x, a, basisLabel) {
+export function loanCsv(x, a, basisLabel, rates) {
+  const g = loanGrid(x.noi, x.units, a, rates);
+  const sens = [[], ['Loan amount sensitivity', ...g.mins.map((m) => g.by === 'dy' ? pct(m, 1) + ' debt yield' : m.toFixed(2) + 'x DSCR')], ...g.rows.map((r) => ['Spread ' + pct(r.s, 2) + ' / rate ' + pct(r.rate, 2), ...r.cells.map((c) => Math.round(c.loan || 0))])];
   return [['Loan sizing'], ['NOI used', usd(x.noi) + ' (' + basisLabel + ')'], ['10-yr Treasury', pct(x.base, 2)], ['Spread', pct(x.spread, 2)], ['Interest rate', pct(x.rate, 2)],
     ['Payment', a.io ? 'Interest only' : 'Amortizing, ' + num(a.yrs) + ' years'], ['Sized by', x.by === 'dy' ? 'Debt yield' : 'DSCR'], ['Min DSCR', num(a.d).toFixed(2) + 'x'], ['Min debt yield', pct(num(a.y), 1)],
-    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)]];
+    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)], ...sens];
+}
+
+// Sensitivity: rows = spread (so the rate), columns = the sizing minimum around the chosen one.
+export function loanGrid(noi, units, a, rates) {
+  const sp = num(a.s), by = a.by === 'dy' ? 'dy' : 'dscr';
+  const lo = a.gf !== undefined && a.gf !== '' ? num(a.gf) : Math.max(0, sp - 0.5);
+  const hi = a.gt !== undefined && a.gt !== '' ? num(a.gt) : sp + 0.5;
+  const step = num(a.gs) > 0 ? num(a.gs) : 0.25;
+  const spreads = [];
+  for (let v = Math.min(lo, hi); v <= Math.max(lo, hi) + 1e-9 && spreads.length < 21; v += step) spreads.push(+v.toFixed(3));
+  const mid = by === 'dy' ? num(a.y) : num(a.d);
+  const d = by === 'dy' ? 0.5 : 0.05;
+  const mins = [-2, -1, 0, 1, 2].map((k) => +(mid + k * d).toFixed(3)).filter((m) => m > 0);
+  const rows = spreads.map((s) => {
+    const cells = mins.map((m) => loanCalc(noi, units, { ...a, s: String(s), [by === 'dy' ? 'y' : 'd']: String(m) }, rates));
+    return { s, rate: cells[0] && cells[0].rate, cells };
+  });
+  return { by, mins, rows, sp, mid };
 }
 
 export default function LoanSize({ noi, units, basisLabel, value: a, onChange, onClose, onRates, onUnits }) {
@@ -115,6 +135,32 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
             : <strong>—</strong>}</div>
           <p>{ok(x.ds) ? <>Payment {usd(x.ds / 12)} / month{x.io ? ', interest only' : ''} · DSCR {ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'} · Debt yield {pct(x.dy, 1)}</> : 'Enter the 10-year rate to size the loan.'}</p>
         </div>
+        {(() => { const g = loanGrid(noi, units, a, rates); return (
+          <div className="loan-grid">
+            <div className="loan-grid-head">
+              <h3>Loan amount sensitivity</h3>
+              <span>Rows change the spread, so the rate. Columns change the {g.by === 'dy' ? 'minimum debt yield' : 'minimum DSCR'}.</span>
+            </div>
+            <div className="capg-ctl no-print">
+              <label><span>Spread from</span><span className="uw-in"><input inputMode="decimal" value={a.gf !== undefined && a.gf !== '' ? a.gf : Math.max(0, g.sp - 0.5).toFixed(2)} onChange={(e) => set('gf', clean(e.target.value))} /><em>%</em></span></label>
+              <label><span>To</span><span className="uw-in"><input inputMode="decimal" value={a.gt !== undefined && a.gt !== '' ? a.gt : (g.sp + 0.5).toFixed(2)} onChange={(e) => set('gt', clean(e.target.value))} /><em>%</em></span></label>
+              <label><span>Step</span><select className="field" value={a.gs || '0.25'} onChange={(e) => set('gs', e.target.value)}>{['0.1', '0.125', '0.25', '0.5'].map((v) => <option key={v} value={v}>{(+v).toFixed(v === '0.125' ? 3 : 2)}%</option>)}</select></label>
+            </div>
+            <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
+              <table className="capg-t loan-gt">
+                <thead><tr><th>Spread<small>rate</small></th>{g.mins.map((m) => <th key={m} className={Math.abs(m - g.mid) < 1e-9 ? 'cur' : ''}>{g.by === 'dy' ? pct(m, 1) : m.toFixed(2) + 'x'}<small>{g.by === 'dy' ? 'debt yield' : 'DSCR'}</small></th>)}</tr></thead>
+                <tbody>
+                  {g.rows.map((r) => (
+                    <tr key={r.s}>
+                      <td>{pct(r.s, 2)}<small>{pct(r.rate, 2)}</small></td>
+                      {r.cells.map((c, k) => { const on = Math.abs(r.s - g.sp) < 1e-9 && Math.abs(g.mins[k] - g.mid) < 1e-9; return (
+                        <td key={k} className={on ? 'on' : ''}><strong>{usd(c.loan)}</strong><small>{g.by === 'dy' ? (ok(c.dscrAt) ? c.dscrAt.toFixed(2) + 'x DSCR' : '') : units && ok(c.loan) ? usd(c.loan / units) + ' / door' : ''}</small></td>); })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>); })()}
       </> : <p className="loan-muted" style={{ margin: 0 }}>NOI is zero or negative, so no loan can be sized.</p>}
 
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--muted2)' }}>Based on NOI of {usd(noi)} ({basisLabel.toLowerCase()}). An estimate, not a loan quote.</p>
