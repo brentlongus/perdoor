@@ -690,3 +690,27 @@ body[data-result] .head-new { display: none; }
 .xr-result { padding-top: 24px; }
 @media (max-width: 640px) { .xr-result { padding-top: 12px; } }
 .xr-back { margin-bottom: -4px; }
+
+/* Home: crisper, more institutional (less rounded, flatter, quieter color) */
+.hero h1 .sky { color: #A7B3CC; }
+.drop-card { padding: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 60px -30px rgba(0,0,0,.6); }
+.drop-card .drop { border-radius: 12px; border: 1px dashed #C5CEDF; background: #FFFFFF; margin: 0; padding: 40px 32px 34px; }
+.drop-card .drop:hover { background: #F8FAFD; border-color: #8FA3D6; }
+.drop-card .drop.is-over { background: var(--navy-soft); border-style: solid; border-color: var(--navy); }
+.dz-icon { width: 52px; height: 52px; border-radius: 10px; background: var(--navy); box-shadow: none; }
+.dz-icon::before, .dz-icon::after { display: none; }
+.drop.is-over .dz-icon::before, .drop.is-over .dz-icon::after { display: none; animation: none; }
+.drop .title { margin-top: 4px; font-size: 25px; letter-spacing: -0.02em; }
+.dz-types { gap: 6px; }
+.dz-types em { padding: 3px 9px; border-radius: 5px; background: #F2F4F8; border: none; font-size: 13px; font-weight: 700; color: var(--ink2); letter-spacing: .01em; }
+.dz-types small { font-size: 12.5px; }
+.drop .cta { border-radius: 8px; min-height: 46px; padding: 0 22px; font-size: 15px; box-shadow: none; }
+.drop:hover .cta { transform: none; box-shadow: none; background: #17307A; }
+.h2-big .accent { color: var(--navy); }
+.h2-big .accent .ul, .h2-big .accent svg { display: none; }
+.pcard { border-radius: 10px; box-shadow: none; border: 1px solid var(--line); background: #FFFFFF; transition: border-color .15s; }
+.pcard:hover { border-color: #B8C6E3; box-shadow: none; transform: none; }
+.pcard-head { background: none; border-bottom: 1px solid var(--line); padding-top: 22px; padding-bottom: 18px; }
+.pcard-name { font-size: 22px; }
+.recent-item { border-radius: 8px; }
+.rbadge { border-radius: 4px; }

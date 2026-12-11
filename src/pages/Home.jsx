@@ -1,6 +1,6 @@
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
-import { Lock, Clock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
+import { Lock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
@@ -16,7 +16,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            <h1>Drop in a deal.<br /><span className="sky">Get the snapshot.</span> <span className="uline">Free.</span></h1>
+            <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Free.</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. perdoor X-Rays it in about 90 seconds: the numbers, the gaps and the questions to ask.</p>
             <p className="priv"><Lock size={15} color="#9DB4FF" /><span><strong>Private.</strong> Read once, then deleted. Never stored, shared or used to train AI.</span></p>
           </div>
@@ -50,7 +50,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         <section aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <h2 className="h2-big">What you get back in <span className="accent"><Clock size={30} color="#1E3A8A" /><span className="ul">90 seconds</span></span></h2>
+          <h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2>
           <div className="prev-grid">
             {XRAYS.map((t) => (
               <article key={t.id} className="pcard">
