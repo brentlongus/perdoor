@@ -7,6 +7,7 @@ export const SIG = 'Made with perdoor.com';
 export default function Share({ title, text, url, note, align }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [slack, setSlack] = useState(false);
   const box = useRef(null);
   const body = text + '\n\n' + SIG + '\n' + (url || '');
   useEffect(() => {
@@ -16,12 +17,18 @@ export default function Share({ title, text, url, note, align }) {
     document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(url); } catch (e) {
-      const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();
+  const write = async (str) => {
+    try { await navigator.clipboard.writeText(str); } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = str; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove();
     }
-    setCopied(true); setTimeout(() => setCopied(false), 1800);
+  };
+  const copy = async () => { await write(url); setCopied(true); setTimeout(() => setCopied(false), 1800); };
+  // Slack has no web share link: copy a ready-to-paste message, then open the Slack app.
+  const toSlack = async () => {
+    await write(text + '\n' + url);
+    setSlack(true); setTimeout(() => setSlack(false), 6000);
+    try { window.location.href = 'slack://open'; } catch (e) { /* app not installed */ }
   };
   const enc = encodeURIComponent;
   return (
@@ -38,11 +45,13 @@ export default function Share({ title, text, url, note, align }) {
             <input id="share-url" className="field" readOnly value={url} onFocus={(e) => e.target.select()} style={{ flex: 1, minWidth: 0, padding: '9px 11px', fontSize: 13, color: 'var(--muted)' }} />
             <button type="button" className="btn btn-primary" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
             <a className="btn btn-ghost" style={{ textDecoration: 'none' }} href={`mailto:?subject=${enc(title)}&body=${enc(body)}`}>Email</a>
             <a className="btn btn-ghost" style={{ textDecoration: 'none' }} href={`sms:?&body=${enc(body)}`}>Text</a>
+            <button type="button" className="btn btn-ghost" onClick={toSlack}>Slack</button>
             <a className="btn btn-ghost" style={{ textDecoration: 'none' }} target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`}>LinkedIn</a>
           </div>
+          {slack ? <p role="status" style={{ margin: 0, padding: '8px 10px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 13, color: 'var(--navy)' }}><strong>Copied for Slack.</strong> Paste it into any channel or DM.</p> : null}
           {note ? <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: 'var(--muted2)' }}>{note}</p> : null}
         </div>
       )}
