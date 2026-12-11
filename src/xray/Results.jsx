@@ -9,7 +9,7 @@ import Share from '../components/Share.jsx';
 import OptionsPanel from './OptionsPanel.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
-import { buildView, compareBases } from './metrics.js';
+import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { Download, Printer } from '../components/icons.jsx';
@@ -92,6 +92,13 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const basis = opts.t12Basis || 't12';
   const mainBasis = basis === 'cmp' ? 't12' : basis;
   const rawView = useMemo(() => (raw && (raw !== givenRaw || (raw.type === 't12' && mainBasis !== 't12')) ? buildView(raw.type, raw.data, { t12Basis: mainBasis }) : givenView), [raw, givenRaw, givenView, mainBasis]);
+  const topBasis = useMemo(() => {
+    if (!raw || raw.type !== 't12') return null;
+    const v = ['t12', 't3', 't1'].map((b) => [b, buildT12(raw.data, b)]);
+    if (!v[0][1].canAnn) return null;
+    const best = v.reduce((a, c) => (c[1].noi > a[1].noi ? c : a));
+    return v.filter((x) => x[1].noi === best[1].noi).length > 1 ? null : best[0];
+  }, [raw]);
   const cmp = useMemo(() => (basis === 'cmp' && raw && raw.type === 't12' ? compareBases(raw.data) : null), [basis, raw]);
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
@@ -144,7 +151,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <div className="basis no-print" role="group" aria-label="Income basis">
           <span>Income basis</span>
           {[['t12', 'Last 12 months'], ['t3', 'Last 3 months'], ['t1', 'Last month'], ['cmp', 'Compare']].map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={basis === k} className={basis === k ? 'on' : ''} disabled={k !== 't12' && !view.canAnn} onClick={() => onOpts({ ...opts, t12Basis: k })}>{l}</button>
+            <button key={k} type="button" aria-pressed={basis === k} className={basis === k ? 'on' : ''} disabled={k !== 't12' && !view.canAnn} onClick={() => onOpts({ ...opts, t12Basis: k })}>{l}{topBasis === k ? <i className="basis-top" title="This period gives the highest NOI">Highest NOI</i> : null}</button>
           ))}
           <em>{!view.canAnn ? 'The shorter periods need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'Income from the last 3 months, annualized. Expenses use the full 12 months.' : basis === 't1' ? 'Income from the last month, annualized. Expenses use the full 12 months.' : basis === 'cmp' ? 'All three side by side. Expenses always use the full 12 months.' : 'Income and expenses from the full 12 months.'}</em>
         </div>
