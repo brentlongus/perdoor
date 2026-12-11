@@ -686,3 +686,7 @@ body[data-result] .head-new { display: none; }
 /* Sponsor sits apart from the person's own file */
 .work-wrap .spons, .reopen .spons { margin-top: 48px; }
 @media (max-width: 640px) { .work-wrap .spons, .reopen .spons { margin-top: 28px; } }
+/* Results: a little more room at the top */
+.xr-result { padding-top: 24px; }
+@media (max-width: 640px) { .xr-result { padding-top: 12px; } }
+.xr-back { margin-bottom: -4px; }
