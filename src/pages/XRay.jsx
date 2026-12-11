@@ -66,7 +66,7 @@ export default function XRay({ tool, sample }) {
   const head = shown || tool;
 
   return (
-    <main className="tool-main">
+    <main className={'tool-main' + (state.step === 'done' ? ' wide' : '')}>
       <a className="back no-print" {...linkProps('/')}><Back size={17} />All tools</a>
 
       {state.step === 'upload' && <>
@@ -97,14 +97,21 @@ export default function XRay({ tool, sample }) {
         </section>
       )}
 
-      {state.step === 'done' && <>
-        {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
-          {showOpts ? <OptionsPanel value={opts} onChange={setOpts} title="Report options" sub="Changes apply right away, including to Print and Share." /> : null}
+      {state.step === 'done' && (
+        <div className="xr-layout">
+          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
+            <div className="xr-opts-narrow no-print" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
+              {showOpts ? <OptionsPanel value={opts} onChange={setOpts} kind={state.view.kind} title="Report options" sub="Changes apply right away, including to the PDF, Print and Share." /> : null}
+            </div>
+            <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
+          </div>
+          <aside className="xr-side no-print" aria-label="Report options">
+            <OptionsPanel value={opts} onChange={setOpts} kind={state.view.kind} title="Report options" sub="Turn sections on or off. The report updates right away." />
+          </aside>
         </div>
-        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} dealUnits={deal.units} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
-      </>}
+      )}
 
       {head && state.step !== 'working' ? (
         <section className="how no-print" aria-label="How it works">

@@ -117,9 +117,16 @@ export function buildRentRoll(d) {
 }
 
 /* ---------------- T12 ---------------- */
-export function buildT12(d) {
+export function buildT12(d, basis = 't12') {
   const p = d.property || {};
-  const lines = (d.lines || []).filter((l) => l && ok(l.total));
+  const months0 = Array.isArray(d.months) ? d.months.slice(0, 12) : [];
+  const canAnn = months0.length >= 12 && (d.lines || []).every((l) => !l || !ok(l.total) || (Array.isArray(l.monthly) && l.monthly.length === months0.length));
+  const nm = canAnn && basis === 't3' ? 3 : canAnn && basis === 't1' ? 1 : 0;
+  // T3 / T1: income annualized from the last 3 months (or last month); expenses stay on the full 12 months.
+  const t12Lines = (d.lines || []).filter((l) => l && ok(l.total));
+  const lines = nm ? t12Lines.map((l) => (l.section === 'income' ? { ...l, total: sum(l.monthly.slice(-nm)) * 12 / nm } : l)) : t12Lines;
+  const t12Noi = sum(t12Lines.filter((l) => l.section === 'income').map((l) => l.total)) - sum(t12Lines.filter((l) => l.section !== 'income').map((l) => l.total));
+  const basisLabel = nm === 3 ? 'T3 income annualized · T12 expenses' : nm === 1 ? 'T1 income annualized · T12 expenses' : 'Trailing 12 months';
   const inc = lines.filter((l) => l.section === 'income');
   const exp = lines.filter((l) => l.section !== 'income');
   const egi = sum(inc.map((l) => l.total));
@@ -135,10 +142,10 @@ export function buildT12(d) {
   const egiM = hasM ? months.map((_, i) => sum(inc.map((l) => l.monthly[i]))) : [];
   const opexM = hasM ? months.map((_, i) => sum(exp.map((l) => l.monthly[i]))) : [];
   const noiM = hasM ? egiM.map((e, i) => e - opexM[i]) : [];
-  const t3 = hasM && months.length >= 12 ? sum(egiM.slice(-3)) * 4 - opex : null;
+  const t3 = !nm && hasM && months.length >= 12 ? sum(egiM.slice(-3)) * 4 - opex : null;
 
   const kpis = [
-    { l: 'NOI (T12)', v: usd(noi), sub: units ? per(noi) + ' per door' : 'trailing 12 months' },
+    { l: nm === 3 ? 'NOI (T3 income)' : nm === 1 ? 'NOI (T1 income)' : 'NOI (T12)', v: usd(noi), sub: (units ? per(noi) + ' per door' : basisLabel.toLowerCase()) + (nm ? ' · ' + signed((noi / t12Noi - 1) * 100) + '% vs. T12' : '') },
     { l: 'Effective gross income', v: usd(egi), sub: units ? per(egi) + ' per door' : '' },
     { l: 'Operating expenses', v: usd(opex), sub: units ? per(opex) + ' per door' : '' },
     { l: 'Expense ratio', v: egi ? pct(opex / egi * 100) : '—', sub: 'of EGI' },
@@ -160,13 +167,31 @@ export function buildT12(d) {
   const bars = noiM.map((x, i) => ({ m: String(months[i]).replace(/\s*20(\d\d)$/, ' ’$1'), v: kfmt(x), h: Math.max(4, Math.round(Math.max(0, x) / maxN * 130)) + 'px', low: i === minIdx }));
 
   const name = p.name || 'Your T12';
-  const csv = [['T12 summary', name], ['Period', d.period_label || ''], ['Units', units || ''], []].concat(kpis.map((k) => [k.l, k.v, k.sub]))
+  const csv = [['T12 summary', name], ['Period', d.period_label || ''], ['Basis', basisLabel], ['Units', units || ''], []].concat(kpis.map((k) => [k.l, k.v, k.sub]))
     .concat([[], ['Line item', 'T12 total', 'Per door', '% of EGI']]).concat(table.map((r) => [r.label, r.total, r.door, r.pct]))
     .concat(hasM ? [[], ['Month', 'EGI', 'Expenses', 'NOI'], ...months.map((m, i) => [m, Math.round(egiM[i]), Math.round(opexM[i]), Math.round(noiM[i])])] : [])
     .concat(d.excluded_below_line ? [[], ['Left out (below the line)', d.excluded_below_line]] : [])
     .concat([[], ['What stands out'], ...(d.flags || []).map((f) => [f])])
     .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
-  return { kind: 't12', title: 'T12 X-Ray', name, facts: [d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The lightest bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
+  return { kind: 't12', title: 'T12 X-Ray', name, canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The lightest bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
 }
 
-export const buildView = (type, data) => (type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data));
+export const buildView = (type, data, opts) => (type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data, opts && opts.t12Basis));
+
+// T12 vs. T3 vs. T1 side by side.
+export function compareBases(d) {
+  const v = ['t12', 't3', 't1'].map((b) => buildT12(d, b));
+  const u = v[0].units;
+  const row = (label, f) => [label, ...v.map(f)];
+  return {
+    head: ['', 'T12', 'T3 income', 'T1 income'],
+    rows: [
+      row('Effective gross income', (x) => usd(x.egi)),
+      row('Operating expenses (T12)', (x) => usd(x.opex)),
+      row('Net operating income', (x) => usd(x.noi)),
+      ...(u ? [row('NOI per door', (x) => usd(x.noi / u))] : []),
+      row('Expense ratio', (x) => (x.egi ? pct(x.opex / x.egi * 100) : '—')),
+      row('NOI vs. T12', (x, i) => (i === 0 ? '—' : signed((x.noi / v[0].noi - 1) * 100) + '%')),
+    ],
+  };
+}

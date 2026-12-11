@@ -2,7 +2,7 @@ import { OPTION_DEFS } from './options.js';
 import { STATES } from '../lib/states.js';
 
 // Toggles and two optional name fields for the report. Changes apply right away.
-export default function OptionsPanel({ value, onChange, title = 'Build your report', sub, deal, onDeal }) {
+export default function OptionsPanel({ value, onChange, title = 'Build your report', sub, deal, onDeal, kind }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   const setD = (k, v) => onDeal({ ...deal, [k]: v });
   return (
@@ -16,9 +16,9 @@ export default function OptionsPanel({ value, onChange, title = 'Build your repo
           <span className="opt-text"><span className="opt-l">Key numbers</span><span className="opt-h">Always included</span></span>
           <span className="sw on fixed" aria-hidden="true"><span /></span>
         </div>
-        {OPTION_DEFS.map((o) => (
+        {OPTION_DEFS.filter((o) => !kind || !o.only || o.only.includes(kind)).map((o) => (
           <label key={o.key} className="opt">
-            <span className="opt-text"><span className="opt-l">{o.label}</span><span className="opt-h">{o.hint}</span></span>
+            <span className="opt-text"><span className="opt-l">{o.label}</span><span className="opt-h">{(kind && o.kinds && o.kinds[kind]) || o.hint}</span></span>
             <input type="checkbox" role="switch" className="sr" checked={!!value[o.key]} onChange={(e) => set(o.key, e.target.checked)} />
             <span className={'sw' + (value[o.key] ? ' on' : '')} aria-hidden="true"><span /></span>
           </label>

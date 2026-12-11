@@ -6,7 +6,7 @@ import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
-import { buildView } from './metrics.js';
+import { buildView, compareBases } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { Download, Printer } from '../components/icons.jsx';
@@ -71,13 +71,16 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits }) {
   // Units: from the document, else what the person typed on the loading screen, else typed here.
   const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
   const needUnits = !!givenRaw && !(docUnits > 0);
   const raw = useMemo(() => (needUnits && Number(unitsIn) > 0 ? { ...givenRaw, data: { ...givenRaw.data, property: { ...(givenRaw.data.property || {}), units: Number(unitsIn) } } } : givenRaw), [givenRaw, needUnits, unitsIn]);
-  const rawView = useMemo(() => (raw && raw !== givenRaw ? buildView(raw.type, raw.data) : givenView), [raw, givenRaw, givenView]);
+  const basis = opts.t12Basis || 't12';
+  const mainBasis = basis === 'cmp' ? 't12' : basis;
+  const rawView = useMemo(() => (raw && (raw !== givenRaw || (raw.type === 't12' && mainBasis !== 't12')) ? buildView(raw.type, raw.data, { t12Basis: mainBasis }) : givenView), [raw, givenRaw, givenView, mainBasis]);
+  const cmp = useMemo(() => (basis === 'cmp' && raw && raw.type === 't12' ? compareBases(raw.data) : null), [basis, raw]);
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
   const [link, setLink] = useState(null);
@@ -121,6 +124,17 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, raw: 
         </div>
       ) : null}
 
+      {view.kind === 't12' && onOpts ? (
+        <div className="basis no-print" role="group" aria-label="Run on">
+          <span>Run on</span>
+          {[['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1'], ['cmp', 'Compare']].map(([k, l]) => (
+            <button key={k} type="button" aria-pressed={basis === k} className={basis === k ? 'on' : ''} disabled={k !== 't12' && !view.canAnn} onClick={() => onOpts({ ...opts, t12Basis: k })}>{l}</button>
+          ))}
+          <em>{!view.canAnn ? 'T3 and T1 need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'Last 3 months of income × 4. Expenses stay on the full 12 months.' : basis === 't1' ? 'Last month of income × 12. Expenses stay on the full 12 months.' : basis === 'cmp' ? 'T12, T3 and T1 side by side. T3 and T1 annualize recent income; expenses stay on the full 12 months.' : 'Full 12 months of income and expenses.'}</em>
+        </div>
+      ) : null}
+      {cmp && view.canAnn ? <Section title="T12 vs. T3 vs. T1"><Table head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
+
       <Kpis kpis={view.kpis} />
 
       {view.kind === 'om' && <>
@@ -163,7 +177,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, raw: 
           </div>
         </Section> : null}
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
-          <Table head={view.perDoorOff ? ['Line item', 'T12 total', '% of EGI'] : ['Line item', 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [r.label, r.total, r.pct] : [r.label, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
+          <Table head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [r.label, r.total, r.pct] : [r.label, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
         </Section> : null}
       </>}
 
