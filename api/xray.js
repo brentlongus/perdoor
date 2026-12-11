@@ -5,12 +5,14 @@ import { SYSTEM, TOOLS } from './_xray-schema.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
+// Accept the key under any capitalization of ANTHROPIC_API_KEY.
+const apiKey = () => process.env.ANTHROPIC_API_KEY || Object.entries(process.env).find(([k]) => k.toUpperCase() === 'ANTHROPIC_API_KEY')?.[1];
 
 const fail = (res, status, error) => res.status(status).json({ error });
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Use POST.');
-  if (!process.env.ANTHROPIC_API_KEY) return fail(res, 500, 'X-Ray isn’t set up yet: the site is missing its AI key.');
+  if (!apiKey()) return fail(res, 500, 'X-Ray isn’t set up yet: the site is missing its AI key.');
 
   const body = typeof req.body === 'string' ? safeJson(req.body) : req.body;
   if (!body || typeof body !== 'object') return fail(res, 400, 'Nothing was uploaded.');
@@ -30,7 +32,7 @@ export default async function handler(req, res) {
     ? `The user opened the ${expect === 'om' ? 'OM' : expect === 'rent_roll' ? 'rent roll' : 'T12'} X-Ray, so this is probably that kind of document, but decide from the content.`
     : 'The user did not say what kind of document this is. Decide from the content.';
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const client = new Anthropic({ apiKey: apiKey() });
   try {
     const msg = await client.messages.create({
       model: MODEL,
