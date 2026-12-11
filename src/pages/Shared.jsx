@@ -3,9 +3,7 @@ import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
 import { readShareHash } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
-import { byType } from '../lib/tools.js';
-import { Back } from '../components/icons.jsx';
-import { linkProps, navigate } from '../lib/router.js';
+import { linkProps } from '../lib/router.js';
 
 // /r#... : a shared X-Ray summary, rebuilt entirely in the browser from the link.
 export default function Shared() {
@@ -22,7 +20,6 @@ export default function Shared() {
   useEffect(() => { if (state.view) document.title = state.view.title + ' · ' + state.view.name + ' · perdoor'; }, [state.view]);
   return (
     <main className="tool-main">
-      <a className="back no-print" {...linkProps('/')}><Back size={17} />All tools</a>
       {state.step === 'loading' && <p className="page-blurb" style={{ marginTop: 24 }}>Opening the summary…</p>}
       {state.step === 'error' && (
         <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid var(--line)', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -31,7 +28,7 @@ export default function Shared() {
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>
         </section>
       )}
-      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} commentsInit={state.comments} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} onAgain={() => navigate(byType(state.raw.type).path)} /></div>}
+      {state.step === 'done' && <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} commentsInit={state.comments} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
     </main>
   );
 }

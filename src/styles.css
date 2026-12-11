@@ -382,3 +382,8 @@ button { font: inherit; }
 .sb-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .sb-url { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font-size: 13px; color: var(--muted); background: #FFFFFF; text-overflow: ellipsis; }
 .btn.is-off { opacity: .5; pointer-events: none; }
+
+.head-new { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; color: var(--navy); font-size: 14px; font-weight: 700; text-decoration: none; }
+.head-new span { font-size: 18px; font-weight: 600; line-height: 1; }
+.head-new:hover { background: #E8EEFB; }
+.tool-main { padding-top: 28px; }

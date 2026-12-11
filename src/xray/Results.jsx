@@ -76,7 +76,7 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, commentsInit }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, commentsInit, optionsSlot }) {
   const [comments, setComments] = useState(() => commentsInit || []);
   const [added, setAdded] = useState(0);
   const addComment = (c) => { setComments((xs) => [...xs, c]); setAdded((n) => n + 1); };
@@ -128,6 +128,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
       <ShareBar url={link} title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} comments={comments.length} sample={sample && !comments.length} />
+      {optionsSlot || null}
 
       {needUnits ? (
         <div className="units-ask">

@@ -8,6 +8,8 @@ export function Header() {
     <header className="site-head no-print">
       <div className="wrap site-head-in">
         <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={110} per="#8E8A83" door="#FFFFFF" /></a>
+        <span className="spacer" />
+        <a className="head-new" {...linkProps('/')}><span aria-hidden="true">+</span>New X-Ray</a>
       </div>
     </header>
   );

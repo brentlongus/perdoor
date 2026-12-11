@@ -29,7 +29,7 @@ export default function App() {
         : (
           <main className="tool-main" style={{ paddingTop: 64 }}>
             <h1 className="page-title">Page not found</h1>
-            <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Go to the home page</a>.</p>
+            <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Start a new X-Ray</a>.</p>
           </main>
         )}
       <Footer onDisclaimer={() => setModal('disc')} onAbout={() => setModal('about')} />
