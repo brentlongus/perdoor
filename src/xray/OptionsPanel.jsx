@@ -26,7 +26,7 @@ export default function OptionsPanel({ value, onChange, title = 'Build your repo
       </div>
       {deal && onDeal ? (
         <div className="opts-sec">
-          <div className="opts-sec-h"><strong>About this deal <span style={{ fontWeight: 400, color: 'var(--muted2)' }}>(optional)</span></strong><span>Helps us show relevant sponsors. It stays in your browser.</span></div>
+          <div className="opts-sec-h"><strong>About this deal <span style={{ fontWeight: 400, color: 'var(--muted2)' }}>(optional)</span></strong><span>{deal.auto ? 'Filled in from your file. Change anything that’s off.' : 'Helps us show relevant sponsors. It stays in your browser.'}</span></div>
           <div className="opts-deal">
             <label className="opts-field city"><span>City</span><input className="field" value={deal.city || ''} maxLength={60} placeholder="Phoenix" onChange={(e) => setD('city', e.target.value)} /></label>
             <label className="opts-field"><span>State</span><select className="field" value={deal.state || ''} onChange={(e) => setD('state', e.target.value)}><option value="">—</option>{STATES.map((st) => <option key={st} value={st}>{st}</option>)}</select></label>

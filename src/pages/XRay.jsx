@@ -8,7 +8,7 @@ import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
 import { saveRecent } from '../xray/recent.js';
 import Results from '../xray/Results.jsx';
-import { prepareFile, runXray, guessType } from '../xray/client.js';
+import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
 import { buildView } from '../xray/metrics.js';
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
@@ -39,13 +39,19 @@ export default function XRay({ tool, sample }) {
     try {
       const prepared = await prepareFile(file);
       prepRef.current = prepared;
+      const hints = await readHints(file, prepared).catch(() => ({}));
       if (!t) {
-        const g = await guessType(file, prepared);
+        const g = hints.type;
         const gt = g && byType(g);
         if (live.current) setState((s) => (s.step === 'working' ? { ...s, guessing: false, docType: g, steps: gt ? ['Working out what kind of document this is…'].concat(gt.steps) : s.steps } : s));
       }
+      // Fill "About this deal" from the file, never over what the person typed.
+      if (live.current) setDeal((d) => ({ city: d.city || hints.city || '', state: d.state || hints.state || '', units: d.units || hints.units || '', auto: !!(hints.city || hints.units) }));
       const out = await runXray(prepared, t ? t.type : null);
       if (!live.current) return;
+      const p = (out.data && out.data.property) || {};
+      const fromAi = dealFromAddress(p.address);
+      setDeal((d) => ({ city: d.city || fromAi.city || '', state: d.state || fromAi.state || '', units: d.units || (p.units ? String(p.units) : ''), auto: d.auto || !!(fromAi.city || p.units) }));
       const found = byType(out.type);
       const mismatch = t && found && found.type !== t.type;
       setShown(found);
@@ -62,7 +68,7 @@ export default function XRay({ tool, sample }) {
   // A file dropped on the home page arrives here.
   useEffect(() => { const f = takePending(); if (f) start(f); /* eslint-disable-next-line */ }, []);
 
-  const again = () => { prepRef.current = null; setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
+  const again = () => { prepRef.current = null; setDeal({ city: '', state: '', units: '' }); setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
   const head = shown || tool;
 
   return (

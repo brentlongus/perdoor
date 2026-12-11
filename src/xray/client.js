@@ -102,6 +102,12 @@ export async function runXray(prepared, expect, mode, question) {
 // A quick guess at the document type from its words, so the working screen can say what it's reading.
 // The AI makes the final call; this only sets the label while it works.
 export async function guessType(file, prepared) {
+  return (await readHints(file, prepared)).type;
+}
+
+// Reads the start of the file once for a type guess plus the units and city/state, so the
+// working screen can fill in "About this deal" before the AI finishes.
+export async function readHints(file, prepared) {
   let text = prepared && prepared.text;
   if (!text && prepared && prepared.kind === 'pdf') {
     try { text = (await pdfToText(await file.arrayBuffer(), 8)).text; } catch (e) { text = ''; }
@@ -115,5 +121,21 @@ export async function guessType(file, prepared) {
     t12: count(['operating statement', 'income statement', 'trailing 12', 'trailing twelve', 't12', 't-12']) * 5 + count(['net operating income', 'total operating expenses', 'total income', 'effective gross', 'payroll', 'utilities', 'repairs']) * 2,
   };
   const best = Object.entries(score).sort((a, b) => b[1] - a[1]);
-  return best[0][1] >= 6 && best[0][1] >= best[1][1] * 1.5 ? best[0][0] : null;
+  const type = best[0][1] >= 6 && best[0][1] >= best[1][1] * 1.5 ? best[0][0] : null;
+  return { type, ...dealFromText(String(text || '').slice(0, 120000)) };
+}
+
+const ST = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+const most = (arr) => { const c = {}; arr.forEach((x) => { c[x] = (c[x] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || null; };
+export function dealFromText(text) {
+  const units = most([...text.matchAll(/\b(\d{1,3}(?:,\d{3})|\d{2,4})[\s-]*(?:units?\b|-unit\b|unit apartment|apartment homes|doors\b)/gi)].map((m) => m[1].replace(/,/g, '')).filter((u) => +u >= 4 && +u <= 5000));
+  const places = [...text.matchAll(/\b([A-Z][a-zA-Z.'-]+(?: [A-Z][a-zA-Z.'-]+){0,2}),\s*([A-Z]{2})\b(?:\s+\d{5})?/g)].filter((m) => ST.includes(m[2])).map((m) => m[1].replace(/^(?:Suite|Ste|Unit)\b.*$/, '').trim() + '|' + m[2]).filter((x) => !x.startsWith('|'));
+  const place = most(places);
+  return { units: units || null, city: place ? place.split('|')[0] : null, state: place ? place.split('|')[1] : null };
+}
+export function dealFromAddress(address) {
+  const m = /([A-Z][a-zA-Z.' -]+?),\s*([A-Z]{2})\b/.exec(String(address || ''));
+  if (!m || !ST.includes(m[2])) return {};
+  const city = m[1].split(',').pop().replace(/^\d+\s.*\s(?=[A-Z][a-z]+$)/, '').trim();
+  return { city, state: m[2] };
 }
