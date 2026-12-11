@@ -70,16 +70,3 @@ export const SAMPLE_T12 = {
 
 export const SAMPLES = { om: SAMPLE_OM, rent_roll: SAMPLE_RENT_ROLL, t12: SAMPLE_T12 };
 
-// A made-up unit list matching the sample rent roll, for "Every unit in the download" on the sample.
-export function sampleUnits() {
-  const out = [];
-  let n = 101;
-  SAMPLE_RENT_ROLL.floor_plans.forEach((f, pi) => {
-    for (let i = 0; i < f.units; i++) {
-      const vacant = i >= f.occupied;
-      const month = String(1 + ((i * 7 + pi) % 12)).padStart(2, '0');
-      out.push({ u: String(n++), p: f.name, sf: f.avg_sf, s: vacant ? 'vacant' : 'occupied', r: vacant ? null : f.avg_in_place_rent + ((i % 5) - 2) * 15, m: f.avg_market_rent, e: vacant ? null : '2027-' + month + '-01', b: !vacant && i % 13 === 4 ? 1591 : 0 });
-    }
-  });
-  return out;
-}

@@ -91,9 +91,10 @@ export function buildRentRoll(d) {
   const mix = plans.map((f) => ({
     name: f.name, units: int(f.units), sf: ok(f.avg_sf) ? int(f.avg_sf) : '—', occ: int(f.occupied),
     inPlace: ok(f.avg_in_place_rent) ? usd(f.avg_in_place_rent) : '—', market: ok(f.avg_market_rent) ? usd(f.avg_market_rent) : '—',
+    inPsf: ok(f.avg_in_place_rent) && f.avg_sf > 0 ? usd(f.avg_in_place_rent / f.avg_sf, 2) : '—', mkPsf: ok(f.avg_market_rent) && f.avg_sf > 0 ? usd(f.avg_market_rent / f.avg_sf, 2) : '—',
     ltl: ok(f.avg_in_place_rent) && ok(f.avg_market_rent) && f.avg_market_rent ? pct((f.avg_market_rent - f.avg_in_place_rent) / f.avg_market_rent * 100) : '—',
   }));
-  const mixTotal = { name: 'Total / avg', units: int(units), sf: sfUnits ? int(sfAll / sfUnits) : '—', occ: int(occ), inPlace: occIn ? usd(inPlaceTotal / occIn) : '—', market: mktUnits ? usd(marketAll / mktUnits) : '—', ltl: ltlBase ? pct(ltl / ltlBase * 100) : '—' };
+  const mixTotal = { name: 'Total / avg', units: int(units), sf: sfUnits ? int(sfAll / sfUnits) : '—', occ: int(occ), inPlace: occIn ? usd(inPlaceTotal / occIn) : '—', market: mktUnits ? usd(marketAll / mktUnits) : '—', inPsf: occSf ? usd(occInSf / occSf, 2) : '—', mkPsf: sfAll && withMkt.every((f) => ok(f.avg_sf)) ? usd(marketAll / sfAll, 2) : '—', ltl: ltlBase ? pct(ltl / ltlBase * 100) : '—' };
 
   const exps = (d.lease_expirations || []).filter((e) => e && e.month).slice(0, 12);
   const maxE = Math.max(1, ...exps.map((e) => e.count || 0));
@@ -104,9 +105,9 @@ export function buildRentRoll(d) {
 
   const name = p.name || 'Your rent roll';
   const asOf = d.as_of ? new Date(d.as_of + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-  const head = ['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', 'Market', 'Loss to lease'];
+  const head = ['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', 'In-place / SF', 'Market', 'Market / SF', 'Loss to lease'];
   const csv = [['Rent roll summary', name], ['As of', asOf], []].concat(kpis.map((k) => [k.l, k.v, k.sub]))
-    .concat([[], head]).concat(mix.concat([mixTotal]).map((m) => [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl]))
+    .concat([[], head]).concat(mix.concat([mixTotal]).map((m) => [m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl]))
     .concat(exps.length ? [[], ['Lease expirations'], ...exps.map((e) => [monLabel(e.month), e.count])] : [])
     .concat(mtm ? [['Month-to-month / expired', mtm]] : [])
     .concat([[], ['What stands out'], ...(d.flags || []).map((f) => [f])])

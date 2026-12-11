@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
+import RentBars from './RentBars.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
-import { Spinner } from '../components/icons.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { Download, Printer } from '../components/icons.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
@@ -37,7 +37,7 @@ function Table({ head, rows, firstWidth = '1.6fr' }) {
   const cols = `minmax(0, ${firstWidth}) ` + head.slice(1).map(() => 'minmax(0, 1fr)').join(' ');
   return (
     <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
-      <div role="table" style={{ display: 'grid', gridTemplateColumns: cols, minWidth: head.length > 4 ? 620 : 420, fontSize: 14 }}>
+      <div role="table" style={{ display: 'grid', gridTemplateColumns: cols, minWidth: head.length > 7 ? 820 : head.length > 4 ? 620 : 420, fontSize: 14 }}>
         {head.map((h, i) => <div key={'h' + i} role="columnheader" style={{ padding: '10px 12px', background: '#F4F6FB', fontWeight: 700, fontSize: 13, color: 'var(--text3)', textAlign: i ? 'right' : 'left' }}>{h}</div>)}
         {rows.map((r, ri) => r.cells.map((c, i) => (
           <div key={ri + '-' + i} role={i ? 'cell' : 'rowheader'} style={{ padding: '10px 12px', borderTop: '1px solid var(--line)', textAlign: i ? 'right' : 'left', fontWeight: r.strong ? 800 : r.sub ? 700 : 500, background: r.strong ? 'var(--navy-soft)' : r.sub ? '#F9FAFC' : '#FFFFFF', color: 'var(--ink2)', fontVariantNumeric: 'tabular-nums' }}>{c}</div>
@@ -70,7 +70,7 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated, units, uwInit, onAsk, mine }) {
+export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated, uwInit, onAsk, mine }) {
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
   const [link, setLink] = useState(null);
@@ -89,8 +89,7 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
-  const unitRows = opts.unitDetail && units && units.status === 'done' ? [[], ['Every unit'], ['Unit', 'Floor plan', 'SF', 'Status', 'Lease rent', 'Market rent', 'Lease end', 'Balance owed'], ...units.list.map((x) => [x.u, x.p || '', x.sf ?? '', x.s, x.r ?? '', x.m ?? '', x.e || '', x.b ?? ''])] : [];
-  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], unitRows, view.csv.slice(-3));
+  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -118,17 +117,10 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
         {showUw ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} /> : null}
       </>}
 
-      {view.kind === 'rent_roll' && opts.unitDetail ? (
-        <div role="status" className="no-print" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', fontSize: 14, color: 'var(--text3)' }}>
-          {!units || units.status === 'unavailable' ? <span>Unit-by-unit detail isn’t available here. {shared ? 'Shared links include the summary only.' : 'Upload the rent roll again to include every unit.'}</span>
-            : units.status === 'loading' ? <><Spinner size={18} /><span>Reading every unit for the download… about a minute.</span></>
-            : units.status === 'error' ? <span style={{ color: 'var(--err)' }}>{units.msg}</span>
-            : <span><strong style={{ color: 'var(--ink2)' }}>{units.list.length.toLocaleString('en-US')} units</strong> are included in Download CSV{units.truncated ? ' (the file was long, so some may be missing)' : ''}.</span>}
-        </div>
-      ) : null}
       {view.kind === 'rent_roll' && <>
         {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /></Section> : null}
-        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.market, view.mixTotal.ltl], sub: true }])} /></Section> : null}
+        {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /></Section> : null}
+        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} /></Section> : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {view.exp.map((e) => (

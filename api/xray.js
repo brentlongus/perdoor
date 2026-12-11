@@ -1,7 +1,7 @@
 // POST /api/xray — reads one OM, rent roll or T12 with Claude and returns structured numbers.
 // The file is held in memory only for this request. Nothing is written to disk or a database.
 import Anthropic from '@anthropic-ai/sdk';
-import { SYSTEM, TOOLS, UNITS_TOOL } from './_xray-schema.js';
+import { SYSTEM, TOOLS } from './_xray-schema.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
@@ -17,7 +17,6 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? safeJson(req.body) : req.body;
   if (!body || typeof body !== 'object') return fail(res, 400, 'Nothing was uploaded.');
   const { name, kind, data, text, note, expect, mode, question } = body;
-  const unitsMode = mode === 'units';
   const askMode = mode === 'ask';
   if (askMode && (typeof question !== 'string' || question.trim().length < 3)) return fail(res, 400, 'Type a question first.');
   const fileName = String(name || 'file').slice(0, 200);
@@ -58,17 +57,15 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
   try {
     const ask = (extra) => client.messages.stream({
       model: MODEL,
-      max_tokens: unitsMode ? 32000 : 16000,
+      max_tokens: 16000,
       system: SYSTEM,
-      tools: unitsMode ? [UNITS_TOOL] : TOOLS,
+      tools: TOOLS,
       tool_choice: { type: 'auto' },
       messages: [{
         role: 'user',
         content: [
           docBlock,
-          { type: 'text', text: unitsMode
-            ? `This is a rent roll. List every unit with report_units, one row per unit, in order. Do not skip or summarize units. File name: ${fileName}. Your answer must be a tool call.${extra || ''}`
-            : `${hint}${note ? ' Note: ' + note : ''}\nFile name: ${fileName}\nRead the document and call exactly one tool with what you find. Do not reply with text; your answer must be a tool call.${extra || ''}` },
+          { type: 'text', text: `${hint}${note ? ' Note: ' + note : ''}\nFile name: ${fileName}\nRead the document and call exactly one tool with what you find. Do not reply with text; your answer must be a tool call.${extra || ''}` },
         ],
       }],
     }).finalMessage();
@@ -81,7 +78,6 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
         ? `This doesn’t look like an OM, rent roll or T12. ${String(call.input.reason).slice(0, 300)}`
         : 'This doesn’t look like an OM, rent roll or T12.');
     }
-    if (call.name === 'report_units') return res.status(200).json({ type: 'units', data: call.input, truncated: msg.stop_reason === 'max_tokens' });
     const type = call.name === 'report_om' ? 'om' : call.name === 'report_rent_roll' ? 'rent_roll' : 't12';
     return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens' });
   } catch (err) {

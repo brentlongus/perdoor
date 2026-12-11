@@ -14,7 +14,7 @@ export default function Shared() {
   useEffect(() => {
     let off = false;
     readShareHash(window.location.hash)
-      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}), unitDetail: false } }); })
+      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
       .catch(() => { if (!off) setState({ step: 'error' }); });
     return () => { off = true; };
   }, []);

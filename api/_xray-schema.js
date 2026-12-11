@@ -145,33 +145,3 @@ export const TOOLS = [
   },
 ];
 
-// Second pass for rent rolls: every unit, one compact row each. Only runs when someone asks for unit-level detail.
-export const UNITS_TOOL = {
-  name: 'report_units',
-  description: 'Report every unit on the rent roll, one row per unit, in the order they appear.',
-  input_schema: {
-    type: 'object',
-    properties: {
-      units: {
-        type: 'array',
-        description: 'Every unit. Keep values short. Use null when not shown.',
-        items: {
-          type: 'object',
-          properties: {
-            u: { type: 'string', description: 'Unit number' },
-            p: { type: ['string', 'null'], description: 'Floor plan or unit type' },
-            sf: { type: ['number', 'null'], description: 'Square feet' },
-            s: { type: 'string', enum: ['occupied', 'vacant', 'notice', 'model', 'down', 'other'], description: 'Status' },
-            r: { type: ['number', 'null'], description: 'Monthly lease rent' },
-            m: { type: ['number', 'null'], description: 'Monthly market rent' },
-            e: { type: ['string', 'null'], description: 'Lease end date YYYY-MM-DD' },
-            b: { type: ['number', 'null'], description: 'Balance owed (positive) ' },
-          },
-          required: ['u', 's'],
-        },
-      },
-      total_units_on_roll: { type: ['number', 'null'], description: 'Total units the rent roll lists' },
-    },
-    required: ['units'],
-  },
-};
