@@ -2,6 +2,7 @@
 // The file is held in memory only for this request. Nothing is written to disk or a database.
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
+import { logRun, usageOf, placeOf } from './_store.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
@@ -11,10 +12,11 @@ const apiKey = () => process.env.ANTHROPIC_API_KEY || Object.entries(process.env
 const fail = (res, status, error) => res.status(status).json({ error });
 // Logs token use and an estimated cost for each call (Sonnet list price: $2 in / $10 out per million tokens).
 const logUsage = (what, msg) => {
-  const u = (msg && msg.usage) || {};
-  const inT = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), outT = u.output_tokens || 0;
-  console.log(JSON.stringify({ usage: what, model: msg && msg.model, input_tokens: inT, output_tokens: outT, est_cost_usd: +((inT * 2 + outT * 10) / 1e6).toFixed(4) }));
+  const { inT, outT, cost } = usageOf(msg);
+  console.log(JSON.stringify({ usage: what, model: msg && msg.model, input_tokens: inT, output_tokens: outT, est_cost_usd: +cost.toFixed(4) }));
 };
+// Anonymous activity record for the admin page: no file, names or figures.
+const record = (fields, msg, t0, info) => logRun({ ...fields, ...(msg ? usageOf(msg) : { inT: 0, outT: 0, cost: 0 }), ms: Date.now() - t0, ...info }).catch(() => {});
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Use POST.');
@@ -26,6 +28,8 @@ export default async function handler(req, res) {
   const askMode = mode === 'ask';
   if (askMode && (typeof question !== 'string' || question.trim().length < 3)) return fail(res, 400, 'Type a question first.');
   const fileName = String(name || 'file').slice(0, 200);
+  const t0 = Date.now();
+  const info = { kind: kind === 'pdf' ? 'pdf' : 'text', compressed: !!(kind === 'pdf' && text), size: kind === 'pdf' ? Math.round(String(data || '').length * 0.75) : String(text || '').length, expect: expect || null };
 
   let docBlock;
   if (kind === 'pdf' && typeof data === 'string' && data.length > 100) {
@@ -56,6 +60,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
         messages: [{ role: 'user', content: [...[].concat(docBlock), { type: 'text', text: 'Question: ' + question.trim().slice(0, 500) }] }],
       });
       logUsage('ask', msg);
+      await record({ mode: 'ask', ok: true }, msg, t0, info);
       const answer = (msg.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
       return res.status(200).json({ type: 'answer', answer: answer || 'No answer came back. Try rephrasing the question.' });
     } catch (err) {
@@ -81,20 +86,28 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
       }],
     }).finalMessage();
     let msg = await ask();
-    if (!(msg.content || []).some((c) => c.type === 'tool_use')) msg = await ask(' Your previous reply had no tool call. Call one of the tools now.');
+    let spent = null;
+    if (!(msg.content || []).some((c) => c.type === 'tool_use')) { spent = msg.usage; msg = await ask(' Your previous reply had no tool call. Call one of the tools now.'); }
+    // Count both attempts toward cost when a retry was needed.
+    if (spent && msg.usage) msg = { ...msg, usage: { ...msg.usage, input_tokens: (msg.usage.input_tokens || 0) + (spent.input_tokens || 0), output_tokens: (msg.usage.output_tokens || 0) + (spent.output_tokens || 0) } };
     logUsage('xray', msg);
     const call = (msg.content || []).find((c) => c.type === 'tool_use');
-    if (!call) return fail(res, 502, 'We couldn’t read that file. Please try again.');
+    if (!call) { await record({ mode: 'xray', ok: false, err: 'no_result' }, msg, t0, info); return fail(res, 502, 'We couldn’t read that file. Please try again.'); }
     if (call.name === 'not_supported') {
+      await record({ mode: 'xray', ok: false, err: 'not_supported' }, msg, t0, info);
       return fail(res, 422, call.input && call.input.reason
         ? `This doesn’t look like an OM, rent roll or T12. ${String(call.input.reason).slice(0, 300)}`
         : 'This doesn’t look like an OM, rent roll or T12.');
     }
     const type = call.name === 'report_om' ? 'om' : call.name === 'report_rent_roll' ? 'rent_roll' : 't12';
+    const prop = (call.input && call.input.property) || {};
+    const place = placeOf(prop.address);
+    await record({ mode: 'xray', ok: true, type, city: place.city || null, state: place.state || null, units: Number(prop.units) > 0 ? Math.round(Number(prop.units)) : null, truncated: msg.stop_reason === 'max_tokens' }, msg, t0, info);
     return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens' });
   } catch (err) {
     const status = err && err.status;
     console.error('xray error', status, err && err.message);
+    await record({ mode: askMode ? 'ask' : 'xray', ok: false, err: status ? 'api_' + status : 'error' }, null, t0, info);
     if (status === 413 || /too large|too long|exceeds/i.test(String(err && err.message))) return fail(res, 413, 'That file is too large to read in one go. Try a smaller export or just the key pages.');
     if (status === 429 || status === 529) return fail(res, 503, 'perdoor is busy right now. Please try again in a minute.');
     return fail(res, 502, 'We couldn’t read that file. Please try again.');

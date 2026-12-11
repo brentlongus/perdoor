@@ -5,8 +5,11 @@ import XRay from './pages/XRay.jsx';
 import Shared from './pages/Shared.jsx';
 import { useLocation, linkProps } from './lib/router.js';
 import { byPath } from './lib/tools.js';
-import { sponsorPreview } from './lib/sponsors.js';
+import { sponsorPreview, loadSponsors } from './lib/sponsors.js';
+import { trackVisit } from './lib/track.js';
+import { lazy, Suspense } from 'react';
 
+const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
 const TITLES = { '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor' };
@@ -17,9 +20,13 @@ export default function App() {
   const tool = byPath(path);
   const isHome = path === '/';
   const isXray = !!tool || path === '/x-ray';
+  const isAdmin = path === '/admin';
+  const [, setSponsorsReady] = useState(0);
+  useEffect(() => { loadSponsors().then(() => setSponsorsReady((n) => n + 1)); if (!/^\/admin/.test(path)) trackVisit(); /* eslint-disable-next-line */ }, []);
 
   useEffect(() => { document.title = tool ? tool.name + ' · perdoor' : TITLES[path] || 'perdoor'; }, [path, tool]);
 
+  if (isAdmin) return <Suspense fallback={null}><Admin /></Suspense>;
   return (
     <>
       {!isHome && <Header />}

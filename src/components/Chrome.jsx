@@ -55,8 +55,9 @@ export function About({ onClose }) {
   return (
     <Modal title="About perdoor" onClose={onClose}>
       <p><strong style={{ color: 'var(--ink2)' }}>Simple tools for multifamily pros.</strong></p>
-      <p>Quick calculators and AI X-Rays built for lenders, brokers, sponsors, owners and investors. Plug in your numbers, get your answer, get back to the deal.</p>
-      <p>Free, no login and private. Calculator numbers stay on your device, and X-Ray files are read once to build your summary, then discarded. perdoor never stores or shares them.</p>
+      <p>AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, get back to the deal.</p>
+      <p>Free, no login and private. Your file is read once to build your summary, then discarded. perdoor never stores or shares your files, names or figures.</p>
+      <p>To run the site we keep simple, anonymous counts: which kind of document was X-Rayed, the property’s city, state and unit count, how long it took and what it cost. No cookies track you, and nothing ties these counts to you.</p>
       <p>Questions? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
       <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>

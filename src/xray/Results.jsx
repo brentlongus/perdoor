@@ -142,7 +142,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     <div className="xr-tools">
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onCsv={saveCsvNow} onPrint={() => window.print()} busy={pdfBusy} />
-      <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included and perdoor stores nothing.'} />
+      <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary lives only in the link.'} />
     </div>
   );
   return (

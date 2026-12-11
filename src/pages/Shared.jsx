@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { findRecentByHash, setRecentUnits } from '../xray/recent.js';
+import { track } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
 import { readShareHash } from '../xray/shareLink.js';
@@ -17,6 +18,7 @@ export default function Shared() {
   const [optsOverride, setOptsOverride] = useState(null);
   const mine = new URLSearchParams(window.location.search).get('mine') === '1';
   const [savedRun] = useState(() => (mine ? findRecentByHash(window.location.hash) : null));
+  useEffect(() => { if (!mine) track('shared_open'); /* eslint-disable-next-line */ }, []);
   const [state, setState] = useState({ step: 'loading' });
   const [intro, setIntro] = useState(true);
   useEffect(() => {

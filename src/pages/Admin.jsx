@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useState } from 'react';
+import Wordmark from '../components/Wordmark.jsx';
+
+// perdoor admin: one password, then activity, costs and sponsors. Data comes from /api/admin.
+const api = async (method, body, qs = '') => {
+  const r = await fetch('/api/admin' + qs, { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  let j = {};
+  try { j = await r.json(); } catch (e) { /* empty */ }
+  return { status: r.status, ...j };
+};
+const usd = (v, d = 2) => '$' + (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const int = (v) => (Number(v) || 0).toLocaleString('en-US');
+const TYPE = { om: 'OM', rent_roll: 'Rent roll', t12: 'T12' };
+const when = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Phoenix' });
+
+export default function Admin() {
+  const [state, setState] = useState('checking'); // checking | signin | in
+  const [configured, setConfigured] = useState(true);
+  useEffect(() => {
+    document.title = 'Admin · perdoor';
+    let m = document.querySelector('meta[name=robots]');
+    if (!m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); }
+    m.content = 'noindex, nofollow';
+    api('GET', null, '?view=me').then((r) => { if (r.ok) setState('in'); else { setConfigured(r.configured !== false); setState('signin'); } });
+  }, []);
+  if (state === 'checking') return <div className="adm-center"><span className="adm-muted">Loading…</span></div>;
+  if (state === 'signin') return <SignIn configured={configured} onIn={() => setState('in')} />;
+  return <Dashboard onOut={() => setState('signin')} />;
+}
+
+function SignIn({ configured, onIn }) {
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const go = async (e) => {
+    e.preventDefault();
+    if (!pw) { setErr('Enter your password.'); return; }
+    setBusy(true); setErr('');
+    const r = await api('POST', { action: 'login', password: pw });
+    setBusy(false);
+    if (r.ok) onIn(); else setErr(r.error || 'Couldn’t sign in. Try again.');
+  };
+  return (
+    <div className="adm-center">
+      <form className="adm-login" onSubmit={go}>
+        <Wordmark width={130} per="#0A0A0A" door="#0A0A0A" label="perdoor" />
+        <h1>Admin sign in</h1>
+        {!configured ? <p className="adm-warn">No admin password is set yet. Add <code>ADMIN_PASSWORD</code> in Vercel → Settings → Environment Variables, then redeploy.</p> : null}
+        <label htmlFor="adm-pw">Password</label>
+        <input id="adm-pw" type="password" autoComplete="current-password" className="field" value={pw} onChange={(e) => { setPw(e.target.value); setErr(''); }} autoFocus />
+        {err ? <p className="adm-err" role="alert">{err}</p> : null}
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <a href="/" className="adm-back">Back to perdoor.com</a>
+      </form>
+    </div>
+  );
+}
+
+function Dashboard({ onOut }) {
+  const [days, setDays] = useState(30);
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState('');
+  const load = () => api('GET', null, '?view=summary&days=' + days).then((r) => {
+    if (r.status === 401) return onOut();
+    if (r.error) setErr(r.error); else { setErr(''); setData(r); }
+  });
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [days]);
+  const out = async () => { await api('POST', { action: 'logout' }); onOut(); };
+
+  const sum = useMemo(() => {
+    if (!data) return null;
+    const t = {};
+    data.days.forEach((d) => Object.entries(d).forEach(([k, v]) => { if (k !== 'day') t[k] = (t[k] || 0) + (Number(v) || 0); }));
+    const runs = t.runs || 0, fail = t.fail || 0, cost = (t.costMicros || 0) / 1e6;
+    const views = t['ev:sponsor_view'] || 0, clicks = t['ev:sponsor_click'] || 0;
+    const month = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' }).slice(0, 7);
+    const mtd = data.days.filter((d) => d.day.startsWith(month)).reduce((a, d) => a + (Number(d.costMicros) || 0) / 1e6, 0);
+    const dom = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' }).slice(8, 10));
+    const [y, m] = month.split('-').map(Number);
+    const dim = new Date(y, m, 0).getDate();
+    return { t, runs, fail, ok: runs ? (runs - fail) / runs : 0, cost, avg: runs ? cost / runs : 0, views, clicks, ctr: views ? clicks / views : 0, mtd, proj: dom ? mtd / dom * dim : 0, avgSecs: runs ? (t.ms || 0) / runs / 1000 : 0 };
+  }, [data]);
+
+  return (
+    <div className="adm">
+      <header className="adm-top">
+        <div className="adm-top-in">
+          <a href="/" aria-label="perdoor home"><Wordmark width={100} per="#8E8A83" door="#FFFFFF" /></a>
+          <span className="adm-tag">Admin</span>
+          <span style={{ marginLeft: 'auto' }} />
+          <select className="field adm-range" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Date range">
+            <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
+          </select>
+          <button type="button" className="adm-out" onClick={out}>Sign out</button>
+        </div>
+      </header>
+      <main className="adm-main">
+        {err ? <p className="adm-warn">{err}</p> : null}
+        {data && !data.store ? <p className="adm-warn">The database isn’t connected, so there’s no activity to show yet.</p> : null}
+        {!data ? <p className="adm-muted">Loading…</p> : <>
+          <section className="adm-kpis">
+            <Kpi label="X-Rays" value={int(sum.runs)} sub={`${Math.round(sum.ok * 100)}% worked · ${int(sum.t.asks || 0)} questions`} />
+            <Kpi label="AI cost" value={usd(sum.cost)} sub={`${usd(sum.avg, 3)} per X-Ray`} />
+            <Kpi label="This month" value={usd(sum.mtd)} sub={`on pace for ${usd(sum.proj)}`} />
+            <Kpi label="Visits" value={int(sum.t['ev:visit'])} sub={`${int(sum.t['ev:upload'])} uploads`} />
+            <Kpi label="Sponsor views" value={int(sum.views)} sub={`${int(sum.clicks)} clicks · ${(sum.ctr * 100).toFixed(1)}% CTR`} />
+            <Kpi label="Avg time" value={sum.avgSecs ? Math.round(sum.avgSecs) + 's' : '—'} sub="per X-Ray" />
+          </section>
+
+          <section className="adm-grid2">
+            <Card title="X-Rays per day"><Bars days={data.days} get={(d) => Number(d.runs) || 0} fmt={int} /></Card>
+            <Card title="AI cost per day"><Bars days={data.days} get={(d) => (Number(d.costMicros) || 0) / 1e6} fmt={(v) => usd(v)} /></Card>
+          </section>
+
+          <section className="adm-grid3">
+            <Card title="By document">
+              <List rows={[['OM', sum.t['type:om']], ['Rent roll', sum.t['type:rent_roll']], ['T12', sum.t['type:t12']], ['Didn’t work', sum.fail]]} />
+            </Card>
+            <Card title="Sharing and downloads">
+              <List rows={[['Share links copied', sum.t['ev:share_copy']], ['Emailed / texted', (sum.t['ev:share_email'] || 0) + (sum.t['ev:share_text'] || 0)], ['Slack / LinkedIn', (sum.t['ev:share_slack'] || 0) + (sum.t['ev:share_linkedin'] || 0)], ['Shared links opened', sum.t['ev:shared_open']], ['PDF / CSV / print', `${int(sum.t['ev:download_pdf'])} / ${int(sum.t['ev:download_csv'])} / ${int(sum.t['ev:print'])}`]]} />
+            </Card>
+            <Card title="Top states (all time)">
+              <List rows={Object.entries(data.states || {}).sort((a, b) => b[1] - a[1]).slice(0, 8)} empty="No locations yet." />
+            </Card>
+          </section>
+
+          <Card title="Recent X-Rays" note="Newest first. No files, names or figures are kept.">
+            <div className="adm-tablewrap">
+              <table className="adm-table">
+                <thead><tr><th>When</th><th>What</th><th>Where</th><th className="r">Units</th><th>Result</th><th className="r">Time</th><th className="r">AI cost</th></tr></thead>
+                <tbody>
+                  {data.runs.length ? data.runs.slice(0, 100).map((r, i) => (
+                    <tr key={i}>
+                      <td>{when(r.t)}</td>
+                      <td>{r.mode === 'ask' ? 'Question' : TYPE[r.type] || '—'}{r.compressed ? <small> · compressed</small> : null}</td>
+                      <td>{[r.city, r.state].filter(Boolean).join(', ') || '—'}</td>
+                      <td className="r">{r.units ? int(r.units) : '—'}</td>
+                      <td>{r.ok ? <span className="adm-ok">Worked</span> : <span className="adm-bad">{r.err === 'not_supported' ? 'Not a deal doc' : 'Failed'}</span>}</td>
+                      <td className="r">{r.ms ? Math.round(r.ms / 1000) + 's' : '—'}</td>
+                      <td className="r">{usd(r.cost, 3)}</td>
+                    </tr>
+                  )) : <tr><td colSpan={7} className="adm-muted">No X-Rays yet.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          <Sponsors initial={data.sponsors} days={data.days} onSaved={load} />
+
+          <p className="adm-foot">AI cost is estimated from token use at list price ($2 in / $10 out per million tokens). Hosting (Vercel) and the database (Upstash) are on free plans. Times are Arizona time.</p>
+        </>}
+      </main>
+    </div>
+  );
+}
+
+const Kpi = ({ label, value, sub }) => <div className="adm-kpi"><span>{label}</span><strong>{value}</strong><small>{sub}</small></div>;
+const Card = ({ title, note, children }) => <section className="adm-card"><div className="adm-card-h"><h2>{title}</h2>{note ? <small>{note}</small> : null}</div>{children}</section>;
+const List = ({ rows, empty = '—' }) => (rows.length ? <ul className="adm-list">{rows.map(([k, v]) => <li key={k}><span>{k}</span><b>{typeof v === 'string' ? v : int(v)}</b></li>)}</ul> : <p className="adm-muted">{empty}</p>);
+
+function Bars({ days, get, fmt }) {
+  const vals = days.map(get);
+  const max = Math.max(...vals, 0);
+  const total = vals.reduce((a, b) => a + b, 0);
+  const label = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return (
+    <div>
+      <div className="adm-bars" role="img" aria-label={`Total ${fmt(total)}`}>
+        {days.map((d, i) => <span key={d.day} title={`${label(d.day)}: ${fmt(vals[i])}`} style={{ height: max ? Math.max(vals[i] ? 4 : 0, vals[i] / max * 100) + '%' : 0 }} />)}
+      </div>
+      <div className="adm-bars-x"><span>{label(days[0].day)}</span><span>Total {fmt(total)} · peak {fmt(max)}</span><span>{label(days[days.length - 1].day)}</span></div>
+    </div>
+  );
+}
+
+const blank = () => ({ id: '', live: false, name: '', logo: '', line: '', url: 'https://', cta: 'Learn more', target: {} });
+
+function Sponsors({ initial, days, onSaved }) {
+  const [list, setList] = useState(() => (initial || []).map((s) => ({ ...s, target: s.target || {} })));
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const stats = useMemo(() => {
+    const o = {};
+    days.forEach((d) => Object.entries(d).forEach(([k, v]) => { const m = /^sp:(.+):(v|c)$/.exec(k); if (m) { o[m[1]] = o[m[1]] || { v: 0, c: 0 }; o[m[1]][m[2]] += Number(v) || 0; } }));
+    return o;
+  }, [days]);
+  const upd = (i, patch) => { setList((l) => l.map((s, j) => (j === i ? { ...s, ...patch } : s))); setDirty(true); setMsg(''); };
+  const updT = (i, patch) => upd(i, { target: { ...list[i].target, ...patch } });
+  const logoFile = (i, f) => {
+    if (!f) return;
+    if (f.size > 200 * 1024) { setMsg('That logo is over 200 KB. Use a smaller PNG or SVG.'); return; }
+    const r = new FileReader();
+    r.onload = () => upd(i, { logo: String(r.result) });
+    r.readAsDataURL(f);
+  };
+  const save = async () => {
+    setBusy(true); setMsg('');
+    const r = await api('POST', { action: 'sponsors', sponsors: list });
+    setBusy(false);
+    if (r.ok) { setList(r.sponsors); setDirty(false); setMsg('Saved. Changes show on the site within a minute.'); onSaved && onSaved(); }
+    else setMsg(r.error || 'Couldn’t save. Try again.');
+  };
+  return (
+    <Card title="Sponsors" note="Live sponsors show on perdoor.com. Others show only on the test address (perdoor-nine.vercel.app).">
+      <div className="adm-sponsors">
+        {list.map((s, i) => {
+          const st = stats[s.id] || { v: 0, c: 0 };
+          return (
+            <div key={i} className={'adm-sp' + (s.live ? ' live' : '')}>
+              <div className="adm-sp-h">
+                <div className="adm-sp-logo">{s.logo ? <img src={s.logo} alt="" /> : <span>{(s.name || '?').slice(0, 1)}</span>}</div>
+                <div style={{ minWidth: 0 }}><strong>{s.name || 'New sponsor'}</strong><small>{int(st.v)} views · {int(st.c)} clicks · {st.v ? (st.c / st.v * 100).toFixed(1) : '0.0'}% CTR</small></div>
+                <label className="adm-switch"><input type="checkbox" checked={!!s.live} onChange={(e) => upd(i, { live: e.target.checked })} /><span>{s.live ? 'Live' : 'Test only'}</span></label>
+              </div>
+              <div className="adm-form">
+                <Field label="Company name"><input className="field" value={s.name} onChange={(e) => upd(i, { name: e.target.value })} /></Field>
+                <Field label="Link"><input className="field" value={s.url} onChange={(e) => upd(i, { url: e.target.value })} placeholder="https://" /></Field>
+                <Field label="Line of text" wide><input className="field" value={s.line} maxLength={240} onChange={(e) => upd(i, { line: e.target.value })} /></Field>
+                <Field label="Button text"><input className="field" value={s.cta} maxLength={40} onChange={(e) => upd(i, { cta: e.target.value })} /></Field>
+                <Field label="Logo (PNG, JPG or SVG, under 200 KB)">
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <label className="btn btn-ghost adm-file">Upload<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={(e) => logoFile(i, e.target.files[0])} /></label>
+                    {s.logo ? <button type="button" className="textlink" onClick={() => upd(i, { logo: '' })}>Remove</button> : <span className="adm-muted">None, shows the name</span>}
+                  </div>
+                </Field>
+                <Field label="Only in these states (blank = all)"><input className="field" value={(s.target.states || []).join(', ')} onChange={(e) => updT(i, { states: e.target.value.toUpperCase().split(/[^A-Z]+/).filter(Boolean) })} placeholder="AZ, TX, CO" /></Field>
+                <Field label="Deal size, units (blank = any)">
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input className="field" inputMode="numeric" value={s.target.minUnits || ''} onChange={(e) => updT(i, { minUnits: e.target.value.replace(/\D/g, '') })} placeholder="Min" />
+                    <span className="adm-muted">to</span>
+                    <input className="field" inputMode="numeric" value={s.target.maxUnits || ''} onChange={(e) => updT(i, { maxUnits: e.target.value.replace(/\D/g, '') })} placeholder="Max" />
+                  </div>
+                </Field>
+              </div>
+              <button type="button" className="textlink adm-del" onClick={() => { if (window.confirm(`Remove ${s.name || 'this sponsor'}?`)) { setList((l) => l.filter((_, j) => j !== i)); setDirty(true); } }}>Remove sponsor</button>
+            </div>
+          );
+        })}
+        <div className="adm-sp-actions">
+          <button type="button" className="btn btn-ghost" onClick={() => { setList((l) => [...l, blank()]); setDirty(true); }}>+ Add sponsor</button>
+          <button type="button" className="btn btn-primary" disabled={busy || !dirty} onClick={save}>{busy ? 'Saving…' : 'Save sponsors'}</button>
+          {msg ? <span className="adm-msg" role="status">{msg}</span> : null}
+        </div>
+      </div>
+    </Card>
+  );
+}
+const Field = ({ label, wide, children }) => <label className={'adm-field' + (wide ? ' wide' : '')}><span>{label}</span>{children}</label>;
