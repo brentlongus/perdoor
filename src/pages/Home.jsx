@@ -27,7 +27,7 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only · star one to keep it</p>
+            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only</p>
             <div className="recent-list">
               {recent.map((r) => {
                 const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
