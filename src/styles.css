@@ -546,3 +546,28 @@ button { font: inherit; }
 .basis button { gap: 8px; }
 .basis-top { font-style: normal; padding: 2px 7px; border-radius: 6px; background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
 .basis button.on .basis-top { background: rgba(255,255,255,.18); color: #FFFFFF; }
+
+/* Loading screen: more breathing room */
+.work-wrap { gap: 32px; max-width: 700px; margin: 56px auto 40px; }
+.work { grid-template-columns: 170px minmax(0, 1fr); gap: 40px; padding: 40px 44px; border-radius: 22px; }
+.work-doc { height: 220px; }
+.work-body { gap: 8px; }
+.work-title { font-size: 28px; margin-top: 2px; }
+.work-size { margin-bottom: 6px; }
+.work-steps { margin: 16px 0 10px; gap: 14px; }
+.work-steps li { font-size: 15px; }
+.work-bar { margin-top: 10px; }
+.work-time { margin-top: 4px; }
+.work-wrap .spons { padding: 28px 32px 22px 36px; gap: 14px; border-radius: 22px; }
+.work-wrap .spons-hook, .work-wrap .spons-line { line-height: 1.6; }
+.work-wrap .spons-fine { margin-top: 4px; padding-top: 12px; }
+@media (max-width: 640px) {
+  .work-wrap { gap: 22px; margin-top: 28px; }
+  .work { grid-template-columns: 1fr; gap: 20px; padding: 28px 22px; }
+  .work-doc { height: 170px; }
+  .work-title { font-size: 24px; }
+  .work-wrap .spons { padding: 22px 20px 18px 26px; }
+}
+.reopen { gap: 28px; }
+.reopen .spons { padding: 28px 32px 22px 36px; gap: 14px; border-radius: 22px; }
+@media (max-width: 640px) { .reopen .spons { padding: 22px 20px 18px 26px; } }
