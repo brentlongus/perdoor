@@ -4,7 +4,7 @@ import { ShareI, Close } from './icons.jsx';
 export const SIG = 'Made with perdoor.com';
 
 // Share always opens perdoor's own panel: the link itself, then Copy link, Email, Text and LinkedIn.
-export default function Share({ title, text, url, note }) {
+export default function Share({ title, text, url, note, align }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const box = useRef(null);
@@ -28,7 +28,7 @@ export default function Share({ title, text, url, note }) {
     <div ref={box} style={{ position: 'relative', display: 'inline-flex' }}>
       <button type="button" className="btn btn-primary" onClick={() => setOpen((o) => !o)} aria-expanded={open} disabled={!url}><ShareI size={17} />{url ? 'Share' : 'Preparing link…'}</button>
       {open && (
-        <div role="dialog" aria-label="Share this X-Ray" className="share-pop">
+        <div role="dialog" aria-label="Share this X-Ray" className={'share-pop' + (align === 'right' ? ' right' : '')}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ fontSize: 15, color: 'var(--ink2)' }}>Share this X-Ray</strong>
             <button type="button" className="btn-reset" aria-label="Close" onClick={() => setOpen(false)} style={{ padding: 6, color: 'var(--muted)' }}><Close size={15} /></button>

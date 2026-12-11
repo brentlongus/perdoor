@@ -109,20 +109,19 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', textTransform: 'uppercase' }}>{view.title}{sample ? ' · Sample' : ''}</span>
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
           {view.facts ? <span style={{ fontSize: 14, color: 'var(--muted)' }}>{view.facts}</span> : null}
           {preparedLine ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{preparedLine}</span> : null}
         </div>
-        {onAgain ? <button type="button" className="btn btn-ghost no-print" onClick={onAgain}>{shared ? 'X-Ray your own file' : 'Upload another'}</button> : null}
+        <div className="no-print" style={{ flex: '0 0 auto' }}><Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included and perdoor stores nothing.'} /></div>
       </header>
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
       <div className="xr-actions no-print">
-        <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included and perdoor stores nothing.'} />
         <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
         <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
         {onOpts ? <button type="button" className="xr-custom" aria-expanded={custom} onClick={() => setCustom((v) => !v)}>{custom ? 'Done customizing' : 'Customize report'}</button> : null}

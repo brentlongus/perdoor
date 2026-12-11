@@ -380,3 +380,6 @@ button { font: inherit; }
 .xr-expander strong { font-size: 16px; color: var(--ink2); }
 .xr-expander em { font-style: normal; font-size: 14px; font-weight: 700; color: var(--navy); white-space: nowrap; }
 @media (max-width: 640px) { .xr-custom { margin-left: 0; } }
+.share-pop.right { left: auto; right: 0; }
+.xr-actions .xr-custom { margin-left: auto; }
+@media (max-width: 640px) { .share-pop.right { width: calc(100vw - 36px); max-width: none; } }
