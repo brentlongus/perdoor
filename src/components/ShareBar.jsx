@@ -3,7 +3,7 @@ import { ShareI } from './icons.jsx';
 import { SIG } from './Share.jsx';
 
 // A visible share box at the top of a report: the link itself, plus Copy / Email / Text.
-export default function ShareBar({ url, title, text, comments = 0, sample }) {
+export default function ShareBar({ url, title, text, sample }) {
   const [copied, setCopied] = useState(false);
   const body = text + '\n\n' + SIG + '\n' + (url || '');
   const copy = async () => {
@@ -21,7 +21,7 @@ export default function ShareBar({ url, title, text, comments = 0, sample }) {
         <span className="sb-ic"><ShareI size={16} color="#1E3A8A" /></span>
         <div>
           <strong>Share this X-Ray</strong>
-          <span>{sample ? 'Send someone this sample.' : 'Anyone with the link can see this summary' + (comments ? ' and its ' + comments + (comments === 1 ? ' comment' : ' comments') : '') + ', and add comments. Your file is never included and perdoor stores nothing.'}</span>
+          <span>{sample ? 'Send someone this sample.' : 'Anyone with the link can see this summary. Your file is never included and perdoor stores nothing.'}</span>
         </div>
       </div>
       <div className="sb-row">
