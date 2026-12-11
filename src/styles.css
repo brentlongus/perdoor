@@ -383,3 +383,4 @@ button { font: inherit; }
 .share-pop.right { left: auto; right: 0; }
 .xr-actions .xr-custom { margin-left: auto; }
 @media (max-width: 640px) { .share-pop.right { width: calc(100vw - 36px); max-width: none; } }
+.xr-result header .xr-custom { margin-left: 0; padding: 0; align-self: flex-start; min-height: 32px; font-size: 13px; margin-top: 2px; }
