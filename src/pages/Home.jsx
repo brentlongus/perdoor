@@ -5,7 +5,7 @@ import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
-import { listRecent, clearRecent, removeRecent } from '../xray/recent.js';
+import { listRecent, removeRecent } from '../xray/recent.js';
 
 export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
@@ -27,7 +27,7 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only</p><button type="button" className="ulink" style={{ fontSize: 13 }} onClick={() => { clearRecent(); setRecent([]); }}>Clear</button></div>
+            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only</p>
             <div className="recent-list">
               {recent.map((r) => {
                 const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
