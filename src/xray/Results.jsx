@@ -11,7 +11,7 @@ import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
-import { Download } from '../components/icons.jsx';
+import { Download, Printer } from '../components/icons.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
@@ -208,6 +208,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       <div className="xr-actions no-print">
         <button type="button" className="btn btn-ghost" disabled={pdfBusy} onClick={async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); }}><Download size={17} />{pdfBusy ? 'Making PDF…' : 'Download PDF'}</button>
         <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
+        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print</button>
       </div>
     </article>
   );
