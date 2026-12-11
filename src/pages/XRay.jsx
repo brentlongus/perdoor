@@ -20,6 +20,7 @@ export default function XRay({ tool, sample }) {
   const [opts, setOptsRaw] = useState(loadOptions);
   const [showOpts, setShowOpts] = useState(false);
   const setOpts = (o) => { setOptsRaw(o); saveOptions(o); };
+  const [deal, setDeal] = useState({ city: '', state: '', units: '' });
   const timers = useRef([]);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; timers.current.forEach(clearInterval); }; }, []);
@@ -71,9 +72,9 @@ export default function XRay({ tool, sample }) {
         <div className="work-wrap">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
             <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} />
-            <SponsorCard slot="xrayWorking" />
+            <SponsorCard slot="xrayWorking" deal={deal} />
           </div>
-          <OptionsPanel value={opts} onChange={setOpts} sub="Pick what goes in your report while we read the file. You can change these later." />
+          <OptionsPanel value={opts} onChange={setOpts} deal={deal} onDeal={setDeal} sub="Pick what goes in your report while we read the file. You can change these later." />
         </div>
       )}
 
