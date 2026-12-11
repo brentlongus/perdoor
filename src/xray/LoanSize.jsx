@@ -14,7 +14,7 @@ export function loadRates() {
 }
 
 // Rate = 10-year Treasury + spread. Payment: amortizing over N years, or interest only.
-export const loanDefaults = () => ({ base: '', s: '1.65', io: false, yrs: '30', d: '1.25', l: '65', c: '5.50' });
+export const loanDefaults = () => ({ base: '', s: '1.65', io: false, yrs: '30', by: 'dscr', d: '1.25', y: '8.0' });
 
 export const liveBase = (rates) => {
   const v = rates && rates.treasury && rates.treasury.y10;
@@ -29,17 +29,15 @@ export function loanCalc(noi, units, a, rates) {
   const r = rate / 100, io = !!a.io;
   const n = io ? 0 : Math.max(1, num(a.yrs)) * 12;
   const constant = !ok(rate) || rate <= 0 ? null : io ? r : (r / 12) / (1 - Math.pow(1 + r / 12, -n)) * 12;
-  const dscr = num(a.d), ltv = num(a.l), cap = num(a.c);
-  const value = cap > 0 && noi > 0 ? noi / (cap / 100) : null;
+  const dscr = num(a.d), dyMin = num(a.y);
   const byDscr = constant && dscr > 0 && noi > 0 ? noi / dscr / constant : null;
-  const byLtv = ok(value) && ltv > 0 ? value * ltv / 100 : null;
-  const loan = ok(byDscr) && ok(byLtv) ? Math.min(byDscr, byLtv) : ok(byDscr) ? byDscr : byLtv;
+  const byDy = dyMin > 0 && noi > 0 ? noi / (dyMin / 100) : null;
+  const by = a.by === 'dy' ? 'dy' : 'dscr';
+  const loan = by === 'dy' ? byDy : byDscr;
   const ds = ok(loan) && constant ? loan * constant : null;
   return {
-    live, base, spread, rate, io, constant, value, byDscr, byLtv, loan, ds, noi, units,
-    binds: ok(byDscr) && ok(byLtv) ? (byDscr <= byLtv ? 'dscr' : 'ltv') : null,
+    live, base, spread, rate, io, constant, byDscr, byDy, loan, ds, noi, units, by,
     dscrAt: ok(ds) && ds > 0 ? noi / ds : null,
-    ltvAt: ok(loan) && ok(value) ? loan / value * 100 : null,
     dy: ok(loan) && loan > 0 ? noi / loan * 100 : null,
     cf: ok(ds) ? noi - ds : null,
   };
@@ -49,8 +47,8 @@ const asOf = (d) => { if (!d) return ''; const t = new Date(d + 'T12:00:00Z'); r
 
 export function loanCsv(x, a, basisLabel) {
   return [['Loan sizing'], ['NOI used', usd(x.noi) + ' (' + basisLabel + ')'], ['10-yr Treasury', pct(x.base, 2)], ['Spread', pct(x.spread, 2)], ['Interest rate', pct(x.rate, 2)],
-    ['Payment', a.io ? 'Interest only' : 'Amortizing, ' + num(a.yrs) + ' years'], ['Min DSCR', num(a.d).toFixed(2) + 'x'], ['Max LTV', pct(num(a.l), 0)], ['Cap rate for value', pct(num(a.c), 2)],
-    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by LTV', usd(x.byLtv)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)]];
+    ['Payment', a.io ? 'Interest only' : 'Amortizing, ' + num(a.yrs) + ' years'], ['Sized by', x.by === 'dy' ? 'Debt yield' : 'DSCR'], ['Min DSCR', num(a.d).toFixed(2) + 'x'], ['Min debt yield', pct(num(a.y), 1)],
+    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)]];
 }
 
 export default function LoanSize({ noi, units, basisLabel, value: a, onChange, onClose, onRates }) {
@@ -97,14 +95,19 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
           </div>
         </div>
         {!a.io ? field('yrs', 'Amortization', 'years') : null}
+        <div className="uw-f loan-pay"><span>Size by</span>
+          <div className="loan-seg" role="group" aria-label="Size by">
+            <button type="button" aria-pressed={x.by === 'dscr'} className={x.by === 'dscr' ? 'on' : ''} onClick={() => set('by', 'dscr')}>DSCR</button>
+            <button type="button" aria-pressed={x.by === 'dy'} className={x.by === 'dy' ? 'on' : ''} onClick={() => set('by', 'dy')}>Debt yield</button>
+          </div>
+        </div>
         {field('d', 'Min DSCR', 'x')}
-        {field('l', 'Max LTV', '%')}
-        {field('c', 'Cap rate for value', '%')}
+        {field('y', 'Min debt yield', '%')}
       </div>
 
       {noi > 0 ? <>
         <div className="uw-out">
-          <div><span>Max loan</span><strong>{usd(x.loan)}</strong><small>{units && ok(x.loan) ? usd(x.loan / units) + ' / door' : x.binds ? '' : ' '}</small></div>
+          <div><span>Max loan</span><strong>{usd(x.loan)}</strong><small>{units && ok(x.loan) ? usd(x.loan / units) + ' / door · ' : ''}sized by {x.by === 'dy' ? 'debt yield' : 'DSCR'}</small></div>
           <div><span>Interest rate</span><strong>{pct(x.rate, 2)}</strong><small>{ok(x.base) ? pct(x.base, 2) + ' 10-yr Treasury + ' + pct(x.spread, 2) : 'Enter the 10-year rate'}</small></div>
           <div><span>Annual debt service</span><strong>{usd(x.ds)}</strong><small>{ok(x.ds) ? usd(x.ds / 12) + ' / month' + (x.io ? ', interest only' : '') : ''}</small></div>
         </div>
@@ -112,14 +115,13 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
           <table className="capg-t loan-t">
             <thead><tr><th>Test</th><th>Max loan</th><th></th></tr></thead>
             <tbody>
-              <tr className={x.binds === 'dscr' ? 'on' : ''}><td>DSCR at {num(a.d).toFixed(2)}x<small>NOI ÷ DSCR ÷ loan constant {x.constant ? pct(x.constant * 100, 2) : '—'}</small></td><td><strong>{usd(x.byDscr)}</strong></td><td>{x.binds === 'dscr' ? <em className="loan-binds">Sets the loan</em> : null}</td></tr>
-              <tr className={x.binds === 'ltv' ? 'on' : ''}><td>LTV at {pct(num(a.l), 0)}<small>Value {usd(x.value)} at a {pct(num(a.c), 2)} cap</small></td><td><strong>{usd(x.byLtv)}</strong></td><td>{x.binds === 'ltv' ? <em className="loan-binds">Sets the loan</em> : null}</td></tr>
+              <tr className={x.by === 'dscr' ? 'on' : ''}><td>DSCR at {num(a.d).toFixed(2)}x<small>NOI ÷ DSCR ÷ loan constant {x.constant ? pct(x.constant * 100, 2) : '—'}</small></td><td><strong>{usd(x.byDscr)}</strong></td><td>{x.by === 'dscr' ? <em className="loan-binds">Sets the loan</em> : null}</td></tr>
+              <tr className={x.by === 'dy' ? 'on' : ''}><td>Debt yield at {pct(num(a.y), 1)}<small>NOI ÷ debt yield</small></td><td><strong>{usd(x.byDy)}</strong></td><td>{x.by === 'dy' ? <em className="loan-binds">Sets the loan</em> : null}</td></tr>
             </tbody>
           </table>
         </div>
         <div className="loan-stats">
           <span>DSCR <b>{ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'}</b></span>
-          <span>LTV <b>{pct(x.ltvAt, 1)}</b></span>
           <span>Debt yield <b>{pct(x.dy, 1)}</b></span>
           <span>Cash flow after debt <b>{usd(x.cf)}</b></span>
         </div>
