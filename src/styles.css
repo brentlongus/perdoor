@@ -46,7 +46,7 @@ button { font: inherit; }
 .hero { background: var(--dark); color: #FFFFFF; }
 .hero-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px 64px; align-items: center; padding-top: 56px; padding-bottom: 72px; }
 .hero-copy { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.hero-mark { width: 100%; max-width: 540px; padding: 6px 0; }
+.hero-mark { width: 100%; max-width: 340px; padding: 4px 0; }
 .hero h1 { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
 .hero h1 .sky { color: var(--sky); }
 .uline { position: relative; white-space: nowrap; }
