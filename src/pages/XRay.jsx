@@ -5,7 +5,7 @@ import Working from '../xray/Working.jsx';
 import SponsorCard from '../components/SponsorCard.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
-import { saveRecent } from '../xray/recent.js';
+import { saveRecent, setRecentUnits } from '../xray/recent.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
 import { buildView } from '../xray/metrics.js';
@@ -16,6 +16,8 @@ import { takePending } from '../lib/pending.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
 export default function XRay({ tool, sample }) {
+  const recentUrl = useRef(null);
+  const pendingUnits = useRef('');
   const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true } : { step: 'upload' }));
   const [shown, setShown] = useState(tool);
   const [opts, setOptsRaw] = useState(loadOptions);
@@ -56,7 +58,8 @@ export default function XRay({ tool, sample }) {
       setState({ step: 'done', view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '' });
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
-      makeShareUrl(out.type, out.data, opts).then((url) => saveRecent({ url, name: v.name, title: v.title })).catch(() => {});
+      recentUrl.current = null;
+      makeShareUrl(out.type, out.data, opts).then((url) => { saveRecent({ url, name: v.name, title: v.title }); recentUrl.current = url; if (pendingUnits.current) setRecentUnits(url, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.' });
@@ -99,7 +102,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} sample={state.sample} truncated={state.truncated} />
+        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} onUnitsChange={(u) => { pendingUnits.current = u; if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} />
       </>}
 
       {head && state.step !== 'working' ? (

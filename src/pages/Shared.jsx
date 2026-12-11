@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { findRecentByHash, setRecentUnits } from '../xray/recent.js';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
 import { readShareHash } from '../xray/shareLink.js';
@@ -15,6 +16,7 @@ const INTRO_MS = 3000;
 export default function Shared() {
   const [optsOverride, setOptsOverride] = useState(null);
   const mine = new URLSearchParams(window.location.search).get('mine') === '1';
+  const [savedRun] = useState(() => (mine ? findRecentByHash(window.location.hash) : null));
   const [state, setState] = useState({ step: 'loading' });
   const [intro, setIntro] = useState(true);
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function Shared() {
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       ) : null}
-      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
     </main>
   );
 }

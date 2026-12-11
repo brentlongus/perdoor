@@ -74,7 +74,7 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, onUnitsChange }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!uwInit);
   const [askOpen, setAskOpen] = useState(false);
@@ -88,6 +88,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
   const needUnits = !!givenRaw && !(docUnits > 0);
+  useEffect(() => { if (needUnits && onUnitsChange) onUnitsChange(unitsIn); /* eslint-disable-next-line */ }, [unitsIn, needUnits]);
   const raw = useMemo(() => (needUnits && Number(unitsIn) > 0 ? { ...givenRaw, data: { ...givenRaw.data, property: { ...(givenRaw.data.property || {}), units: Number(unitsIn) } } } : givenRaw), [givenRaw, needUnits, unitsIn]);
   const basis = opts.t12Basis || 't12';
   const mainBasis = basis === 'cmp' ? 't12' : basis;

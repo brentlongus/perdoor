@@ -18,6 +18,16 @@ export function saveRecent(item) {
   const old = list.find((x) => x.url === item.url);
   return write([{ ...item, starred: !!(old && old.starred), when: Date.now() }, ...list.filter((x) => x.url !== item.url)]);
 }
+// Units the person typed (when the file didn't have them), kept with the saved run.
+export function setRecentUnits(url, units) {
+  const list = listRecent();
+  if (!url || !list.some((x) => x.url === url)) return;
+  write(list.map((x) => (x.url === url ? { ...x, units: Number(units) > 0 ? String(units) : undefined } : x)));
+}
+export function findRecentByHash(hash) {
+  if (!hash) return null;
+  return listRecent().find((x) => { const i = x.url.indexOf('#'); return i >= 0 && x.url.slice(i) === hash; }) || null;
+}
 export function toggleStar(url) { return write(listRecent().map((x) => (x.url === url ? { ...x, starred: !x.starred } : x))); }
 export function removeRecent(url) { return write(listRecent().filter((x) => x.url !== url)); }
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
