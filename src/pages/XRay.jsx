@@ -76,7 +76,7 @@ export default function XRay({ tool, sample }) {
         <h1 className="page-title">{tool ? tool.name : 'X-Ray a deal'}</h1>
         <p className="page-blurb">{tool ? tool.blurb : 'Upload an OM, rent roll or T12. We work out which it is and build the summary.'}</p>
         <div style={{ marginTop: 8 }}>
-          <DropZone compact onFile={start} title={tool ? `Drop ${tool.doc === 'OM' ? 'an' : 'a'} ${tool.doc}` : 'Drop an OM, rent roll or T12'} chip={tool ? tool.tip : 'No need to say which. We work it out.'} />
+          <DropZone compact onFile={start} title={tool ? `Drop ${tool.doc === 'OM' ? 'an' : 'a'} ${tool.doc}` : 'Drop an OM, rent roll or T12'} chip={tool ? tool.tip : 'types'} />
         </div>
         <p style={{ margin: '4px 0 0', display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5, color: 'var(--muted)' }}><Lock size={15} color="#1E3A8A" style={{ marginTop: 2 }} /><span><strong style={{ color: 'var(--ink2)' }}>Private.</strong> Your file is read once to build your summary, then discarded. perdoor never stores it or shares it.</span></p>
         {tool ? <a className="textlink" {...linkProps(tool.path + '?sample=1')} style={{ textDecoration: 'none' }}>No file handy? See a sample {tool.doc === 'OM' ? 'OM' : tool.doc} result</a> : null}
