@@ -12,7 +12,8 @@ import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
-import { Sliders } from '../components/icons.jsx';
+import { Sliders, Back } from '../components/icons.jsx';
+import { goBack } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
@@ -148,6 +149,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
+      <button type="button" className="xr-back no-print" onClick={goBack}><Back size={16} />Back</button>
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
