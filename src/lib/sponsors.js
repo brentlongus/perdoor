@@ -1,5 +1,5 @@
 // Sponsor slots. Edit this file to add, change or switch on a sponsor.
-// `live: false` shows the slot only to people who open the site with ?sponsor=preview.
+// `live: false` shows the slot only on the Vercel test address, or on perdoor.com with ?sponsor=preview.
 // `logo`: put the sponsor's official logo file in /public (e.g. /sponsors/berkadia.svg) and set its path here.
 export const SPONSORS = {
   xrayWorking: {
@@ -21,4 +21,6 @@ export function sponsorPreview() {
     return sessionStorage.getItem(PREVIEW_KEY) === '1';
   } catch (e) { return false; }
 }
-export const sponsorFor = (slot) => { const s = SPONSORS[slot]; return s && (s.live || sponsorPreview()) ? s : null; };
+// Test addresses (*.vercel.app, localhost) always show sponsors so they can be reviewed.
+const isTestHost = () => { try { return /\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(window.location.hostname); } catch (e) { return false; } };
+export const sponsorFor = (slot) => { const s = SPONSORS[slot]; return s && (s.live || isTestHost() || sponsorPreview()) ? s : null; };
