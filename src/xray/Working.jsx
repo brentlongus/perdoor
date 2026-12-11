@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Check } from '../components/icons.jsx';
+import { byType } from '../lib/tools.js';
 
 const EXPECT = 90; // seconds a typical X-Ray takes
 
 // The "working" card: a page being scanned, steps that check off, and a progress bar.
 // Progress is an estimate that eases toward 95% and only completes when the result arrives.
-export default function Working({ fileName, fileSize, steps, started }) {
+export default function Working({ fileName, fileSize, steps, started, docType, guessing, known }) {
+  const doc = docType ? byType(docType) : null;
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
   const secs = Math.max(0, (now - started) / 1000);
   const pct = Math.min(95, 100 * (1 - Math.exp(-secs / (EXPECT * 0.55))));
   const per = EXPECT / steps.length;
-  const active = Math.min(steps.length - 1, Math.floor(secs / per * 0.9));
+  const active = Math.max(doc && !known ? 1 : 0, Math.min(steps.length - 1, Math.floor(secs / per * 0.9)));
   const size = fileSize ? (fileSize > 1048576 ? (fileSize / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(fileSize / 1024)) + ' KB') : '';
   const left = Math.max(0, Math.round(EXPECT - secs));
   return (
@@ -28,9 +30,10 @@ export default function Working({ fileName, fileSize, steps, started }) {
         <span className="pulse p1" /><span className="pulse p2" />
       </div>
       <div className="work-body">
-        <span className="work-kicker">X-Raying</span>
-        <strong className="work-file" title={fileName}>{fileName}</strong>
-        {size ? <span className="work-size">{size}</span> : null}
+        <span className="work-kicker">{doc ? (known ? 'Running' : 'Looks like') : 'Reading your document'}</span>
+        <strong className="work-title" key={doc ? doc.type : 'unknown'}>{doc ? doc.name : guessing ? 'Checking the document type…' : 'Working out the document type…'}</strong>
+        {doc ? <span className="work-doc-type">{doc.docLong.charAt(0).toUpperCase() + doc.docLong.slice(1)}</span> : null}
+        <span className="work-size" title={fileName}>{fileName}{size ? ' · ' + size : ''}</span>
         <ol className="work-steps">
           {steps.map((s, i) => (
             <li key={s} className={i < active ? 'done' : i === active ? 'now' : ''}>

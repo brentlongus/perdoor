@@ -318,3 +318,6 @@ button { font: inherit; }
 .recent-wrap:hover .recent-x, .recent-x:focus-visible { opacity: 1; transform: none; }
 .recent-x:hover { background: #FEF2F2; border-color: #F5C2C0; color: var(--err); }
 @media (hover: none) { .recent-x { opacity: 1; transform: none; } }
+.work-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink2); animation: pdUp .35s cubic-bezier(.2,.8,.2,1) both; }
+.work-size { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.work-doc-type { font-size: 14px; font-weight: 600; color: var(--text3); }

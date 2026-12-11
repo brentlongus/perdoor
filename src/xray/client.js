@@ -17,12 +17,12 @@ const toBase64 = (buf) => {
 
 const extOf = (name) => (String(name).toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
 
-async function pdfToText(buf) {
+async function pdfToText(buf, maxPages = 150) {
   const pdfjs = await import('pdfjs-dist');
   const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-  const pages = Math.min(doc.numPages, 150);
+  const pages = Math.min(doc.numPages, maxPages);
   let out = '';
   for (let p = 1; p <= pages && out.length < MAX_TEXT; p++) {
     const page = await doc.getPage(p);
@@ -97,4 +97,23 @@ export async function runXray(prepared, expect, mode, question) {
     throw new XrayError((body && body.error) || 'Something went wrong reading that file. Please try again.');
   }
   return body; // { type, data }
+}
+
+// A quick guess at the document type from its words, so the working screen can say what it's reading.
+// The AI makes the final call; this only sets the label while it works.
+export async function guessType(file, prepared) {
+  let text = prepared && prepared.text;
+  if (!text && prepared && prepared.kind === 'pdf') {
+    try { text = (await pdfToText(await file.arrayBuffer(), 8)).text; } catch (e) { text = ''; }
+  }
+  const t = String(text || '').slice(0, 120000).toLowerCase() + ' ' + String(file.name || '').toLowerCase();
+  const count = (words) => words.reduce((n, w) => n + (t.split(w).length - 1), 0);
+  const cap = (n, m) => Math.min(n, m);
+  const score = {
+    om: count(['offering memorandum', 'call for offers', 'investment highlights', 'the offering']) * 5 + count(['confidentiality', 'executive summary', 'investment summary', 'offering price', 'pricing', 'location overview', 'broker']) * 2,
+    rent_roll: count(['rent roll', 'rentroll']) * 5 + count(['move-in', 'move in', 'lease start', 'lease end', 'lease expiration', 'market rent', 'resident', 'tenant', 'deposit', 'unit type']) * 2 + cap(count(['1 br', '2 br', '3 br', '1 bed', '2 bed', '1bd', '2bd', '1x1', '2x2']), 10),
+    t12: count(['operating statement', 'income statement', 'trailing 12', 'trailing twelve', 't12', 't-12']) * 5 + count(['net operating income', 'total operating expenses', 'total income', 'effective gross', 'payroll', 'utilities', 'repairs']) * 2,
+  };
+  const best = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  return best[0][1] >= 6 && best[0][1] >= best[1][1] * 1.5 ? best[0][0] : null;
 }

@@ -8,7 +8,7 @@ import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
 import { saveRecent } from '../xray/recent.js';
 import Results from '../xray/Results.jsx';
-import { prepareFile, runXray } from '../xray/client.js';
+import { prepareFile, runXray, guessType } from '../xray/client.js';
 import { buildView } from '../xray/metrics.js';
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
@@ -35,10 +35,15 @@ export default function XRay({ tool, sample }) {
   const start = async (file) => {
     const t = tool || null;
     const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Writing your summary…'];
-    setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps });
+    setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps, docType: t ? t.type : null, guessing: !t });
     try {
       const prepared = await prepareFile(file);
       prepRef.current = prepared;
+      if (!t) {
+        const g = await guessType(file, prepared);
+        const gt = g && byType(g);
+        if (live.current) setState((s) => (s.step === 'working' ? { ...s, guessing: false, docType: g, steps: gt ? ['Working out what kind of document this is…'].concat(gt.steps) : s.steps } : s));
+      }
       const out = await runXray(prepared, t ? t.type : null);
       if (!live.current) return;
       const found = byType(out.type);
@@ -77,7 +82,7 @@ export default function XRay({ tool, sample }) {
       {state.step === 'working' && (
         <div className="work-wrap">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-            <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} />
+            <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} />
             <SponsorCard slot="xrayWorking" deal={deal} />
           </div>
           <OptionsPanel value={opts} onChange={setOpts} deal={deal} onDeal={setDeal} sub="Pick what goes in your report while we read the file. You can change these later." />
