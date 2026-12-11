@@ -12,12 +12,13 @@ export const SPONSORS = {
     // Example of a targeted sponsor (commented out):
     // { live: false, name: 'Example Lender', logo: null, line: 'Bridge loans for Texas multifamily.', url: 'https://example.com', cta: 'Get a quote', target: { states: ['TX'], minUnits: 50 } },
     {
+      // Placeholder sponsor for testing. Fictional company; shows only on the test address.
       live: false,
-      name: 'Berkadia',
-      logo: null,
-      line: 'Commercial real estate mortgage banking, investment sales and servicing.',
-      url: 'https://www.berkadia.com/',
-      cta: 'Visit Berkadia',
+      name: 'SampleCo',
+      logo: '/sponsors/sampleco.svg',
+      line: 'Mortgage bankers for multifamily. Agency, bridge and construction loans from $2M to $100M.',
+      url: 'https://example.com/',
+      cta: 'Get a loan quote',
     },
   ],
 };
