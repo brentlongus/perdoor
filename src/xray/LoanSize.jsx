@@ -113,19 +113,11 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
           <div><span>Per door</span>{units ? <strong>{ok(x.loan) ? usd(x.loan / units) : '—'}</strong>
             : onUnits ? <label className="loan-units"><small>Units aren’t in the file. Enter them:</small><span className="uw-in"><input inputMode="numeric" placeholder="e.g. 120" aria-label="Number of units" onChange={(e) => onUnits(e.target.value.replace(/[^0-9]/g, ''))} /><em>units</em></span></label>
             : <strong>—</strong>}</div>
-          <p>Based on NOI of {usd(noi)} ({basisLabel.toLowerCase()}) · sized at {x.by === 'dy' ? pct(num(a.y), 1) + ' debt yield' : num(a.d).toFixed(2) + 'x DSCR'} · {x.io ? 'interest only' : num(a.yrs) + '-year amortization'}{units ? ' · ' + units + ' units' : ''}</p>
+          <p>{ok(x.ds) ? <>Payment {usd(x.ds / 12)} / month{x.io ? ', interest only' : ''} · DSCR {ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'} · Debt yield {pct(x.dy, 1)}</> : 'Enter the 10-year rate to size the loan.'}</p>
         </div>
-        <div className="loan-kv">
-          <div><span>Debt service</span><b>{usd(x.ds)}</b><small>{ok(x.ds) ? usd(x.ds / 12) + ' / month' : ''}</small></div>
-          <div><span>DSCR</span><b>{ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'}</b><small>NOI ÷ debt service</small></div>
-          <div><span>Debt yield</span><b>{pct(x.dy, 1)}</b><small>NOI ÷ loan</small></div>
-          <div><span>Cash flow after debt</span><b>{usd(x.cf)}</b><small>per year</small></div>
-        </div>
-        {(() => { const alt = x.by === 'dy' ? x.byDscr : x.byDy; return ok(alt) ? (
-          <p className="loan-alt">Sized by {x.by === 'dy' ? num(a.d).toFixed(2) + 'x DSCR' : pct(num(a.y), 1) + ' debt yield'} instead: <b>{usd(alt)}</b>{units ? ' (' + usd(alt / units) + ' / door)' : ''}. <button type="button" className="textlink no-print" onClick={() => set('by', x.by === 'dy' ? 'dscr' : 'dy')}>Switch</button></p>) : null; })()}
       </> : <p className="loan-muted" style={{ margin: 0 }}>NOI is zero or negative, so no loan can be sized.</p>}
 
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--muted2)' }}>Spreads are typical market estimates, not a quote. Lenders size on their own underwritten NOI and terms.</p>
+      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--muted2)' }}>Based on NOI of {usd(noi)} ({basisLabel.toLowerCase()}). An estimate, not a loan quote.</p>
     </section>
   );
 }
