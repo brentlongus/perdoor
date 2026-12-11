@@ -5,6 +5,9 @@ import XRay from './pages/XRay.jsx';
 import Shared from './pages/Shared.jsx';
 import { useLocation, linkProps } from './lib/router.js';
 import { byPath } from './lib/tools.js';
+import { sponsorPreview } from './lib/sponsors.js';
+
+sponsorPreview();
 
 const TITLES = { '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor' };
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import DropZone from '../components/DropZone.jsx';
 import { Back, Lock } from '../components/icons.jsx';
 import Working from '../xray/Working.jsx';
+import SponsorCard from '../components/SponsorCard.jsx';
 import OptionsPanel from '../xray/OptionsPanel.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import Results from '../xray/Results.jsx';
@@ -68,7 +69,10 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'working' && (
         <div className="work-wrap">
-          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
+            <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} />
+            <SponsorCard slot="xrayWorking" />
+          </div>
           <OptionsPanel value={opts} onChange={setOpts} sub="Pick what goes in your report while we read the file. You can change these later." />
         </div>
       )}
