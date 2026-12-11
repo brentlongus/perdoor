@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import DropZone from '../components/DropZone.jsx';
-import { Back, Lock, Spinner } from '../components/icons.jsx';
+import { Back, Lock } from '../components/icons.jsx';
+import Working from '../xray/Working.jsx';
+import OptionsPanel from '../xray/OptionsPanel.jsx';
+import { loadOptions, saveOptions } from '../xray/options.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray } from '../xray/client.js';
 import { buildView } from '../xray/metrics.js';
@@ -13,6 +16,9 @@ import { takePending } from '../lib/pending.js';
 export default function XRay({ tool, sample }) {
   const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), sample: true } : { step: 'upload' }));
   const [shown, setShown] = useState(tool);
+  const [opts, setOptsRaw] = useState(loadOptions);
+  const [showOpts, setShowOpts] = useState(false);
+  const setOpts = (o) => { setOptsRaw(o); saveOptions(o); };
   const timers = useRef([]);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; timers.current.forEach(clearInterval); }; }, []);
@@ -23,18 +29,8 @@ export default function XRay({ tool, sample }) {
 
   const start = async (file) => {
     const t = tool || null;
-    const steps = (t || XRAYS[0]).steps.slice();
-    if (!t) steps.unshift('Working out what kind of document this is…');
-    let i = 0;
-    const began = Date.now();
-    setState({ step: 'working', fileName: file.name, work: steps[0], secs: 0 });
-    timers.current.forEach(clearInterval);
-    timers.current = [setInterval(() => {
-      if (!live.current) return;
-      const secs = Math.round((Date.now() - began) / 1000);
-      if (secs > 0 && secs % 12 === 0 && i < steps.length - 1) i += 1;
-      setState((s) => (s.step === 'working' ? { ...s, work: steps[i], secs } : s));
-    }, 1000)];
+    const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Writing your summary…'];
+    setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps });
     try {
       const prepared = await prepareFile(file);
       const out = await runXray(prepared, t ? t.type : null);
@@ -42,13 +38,11 @@ export default function XRay({ tool, sample }) {
       const found = byType(out.type);
       const mismatch = t && found && found.type !== t.type;
       setShown(found);
-      setState({ step: 'done', view: buildView(out.type, out.data), truncated: !!out.truncated, note: mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '' });
+      setState({ step: 'done', view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '' });
       window.scrollTo(0, 0);
     } catch (e) {
       if (!live.current) return;
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.' });
-    } finally {
-      timers.current.forEach(clearInterval);
     }
   };
 
@@ -73,12 +67,10 @@ export default function XRay({ tool, sample }) {
       </>}
 
       {state.step === 'working' && (
-        <section aria-live="polite" style={{ marginTop: 24, padding: '40px 24px', border: '1px solid var(--line)', borderRadius: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
-          <Spinner size={36} />
-          <strong style={{ fontSize: 19, color: 'var(--ink2)' }}>Reading {state.fileName}</strong>
-          <span style={{ fontSize: 15, color: 'var(--muted)' }}>{state.work}</span>
-          <span style={{ fontSize: 13, color: 'var(--muted2)' }}>{state.secs > 4 ? state.secs + ' seconds · usually about 90' : 'Usually about 90 seconds. Keep this page open.'}</span>
-        </section>
+        <div className="work-wrap">
+          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} />
+          <OptionsPanel value={opts} onChange={setOpts} sub="Pick what goes in your report while we read the file. You can change these later." />
+        </div>
       )}
 
       {state.step === 'error' && (
@@ -91,7 +83,11 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <div style={{ marginTop: 8 }}><Results view={state.view} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
+        <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <button type="button" className="opts-toggle" aria-expanded={showOpts} onClick={() => setShowOpts((v) => !v)}>{showOpts ? 'Hide report options' : 'Report options'}</button>
+          {showOpts ? <OptionsPanel value={opts} onChange={setOpts} title="Report options" sub="Changes apply right away, including to Print and Share." /> : null}
+        </div>
+        <div style={{ marginTop: 8 }}><Results view={state.view} raw={state.raw} opts={opts} sample={state.sample} truncated={state.truncated} onAgain={again} /></div>
       </>}
 
       {head && state.step !== 'working' ? (

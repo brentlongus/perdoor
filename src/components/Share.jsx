@@ -5,7 +5,7 @@ export const SIG = 'Made with perdoor.com';
 
 // Share uses the phone's or computer's own share sheet when it has one,
 // and otherwise opens a small panel: Copy, Email, Text, LinkedIn.
-export default function Share({ title, text, url }) {
+export default function Share({ title, text, url, note }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const body = text + '\n\n' + SIG + '\n' + url;
@@ -25,14 +25,15 @@ export default function Share({ title, text, url }) {
   const enc = encodeURIComponent;
   return (
     <div style={{ position: 'relative', display: 'inline-flex' }}>
-      <button type="button" className="btn btn-primary" onClick={go} aria-expanded={open}><ShareI size={17} />Share</button>
+      <button type="button" className="btn btn-primary" onClick={go} aria-expanded={open} disabled={!url}><ShareI size={17} />{url ? 'Share' : 'Preparing link…'}</button>
       {open && (
-        <div role="dialog" aria-label="Share" style={{ position: 'absolute', bottom: 'calc(100% + 10px)', left: 0, zIndex: 20, width: 300, maxWidth: '86vw', padding: 14, borderRadius: 14, background: '#FFFFFF', border: '1px solid var(--line)', boxShadow: '0 20px 50px rgba(15,23,42,0.18)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div role="dialog" aria-label="Share" style={{ position: 'absolute', bottom: 'calc(100% + 10px)', left: 0, zIndex: 20, width: 320, maxWidth: '86vw', padding: 14, borderRadius: 14, background: '#FFFFFF', border: '1px solid var(--line)', boxShadow: '0 20px 50px rgba(15,23,42,0.18)', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ fontSize: 15, color: 'var(--ink2)' }}>Share</strong>
             <button type="button" className="btn-reset" aria-label="Close" onClick={() => setOpen(false)} style={{ padding: 6, color: 'var(--muted)' }}><Close size={15} /></button>
           </div>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted)', whiteSpace: 'pre-line', maxHeight: 120, overflow: 'auto' }}>{body}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted)', whiteSpace: 'pre-line', maxHeight: 120, overflow: 'auto', wordBreak: 'break-all' }}>{text}</p>
+          {note ? <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: 'var(--muted2)' }}>{note}</p> : null}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
             <a className="btn btn-ghost" style={{ textDecoration: 'none' }} href={`mailto:?subject=${enc(title)}&body=${enc(body)}`}>Email</a>

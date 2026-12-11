@@ -3,28 +3,23 @@ import Wordmark from './Wordmark.jsx';
 import { Close } from './icons.jsx';
 import { linkProps } from '../lib/router.js';
 
-export function Header({ home, onAbout }) {
+export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        {home ? <span className="tagline">Free tools for multifamily pros</span>
-          : <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={110} per="#8E8A83" door="#FFFFFF" /></a>}
-        <span className="spacer" />
-        <nav aria-label="Primary" style={{ display: 'flex', gap: 4 }}>
-          <button type="button" className="head-link" onClick={onAbout}>About</button>
-        </nav>
+        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={110} per="#8E8A83" door="#FFFFFF" /></a>
       </div>
     </header>
   );
 }
 
-export function Footer({ onDisclaimer }) {
+export function Footer({ onDisclaimer, onAbout }) {
   return (
     <footer className="site-foot no-print">
       <div className="wrap site-foot-in">
         <span className="foot-mark" role="img" aria-label="perdoor.com"><Wordmark width={96} per="#0A0A0A" door="#0A0A0A" /><span>.com</span></span>
         <span>Quick estimates only. Not advice. © {new Date().getFullYear()} perdoor.com</span>
-        <span className="foot-links"><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
+        <span className="foot-links"><button type="button" onClick={onAbout}>About</button><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
       </div>
     </footer>
   );

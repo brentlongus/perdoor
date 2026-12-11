@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import Share from '../components/Share.jsx';
+import { makeShareUrl } from './shareLink.js';
+import { DEFAULT_OPTIONS } from './options.js';
 import PrintHeader from '../components/PrintHeader.jsx';
 import { Download, Printer } from '../components/icons.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
@@ -54,19 +57,41 @@ function Flags({ items }) {
   );
 }
 
-export default function Results({ view, sample, onAgain, truncated }) {
-  const tool = byType(view.kind);
-  const url = 'https://perdoor.com' + tool.path;
+const PER_DOOR = /per door/i;
+function applyOpts(view, o) {
+  if (o.perDoor) return view;
+  const kpis = view.kpis.filter((k) => !PER_DOOR.test(k.l) && k.sub !== 'per door')
+    .map((k) => (PER_DOOR.test(k.sub || '') ? { ...k, sub: k.sub.replace(/\$[\d,.]+ per door[,·]?\s*/i, '').trim() } : k));
+  return { ...view, kpis, perDoorOff: true };
+}
+
+export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sample, shared, onAgain, truncated }) {
+  const tool = byType(rawView.kind);
+  const view = applyOpts(rawView, opts);
+  const [link, setLink] = useState(null);
+  const optKey = JSON.stringify(opts);
+  useEffect(() => {
+    let off = false;
+    if (sample) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
+    if (!raw) { setLink('https://perdoor.com' + tool.path); return undefined; }
+    setLink(null);
+    makeShareUrl(raw.type, raw.data, opts).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [raw, sample, optKey]);
+  const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   return (
     <article className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
+      {shared ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', textTransform: 'uppercase' }}>{view.title}{sample ? ' · Sample' : ''}</span>
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
           {view.facts ? <span style={{ fontSize: 14, color: 'var(--muted)' }}>{view.facts}</span> : null}
+          {preparedLine ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{preparedLine}</span> : null}
         </div>
-        {onAgain ? <button type="button" className="btn btn-ghost no-print" onClick={onAgain}>Upload another</button> : null}
+        {onAgain ? <button type="button" className="btn btn-ghost no-print" onClick={onAgain}>{shared ? 'X-Ray your own file' : 'Upload another'}</button> : null}
       </header>
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
@@ -74,15 +99,15 @@ export default function Results({ view, sample, onAgain, truncated }) {
       <Kpis kpis={view.kpis} />
 
       {view.kind === 'om' && <>
-        {view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} /></Section> : null}
-        {view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
+        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} /></Section> : null}
+        {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [r.label, r.pf, r.ac, r.gap], strong: r.total }))} />
         </Section> : null}
       </>}
 
       {view.kind === 'rent_roll' && <>
-        {view.mix.length ? <Section title="Unit mix"><Table head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.market, view.mixTotal.ltl], sub: true }])} /></Section> : null}
-        {view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
+        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.market, view.mixTotal.ltl], sub: true }])} /></Section> : null}
+        {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {view.exp.map((e) => (
               <div key={e.m} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr) 36px', alignItems: 'center', gap: 10, fontSize: 13 }}>
@@ -93,12 +118,12 @@ export default function Results({ view, sample, onAgain, truncated }) {
             ))}
           </div>
         </Section> : null}
-        {view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
+        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
       </>}
 
       {view.kind === 't12' && <>
-        {view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
-        {view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
+        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
+        {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <div role="img" aria-label={view.chartNote} style={{ display: 'grid', gridTemplateColumns: `repeat(${view.bars.length}, minmax(0, 1fr))`, gap: 6, alignItems: 'end', height: 180 }}>
             {view.bars.map((b, i) => (
               <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 0 }}>
@@ -109,15 +134,15 @@ export default function Results({ view, sample, onAgain, truncated }) {
             ))}
           </div>
         </Section> : null}
-        <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
-          <Table head={['Line item', 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: [r.label, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
-        </Section>
+        {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
+          <Table head={view.perDoorOff ? ['Line item', 'T12 total', '% of EGI'] : ['Line item', 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [r.label, r.total, r.pct] : [r.label, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
+        </Section> : null}
       </>}
 
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--muted2)' }}>AI-read summary for quick review only. It can misread or miss items, so check it against the source document before relying on it. Not advice.</p>
 
       <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
-        <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={url} />
+        <Share title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included.'} />
         <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Printer size={17} />Print / Save PDF</button>
         <button type="button" className="btn btn-ghost" onClick={() => downloadCsv(view.csv, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv')}><Download size={17} />Download CSV</button>
       </div>
