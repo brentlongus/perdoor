@@ -5,6 +5,7 @@ import MixPie from './MixPie.jsx';
 import RentBars from './RentBars.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
+import ShareBar from '../components/ShareBar.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases } from './metrics.js';
@@ -125,6 +126,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </header>
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
+
+      <ShareBar url={link} title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} comments={comments.length} sample={sample && !comments.length} />
 
       {needUnits ? (
         <div className="units-ask">

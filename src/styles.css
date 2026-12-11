@@ -372,3 +372,13 @@ button { font: inherit; }
 .cm-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .cm-row .field { flex: 1 1 160px; padding: 9px 12px; font-size: 14px; }
 .cm-note { padding: 10px 14px; border-radius: 12px; background: var(--navy-soft); font-size: 14px; color: var(--navy); }
+
+/* ---------- Share bar ---------- */
+.sharebar { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border: 1px solid var(--navy-line); border-radius: 14px; background: linear-gradient(180deg, #F5F8FF 0%, #FFFFFF 100%); }
+.sb-head { display: flex; gap: 12px; align-items: flex-start; }
+.sb-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 9px; background: #FFFFFF; border: 1px solid var(--navy-line); display: flex; align-items: center; justify-content: center; }
+.sb-head strong { display: block; font-size: 15px; color: var(--ink2); }
+.sb-head span { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.sb-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sb-url { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font-size: 13px; color: var(--muted); background: #FFFFFF; text-overflow: ellipsis; }
+.btn.is-off { opacity: .5; pointer-events: none; }
