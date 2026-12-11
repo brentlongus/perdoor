@@ -404,3 +404,4 @@ button { font: inherit; }
 .recent-star:hover { background: #FFF8E6; border-color: #F3D9A4; color: #B7791F; }
 .recent-wrap:has(.recent-star.on) .recent-item { border-color: #F3D9A4; }
 @media (hover: none) { .recent-star { opacity: 1; transform: none; } }
+.recent { gap: 16px; }
