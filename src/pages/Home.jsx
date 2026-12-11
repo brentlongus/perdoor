@@ -12,7 +12,7 @@ export default function Home({ onFeedback }) {
       <section className="hero" aria-label="Upload a document">
         <div className="wrap hero-in">
           <div className="hero-copy">
-            <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /></div>
+            <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot.</span> <span className="uline">Free.</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. perdoor X-Rays it in about 90 seconds: the numbers, the gaps and the questions to ask.</p>
             <p className="priv"><Lock size={15} color="#9DB4FF" /><span><strong>Private.</strong> Read once, then deleted. Never stored, shared or used to train AI.</span></p>
