@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
 import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
-import LoanSize, { loanDefaults, loanCalc, loanCsv } from './LoanSize.jsx';
+import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid } from './LoanSize.jsx';
 import RentBars from './RentBars.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
@@ -137,7 +137,14 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const saveXlsxNow = async () => {
     try {
       const { downloadXlsx } = await import('../lib/xlsx.js');
-      await downloadXlsx(csvRows, { filename: 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.xlsx', title: view.title, name: view.name, facts: view.facts, prepared: preparedLine, url: sample ? '' : link });
+      const lx = loanOpen && rawView.kind === 't12' ? loanCalc(rawView.noi, rawView.units, loan, loanRates) : null;
+      const lg = lx ? loanGrid(rawView.noi, rawView.units, loan, loanRates) : null;
+      const extras = {
+        uw: showUw ? { r: Number(uw.r) || 0, v: Number(uw.v) || 0, o: Number(uw.o) || 0, e: Number(uw.e) || 0, c: Number(uw.c) || 0, units: (raw.data.property || {}).units } : null,
+        cap: capOn ? capGridRows(raw.data, capRange) : null,
+        loan: lx ? { noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, basisLabel: rawView.basisLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
+      };
+      await downloadXlsx(view.csv, { extras, filename: 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.xlsx', title: view.title, name: view.name, facts: view.facts, prepared: preparedLine, url: sample ? '' : link });
     } catch (e) { downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv'); }
   };
   const toggleCustom = (fromSticky) => {
