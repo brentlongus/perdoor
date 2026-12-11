@@ -411,3 +411,4 @@ button { font: inherit; }
 .recent-x { top: auto !important; bottom: 8px; right: 8px; }
 .recent-wrap .recent-item { padding-right: 44px; }
 .recent-wrap:has(.recent-star.on) .recent-item { background: #F3F6FD; }
+.recent-wrap:has(.recent-star.on) .recent-item { background: #F8FAFE; border-color: #D3DDF2 !important; }
