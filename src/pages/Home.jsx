@@ -46,7 +46,7 @@ export default function Home({ onFeedback }) {
                 );
               })}
             </div>
-            <span className="recent-note"><Lock size={12} color="#98A0AE" />Saved in this browser only</span>
+            <span className="recent-note"><Lock size={12} color="#98A0AE" />Private, saved in this browser only</span>
           </section>
         ) : null}
         <section aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
