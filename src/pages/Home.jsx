@@ -27,7 +27,7 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays · saved in this browser only</p>
+            <p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays</p>
             <div className="recent-list">
               {recent.map((r) => {
                 const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
@@ -46,6 +46,7 @@ export default function Home({ onFeedback }) {
                 );
               })}
             </div>
+            <span className="recent-note"><Lock size={12} color="#98A0AE" />Saved in this browser only</span>
           </section>
         ) : null}
         <section aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
