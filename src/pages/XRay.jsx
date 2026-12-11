@@ -37,8 +37,9 @@ export default function XRay({ tool, sample }) {
     const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Writing your summary…'];
     setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps, docType: t ? t.type : null, guessing: !t });
     try {
-      const prepared = await prepareFile(file);
+      const prepared = await prepareFile(file, (msg) => { if (live.current) setState((s) => (s.step === 'working' ? { ...s, prep: msg } : s)); });
       prepRef.current = prepared;
+      if (live.current && prepared.compressed) setState((s) => (s.step === 'working' ? { ...s, prep: '', started: Date.now() } : s));
       const hints = await readHints(file, prepared).catch(() => ({}));
       if (!t) {
         const g = hints.type;
@@ -55,7 +56,7 @@ export default function XRay({ tool, sample }) {
       const found = byType(out.type);
       const mismatch = t && found && found.type !== t.type;
       setShown(found);
-      setState({ step: 'done', view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '' });
+      setState({ step: 'done', view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: [mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '', prepared.compressed ? prepared.note : ''].filter(Boolean).join(' ') });
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
@@ -87,7 +88,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'working' && (
         <div className="work-wrap">
-          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} />
+          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} prep={state.prep} />
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       )}

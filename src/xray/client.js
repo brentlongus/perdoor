@@ -1,9 +1,13 @@
 // Gets a file ready in the browser and sends it to /api/xray.
-// Small PDFs go up as-is so the AI can see tables and layout. Large PDFs, Excel and CSV
-// are turned into text here first, which keeps the upload small. Nothing is saved anywhere.
+// Small PDFs go up as-is so the AI can see tables and layout. Large PDFs are compressed here:
+// pages are redrawn as lighter images (money pages first) into a small PDF, sent with the text of
+// every page. Excel and CSV are turned into text. Nothing is saved anywhere.
 
-const MAX_FILE = 40 * 1024 * 1024;      // 40 MB: larger than any normal OM
+const MAX_FILE = 150 * 1024 * 1024;     // 150 MB
 const MAX_RAW_PDF = 3 * 1024 * 1024;    // up to 3 MB, send the PDF itself (fits the server's upload limit)
+const PDF_BUDGET = 2.6 * 1024 * 1024;   // a compressed PDF stays under this, so the upload fits the 4.5 MB limit
+const MAX_IMG_PAGES = 100;              // the AI reads at most 100 PDF pages
+const TEXT_WITH_PDF = 150000;           // text sent alongside a compressed PDF
 const MAX_TEXT = 350000;                // about 90k tokens of text
 
 export class XrayError extends Error {}
@@ -17,31 +21,113 @@ const toBase64 = (buf) => {
 
 const extOf = (name) => (String(name).toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
 
-async function pdfToText(buf, maxPages = 150) {
+async function openPdf(buf) {
   const pdfjs = await import('pdfjs-dist');
   const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+  return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+}
+
+// Rebuild lines from text positions so tables keep their rows.
+async function pageText(page) {
+  const tc = await page.getTextContent();
+  const rows = new Map();
+  tc.items.forEach((it) => {
+    if (!it.str || !it.str.trim()) return;
+    const y = Math.round(it.transform[5] / 2) * 2;
+    if (!rows.has(y)) rows.set(y, []);
+    rows.get(y).push({ x: it.transform[4], s: it.str });
+  });
+  return [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, items]) => items.sort((a, b) => a.x - b.x).map((i) => i.s.trim()).join(' | ')).join('\n');
+}
+
+async function pdfToText(buf, maxPages = 150) {
+  const doc = await openPdf(buf);
   const pages = Math.min(doc.numPages, maxPages);
   let out = '';
   for (let p = 1; p <= pages && out.length < MAX_TEXT; p++) {
-    const page = await doc.getPage(p);
-    const tc = await page.getTextContent();
-    // Rebuild lines from text positions so tables keep their rows.
-    const rows = new Map();
-    tc.items.forEach((it) => {
-      if (!it.str || !it.str.trim()) return;
-      const y = Math.round(it.transform[5] / 2) * 2;
-      if (!rows.has(y)) rows.set(y, []);
-      rows.get(y).push({ x: it.transform[4], s: it.str });
-    });
-    const lines = [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, items]) => items.sort((a, b) => a.x - b.x).map((i) => i.s.trim()).join(' | '));
-    out += `\n\n--- Page ${p} ---\n` + lines.join('\n');
+    out += `\n\n--- Page ${p} ---\n` + await pageText(await doc.getPage(p));
   }
   if (out.replace(/[\s|-]|Page \d+/g, '').length < 200) {
     throw new XrayError('This PDF looks like a scan with no readable text. Try a PDF exported from the original system, or an Excel version.');
   }
   return { text: out.slice(0, MAX_TEXT), note: doc.numPages > pages ? `Only the first ${pages} of ${doc.numPages} pages were read.` : '' };
+}
+
+// Pages that usually hold the numbers an X-Ray needs.
+const MONEY = /rent roll|unit mix|operating|income|expense|net operating|\bnoi\b|pro ?forma|t-?12|trailing|cap rate|asking price|offering price|price per|financial|summary|occupan|rent comp|sales comp|highlights|valuation|debt|loan|\$\s?\d/gi;
+
+async function renderJpeg(page, width, quality) {
+  const v1 = page.getViewport({ scale: 1 });
+  const scale = Math.min(width / v1.width, 3);
+  const vp = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(vp.width)); canvas.height = Math.max(1, Math.round(vp.height));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', quality));
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const out = { bytes, w: v1.width, h: v1.height };
+  canvas.width = 0; canvas.height = 0;
+  return out;
+}
+
+async function compressPdf(buf, onStage, bytes) {
+  const say = (m) => { try { onStage && onStage(m); } catch (e) { /* ignore */ } };
+  const doc = await openPdf(buf);
+  const n = Math.min(doc.numPages, 400);
+  // 1. Text of every page, and a score for how likely each page holds the numbers.
+  let text = '';
+  const scores = [];
+  for (let p = 1; p <= n; p++) {
+    if (p === 1 || p % 5 === 0) say(`Compressing your large PDF: reading page ${p} of ${n}`);
+    const page = await doc.getPage(p);
+    const t = await pageText(page);
+    if (text.length < MAX_TEXT) text += `\n\n--- Page ${p} ---\n` + t;
+    scores.push({ p, s: (t.match(MONEY) || []).length + (p <= 2 ? 1000 : 0) + (t.trim().length < 40 ? 3 : 0) });
+    page.cleanup();
+  }
+  const ranked = scores.slice().sort((a, b) => b.s - a.s || a.p - b.p).map((x) => x.p);
+  // 2. Pick the sharpest image setting that fits, measured on a few of the key pages.
+  const TIERS = [[1400, 0.7], [1200, 0.62], [1050, 0.52], [900, 0.45], [780, 0.4]];
+  const sample = ranked.slice(0, 3);
+  const want = Math.min(n, MAX_IMG_PAGES);
+  let tier = TIERS[TIERS.length - 1], avg = 0;
+  for (const t of TIERS) {
+    let sum = 0;
+    for (const p of sample) { const pg = await doc.getPage(p); sum += (await renderJpeg(pg, t[0], t[1])).bytes.length; pg.cleanup(); }
+    avg = sum / sample.length;
+    tier = t;
+    if (avg * want * 1.1 <= PDF_BUDGET) break;
+  }
+  const take = Math.max(1, Math.min(want, Math.floor(PDF_BUDGET / (avg * 1.1))));
+  const chosen = ranked.slice(0, take).sort((a, b) => a - b);
+  // 3. Draw the chosen pages into a small PDF, stopping before it gets too big.
+  const { jsPDF } = await import('jspdf');
+  let pdf = null, total = 0, kept = 0;
+  for (let i = 0; i < chosen.length; i++) {
+    if (i % 3 === 0) say(`Compressing your large PDF: page ${i + 1} of ${chosen.length}`);
+    const pg = await doc.getPage(chosen[i]);
+    const img = await renderJpeg(pg, tier[0], tier[1]);
+    pg.cleanup();
+    if (total + img.bytes.length > PDF_BUDGET && kept > 0) continue;
+    const fmt = [img.w, img.h];
+    if (!pdf) pdf = new jsPDF({ unit: 'pt', format: fmt, orientation: img.w > img.h ? 'l' : 'p', compress: true });
+    else pdf.addPage(fmt, img.w > img.h ? 'l' : 'p');
+    pdf.addImage(img.bytes, 'JPEG', 0, 0, img.w, img.h, undefined, 'NONE');
+    total += img.bytes.length; kept++;
+  }
+  const out = pdf.output('arraybuffer');
+  const textOk = text.replace(/[\s|-]|Page \d+/g, '').length >= 200;
+  const mb = Math.max(1, Math.round((bytes || 0) / 1048576));
+  return {
+    kind: 'pdf', data: toBase64(out), text: textOk ? text.slice(0, TEXT_WITH_PDF) : '',
+    compressed: { pages: n, kept },
+    note: kept < n
+      ? `This ${mb} MB PDF was compressed to fit. The ${kept} pages most likely to hold the numbers were read in full${textOk ? ', plus the text of all ' + n + ' pages' : ''}.`
+      : `This ${mb} MB PDF was compressed to fit. All ${n} pages were read.`,
+  };
 }
 
 async function excelToText(file) {
@@ -59,15 +145,20 @@ async function excelToText(file) {
   return { text: out.slice(0, MAX_TEXT), note: '' };
 }
 
-export async function prepareFile(file) {
+export async function prepareFile(file, onStage) {
   if (!file) throw new XrayError('Choose a file first.');
-  if (file.size > MAX_FILE) throw new XrayError('That file is over 40 MB. Try a smaller export, or just the pages you need.');
+  if (file.size > MAX_FILE) throw new XrayError('That file is over 150 MB. Try a smaller export, or just the pages you need.');
   const ext = extOf(file.name);
   if (ext === 'pdf' || file.type === 'application/pdf') {
     const buf = await file.arrayBuffer();
     if (buf.byteLength <= MAX_RAW_PDF) return { name: file.name, kind: 'pdf', data: toBase64(buf) };
-    const { text, note } = await pdfToText(buf);
-    return { name: file.name, kind: 'text', text, note };
+    try {
+      return { name: file.name, ...(await compressPdf(buf.slice(0), onStage, file.size)) };
+    } catch (e) {
+      // Fall back to text only if the browser can't redraw the pages.
+      const { text, note } = await pdfToText(buf);
+      return { name: file.name, kind: 'text', text, note };
+    }
   }
   if (ext === 'xlsx' || ext === 'xlsm') { const r = await excelToText(file); return { name: file.name, kind: 'text', ...r }; }
   if (ext === 'xls') throw new XrayError('Older .xls files aren’t supported. Open it in Excel and save as .xlsx, or export a PDF or CSV.');

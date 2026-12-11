@@ -6,7 +6,7 @@ const EXPECT = 90; // seconds a typical X-Ray takes
 
 // The "working" card: a page being scanned, steps that check off, and a progress bar.
 // Progress is an estimate that eases toward 95% and only completes when the result arrives.
-export default function Working({ fileName, fileSize, steps, started, docType, guessing, known }) {
+export default function Working({ fileName, fileSize, steps, started, docType, guessing, known, prep }) {
   const doc = docType ? byType(docType) : null;
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
@@ -43,7 +43,7 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
           ))}
         </ol>
         <div className="work-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress"><span style={{ width: pct + '%' }} /></div>
-        <span className="work-time">{secs < 3 ? 'Usually about 90 seconds. Keep this page open.' : left > 5 ? `${Math.round(secs)}s · about ${left}s to go` : `${Math.round(secs)}s · almost there, long files take a little longer`}</span>
+        <span className="work-time">{prep ? <strong className="work-prep">{prep}</strong> : secs < 3 ? 'Usually about 90 seconds. Keep this page open.' : left > 5 ? `${Math.round(secs)}s · about ${left}s to go` : `${Math.round(secs)}s · almost there, long files take a little longer`}</span>
       </div>
     </section>
   );

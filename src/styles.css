@@ -571,3 +571,4 @@ button { font: inherit; }
 .reopen { gap: 28px; }
 .reopen .spons { padding: 28px 32px 22px 36px; gap: 14px; border-radius: 22px; }
 @media (max-width: 640px) { .reopen .spons { padding: 22px 20px 18px 26px; } }
+.work-prep { font-weight: 600; color: var(--navy); }
