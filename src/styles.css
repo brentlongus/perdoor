@@ -413,3 +413,4 @@ button { font: inherit; }
 .recent-wrap:has(.recent-star.on) .recent-item { background: #F3F6FD; }
 .recent-wrap:has(.recent-star.on) .recent-item { background: #F8FAFE; border-color: #D3DDF2 !important; }
 .recent-note { display: inline-flex; align-items: center; gap: 6px; margin-top: -6px; font-size: 12px; color: #98A0AE; }
+.recent-star:hover { color: var(--navy) !important; background: transparent !important; border-color: transparent !important; }
