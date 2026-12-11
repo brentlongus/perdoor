@@ -1,6 +1,6 @@
 // Live benchmark rates for loan sizing.
-// 5, 7 and 10-year Treasury yields from the U.S. Treasury's daily par yield curve,
-// and SOFR from the New York Fed. FRED is the fallback for both. No keys needed.
+// The 10-year Treasury yield (with 5 and 7-year alongside) from the U.S. Treasury's daily
+// par yield curve, with FRED as the fallback. No keys needed.
 // Cached at the edge for an hour, so this runs a few times a day, not per visitor.
 
 const UA = { 'User-Agent': 'perdoor.com rates (hello@perdoor.com)' };
@@ -50,30 +50,14 @@ async function treasuryFred() {
   return { date: c.date, y5: a.value, y7: b.value, y10: c.value, source: 'FRED (U.S. Treasury)' };
 }
 
-async function sofr() {
-  const j = JSON.parse(await get('https://markets.newyorkfed.org/api/rates/secured/sofr/last/1.json'));
-  const r = (j.refRates || [])[0];
-  if (!r || !isFinite(+r.percentRate)) throw new Error('sofr');
-  return { date: r.effectiveDate, value: +r.percentRate, source: 'New York Fed' };
-}
-
-async function sofrFred() {
-  const r = await fredLatest('SOFR');
-  return { ...r, source: 'FRED (New York Fed)' };
-}
 
 const first = async (...fns) => { let err; for (const f of fns) { try { return await f(); } catch (e) { err = e; } } throw err; };
 
 export default async function handler(req, res) {
-  const [t, s] = await Promise.allSettled([first(treasury, treasuryFred), first(sofr, sofrFred)]);
-  const out = {
-    treasury: t.status === 'fulfilled' ? t.value : null,
-    sofr: s.status === 'fulfilled' ? s.value : null,
-    fetched: new Date().toISOString(),
-  };
+  const [t] = await Promise.allSettled([first(treasury, treasuryFred)]);
+  const out = { treasury: t.status === 'fulfilled' ? t.value : null, fetched: new Date().toISOString() };
   if (!out.treasury) console.warn('[rates] treasury failed:', t.reason && t.reason.message);
-  if (!out.sofr) console.warn('[rates] sofr failed:', s.reason && s.reason.message);
-  const okAny = out.treasury || out.sofr;
+  const okAny = !!out.treasury;
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', okAny ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'no-store');
   res.status(okAny ? 200 : 503).end(JSON.stringify(out));
