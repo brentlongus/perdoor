@@ -4,11 +4,12 @@ export const OPTION_DEFS = [
   { key: 'tables', label: 'Detail tables', hint: 'Pro forma vs. actual, unit mix, or every line item' },
   { key: 'charts', label: 'Charts', hint: 'Lease expirations or monthly NOI' },
   { key: 'perDoor', label: 'Per-door figures', hint: 'Show income, expenses and price per unit' },
+  { key: 'mixPie', label: 'Unit mix pie chart', hint: 'Rent roll: the split of units by floor plan' },
   { key: 'underwrite', label: 'Your underwriting', hint: 'OM: test the deal with your own rent, vacancy, expenses and cap rate' },
   { key: 'unitDetail', label: 'Every unit in the download', hint: 'Rent roll: adds a unit-by-unit list to the CSV (about a minute more)' },
 ];
 
-export const DEFAULT_OPTIONS = { flags: true, tables: true, charts: true, perDoor: true, underwrite: true, unitDetail: false, preparedBy: '', preparedFor: '' };
+export const DEFAULT_OPTIONS = { flags: true, tables: true, charts: true, mixPie: true, perDoor: true, underwrite: true, unitDetail: false, preparedBy: '', preparedFor: '' };
 
 const KEY = 'perdoor.reportOptions';
 export function loadOptions() {

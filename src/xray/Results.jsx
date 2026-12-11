@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
+import MixPie from './MixPie.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import { makeShareUrl } from './shareLink.js';
@@ -126,6 +127,7 @@ export default function Results({ view: rawView, opts = DEFAULT_OPTIONS, raw, sa
         </div>
       ) : null}
       {view.kind === 'rent_roll' && <>
+        {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /></Section> : null}
         {opts.tables && view.mix.length ? <Section title="Unit mix"><Table head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.market, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.market, view.mixTotal.ltl], sub: true }])} /></Section> : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
