@@ -938,3 +938,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .mix-refs b { margin-left: 0 !important; width: 17px; height: 17px; flex-basis: 17px; font-size: 10.5px; }
 .mix-notes li { align-items: baseline; }
 .mix-notes li b { position: relative; top: -1px; margin-top: 0; }
+.work-prep { display: block; font-size: 15px; line-height: 1.45; } .work-time { font-size: 14px; }
