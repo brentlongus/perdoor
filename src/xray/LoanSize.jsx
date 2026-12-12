@@ -84,7 +84,7 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
   return (
     <section className="loan" aria-label="Loan sizing">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Loan sizing</h2>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Loan sizing</h2>
         <span className="no-print" style={{ display: 'inline-flex', gap: 14 }}>
           <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32 }} onClick={() => onChange(loanDefaults())}>Reset</button>
           {onClose ? <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}

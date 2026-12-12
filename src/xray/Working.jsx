@@ -18,17 +18,6 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
   const left = Math.max(0, Math.round(EXPECT - secs));
   return (
     <section className="work" aria-live="polite" aria-label="Reading your file">
-      <div className="work-doc" aria-hidden="true">
-        <div className="paper">
-          <span className="pl w60 strong" /><span className="pl w40" />
-          <span className="pgrid">{Array.from({ length: 12 }).map((_, i) => <span key={i} className={'pc' + (i % 5 === 2 ? ' hit' : '')} />)}</span>
-          <span className="pl w90" /><span className="pl w75" /><span className="pl w85" /><span className="pl w50" />
-          <span className="pbars">{[38, 62, 48, 80, 56, 70].map((h, i) => <span key={i} style={{ height: h + '%' }} />)}</span>
-          <span className="pl w80" /><span className="pl w65" />
-          <span className="beam" />
-        </div>
-        <span className="pulse p1" /><span className="pulse p2" />
-      </div>
       <div className="work-body">
         <span className="work-kicker">{doc ? (known ? 'Running' : 'Looks like') : 'Reading your document'}</span>
         <h1 className="work-title" key={doc ? doc.type : 'unknown'}>{doc ? doc.name : guessing ? 'Checking the document type…' : 'Working out the document type…'}</h1>

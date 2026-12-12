@@ -52,7 +52,7 @@ export default function Underwrite({ data, value, onChange, defaults, onClose })
   return (
     <section className="uw" aria-label="Your underwriting" style={{ display: 'flex', flexDirection: 'column', gap: 14, breakInside: 'avoid' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Your underwriting</h2>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Your underwriting</h2>
         <span className="no-print" style={{ display: 'inline-flex', gap: 14 }}>
           <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32 }} onClick={() => onChange(defaults)}>Reset</button>
           {onClose ? <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}

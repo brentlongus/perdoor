@@ -18,7 +18,7 @@ import DownloadMenu from '../components/DownloadMenu.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
-const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
+const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
 const Section = ({ title, children, note }) => (
   <section className="xr-sec" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     <H>{title}</H>{children}{note ? <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>{note}</p> : null}
@@ -59,7 +59,7 @@ function Flags({ items }) {
     <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
       {items.map((f, i) => (
         <li key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line)' : 'none', breakInside: 'avoid' }}>
-          {f.tag ? <span style={{ flex: '0 0 86px', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
+          {f.tag ? <span style={{ flex: '0 0 86px', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
             : <span aria-hidden="true" style={{ flex: '0 0 8px', width: 8, height: 8, marginTop: 7, borderRadius: 99, background: 'var(--navy)' }} />}
           <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}</span>
         </li>
@@ -166,7 +166,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', textTransform: 'uppercase' }}>{view.title}{sample ? ' · Sample' : ''}</span>
-          <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
+          <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
           {view.facts ? <span style={{ fontSize: 14, color: 'var(--muted)' }}>{view.facts}</span> : null}
           {preparedLine ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{preparedLine}</span> : null}
         </div>
@@ -234,7 +234,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             {view.bars.map((b, i) => (
               <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 0 }}>
                 <span className="bar-v" style={{ fontSize: 10, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{b.v}</span>
-                <span style={{ width: '100%', height: b.h, borderRadius: '4px 4px 0 0', background: b.low ? '#9DB0DA' : 'var(--navy)' }} />
+                <span style={{ width: '62%', maxWidth: 30, height: b.h, borderRadius: '2px 2px 0 0', background: b.low ? '#FFFFFF' : '#2C4689', boxShadow: b.low ? 'inset 0 0 0 1.5px #2C4689' : 'none' }} />
                 <span className="bar-m" style={{ fontSize: 10, color: 'var(--muted2)', whiteSpace: 'nowrap' }}><span className="bar-m-long">{b.m}</span><span className="bar-m-short">{b.m.slice(0, 1)}</span></span>
               </div>
             ))}

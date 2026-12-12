@@ -7,7 +7,7 @@ const INPUT_FILL = 'FFFFF8DC', INPUT_FONT = 'FF1D4ED8';
 const TOTAL = /^(total|net operating income|effective gross income|loan amount|12-month total)/i;
 const MONEY_COL = /egi|noi|expense|income|rent|price|loan|value|debt|cost|\$/i;
 const YEAR = /year|built|vintage/i;
-const USD = '$#,##0;-$#,##0', USD2 = '$#,##0.00;-$#,##0.00', PCT1 = '0.0%', PCT2 = '0.00%', X2 = '0.00"x"';
+const USD = '$#,##0;($#,##0)', USD2 = '$#,##0.00;($#,##0.00)', PCT1 = '0.0%;(0.0%)', PCT2 = '0.00%;(0.00%)', X2 = '0.00"x"';
 
 const colL = (n) => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 const A = (r, c, abs) => (abs ? '$' + colL(c) + '$' + r : colL(c) + r);
@@ -16,13 +16,17 @@ const A = (r, c, abs) => (abs ? '$' + colL(c) + '$' + r : colL(c) + r);
 function cellValue(v) {
   if (typeof v === 'number') return { v, fmt: Number.isInteger(v) ? '#,##0' : '#,##0.00' };
   const s = String(v == null ? '' : v).trim().replace(/−/g, '-');
-  let m = /^([+-])?\$([\d,]+)(\.\d+)?$/.exec(s);
+  let m = /^\(\$([\d,]+)(\.\d+)?\)$/.exec(s);
+  if (m) return { v: -Number(m[1].replace(/,/g, '') + (m[2] || '')), fmt: m[2] ? USD2 : USD };
+  m = /^\(([\d,]*\.?\d+)%\)$/.exec(s);
+  if (m) { const dec = (m[1].split('.')[1] || '').length; const base = '0' + (dec ? '.' + '0'.repeat(dec) : '') + '%'; return { v: -Number(m[1].replace(/,/g, '')) / 100, fmt: base + ';(' + base + ')' }; }
+  m = /^([+-])?\$([\d,]+)(\.\d+)?$/.exec(s);
   if (m) return { v: Number(m[2].replace(/,/g, '') + (m[3] || '')) * (m[1] === '-' ? -1 : 1), fmt: m[3] ? USD2 : USD };
   m = /^([+-])?([\d,]*\.?\d+)%$/.exec(s);
   if (m) {
     const dec = (m[2].split('.')[1] || '').length;
     const base = '0' + (dec ? '.' + '0'.repeat(dec) : '') + '%';
-    return { v: Number(m[2].replace(/,/g, '')) / 100 * (m[1] === '-' ? -1 : 1), fmt: m[1] ? '+' + base + ';-' + base : base };
+    return { v: Number(m[2].replace(/,/g, '')) / 100 * (m[1] === '-' ? -1 : 1), fmt: m[1] ? '+' + base + ';-' + base : base + ';(' + base + ')' };
   }
   if (/^-?\d{1,3}(,\d{3})+$|^-?\d+$/.test(s) && s.length < 16) return { v: Number(s.replace(/,/g, '')), fmt: '#,##0' };
   return { v: s };

@@ -24,7 +24,7 @@ export default function CapGrid({ data, range, onRange, onClose }) {
   return (
     <section className="capg" aria-label="Value at a range of cap rates">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Value at a range of cap rates</h2>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Value at a range of cap rates</h2>
         {onClose ? <button type="button" className="textlink no-print" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}
       </div>
       <div className="capg-ctl no-print">

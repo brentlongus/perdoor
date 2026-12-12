@@ -1,6 +1,7 @@
 export const ok = (n) => typeof n === 'number' && isFinite(n);
-export const usd = (n, d = 0) => ok(n) ? (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
-export const pct = (n, d = 1) => ok(n) ? n.toFixed(d) + '%' : '—';
+// Negatives in accounting style: ($149,040) and (6.2%).
+export const usd = (n, d = 0) => { if (!ok(n)) return '—'; const s = '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); return n < 0 && Math.abs(n) >= 0.5 * Math.pow(10, -d) ? '(' + s + ')' : s; };
+export const pct = (n, d = 1) => { if (!ok(n)) return '—'; const s = Math.abs(n).toFixed(d) + '%'; return n < 0 && Number(Math.abs(n).toFixed(d)) !== 0 ? '(' + s + ')' : s; };
 export const int = (n) => ok(n) ? Math.round(n).toLocaleString('en-US') : '—';
 export const signed = (n, d = 1) => ok(n) ? (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(d) : '—';
 export const kfmt = (n) => ok(n) ? (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n) / 1000).toLocaleString('en-US') + 'K' : '—';
