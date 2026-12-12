@@ -867,3 +867,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .xr-facts { margin-top: -6px; padding-bottom: 12px; }
 }
 @media (max-width: 640px) { .xr-facts:not(:has(strong)) { margin-top: -14px; padding-bottom: 0; } }
+.work-steps { gap: 11px; margin: 14px 0 10px; } .work-steps li { font-size: 14.5px; }

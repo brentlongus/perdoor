@@ -36,7 +36,7 @@ export default function XRay({ tool, sample }) {
   const start = async (file) => {
     track('upload');
     const t = tool || null;
-    const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Writing your summary…'];
+    const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Reading the pages…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Checking for red flags…', 'Writing your summary…'];
     setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps, docType: t ? t.type : null, guessing: !t });
     try {
       const prepared = await prepareFile(file, (msg) => { if (live.current) setState((s) => (s.step === 'working' ? { ...s, prep: msg } : s)); });

@@ -8,7 +8,7 @@ export const XRAYS = [
     explain: 'AI reads the price, unit mix, rent roll summary, T12 and the broker’s pro forma from the OM, then we compare them and flag the biggest gaps. Always confirm the numbers against the source documents.',
     who: 'Buyers and their lenders use it to triage offering memorandums fast and walk into the first call with the right questions.',
     rows: ['Price per door and per SF', 'Broker cap rate vs. cap rate on actuals', 'Pro forma vs. actuals, line by line', 'Red flags and the questions to ask', 'Excel export with live formulas'],
-    steps: ['Finding price, units and the rent roll…', 'Comparing the pro forma to the T12…', 'Writing your deal snapshot…'],
+    steps: ['Reading the pages…', 'Finding price, units and address…', 'Pulling the broker pro forma…', 'Finding the actual T12 numbers…', 'Comparing pro forma to actuals…', 'Checking for red flags…', 'Writing your deal snapshot…'],
   },
   {
     id: 'rrm', type: 'rent_roll', path: '/rent-roll-xray', name: 'Rent Roll X-Ray', main: 'Rent Roll', doc: 'rent roll', docLong: 'rent roll',
@@ -18,7 +18,7 @@ export const XRAYS = [
     explain: 'AI reads the units, floor plans, rents, lease dates and balances from your file, then we calculate the summary. Always spot-check a few units against the original before relying on it.',
     who: 'Buyers, brokers and lenders use it to get through a new rent roll in seconds instead of rekeying it into a spreadsheet.',
     rows: ['Occupancy and unit mix', 'In-place vs. market rent, per unit and per SF', 'Loss to lease by floor plan', 'Lease expirations and balances owed', 'Excel export with live formulas'],
-    steps: ['Finding units, rents and lease dates…', 'Matching floor plans…', 'Building your summary…'],
+    steps: ['Reading the rows…', 'Finding units and floor plans…', 'Pulling in-place and market rents…', 'Checking occupancy and vacancies…', 'Lining up lease dates…', 'Measuring loss to lease…', 'Building your summary…'],
   },
   {
     id: 'tm', type: 't12', path: '/t12-xray', name: 'T12 X-Ray', main: 'T12', doc: 'T12', docLong: 'trailing-12 operating statement',
@@ -28,7 +28,7 @@ export const XRAYS = [
     explain: 'AI reads the income and expense lines and the 12 monthly columns from your file, then we calculate the summary and flag anything unusual. Always spot-check the totals against the original before relying on them.',
     who: 'Buyers, lenders and asset managers use it to get through a seller’s T12 in seconds and spot what needs a question.',
     rows: ['NOI, income and expenses, per door', 'T12, T3 and T1 annualized side by side', 'Loan sizing at today’s 10-year rate', 'Red flags: one-time spikes and concessions', 'Excel export with live formulas'],
-    steps: ['Finding income and expense lines…', 'Lining up the 12 months…', 'Building your summary…'],
+    steps: ['Reading the statement…', 'Finding income lines…', 'Finding expense lines…', 'Lining up the 12 months…', 'Checking for one-time spikes…', 'Working out T3 and T1…', 'Building your summary…'],
   },
 ];
 
