@@ -714,3 +714,8 @@ body[data-result] .head-new { display: none; }
 .pcard-name { font-size: 22px; }
 .recent-item { border-radius: 8px; }
 .rbadge { border-radius: 4px; }
+/* X-Ray card headings: more prominent */
+.pcard-head { padding: 26px 30px 22px; border-bottom: 2px solid var(--navy); }
+.pcard-name { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.pcard-name .xr { color: var(--navy); }
+@media (max-width: 640px) { .pcard-name { font-size: 26px; } }
