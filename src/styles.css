@@ -919,3 +919,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media (max-width: 640px) { .share-pop { padding: 16px; } }
 .recent .recent-foot { background: transparent; padding: 8px 18px 2px; font-size: 11.5px; color: #8E97A8; gap: 6px; }
 .recent .recent-foot { border-top: none; padding: 2px 18px 8px; }
+.xr-back { margin-top: -18px; margin-bottom: 14px; } @media (max-width: 640px) { .xr-back { margin-top: -10px; margin-bottom: 10px; } }
