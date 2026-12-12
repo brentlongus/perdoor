@@ -2,7 +2,7 @@
 // GET  ?view=me | ?view=summary&days=30
 // POST {action:'login', password} | {action:'logout'} | {action:'sponsors', sponsors:[...]}
 import crypto from 'node:crypto';
-import { redis, hasStore, day, getSponsors, saveSponsors } from './_store.js';
+import { redis, hasStore, day, getSponsors, saveSponsors, getLimits, saveLimits, LIMIT_DEFAULTS } from './_store.js';
 
 const env = (name) => process.env[name] || Object.entries(process.env).find(([k]) => k.toUpperCase() === name)?.[1];
 const PASS = () => env('ADMIN_PASSWORD') || '';
@@ -54,6 +54,13 @@ export default async function handler(req, res) {
     return (await saveSponsors(clean)) ? res.status(200).json({ ok: true, sponsors: clean }) : res.status(502).json({ error: 'Couldn’t save. Try again.' });
   }
 
+  if (req.method === 'POST' && b.action === 'limits') {
+    const n = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+    const l = { capUsd: n(b.capUsd, 0, 10000, LIMIT_DEFAULTS.capUsd), perDay: Math.round(n(b.perDay, 1, 1000, LIMIT_DEFAULTS.perDay)), asksPerDay: Math.round(n(b.asksPerDay, 1, 5000, LIMIT_DEFAULTS.asksPerDay)) };
+    if (!hasStore()) return res.status(503).json({ error: 'The database isn’t connected yet.' });
+    return (await saveLimits(l)) ? res.status(200).json({ ok: true, limits: l }) : res.status(502).json({ error: 'Couldn’t save. Try again.' });
+  }
+
   if (req.method === 'GET') {
     const view = String((req.query && req.query.view) || 'me');
     if (view === 'me') return res.status(200).json({ ok: true, store: hasStore() });
@@ -65,7 +72,7 @@ export default async function handler(req, res) {
     const series = days.map((d, i) => ({ day: d, ...toObj(out && out[i]) }));
     const runs = ((out && out[days.length]) || []).map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean);
     const states = toObj(out && out[days.length + 1]);
-    return res.status(200).json({ store: hasStore(), days: series, runs, states, sponsors: await getSponsors() });
+    return res.status(200).json({ store: hasStore(), days: series, runs, states, sponsors: await getSponsors(), limits: await getLimits() });
   }
   return res.status(400).json({ error: 'Unknown request.' });
 }

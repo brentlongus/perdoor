@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Small helper for the Upstash Redis database (REST API, no extra packages).
 // If the database isn't connected yet, every call quietly does nothing, so the site keeps working.
 // What's stored: anonymous X-Ray activity (document type, city, state, unit count, cost, time,
@@ -105,4 +106,31 @@ export async function getSponsors() {
 export async function saveSponsors(list) {
   const r = await redis([['SET', 'sponsors', JSON.stringify(list)]]);
   return !!(r && r[0] === 'OK');
+}
+
+// ---- Usage limits: a per-visitor daily cap and a site-wide daily AI spend cap ----
+// Visitors are counted by a one-way hash of their IP address with a secret salt, kept for two days.
+export const LIMIT_DEFAULTS = { capUsd: 40, perDay: 20, asksPerDay: 60 };
+export async function getLimits() {
+  const [raw] = (await redis([['GET', 'limits']])) || [];
+  try { return { ...LIMIT_DEFAULTS, ...(raw ? JSON.parse(raw) : {}) }; } catch (e) { return { ...LIMIT_DEFAULTS }; }
+}
+export async function saveLimits(l) {
+  const out = await redis([['SET', 'limits', JSON.stringify(l)]]);
+  return !!(out && out[0] === 'OK');
+}
+const who = (ip) => createHash('sha256').update(String(ip || 'x') + '|' + (process.env.ADMIN_PASSWORD || 'perdoor')).digest('base64url').slice(0, 16);
+// Returns null when the run may go ahead, or a short reason ('cap' or 'person') when it may not.
+export async function checkLimits(ip, mode) {
+  if (!hasStore()) return null;
+  const d = day();
+  const key = 'u:' + d + ':' + (mode === 'ask' ? 'a:' : 'x:') + who(ip);
+  const lim = await getLimits();
+  const out = await redis([['HGET', 'd:' + d, 'costMicros'], ['INCR', key], ['EXPIRE', key, '172800']]);
+  if (!out) return null; // database hiccup: don't block people
+  const spent = (Number(out[0]) || 0) / 1e6;
+  if (lim.capUsd > 0 && spent >= lim.capUsd) return 'cap';
+  const n = Number(out[1]) || 0;
+  if (n > (mode === 'ask' ? lim.asksPerDay : lim.perDay)) return 'person';
+  return null;
 }

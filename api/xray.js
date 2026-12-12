@@ -2,7 +2,7 @@
 // The file is held in memory only for this request. Nothing is written to disk or a database.
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
-import { logRun, usageOf, placeOf } from './_store.js';
+import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
@@ -27,6 +27,11 @@ export default async function handler(req, res) {
   const { name, kind, data, text, note, expect, mode, question } = body;
   const askMode = mode === 'ask';
   if (askMode && (typeof question !== 'string' || question.trim().length < 3)) return fail(res, 400, 'Type a question first.');
+  // Daily limits keep the free tool free: a cap per visitor and a site-wide AI spend cap.
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || '';
+  const blocked = await checkLimits(ip, askMode ? 'ask' : 'xray').catch(() => null);
+  if (blocked === 'cap') return fail(res, 429, 'perdoor has hit its daily limit for free X-Rays. Please come back tomorrow. Sorry about that.');
+  if (blocked === 'person') return fail(res, 429, askMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free X-Rays. Please come back tomorrow.');
   const fileName = String(name || 'file').slice(0, 200);
   const t0 = Date.now();
   const info = { kind: kind === 'pdf' ? 'pdf' : 'text', compressed: !!(kind === 'pdf' && text), size: kind === 'pdf' ? Math.round(String(data || '').length * 0.75) : String(text || '').length, expect: expect || null };
@@ -110,6 +115,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
     await record({ mode: askMode ? 'ask' : 'xray', ok: false, err: status ? 'api_' + status : 'error' }, null, t0, info);
     if (status === 413 || /too large|too long|exceeds/i.test(String(err && err.message))) return fail(res, 413, 'That file is too large to read in one go. Try a smaller export or just the key pages.');
     if (status === 429 || status === 529) return fail(res, 503, 'perdoor is busy right now. Please try again in a minute.');
+    if (status === 400 && /pdf|document|password|encrypt|page/i.test(String(err && err.message))) return fail(res, 422, 'That PDF couldn’t be opened. It may be damaged, password-protected or in an unusual format. Try saving it again, or export an Excel version.');
     return fail(res, 502, 'We couldn’t read that file. Please try again.');
   }
 }

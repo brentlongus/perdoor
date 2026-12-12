@@ -74,7 +74,7 @@ export default function XRay({ tool, sample }) {
       makeShareUrl(out.type, out.data, opts).then((url) => { saveRecent({ url, name: v.name, title: v.title }); recentUrl.current = url; if (pendingUnits.current) setRecentUnits(url, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
-      setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.' });
+      setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.', code: (e && e.code) || '' });
     }
   };
 
@@ -108,9 +108,9 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'error' && (
         <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid #F2C9C4', background: '#FEF6F5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <strong style={{ fontSize: 17, color: 'var(--err)' }}>We couldn’t X-Ray that file</strong>
+          <strong style={{ fontSize: 17, color: 'var(--err)' }}>{state.code === 'limit' ? 'Daily limit reached' : 'We couldn’t X-Ray that file'}</strong>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--text3)' }}>{state.msg}</p>
-          <div><button type="button" className="btn btn-primary" onClick={again}>Try another file</button></div>
+          <div>{state.code === 'limit' ? <a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>Back to home</a> : <button type="button" className="btn btn-primary" onClick={again}>Try another file</button>}</div>
         </section>
       )}
 

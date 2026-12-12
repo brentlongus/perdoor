@@ -108,6 +108,8 @@ function Dashboard({ onOut }) {
             <Kpi label="Avg time" value={sum.avgSecs ? Math.round(sum.avgSecs) + 's' : '—'} sub="per X-Ray" />
           </section>
 
+          <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
+
           <section className="adm-grid2">
             <Card title="X-Rays per day"><Bars days={data.days} get={(d) => Number(d.runs) || 0} fmt={int} /></Card>
             <Card title="AI cost per day"><Bars days={data.days} get={(d) => (Number(d.costMicros) || 0) / 1e6} fmt={(v) => usd(v)} /></Card>
@@ -175,6 +177,36 @@ function Bars({ days, get, fmt }) {
 }
 
 const blank = () => ({ id: '', live: false, name: '', logo: '', line: '', url: 'https://', cta: 'Learn more', target: {} });
+
+// Daily limits: a site-wide AI spend cap and a per-visitor cap. Warns as today's spend nears the cap.
+function Limits({ limits, today, onSaved }) {
+  const [v, setV] = useState(() => ({ capUsd: String(limits ? limits.capUsd : 40), perDay: String(limits ? limits.perDay : 20), asksPerDay: String(limits ? limits.asksPerDay : 60) }));
+  const [msg, setMsg] = useState('');
+  const spent = ((today && Number(today.costMicros)) || 0) / 1e6;
+  const cap = limits ? Number(limits.capUsd) : 0;
+  const share = cap > 0 ? spent / cap : 0;
+  const save = async () => {
+    setMsg('Saving…');
+    const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'limits', capUsd: v.capUsd, perDay: v.perDay, asksPerDay: v.asksPerDay }) }).then((x) => x.json()).catch(() => ({}));
+    setMsg(r.ok ? 'Saved. Takes effect right away.' : r.error || 'Couldn’t save.');
+    if (r.ok && onSaved) onSaved();
+  };
+  const f = (k, label, pre, suf) => <label className="adm-lim-f"><span>{label}</span><span className="adm-lim-in">{pre ? <em>{pre}</em> : null}<input inputMode="decimal" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value.replace(/[^0-9.]/g, '') })} />{suf ? <em>{suf}</em> : null}</span></label>;
+  return (
+    <Card title="Daily limits" note="Keeps the free tool free. Resets at midnight Arizona time.">
+      {share >= 1 ? <p className="adm-warn" role="alert">Today’s AI spend ({usd(spent)}) has hit the {usd(cap)} cap. New X-Rays are paused until tomorrow.</p>
+        : share >= 0.8 ? <p className="adm-warn" role="alert">Today’s AI spend is {usd(spent)}, {Math.round(share * 100)}% of the {usd(cap)} cap.</p> : null}
+      <div className="adm-lim">
+        <div className="adm-lim-now"><span>Spent today</span><strong>{usd(spent)}</strong><small>{cap > 0 ? `of ${usd(cap)} cap` : 'no cap set'}</small><i><b style={{ width: Math.min(100, share * 100) + '%', background: share >= 0.8 ? '#B45309' : 'var(--navy)' }} /></i></div>
+        {f('capUsd', 'Daily AI spend cap', '$')}
+        {f('perDay', 'X-Rays per visitor per day')}
+        {f('asksPerDay', 'Questions per visitor per day')}
+        <button type="button" className="btn btn-primary" onClick={save}>Save limits</button>
+      </div>
+      {msg ? <p className="adm-muted" role="status" style={{ margin: '8px 0 0' }}>{msg}</p> : null}
+    </Card>
+  );
+}
 
 function Sponsors({ initial, days, onSaved }) {
   const [list, setList] = useState(() => (initial || []).map((s) => ({ ...s, target: s.target || {} })));

@@ -10,7 +10,7 @@ const MAX_IMG_PAGES = 100;              // the AI reads at most 100 PDF pages
 const TEXT_WITH_PDF = 150000;           // text sent alongside a compressed PDF
 const MAX_TEXT = 350000;                // about 90k tokens of text
 
-export class XrayError extends Error {}
+export class XrayError extends Error { constructor(msg, code) { super(msg); this.code = code || ''; } }
 
 const toBase64 = (buf) => {
   let bin = '';
@@ -145,12 +145,31 @@ async function excelToText(file) {
   return { text: out.slice(0, MAX_TEXT), note: '' };
 }
 
+// Password-protected PDFs carry an /Encrypt entry near the start or in the trailer at the end.
+const isEncrypted = (buf) => {
+  const head = new Uint8Array(buf, 0, Math.min(buf.byteLength, 4096));
+  const tail = new Uint8Array(buf, Math.max(0, buf.byteLength - 65536));
+  const s = (b) => { let o = ''; for (let i = 0; i < b.length; i++) o += String.fromCharCode(b[i]); return o; };
+  return /\/Encrypt\s/.test(s(head)) || /\/Encrypt\s/.test(s(tail));
+};
+const PASSWORD = 'This PDF is password-protected. Open it, save a copy without the password (or print it to PDF), then upload that.';
+
 export async function prepareFile(file, onStage) {
+  try { return await prepareInner(file, onStage); } catch (e) {
+    if (e instanceof XrayError) throw e;
+    if (e && /password/i.test(String(e.name) + ' ' + String(e.message))) throw new XrayError(PASSWORD);
+    throw new XrayError('We couldn’t open that file. It may be damaged or in an unusual format. Try exporting it again, or save it as a PDF or Excel file.');
+  }
+}
+
+async function prepareInner(file, onStage) {
   if (!file) throw new XrayError('Choose a file first.');
   if (file.size > MAX_FILE) throw new XrayError('That file is over 150 MB. Try a smaller export, or just the pages you need.');
   const ext = extOf(file.name);
   if (ext === 'pdf' || file.type === 'application/pdf') {
     const buf = await file.arrayBuffer();
+    if (buf.byteLength < 200 || !/%PDF/.test(String.fromCharCode(...new Uint8Array(buf, 0, Math.min(1024, buf.byteLength))))) throw new XrayError('That PDF looks damaged or empty. Try exporting it again.');
+    if (isEncrypted(buf)) throw new XrayError(PASSWORD);
     if (buf.byteLength <= MAX_RAW_PDF) return { name: file.name, kind: 'pdf', data: toBase64(buf) };
     try {
       return { name: file.name, ...(await compressPdf(buf.slice(0), onStage, file.size)) };
@@ -160,12 +179,21 @@ export async function prepareFile(file, onStage) {
       return { name: file.name, kind: 'text', text, note };
     }
   }
-  if (ext === 'xlsx' || ext === 'xlsm') { const r = await excelToText(file); return { name: file.name, kind: 'text', ...r }; }
+  if (ext === 'xlsx' || ext === 'xlsm') {
+    let r;
+    try { r = await excelToText(file); } catch (e) { throw new XrayError(/password|encrypt/i.test(String(e && e.message)) ? 'This Excel file is password-protected. Save a copy without the password, then upload that.' : 'We couldn’t open that Excel file. Try saving it again as .xlsx, or export a PDF or CSV.'); }
+    if (r.text.replace(/[\s|-]|Sheet:/g, '').length < 40) throw new XrayError('That Excel file looks empty. Check that the sheet with the numbers is included.');
+    return { name: file.name, kind: 'text', ...r };
+  }
   if (ext === 'xls') throw new XrayError('Older .xls files aren’t supported. Open it in Excel and save as .xlsx, or export a PDF or CSV.');
   if (ext === 'csv' || ext === 'txt' || ext === 'tsv') {
     const text = await file.text();
+    if (text.replace(/[\s,;|\t]/g, '').length < 40) throw new XrayError('That file looks empty. Try another export.');
     return { name: file.name, kind: 'text', text: text.slice(0, MAX_TEXT), note: '' };
   }
+  if (['doc', 'docx', 'pages', 'numbers', 'key', 'ppt', 'pptx'].includes(ext)) throw new XrayError('perdoor reads PDF, Excel (.xlsx) and CSV files. Export this one as a PDF, then upload it.');
+  if (['png', 'jpg', 'jpeg', 'heic', 'gif', 'webp'].includes(ext)) throw new XrayError('perdoor reads PDF, Excel (.xlsx) and CSV files, not photos. If you only have pictures, combine them into a PDF first.');
+  if (['zip', 'rar', '7z'].includes(ext)) throw new XrayError('Unzip the folder first, then upload the OM, rent roll or T12 on its own.');
   throw new XrayError('That file type isn’t supported. Use a PDF, Excel (.xlsx) or CSV.');
 }
 
@@ -185,6 +213,7 @@ export async function runXray(prepared, expect, mode, question) {
   if (!res.ok || !body || body.error) {
     if (res.status === 413) throw new XrayError('That file is too large to send. Try a smaller export, or an Excel version.');
     if (res.status === 504) throw new XrayError('That took too long. Try again, or upload just the key pages.');
+    if (res.status === 429) throw new XrayError((body && body.error) || 'perdoor has hit its daily limit. Please come back tomorrow.', 'limit');
     throw new XrayError((body && body.error) || 'Something went wrong reading that file. Please try again.');
   }
   return body; // { type, data }
