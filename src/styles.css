@@ -821,3 +821,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .recent .recent-item .recent-type { grid-row: 1; }
   .recent .recent-item .recent-date { display: none; }
 }
+/* Recent: more room above the heading and between heading and list */
+.recent { gap: 22px; margin-top: 20px; }
+@media (max-width: 640px) { .recent { gap: 16px; margin-top: 10px; } }
