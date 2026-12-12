@@ -166,15 +166,18 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       <PrintHeader title={view.title} />
       <button type="button" className="xr-back no-print" onClick={goBack}><Back size={16} />Back</button>
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+      <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', textTransform: 'uppercase' }}>{view.title}{sample ? ' · Sample' : ''}</span>
-          <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
-          {view.facts ? <span style={{ fontSize: 14, color: 'var(--muted)' }}>{view.facts}</span> : null}
-          {preparedLine ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{preparedLine}</span> : null}
+          <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
+          {view.facts ? <span className="xr-facts-m">{view.facts}</span> : null}
         </div>
         <div ref={toolsRef} className="no-print xr-tools-slot">{tools(false)}</div>
       </header>
+      {view.facts || preparedLine ? <div className="xr-facts">
+        {view.facts ? <span>{view.facts}</span> : null}
+        {preparedLine ? <strong>{preparedLine}</strong> : null}
+      </div> : null}
       {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}</small>{view.name}</span>{tools(true)}</div>
       </div> : null}
