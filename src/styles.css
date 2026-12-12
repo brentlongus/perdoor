@@ -891,3 +891,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 }
 @media (max-width: 640px) { .loan-lt-cap .uw-in { width: 74px; } .loan-lt-cap .uw-in input { font-size: 14px; padding-left: 4px; padding-right: 2px; min-width: 0; } .loan-lt-cap .uw-in em { padding-right: 6px; } }
 @media (max-width: 640px) { .loan-lt-cap .uw-in { box-sizing: border-box; width: 78px; min-width: 78px; padding: 0 8px; height: 38px; } .loan-lt-cap .uw-in input { padding: 0; } .loan-lt-cap .uw-in em { padding-right: 0; } }
+/* Which X-Ray this is: clear at a glance */
+.xr-kind { font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
+@media (max-width: 640px) { .xr-kind { font-size: 14px; } }
