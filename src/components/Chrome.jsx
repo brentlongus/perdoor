@@ -21,7 +21,7 @@ export function Footer({ onDisclaimer, onAbout }) {
       <div className="wrap site-foot-in">
         <span className="foot-mark" role="img" aria-label="perdoor.com"><Wordmark width={96} per="#0A0A0A" door="#0A0A0A" /><span>.com</span></span>
         <span>Quick estimates only. Not advice. © {new Date().getFullYear()} perdoor.com</span>
-        <span className="foot-links"><button type="button" onClick={onAbout}>About</button><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
+        <span className="foot-links"><button type="button" onClick={onAbout}>About</button><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href={'mailto:?subject=' + encodeURIComponent('A free tool for multifamily deals') + '&body=' + encodeURIComponent('Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. No login.\n\nhttps://perdoor.com')}>Tell a colleague</a><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
       </div>
     </footer>
   );

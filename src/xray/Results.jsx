@@ -16,6 +16,7 @@ import PrintHeader from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer } from '../components/icons.jsx';
 import { track as trackEv } from '../lib/track.js';
 import { goBack } from '../lib/router.js';
+import TellColleague from '../components/TellColleague.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
@@ -287,6 +288,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>This summary was produced automatically by AI from the document provided{shared ? ' to the sender' : ''}. AI can misread numbers, miss items, mix up periods or pick the wrong figure when a document is unclear, and calculations here rely entirely on what was read. perdoor does not verify the document, its source or its accuracy. Check every figure against the original documents and do your own due diligence before relying on it.</p>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>For general information only. This is not an appraisal, valuation, underwriting, loan quote, offer, or legal, tax, accounting or investment advice, and it should not be the sole basis for any decision. Provided as is, without warranty. perdoor.com is not liable for any loss arising from its use. Consult qualified professionals before acting.</p>
       </section>
+      {sample ? null : <TellColleague />}
 
     </article>
   );

@@ -953,3 +953,13 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .xr-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--body); break-inside: avoid; }
 .xr-steps li:first-child { border-top: none; padding-top: 2px; }
 .xr-steps li span { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 3px; border: 1.5px solid #9AA6BF; border-radius: 3px; }
+/* Tell a colleague */
+.tell { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 18px 0 4px; border-top: 1px solid var(--line); }
+.tell > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tell strong { font-size: 15px; color: var(--ink2); }
+.tell span { font-size: 13px; color: var(--muted); }
+.tell-ways { display: flex; gap: 8px; }
+.tell-ways a, .tell-ways button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink2); text-decoration: none; }
+.tell-ways a:hover, .tell-ways button:hover { border-color: #B8C6E3; color: var(--navy); }
+.tell-ways a:focus-visible, .tell-ways button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.tell-ways svg { color: var(--navy); }
