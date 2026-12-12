@@ -98,7 +98,7 @@ export default function XRay({ tool, sample }) {
       )}
 
       {state.step === 'error' && (
-        <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid #F2C9C4', background: '#FEF6F5', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid #F2C9C4', background: '#FEF6F5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <strong style={{ fontSize: 17, color: 'var(--err)' }}>We couldn’t X-Ray that file</strong>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--text3)' }}>{state.msg}</p>
           <div><button type="button" className="btn btn-primary" onClick={again}>Try another file</button></div>
@@ -106,7 +106,7 @@ export default function XRay({ tool, sample }) {
       )}
 
       {state.step === 'done' && <>
-        {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
+        {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
         <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} onUnitsChange={(u) => { pendingUnits.current = u; if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} />
       </>}
 

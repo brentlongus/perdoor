@@ -53,7 +53,7 @@ export default function Shared() {
     <main className="tool-main">
       {state.step === 'loading' && <p className="page-blurb" style={{ marginTop: 24 }}>Opening the summary…</p>}
       {state.step === 'error' && (
-        <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid var(--line)', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid var(--line)', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <strong style={{ fontSize: 17, color: 'var(--ink2)' }}>This link is incomplete</strong>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--text3)' }}>Part of the link may have been cut off when it was copied. Ask the sender to share it again.</p>
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>

@@ -32,7 +32,7 @@ export default function CapGrid({ data, range, onRange, onClose }) {
         <label><span>To</span><span className="uw-in"><input inputMode="decimal" value={range.hiS ?? range.hi} onChange={(e) => onRange({ ...range, hiS: e.target.value, hi: num(e.target.value) || range.hi })} /><em>%</em></span></label>
         <label><span>Step</span><select className="field" value={range.step} onChange={(e) => set('step', num(e.target.value))}>{[0.1, 0.125, 0.25, 0.5, 1].map((s) => <option key={s} value={s}>{s.toFixed(s < 0.25 && s !== 0.1 ? 3 : 2)}%</option>)}</select></label>
       </div>
-      <div tabIndex={0} role="region" aria-label="Value at cap rate table" style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
+      <div tabIndex={0} role="region" aria-label="Value at cap rate table" style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 8 }}>
         <table className="capg-t">
           <thead><tr><th>Cap rate</th>{g.cols.map((c) => <th key={c.label}>{c.label}<small>NOI {usd(c.noi)}</small></th>)}</tr></thead>
           <tbody>

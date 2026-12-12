@@ -29,7 +29,7 @@ function Kpis({ kpis }) {
   return (
     <div className="xr-kpis" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
       {kpis.map((k) => (
-        <div key={k.l} style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
+        <div key={k.l} style={{ padding: '14px 16px', borderRadius: 8, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
           <span style={{ fontSize: 13, color: 'var(--muted)' }}>{k.l}</span>
           <strong style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{k.v}</strong>
           {k.sub ? <span style={{ fontSize: 12, color: 'var(--muted2)', lineHeight: 1.4 }}>{k.sub}</span> : null}
@@ -42,7 +42,7 @@ function Kpis({ kpis }) {
 function Table({ head, rows, firstWidth = '1.6fr', label }) {
   const cols = `minmax(0, ${firstWidth}) ` + head.slice(1).map(() => 'minmax(0, 1fr)').join(' ');
   return (
-    <div tabIndex={0} role="region" aria-label={label || 'Table'} style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
+    <div tabIndex={0} role="region" aria-label={label || 'Table'} style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 8 }}>
       <div role="table" style={{ display: 'grid', gridTemplateColumns: cols, minWidth: head.length > 7 ? 820 : head.length > 4 ? 620 : 420, fontSize: 14 }}>
         <div role="row" style={{ display: 'contents' }}>{head.map((h, i) => <div key={'h' + i} role="columnheader" style={{ padding: '10px 12px', background: '#F4F6FB', fontWeight: 700, fontSize: 13, color: 'var(--text3)', textAlign: i ? 'right' : 'left' }}>{h}</div>)}</div>
         {rows.map((r, ri) => <div key={'r' + ri} role="row" style={{ display: 'contents' }}>{r.cells.map((c, i) => (
@@ -162,7 +162,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
       <button type="button" className="xr-back no-print" onClick={goBack}><Back size={16} />Back</button>
-      {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
+      {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--navy)', textTransform: 'uppercase' }}>{view.title}{sample ? ' · Sample' : ''}</span>
@@ -175,8 +175,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}</small>{view.name}</span>{tools(true)}</div>
       </div> : null}
-      {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
-      {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
+      {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
+      {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
       {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} title="Customize report" sub="Turn sections on or off. The report, PDF and share link update right away." /> : null}
 
@@ -255,7 +255,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </> : null}
 
 
-      <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
+      <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 8, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
         <strong style={{ fontSize: 13, color: 'var(--ink2)' }}>Important: please read</strong>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>This summary was produced automatically by AI from the document provided{shared ? ' to the sender' : ''}. AI can misread numbers, miss items, mix up periods or pick the wrong figure when a document is unclear, and calculations here rely entirely on what was read. perdoor does not verify the document, its source or its accuracy. Check every figure against the original documents and do your own due diligence before relying on it.</p>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>For general information only. This is not an appraisal, valuation, underwriting, loan quote, offer, or legal, tax, accounting or investment advice, and it should not be the sole basis for any decision. Provided as is, without warranty. perdoor.com is not liable for any loss arising from its use. Consult qualified professionals before acting.</p>

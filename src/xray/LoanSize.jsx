@@ -146,7 +146,7 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
               <label><span>To</span><span className="uw-in"><input inputMode="decimal" value={a.gt !== undefined && a.gt !== '' ? a.gt : (g.sp + 0.5).toFixed(2)} onChange={(e) => set('gt', clean(e.target.value))} /><em>%</em></span></label>
               <label><span>Step</span><select className="field" value={a.gs || '0.25'} onChange={(e) => set('gs', e.target.value)}>{['0.1', '0.125', '0.25', '0.5'].map((v) => <option key={v} value={v}>{(+v).toFixed(v === '0.125' ? 3 : 2)}%</option>)}</select></label>
             </div>
-            <div tabIndex={0} role="region" aria-label="Loan amount sensitivity table" style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
+            <div tabIndex={0} role="region" aria-label="Loan amount sensitivity table" style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 8 }}>
               <table className="capg-t loan-gt">
                 <thead><tr><th>Spread<small>rate</small></th>{g.mins.map((m) => <th key={m} className={Math.abs(m - g.mid) < 1e-9 ? 'cur' : ''}>{g.by === 'dy' ? pct(m, 1) : m.toFixed(2) + 'x'}<small>{g.by === 'dy' ? 'debt yield' : 'DSCR'}</small></th>)}</tr></thead>
                 <tbody>
