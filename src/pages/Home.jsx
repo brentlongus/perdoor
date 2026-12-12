@@ -29,7 +29,7 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays</p><span className="recent-private" title="Saved in this browser only. perdoor doesn’t keep your runs, and no one else can see them." tabIndex={0}><Lock size={12} color="#1E3A8A" />Only on this device</span></div>
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays</p></div>
             <div className="recent-list">
               {recent.map((r) => {
                 const to = (() => { try { const u = new URL(r.url, window.location.origin); u.searchParams.set('mine', '1'); return u.pathname + u.search + u.hash; } catch (e) { return r.url; } })();
@@ -47,6 +47,7 @@ export default function Home({ onFeedback }) {
                   </div>
                 );
               })}
+              <div className="recent-foot"><Lock size={12} color="#6B7280" />Saved only in this browser. perdoor doesn’t keep your runs, and no one else can see them.</div>
             </div>
           </section>
         ) : null}
