@@ -114,22 +114,22 @@ export function buildRentRoll(d) {
   // Unit mix flags: plain rules on the floor plan numbers, so each one traces to the table.
   const mixNotes = [];
   const flagged = new Set();
-  const note = (f, text) => { mixNotes.push({ plan: f.name, text }); flagged.add(f.name); };
+  const note = (f, text) => { mixNotes.push({ plans: [f.name], text }); flagged.add(f.name); };
   const occAll = units ? occ / units * 100 : null;
   const ltlAll = ltlBase ? ltl / ltlBase * 100 : null;
-  const above = [];
+  const above = [], aboveNames = [];
   plans.forEach((f) => {
     const ip = f.avg_in_place_rent, mk = f.avg_market_rent;
-    if (ok(ip) && ok(mk) && mk > 0 && ip > mk * 1.01 && f.occupied > 0) { above.push(f.name + ' (+' + ((ip / mk - 1) * 100).toFixed(1) + '%)'); flagged.add(f.name); }
+    if (ok(ip) && ok(mk) && mk > 0 && ip > mk * 1.01 && f.occupied > 0) { above.push(f.name + ' (+' + ((ip / mk - 1) * 100).toFixed(1) + '%)'); aboveNames.push(f.name); flagged.add(f.name); }
     const o = f.units > 0 ? Math.min(f.occupied || 0, f.units) / f.units * 100 : null;
     if (ok(o) && ok(occAll) && f.units >= 4 && o <= occAll - 5) note(f, `${f.name} is ${pct(o)} occupied vs. ${pct(occAll)} overall (${int(f.units - Math.min(f.occupied || 0, f.units))} vacant). Check pricing or condition for this plan.`);
     const g = ok(ip) && ok(mk) && mk > 0 ? (mk - ip) / mk * 100 : null;
     if (ok(g) && ok(ltlAll) && g > 0 && g >= Math.max(ltlAll * 2, ltlAll + 3)) note(f, `${f.name} is ${pct(g)} below market vs. ${pct(ltlAll)} overall: about ${usd((mk - ip) * Math.min(f.occupied || 0, f.units) * 12)} a year of rent upside sits in this plan.`);
     if (units && plans.length > 1 && f.units / units > 0.5) note(f, `${f.name} is ${pct(f.units / units * 100)} of all units, so results depend heavily on this one floor plan.`);
   });
-  if (above.length) mixNotes.unshift({ plan: '', text: `In-place rent is above market on ${above.length === 1 ? '' : above.length + ' plans: '}${above.join(', ')}. Market rents may be stale, or ${above.length === 1 ? 'this plan is' : 'these plans are'} at the ceiling, with no loss-to-lease upside.` });
+  if (above.length) mixNotes.unshift({ plans: aboveNames, text: `In-place rent is above market on ${above.length === 1 ? '' : above.length + ' plans: '}${above.join(', ')}. Market rents may be stale, or ${above.length === 1 ? 'this plan is' : 'these plans are'} at the ceiling, with no loss-to-lease upside.` });
   const mix = plans.map((f) => ({
-    name: f.name, flag: flagged.has(f.name), units: int(f.units), sf: ok(f.avg_sf) ? int(f.avg_sf) : '—', occ: int(f.occupied),
+    name: f.name, refs: mixNotes.map((x, k) => (x.plans.includes(f.name) ? k + 1 : 0)).filter(Boolean), units: int(f.units), sf: ok(f.avg_sf) ? int(f.avg_sf) : '—', occ: int(f.occupied),
     inPlace: ok(f.avg_in_place_rent) ? usd(f.avg_in_place_rent) : '—', market: ok(f.avg_market_rent) ? usd(f.avg_market_rent) : '—',
     inPsf: ok(f.avg_in_place_rent) && f.avg_sf > 0 ? usd(f.avg_in_place_rent / f.avg_sf, 2) : '—', mkPsf: ok(f.avg_market_rent) && f.avg_sf > 0 ? usd(f.avg_market_rent / f.avg_sf, 2) : '—',
     ltl: ok(f.avg_in_place_rent) && ok(f.avg_market_rent) && f.avg_market_rent ? pct((f.avg_market_rent - f.avg_in_place_rent) / f.avg_market_rent * 100) : '—',
