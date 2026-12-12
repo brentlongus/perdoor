@@ -945,3 +945,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 }
 .ask-empty { color: var(--muted2) !important; font-style: italic; }
 .hero .drop-col .priv { color: #B4BDCF; font-weight: 500; } .hero .drop-col .priv strong { color: #FFFFFF; font-weight: 700; } .hero .drop-col .priv svg { opacity: 1; }
+.sh-fwd { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.sh-fwd input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--navy); flex: 0 0 auto; cursor: pointer; }
+.sh-fwd strong { display: block; font-size: 13px; color: var(--ink2); font-weight: 600; }

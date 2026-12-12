@@ -19,7 +19,10 @@ export default function Share({ title, text, url, note, align }) {
     let on = true; shortenShareUrl(url).then((s) => { if (on) setShort(s); });
     return () => { on = false; };
   }, [open, url, short]);
-  const link = short || url;
+  // Off by default: the people you send it to can view, print and download, but get no Share button.
+  const [fwd, setFwd] = useState(false);
+  const base = short || url;
+  const link = base ? base + (fwd ? '~f' : '') : base;
   const body = text + '\n\n' + SIG + '\n' + (link || '');
   useEffect(() => {
     if (!open) return undefined;
@@ -62,6 +65,7 @@ export default function Share({ title, text, url, note, align }) {
             <button type="button" onClick={() => { track('share_slack'); toSlack(); }}><Hash size={17} /><span>Slack</span></button>
             <a onClick={() => track('share_linkedin')} target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(link)}`}><InI size={17} /><span>LinkedIn</span></a>
           </div>
+          <label className="sh-fwd"><input type="checkbox" checked={fwd} onChange={(e) => { setFwd(e.target.checked); setCopied(false); }} /><span><strong>Allow forwarding</strong>Let the people you send this to share it with others.</span></label>
           {slack ? <p role="status" className="sh-status"><strong>Copied for Slack.</strong> Paste it into any channel or DM.</p> : null}
           {note ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>{note}</span></p> : null}
         </div>

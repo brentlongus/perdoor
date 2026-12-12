@@ -3,7 +3,7 @@ import { findRecentByHash, setRecentUnits } from '../xray/recent.js';
 import { track } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
-import { readShareHash, readShortLink } from '../xray/shareLink.js';
+import { readShareHash, readShortLink, allowsForward } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
 import { linkProps } from '../lib/router.js';
 import SponsorCard from '../components/SponsorCard.jsx';
@@ -70,7 +70,7 @@ export default function Shared() {
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       ) : null}
-      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} /></div>}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
     </main>
   );
 }
