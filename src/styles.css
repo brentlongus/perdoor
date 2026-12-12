@@ -824,3 +824,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 /* Privacy note sits under the drop box */
 .drop-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .hero .drop-col .priv { border-top: none; padding-top: 0; max-width: none; padding-left: 2px; font-size: 13px; line-height: 1.5; color: #8E97AA; }
+.home-spons { margin-top: 24px; border-top: 1px solid var(--line); } @media (max-width: 640px) { .home-spons { margin-top: 16px; } }
