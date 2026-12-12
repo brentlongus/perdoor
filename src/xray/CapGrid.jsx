@@ -8,7 +8,7 @@ export function capGridRows(data, range) {
   const step = range.step > 0 ? range.step : 0.25;
   const caps = [];
   for (let c = lo; c <= hi + 1e-9 && caps.length < 25; c += step) caps.push(+c.toFixed(3));
-  const bases = [['t12', 'Last 12 months'], ['t3', 'Last 3 months'], ['t1', 'Last month']];
+  const bases = [['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1']];
   const views = bases.map(([b, l]) => ({ l, v: buildT12(data, b) }));
   const cols = views[0].v.canAnn ? views : [views[0]];
   const units = views[0].v.units;

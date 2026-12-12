@@ -191,10 +191,10 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {view.kind === 't12' && onOpts ? (
         <div className="basis no-print" role="group" aria-label="Income basis">
           <span>Income basis</span>
-          {[['t12', 'Last 12 months'], ['t3', 'Last 3 months'], ['t1', 'Last month'], ['cmp', 'Compare']].map(([k, l]) => (
+          {[['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1'], ['cmp', 'Compare']].map(([k, l]) => (
             <button key={k} type="button" aria-pressed={basis === k} className={basis === k ? 'on' : ''} disabled={k !== 't12' && !view.canAnn} onClick={() => onOpts({ ...opts, t12Basis: k })}>{l}{topBasis === k ? <i className="basis-top" title="This period gives the highest NOI">Highest NOI</i> : null}</button>
           ))}
-          <em>{!view.canAnn ? 'The shorter periods need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'Income from the last 3 months, annualized. Expenses use the full 12 months.' : basis === 't1' ? 'Income from the last month, annualized. Expenses use the full 12 months.' : basis === 'cmp' ? 'All three side by side. Expenses always use the full 12 months.' : 'Income and expenses from the full 12 months.'}</em>
+          <em>{!view.canAnn ? 'The shorter periods need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'T3: last 3 months of income, annualized. Expenses use the full T12.' : basis === 't1' ? 'T1: last month of income, annualized. Expenses use the full T12.' : basis === 'cmp' ? 'T12, T3 and T1 side by side. Expenses always use the full T12.' : 'T12: income and expenses from the trailing 12 months.'}</em>
         </div>
       ) : null}
       {cmp && view.canAnn ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}

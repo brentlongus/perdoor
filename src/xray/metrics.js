@@ -126,7 +126,7 @@ export function buildT12(d, basis = 't12') {
   const t12Lines = (d.lines || []).filter((l) => l && ok(l.total));
   const lines = nm ? t12Lines.map((l) => (l.section === 'income' ? { ...l, total: sum(l.monthly.slice(-nm)) * 12 / nm } : l)) : t12Lines;
   const t12Noi = sum(t12Lines.filter((l) => l.section === 'income').map((l) => l.total)) - sum(t12Lines.filter((l) => l.section !== 'income').map((l) => l.total));
-  const basisLabel = nm === 3 ? 'Income: last 3 months, annualized' : nm === 1 ? 'Income: last month, annualized' : 'Trailing 12 months';
+  const basisLabel = nm === 3 ? 'Income: T3, annualized' : nm === 1 ? 'Income: T1, annualized' : 'Trailing 12 months';
   const inc = lines.filter((l) => l.section === 'income');
   const exp = lines.filter((l) => l.section !== 'income');
   const egi = sum(inc.map((l) => l.total));
@@ -145,7 +145,7 @@ export function buildT12(d, basis = 't12') {
   const t3 = !nm && hasM && months.length >= 12 ? sum(egiM.slice(-3)) * 4 - opex : null;
 
   const kpis = [
-    { l: nm === 3 ? 'NOI (last 3 months)' : nm === 1 ? 'NOI (last month)' : 'NOI (last 12 months)', v: usd(noi), sub: (units ? per(noi) + ' per door' : basisLabel.toLowerCase()) + (nm ? ' · ' + signed((noi / t12Noi - 1) * 100) + '% vs. 12 months' : '') },
+    { l: nm === 3 ? 'NOI (T3)' : nm === 1 ? 'NOI (T1)' : 'NOI (T12)', v: usd(noi), sub: (units ? per(noi) + ' per door' : basisLabel.toLowerCase()) + (nm ? ' · ' + signed((noi / t12Noi - 1) * 100) + '% vs. 12 months' : '') },
     { l: 'Effective gross income', v: usd(egi), sub: units ? per(egi) + ' per door' : '' },
     { l: 'Operating expenses', v: usd(opex), sub: units ? per(opex) + ' per door' : '' },
     { l: 'Expense ratio', v: egi ? pct(opex / egi * 100) : '—', sub: 'of EGI' },
@@ -153,7 +153,7 @@ export function buildT12(d, basis = 't12') {
   if (gpr) kpis.push({ l: 'Economic occupancy', v: pct((egi - other) / gpr * 100), sub: 'rent collected vs. GPR' });
   if (ti && units) kpis.push({ l: 'Taxes + insurance', v: usd(ti / units), sub: 'per door' });
   if (egi) kpis.push({ l: 'NOI margin', v: pct(noi / egi * 100), sub: 'NOI ÷ EGI' });
-  if (ok(t3)) kpis.push({ l: 'Last 3 months, annualized', v: usd(t3), sub: signed((t3 / noi - 1) * 100) + '% NOI vs. 12 months', tone: Math.abs(t3 / noi - 1) > 0.05 ? 'warn' : 'neutral' });
+  if (ok(t3)) kpis.push({ l: 'T3 NOI, annualized', v: usd(t3), sub: signed((t3 / noi - 1) * 100) + '% NOI vs. 12 months', tone: Math.abs(t3 / noi - 1) > 0.05 ? 'warn' : 'neutral' });
 
   const share = (x) => (egi ? pct(x / egi * 100) : '—');
   const table = []
@@ -184,7 +184,7 @@ export function compareBases(d) {
   const u = v[0].units;
   const row = (label, f) => [label, ...v.map(f)];
   return {
-    head: ['', 'Last 12 months', 'Last 3 months', 'Last month'],
+    head: ['', 'T12', 'T3', 'T1'],
     rows: [
       row('Effective gross income', (x) => usd(x.egi)),
       row('Operating expenses (12 months)', (x) => usd(x.opex)),
