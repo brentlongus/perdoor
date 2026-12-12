@@ -31,7 +31,7 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
       </div>
       <div className="work-body">
         <span className="work-kicker">{doc ? (known ? 'Running' : 'Looks like') : 'Reading your document'}</span>
-        <strong className="work-title" key={doc ? doc.type : 'unknown'}>{doc ? doc.name : guessing ? 'Checking the document type…' : 'Working out the document type…'}</strong>
+        <h1 className="work-title" key={doc ? doc.type : 'unknown'}>{doc ? doc.name : guessing ? 'Checking the document type…' : 'Working out the document type…'}</h1>
         {doc ? <span className="work-doc-type">{doc.docLong.charAt(0).toUpperCase() + doc.docLong.slice(1)}</span> : null}
         <span className="work-size" title={fileName}>{fileName}{size ? ' · ' + size : ''}</span>
         <ol className="work-steps">

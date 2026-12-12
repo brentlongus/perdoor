@@ -757,3 +757,15 @@ body[data-result] .head-new { display: none; }
 .drop.compact { gap: 14px; padding-top: 36px; padding-bottom: 32px; }
 @media (max-width: 640px) { .drop-card .drop { padding: 40px 22px 34px; } .drop .title { font-size: 24px; } }
 .recent-head .sec-label { color: var(--ink2); }
+
+/* Accessibility: readable small text, visible keyboard focus */
+.work-title { margin: 0; }
+.spons-fine { color: var(--muted2); }
+th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
+:where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.hero :where(a, button):focus-visible, .site-head :where(a, button):focus-visible { outline-color: #A7B3CC; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.loan-gt td.on small { color: #4B5563; }
+[role="region"][tabindex]:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.adm-top-in { flex-wrap: wrap; }
+@media (max-width: 560px) { .adm-top-in { gap: 10px; } .adm-range { height: 34px; font-size: 13px; } .adm-tag { display: none; } }

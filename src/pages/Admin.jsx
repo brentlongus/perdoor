@@ -41,8 +41,8 @@ function SignIn({ configured, onIn }) {
     if (r.ok) onIn(); else setErr(r.error || 'Couldn’t sign in. Try again.');
   };
   return (
-    <div className="adm-center">
-      <form className="adm-login" onSubmit={go}>
+    <main className="adm-center">
+      <form className="adm-login" onSubmit={go} aria-label="Admin sign in">
         <Wordmark width={130} per="#0A0A0A" door="#0A0A0A" label="perdoor" />
         <h1>Admin sign in</h1>
         {!configured ? <p className="adm-warn">No admin password is set yet. Add <code>ADMIN_PASSWORD</code> in Vercel → Settings → Environment Variables, then redeploy.</p> : null}
@@ -52,7 +52,7 @@ function SignIn({ configured, onIn }) {
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <a href="/" className="adm-back">Back to perdoor.com</a>
       </form>
-    </div>
+    </main>
   );
 }
 
@@ -95,6 +95,7 @@ function Dashboard({ onOut }) {
         </div>
       </header>
       <main className="adm-main">
+        <h1 className="sr-only">perdoor admin dashboard</h1>
         {err ? <p className="adm-warn">{err}</p> : null}
         {data && !data.store ? <p className="adm-warn">The database isn’t connected, so there’s no activity to show yet.</p> : null}
         {!data ? <p className="adm-muted">Loading…</p> : <>
@@ -125,7 +126,7 @@ function Dashboard({ onOut }) {
           </section>
 
           <Card title="Recent X-Rays" note="Newest first. No files, names or figures are kept.">
-            <div className="adm-tablewrap">
+            <div className="adm-tablewrap" tabIndex={0} role="region" aria-label="Recent X-Rays table">
               <table className="adm-table">
                 <thead><tr><th>When</th><th>What</th><th>Where</th><th className="r">Units</th><th>Result</th><th className="r">Time</th><th className="r">AI cost</th></tr></thead>
                 <tbody>
