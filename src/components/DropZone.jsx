@@ -14,7 +14,6 @@ export default function DropZone({ onFile, title = 'Drop your deal file here', c
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files && e.dataTransfer.files[0]); }}>
       <input ref={input} type="file" accept={ACCEPT} onChange={(e) => pick(e.target.files && e.target.files[0])} />
-      <span className="dz-icon" aria-hidden="true"><Upload size={28} color="#FFFFFF" w={2.2} /></span>
       <strong className="title">{over ? 'Drop it here' : title}</strong>
       {chip === 'types'
         ? <span className="dz-types"><em>OM</em><em>Rent roll</em><em>T12</em><small>Detected automatically</small></span>

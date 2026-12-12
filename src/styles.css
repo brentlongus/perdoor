@@ -751,3 +751,8 @@ body[data-result] .head-new { display: none; }
 .drop-time { font-weight: 600; color: var(--text3); }
 @media (max-width: 640px) { .drop-card .drop { padding: 40px 22px 32px; min-height: 0; } .drop-foot { justify-content: center; } }
 .drop .chip { border-radius: 6px; border: none; background: #F2F4F8; color: var(--text3); font-weight: 500; font-size: 13.5px; } .drop .chip svg { color: var(--navy); }
+/* Drop area without the big icon */
+.drop-card .drop { min-height: 260px; padding: 48px 32px 42px; gap: 16px; }
+.drop .title { margin-top: 0; font-size: 27px; }
+.drop.compact { gap: 14px; padding-top: 36px; padding-bottom: 32px; }
+@media (max-width: 640px) { .drop-card .drop { padding: 40px 22px 34px; } .drop .title { font-size: 24px; } }
