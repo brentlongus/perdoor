@@ -74,7 +74,7 @@ const PER_DOOR = /per door/i;
 function applyOpts(view, o) {
   if (o.perDoor) return view;
   const kpis = view.kpis.filter((k) => !PER_DOOR.test(k.l) && k.sub !== 'per door')
-    .map((k) => (PER_DOOR.test(k.sub || '') ? { ...k, sub: k.sub.replace(/\$[\d,.]+ per door[,·]?\s*/i, '').trim() } : k));
+    .map((k) => (PER_DOOR.test(k.sub || '') ? { ...k, sub: k.sub.replace(/\$[\d,.]+ per door\s*[,·]?\s*/i, '').trim() } : k));
   return { ...view, kpis, perDoorOff: true };
 }
 
