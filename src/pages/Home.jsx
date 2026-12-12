@@ -36,8 +36,9 @@ export default function Home({ onFeedback }) {
                 return (
                   <div key={r.url} className="recent-wrap">
                     <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
-                      <span className="recent-kind"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>{String(r.title || 'X-Ray')}<i>·</i>{new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                      <span className="recent-type">{String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <strong>{r.name}</strong>
+                      <span className="recent-date">{new Date(r.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                     </a>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.url))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
