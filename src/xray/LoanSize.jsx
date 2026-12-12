@@ -14,7 +14,18 @@ export function loadRates() {
 }
 
 // Rate = 10-year Treasury + spread. Payment: amortizing over N years, or interest only.
-export const loanDefaults = () => ({ base: '', s: '1.65', io: false, yrs: '30', by: 'dscr', d: '1.25', y: '8.0' });
+export const loanDefaults = () => ({ base: '', s: '1.65', io: false, yrs: '30', by: 'dscr', d: '1.25', y: '8.0', c1: '5.25', c2: '5.75', c3: '6.25' });
+
+// Loan to value at three cap rate scenarios: value = NOI ÷ cap rate, LTV = loan ÷ value.
+export const LTV_NAMES = ['Strong market', 'Base case', 'Soft market'];
+export function ltvRows(x, a) {
+  const d = loanDefaults();
+  return ['c1', 'c2', 'c3'].map((k, i) => {
+    const cap = num(a[k] !== undefined && a[k] !== '' ? a[k] : d[k]);
+    const value = cap > 0 && x.noi > 0 ? x.noi / (cap / 100) : null;
+    return { k, name: LTV_NAMES[i], cap, value, door: value && x.units ? value / x.units : null, ltv: value && ok(x.loan) ? x.loan / value * 100 : null };
+  });
+}
 
 export const liveBase = (rates) => {
   const v = rates && rates.treasury && rates.treasury.y10;
@@ -47,10 +58,12 @@ const asOf = (d) => { if (!d) return ''; const t = new Date(d + 'T12:00:00Z'); r
 
 export function loanCsv(x, a, basisLabel, rates) {
   const g = loanGrid(x.noi, x.units, a, rates);
+  const lt = ltvRows(x, a);
+  const ltvCsv = [[], ['Loan to value', 'Cap rate', 'Value', 'Value per door', 'LTV'], ...lt.map((r) => [r.name, pct(r.cap, 2), usd(r.value), r.door ? usd(r.door) : '—', pct(r.ltv, 1)])];
   const sens = [[], ['Loan amount sensitivity', ...g.mins.map((m) => g.by === 'dy' ? pct(m, 1) + ' debt yield' : m.toFixed(2) + 'x DSCR')], ...g.rows.map((r) => ['Spread ' + pct(r.s, 2) + ' / rate ' + pct(r.rate, 2), ...r.cells.map((c) => Math.round(c.loan || 0))])];
   return [['Loan sizing'], ['NOI used', usd(x.noi) + ' (' + basisLabel + ')'], ['10-yr Treasury', pct(x.base, 2)], ['Spread', pct(x.spread, 2)], ['Interest rate', pct(x.rate, 2)],
     ['Payment', a.io ? 'Interest only' : 'Amortizing, ' + num(a.yrs) + ' years'], ['Sized by', x.by === 'dy' ? 'Debt yield' : 'DSCR'], ['Min DSCR', num(a.d).toFixed(2) + 'x'], ['Min debt yield', pct(num(a.y), 1)],
-    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)], ...sens];
+    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)], ...ltvCsv, ...sens];
 }
 
 // Sensitivity: rows = spread (so the rate), columns = the sizing minimum around the chosen one.
@@ -134,6 +147,27 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
             : onUnits ? <label className="loan-units"><small>Units aren’t in the file. Enter them:</small><span className="uw-in"><input inputMode="numeric" placeholder="e.g. 120" aria-label="Number of units" onChange={(e) => onUnits(e.target.value.replace(/[^0-9]/g, ''))} /><em>units</em></span></label>
             : <strong>—</strong>}</div>
           <p>{ok(x.ds) ? <>Payment {usd(x.ds / 12)} / month{x.io ? ', interest only' : ''} · DSCR {ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'} · Debt yield {pct(x.dy, 1)}</> : 'Enter the 10-year rate to size the loan.'}</p>
+        </div>
+        <div className="loan-ltv">
+          <div className="loan-grid-head">
+            <h3>Loan to value</h3>
+            <span>Value is NOI ÷ cap rate. Change the cap rates to test your own view of the market.</span>
+          </div>
+          <div tabIndex={0} role="region" aria-label="Loan to value at three cap rates" style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 8 }}>
+            <table className="capg-t loan-lt">
+              <thead><tr><th>Scenario</th><th>Cap rate</th><th>Value<small>NOI ÷ cap rate</small></th><th>LTV<small>loan ÷ value</small></th></tr></thead>
+              <tbody>
+                {ltvRows(x, a).map((r) => (
+                  <tr key={r.k}>
+                    <td>{r.name}</td>
+                    <td className="loan-lt-cap"><span className="uw-in no-print"><input inputMode="decimal" aria-label={r.name + ' cap rate'} value={a[r.k] !== undefined ? a[r.k] : loanDefaults()[r.k]} onChange={(e) => set(r.k, clean(e.target.value))} /><em>%</em></span><span className="print-only">{pct(r.cap, 2)}</span></td>
+                    <td><strong>{usd(r.value)}</strong>{r.door ? <small>{usd(r.door)} / door</small> : null}</td>
+                    <td><strong className={ok(r.ltv) && r.ltv > 75 ? 'loan-lt-hi' : ''}>{pct(r.ltv, 1)}</strong>{ok(r.ltv) && r.ltv > 75 ? <small>above a typical 75% max</small> : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
         {(() => { const g = loanGrid(noi, units, a, rates); return (
           <div className="loan-grid">

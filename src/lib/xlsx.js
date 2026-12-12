@@ -314,6 +314,22 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     calc('DSCR at this loan', `IF(${DS}=0,"",${NOI}/${DS})`, X2);
     calc('Debt yield at this loan', `IF(${LOAN}=0,"",${NOI}/${LOAN})`, PCT1);
     calc('Cash flow after debt service', `${NOI}-${DS}`, USD);
+    if (L.ltv && L.ltv.length) {
+      r++;
+      ws.getCell(r, 1).value = 'Loan to value';
+      ws.getCell(r, 1).font = font({ bold: true, color: { argb: NAVY } });
+      r++;
+      headRow(['Scenario', 'Cap rate', 'Value', 'Value per door', 'LTV']);
+      for (const sc of L.ltv) {
+        ws.getCell(r, 1).value = sc.name;
+        const c = ws.getCell(r, 2); c.value = (sc.cap || 0) / 100; c.numFmt = PCT2; asInput(c); c.alignment = { horizontal: 'right' };
+        setF(r, 3, `IF($B${r}=0,"",${NOI}/$B${r})`, USD, null).alignment = { horizontal: 'right' };
+        setF(r, 4, `IF(OR(${U}=0,C${r}=""),"",C${r}/${U})`, USD, null).alignment = { horizontal: 'right' };
+        setF(r, 5, `IF(OR(C${r}="",C${r}=0),"",${LOAN}/C${r})`, PCT1, null).alignment = { horizontal: 'right' };
+        lineBorder(r, 5);
+        r++;
+      }
+    }
     if (L.grid && L.grid.spreads && L.grid.spreads.length) {
       const dy = L.by === 'dy';
       r++;
