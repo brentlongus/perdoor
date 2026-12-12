@@ -271,6 +271,11 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </Section> : null}
       </>}
 
+      {view.steps && view.steps.length ? (
+        <Section title="Next steps">
+          <ul className="xr-steps">{view.steps.map((t, i) => <li key={i}><span aria-hidden="true" />{t}</li>)}</ul>
+        </Section>
+      ) : null}
       {onAsk ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <button type="button" className="xr-expander no-print" onClick={() => { setAskOpen(true); setAskSeen(true); }}><span><strong>Ask a question about this document</strong>Answers come only from your file.</span><em>Open</em></button> : null}

@@ -948,3 +948,8 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .sh-fwd { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .sh-fwd input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--navy); flex: 0 0 auto; cursor: pointer; }
 .sh-fwd strong { display: block; font-size: 13px; color: var(--ink2); font-weight: 600; }
+/* Next steps checklist */
+.xr-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.xr-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--body); break-inside: avoid; }
+.xr-steps li:first-child { border-top: none; padding-top: 2px; }
+.xr-steps li span { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 3px; border: 1.5px solid #9AA6BF; border-radius: 3px; }
