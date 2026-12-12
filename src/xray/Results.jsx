@@ -13,7 +13,8 @@ import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import PrintHeader from '../components/PrintHeader.jsx';
-import { Sliders, Back } from '../components/icons.jsx';
+import { Sliders, Back, Printer } from '../components/icons.jsx';
+import { track as trackEv } from '../lib/track.js';
 import { goBack } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import { downloadCsv, slug } from '../lib/fmt.js';
@@ -154,8 +155,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
-      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} busy={pdfBusy} />
+      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
+      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} busy={pdfBusy} />
+      <button type="button" className="btn btn-ghost tool-btn" aria-label="Print" onClick={() => { trackEv('print'); window.print(); }}><Printer size={17} /><span className="tool-lab">Print</span></button>
       <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary lives only in the link.'} />
     </div>
   );

@@ -16,7 +16,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, busy, compact }) 
   const pick = (fn) => () => { setOpen(false); fn(); };
   return (
     <div ref={box} className="dl" style={{ position: 'relative', display: 'inline-flex' }}>
-      <button type="button" className="btn btn-ghost tool-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} disabled={busy}>
+      <button type="button" className="btn btn-ghost tool-btn" aria-haspopup="menu" aria-label="Download" aria-expanded={open} onClick={() => setOpen((o) => !o)} disabled={busy}>
         <Download size={17} /><span className="tool-lab">{busy ? 'Making PDF…' : 'Download'}</span><Chevron size={14} />
       </button>
       {open ? (
@@ -24,7 +24,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, busy, compact }) 
           <button type="button" role="menuitem" onClick={() => { track('download_pdf'); pick(onPdf)(); }}><FileI size={17} /><span><strong>PDF report</strong><small>The full summary, ready to send</small></span></button>
           <button type="button" role="menuitem" onClick={() => { track('download_xlsx'); pick(onXlsx)(); }}><Table size={17} /><span><strong>Excel spreadsheet</strong><small>Formatted .xlsx, opens in Excel or Sheets</small></span></button>
           <hr />
-          <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong></span></button>
+          {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong></span></button> : null}
         </div>
       ) : null}
     </div>

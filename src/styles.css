@@ -838,3 +838,13 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .hero .drop-col .priv { font-size: 12px; line-height: 1.45; gap: 7px; } .hero .drop-col .priv svg { width: 12px; height: 12px; margin-top: 2px; }
 .hero .drop-col .priv { padding-left: 18px; padding-right: 18px; } @media (max-width: 640px) { .hero .drop-col .priv { padding-left: 10px; padding-right: 10px; } }
 .hero .drop-col .priv { padding-left: 36px; padding-right: 36px; } @media (max-width: 640px) { .hero .drop-col .priv { padding-left: 16px; padding-right: 16px; } }
+/* Results toolbar: four compact buttons */
+.xr-tools { gap: 6px; }
+.xr-tools .btn { min-height: 38px; height: 38px; padding-left: 12px; padding-right: 12px; font-size: 14px; gap: 6px; border-radius: 6px; }
+.xr-tools .btn svg { width: 16px; height: 16px; }
+@media (max-width: 640px) { .xr-tools .btn { padding-left: 9px; padding-right: 9px; font-size: 13.5px; gap: 5px; } }
+@media (max-width: 400px) { .xr-tools .tool-btn .tool-lab { display: none; } }
+@media (max-width: 400px) {
+  .xr-tools-slot .xr-tools, .xr-sticky .xr-tools { justify-content: flex-start !important; gap: 6px; }
+  .xr-tools > :last-child { margin-left: auto; }
+}
