@@ -884,3 +884,21 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .xr-kpis > div:nth-last-child(-n+4):nth-child(4n+1), .xr-kpis > div:nth-last-child(-n+4):nth-child(4n+1) ~ div { border-bottom: 1px solid #D9DEE7 !important; }
   .xr-kpis > div:nth-last-child(-n+2):nth-child(2n+1), .xr-kpis > div:nth-last-child(-n+2):nth-child(2n+1) ~ div { border-bottom: none !important; }
 }
+
+/* Hero copy: cleaner rhythm */
+.hero-in { padding-top: 72px; padding-bottom: 76px; gap: 48px 72px; }
+.hero-copy { gap: 0; }
+.hero-mark { max-width: 160px; margin-bottom: 36px; }
+.hero h1 { font-size: 46px; line-height: 1.06; letter-spacing: -0.035em; margin-bottom: 20px; }
+.hero .lede { max-width: 44ch; font-size: 17px; line-height: 1.6; color: #B8BFCC; margin-bottom: 28px; }
+.hero .priv { max-width: 44ch; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); font-size: 13.5px; line-height: 1.5; color: #9AA3B5; align-items: flex-start; }
+.hero .priv svg { margin-top: 2px; flex: 0 0 auto; }
+.hero .priv strong { color: #E6E9F0; font-weight: 600; }
+@media (max-width: 860px) {
+  .hero-in { padding-top: 44px; padding-bottom: 48px; }
+  .hero-mark { max-width: 130px; margin-bottom: 26px; }
+  .hero h1 { font-size: 36px; margin-bottom: 16px; }
+  .hero .lede { font-size: 16px; margin-bottom: 22px; }
+}
+.hero .lede, .hero .priv { max-width: 50ch; }
+.hero .priv { max-width: 60ch; }
