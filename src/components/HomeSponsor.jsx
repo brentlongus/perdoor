@@ -10,9 +10,9 @@ export default function HomeSponsor() {
   useEffect(() => { if (sid) track('sponsor_view', sid); }, [sid]);
   if (!s) return null;
   return (
-    <aside className="home-spons no-print" aria-label={'Home page sponsor: ' + s.name}>
+    <aside className="home-spons no-print" aria-label={'Sponsored by ' + s.name}>
       <div className="wrap home-spons-in">
-        <span className="home-spons-k">Home Page Sponsor</span>
+        <span className="home-spons-k">Sponsored by</span>
         <a href={s.url} target="_blank" rel="sponsored noopener noreferrer" className="home-spons-main" onClick={() => track('sponsor_click', sid)}>
           {s.logo ? <img src={s.logo} alt={s.name} /> : <strong>{s.name}</strong>}
           <span className="home-spons-line">{s.line}</span>
