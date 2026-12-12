@@ -155,7 +155,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
+      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} busy={pdfBusy} />
       <button type="button" className="btn btn-ghost tool-btn" aria-label="Print" onClick={() => { trackEv('print'); window.print(); }}><Printer size={17} /><span className="tool-lab">Print</span></button>
       <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary lives only in the link.'} />

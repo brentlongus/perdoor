@@ -848,3 +848,10 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .xr-tools-slot .xr-tools, .xr-sticky .xr-tools { justify-content: flex-start !important; gap: 6px; }
   .xr-tools > :last-child { margin-left: auto; }
 }
+/* Customize: quiet text link, set apart from the output buttons by a hairline */
+.xr-tools .tool-cust { border-color: transparent !important; background: transparent !important; box-shadow: none !important; color: var(--text3); padding-left: 8px; padding-right: 8px; margin-right: 9px; position: relative; font-weight: 600; }
+.xr-tools .tool-cust::after { content: ''; position: absolute; right: -8px; top: 9px; bottom: 9px; width: 1px; background: var(--line); }
+.xr-tools .tool-cust:hover { color: var(--navy); }
+.xr-tools .tool-cust:hover .tool-lab { text-decoration: underline; text-underline-offset: 3px; }
+.xr-tools .tool-cust.on { color: var(--navy); }
+@media (max-width: 640px) { .xr-tools .tool-cust { padding-left: 6px; padding-right: 6px; } }
