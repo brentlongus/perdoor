@@ -17,10 +17,10 @@ export default function DropZone({ onFile, title = 'Drop your deal file here', c
       <span className="dz-icon" aria-hidden="true"><Upload size={28} color="#FFFFFF" w={2.2} /></span>
       <strong className="title">{over ? 'Drop it here' : title}</strong>
       {chip === 'types'
-        ? <span className="dz-types"><em>OM</em><em>Rent roll</em><em>T12</em><small>We figure out which</small></span>
+        ? <span className="dz-types"><em>OM</em><em>Rent roll</em><em>T12</em><small>Detected automatically</small></span>
         : chip ? <span className="chip"><Scan size={16} color="#1E3A8A" />{chip}</span> : null}
-      <span className="cta"><Upload size={17} color="#FFFFFF" w={2.2} />Choose a file</span>
-      <span className="fine">PDF, Excel or CSV · or drag it in</span>
+      <span className="dz-actions"><span className="cta"><Upload size={17} color="#FFFFFF" w={2.2} />Choose a file</span><span className="dz-or">or drag it in</span></span>
+      {compact ? <span className="fine">PDF, Excel or CSV, up to 150 MB</span> : null}
     </label>
   );
 }

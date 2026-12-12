@@ -729,3 +729,25 @@ body[data-result] .head-new { display: none; }
 .recent-private { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: #F2F4F8; font-size: 12px; font-weight: 600; color: var(--text3); cursor: help; }
 .recent-private:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .recent-head { justify-content: flex-start; gap: 14px; }
+
+/* Drop area, refined */
+.drop-card { overflow: hidden; }
+.drop-card .drop { border: none; border-radius: 0; min-height: 300px; padding: 44px 32px 36px; gap: 14px; background: #FFFFFF; }
+.drop-card .drop::before { content: ""; position: absolute; inset: 14px; border: 1.5px dashed #CBD3E3; border-radius: 10px; pointer-events: none; transition: border-color .15s, background-color .15s; }
+.drop-card .drop:hover { background: #FFFFFF; }
+.drop-card .drop:hover::before { border-color: #8FA3D6; background: #F8FAFD; }
+.drop-card .drop.is-over::before { border-style: solid; border-color: var(--navy); background: var(--navy-soft); }
+.drop-card .drop > * { position: relative; }
+.drop-card .drop:focus-within { outline: none; }
+.drop-card .drop:focus-within::before { border-color: var(--navy); border-style: solid; }
+.dz-actions { display: inline-flex; align-items: center; gap: 14px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.dz-actions .cta { margin-top: 0 !important; }
+.dz-or { font-size: 14px; color: var(--muted); }
+.dz-types small { flex-basis: auto; margin-left: 4px; }
+.drop-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 22px; border-top: 1px solid var(--line); background: #F7F8FB; font-size: 12.5px; color: var(--muted); }
+.drop-foot > span { display: inline-flex; align-items: center; gap: 6px; }
+.drop-foot b { padding: 2px 7px; border-radius: 4px; background: #FFFFFF; border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--ink2); letter-spacing: .02em; }
+.drop-foot small { margin-left: 4px; font-size: 12.5px; }
+.drop-time { font-weight: 600; color: var(--text3); }
+@media (max-width: 640px) { .drop-card .drop { padding: 40px 22px 32px; min-height: 0; } .drop-foot { justify-content: center; } }
+.drop .chip { border-radius: 6px; border: none; background: #F2F4F8; color: var(--text3); font-weight: 500; font-size: 13.5px; } .drop .chip svg { color: var(--navy); }
