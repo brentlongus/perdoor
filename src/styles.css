@@ -821,3 +821,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .pcard-name { font-size: 23px !important; letter-spacing: -0.02em !important; }
 .pcard-for { font-size: 13.5px; color: var(--muted2); }
 @media (max-width: 640px) { .pcard-name { font-size: 22px !important; } .pcard-head::after { left: 22px; } .pcard-head { padding-left: 22px !important; padding-right: 22px !important; } }
+/* Privacy note sits under the drop box */
+.drop-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hero .drop-col .priv { border-top: none; padding-top: 0; max-width: none; padding-left: 2px; font-size: 13px; line-height: 1.5; color: #8E97AA; }
