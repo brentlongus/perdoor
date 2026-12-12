@@ -27,11 +27,23 @@ const Section = ({ title, children, note }) => (
   </section>
 );
 
+// Lay the summary out so there are no empty boxes: pick 4 or 3 columns (fewer if there are
+// fewer figures), and let the last figure stretch across whatever is left in its row.
+function kpiLayout(n, max) {
+  const c = n <= max ? n : max === 2 ? 2 : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
+  return { c, cell: (i) => {
+    const r = n % c, last = i === n - 1, span = last && r ? c - r + 1 : 1;
+    const col = i % c, endCol = col + span - 1;
+    const lastRowStart = n - (r || c);
+    return { span, nr: endCol >= c - 1, nb: i >= lastRowStart };
+  } };
+}
 function Kpis({ kpis }) {
+  const d = kpiLayout(kpis.length, 4), m = kpiLayout(kpis.length, 2);
   return (
-    <div className="xr-kpis" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
-      {kpis.map((k) => (
-        <div key={k.l} style={{ padding: '14px 16px', borderRadius: 8, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
+    <div className="xr-kpis" style={{ display: 'grid', '--kc-d': d.c, '--kc-m': m.c, gap: 12 }}>
+      {kpis.map((k, i) => (
+        <div key={k.l} className={[d.cell(i).nr ? 'nr-d' : '', d.cell(i).nb ? 'nb-d' : '', m.cell(i).nr ? 'nr-m' : '', m.cell(i).nb ? 'nb-m' : ''].join(' ')} style={{ '--ks-d': d.cell(i).span, '--ks-m': m.cell(i).span, padding: '14px 16px', borderRadius: 8, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
           <span style={{ fontSize: 13, color: 'var(--muted)' }}>{k.l}</span>
           <strong style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{k.v}</strong>
           {k.sub ? <span style={{ fontSize: 12, color: 'var(--muted2)', lineHeight: 1.4 }}>{k.sub}</span> : null}
