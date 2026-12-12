@@ -756,3 +756,4 @@ body[data-result] .head-new { display: none; }
 .drop .title { margin-top: 0; font-size: 27px; }
 .drop.compact { gap: 14px; padding-top: 36px; padding-bottom: 32px; }
 @media (max-width: 640px) { .drop-card .drop { padding: 40px 22px 34px; } .drop .title { font-size: 24px; } }
+.recent-head .sec-label { color: var(--ink2); }
