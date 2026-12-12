@@ -790,3 +790,8 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .recent .recent-item strong { order: 2; max-width: 100%; }
   .recent .recent-item .recent-kind { order: 1; }
 }
+/* Drop area: just the headline, one quiet line and the button */
+.drop .dz-sub { max-width: 440px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.drop .cta { margin-top: 10px !important; }
+.drop-card .drop { min-height: 240px; gap: 10px; padding: 44px 32px 44px; }
+.drop.compact { gap: 10px; }

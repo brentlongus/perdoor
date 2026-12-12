@@ -1,6 +1,6 @@
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
-import { Lock, Clock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
+import { Lock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
@@ -22,10 +22,6 @@ export default function Home({ onFeedback }) {
           </div>
           <div className="drop-card">
             <DropZone onFile={onFile} />
-            <div className="drop-foot">
-              <span><b>PDF</b><b>Excel</b><b>CSV</b><small>up to 150 MB</small></span>
-              <span className="drop-time"><Clock size={14} color="#1E3A8A" />Results in about 90 seconds</span>
-            </div>
           </div>
         </div>
       </section>
