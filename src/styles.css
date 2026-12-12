@@ -836,3 +836,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .chart-tip-r strong { white-space: nowrap; }
 .capg-t td { padding-top: 14px; padding-bottom: 14px; line-height: 1.25; } .capg-t td small { margin-top: 4px; } .capg-t th { padding-top: 12px; padding-bottom: 12px; } .capg-t th small { margin-top: 3px; }
 .hero .drop-col .priv { font-size: 12px; line-height: 1.45; gap: 7px; } .hero .drop-col .priv svg { width: 12px; height: 12px; margin-top: 2px; }
+.hero .drop-col .priv { padding-left: 18px; padding-right: 18px; } @media (max-width: 640px) { .hero .drop-col .priv { padding-left: 10px; padding-right: 10px; } }
+.hero .drop-col .priv { padding-left: 36px; padding-right: 36px; } @media (max-width: 640px) { .hero .drop-col .priv { padding-left: 16px; padding-right: 16px; } }
