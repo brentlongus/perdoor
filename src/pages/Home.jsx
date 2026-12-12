@@ -19,7 +19,7 @@ export default function Home({ onFeedback }) {
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Free.</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. perdoor X-Rays it in about 90 seconds: the numbers, the gaps and the questions to ask.</p>
-            <p className="priv"><Lock size={14} color="#A7B3CC" /><span><strong>Private.</strong> Your document is read once, then deleted. Never stored, shared or used to train AI.</span></p>
+            <p className="priv"><Lock size={14} color="#A7B3CC" /><span><strong>Private.</strong> Your document is read once, then deleted. Never stored, shared or used to train AI. Our sponsors get none of your information.</span></p>
           </div>
           <div className="drop-card">
             <DropZone onFile={onFile} />
