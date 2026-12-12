@@ -56,6 +56,17 @@ export function buildOm(d) {
     const gap = !ok(r[1]) || !ok(r[2]) ? '—' : r[3] === 'pct' ? signed(r[1] - r[2]) + ' pts' : r[1] === r[2] ? '—' : signed((r[1] / r[2] - 1) * 100) + '%';
     return { label: r[0], pf: fmt(r[1], r[3]), ac: fmt(r[2], r[3]), gap, total: r[0] === 'NOI' };
   });
+  // Numbered notes on the pro forma vs. actual table: plain rules, each tied to a row.
+  const notes = [];
+  const pick = (label) => spec.find((r) => r[0] === label);
+  const both = (r) => r && ok(r[1]) && ok(r[2]) && r[2] !== 0;
+  const rr = pick('Average rent'), oc = pick('Occupancy'), oi = pick('Other income / door / mo'), ox = pick('Operating expenses / door'), tx = pick('Real estate taxes');
+  if (both(rr) && rr[1] > rr[2] * 1.05) notes.push({ rows: ['Average rent'], text: `Pro forma rent is ${((rr[1] / rr[2] - 1) * 100).toFixed(1)}% above actual (${usd(rr[1])} vs. ${usd(rr[2])}). Ask which units are already leased at that rent.` });
+  if (both(oc) && oc[1] - oc[2] >= 2) notes.push({ rows: ['Occupancy'], text: `Pro forma assumes ${pct(oc[1])} occupancy vs. ${pct(oc[2])} today. Ask what closes the gap and how fast.` });
+  if (both(oi) && oi[1] > oi[2] * 1.15) notes.push({ rows: ['Other income / door / mo'], text: `Other income jumps ${((oi[1] / oi[2] - 1) * 100).toFixed(1)}%. Ask which new fees or utility bill-backs are assumed and whether they are in place.` });
+  if (both(ox) && ox[1] < ox[2] * 0.95) notes.push({ rows: ['Operating expenses / door'], text: `Pro forma expenses are ${usd(ox[2] - ox[1])} per door (${Math.abs((ox[1] / ox[2] - 1) * 100).toFixed(1)}%) below actual. Ask which costs come down and why.` });
+  if (both(tx) && tx[1] <= tx[2] * 1.02) notes.push({ rows: ['Real estate taxes'], text: `Pro forma taxes are flat to actual. A sale often triggers a reassessment, so taxes can rise after closing.` });
+  compare.forEach((c) => { c.refs = notes.map((x, k) => (x.rows.includes(c.label) ? k + 1 : 0)).filter(Boolean); });
   const tagTone = (t) => (t === 'PRICING' || t === 'OTHER' ? 'info' : 'warn');
   const questions = (d.questions || []).filter((q) => q && q.text).map((q) => ({ tag: q.tag || 'OTHER', text: q.text, tone: tagTone(q.tag) }));
 
@@ -73,7 +84,7 @@ export function buildOm(d) {
     if (units && ok(side.opex_per_unit_annual) && ok(side.opex_total_annual) && side.opex_total_annual > 0 && !near(side.opex_per_unit_annual * units, side.opex_total_annual, 0.03)) checks.push(`The ${w} expenses don’t tie out: ${usd(side.opex_per_unit_annual)} per door × ${int(units)} units is ${usd(side.opex_per_unit_annual * units)}, but the total shown is ${usd(side.opex_total_annual)}.`);
   });
   if (pfNoi && acNoi && pfNoi > acNoi * 1.25) checks.push(`The pro forma NOI is ${signed((pfNoi / acNoi - 1) * 100)}% above actual. Ask what drives the jump.`);
-  return { kind: 'om', title: 'OM X-Ray', name, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, compare, questions, csv, share: name + ' · ' + share };
+  return { kind: 'om', title: 'OM X-Ray', name, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, notes, compare, questions, csv, share: name + ' · ' + share };
 }
 
 /* ---------------- Rent roll ---------------- */
@@ -209,6 +220,33 @@ export function buildT12(d, basis = 't12') {
     .concat(exp.map((l) => ({ label: l.name, total: usd(l.total), door: per(l.total), pct: share(l.total) })))
     .concat([{ label: 'Total operating expenses', total: usd(opex), door: per(opex), pct: share(opex), sub: true }, { label: 'Net operating income', total: usd(noi), door: per(noi), pct: share(noi), total_row: true }]);
 
+  // Numbered notes on the income and expense table: spikes, rising losses, thin management fee, missing lines.
+  const notes = [];
+  const mon = (i) => String(months[i] || '').replace(/\s*20(\d\d)$/, ' ’$1');
+  const lossKinds = ['vacancy', 'concessions', 'bad_debt', 'loss_to_lease'];
+  let spikes = 0;
+  t12Lines.forEach((l) => {
+    const m = Array.isArray(l.monthly) && l.monthly.length >= 12 && l.monthly.every(ok) ? l.monthly.map((x) => Math.abs(x)) : null;
+    if (!m) return;
+    const sorted = [...m].sort((a2, b2) => a2 - b2), med = sorted[Math.floor(sorted.length / 2)];
+    const hi = Math.max(...m), at = m.indexOf(hi);
+    if (spikes < 3 && (l.section !== 'income' || lossKinds.includes(l.kind)) && med > 0 && hi >= med * 2.5 && hi - med >= Math.max(5000, 0.004 * Math.abs(t12Noi || 1))) {
+      spikes++; notes.push({ rows: [l.name], text: `${l.name}: ${mon(at)} was ${usd(hi)}, ${(hi / med).toFixed(1)}x a typical month. Likely one-time; consider normalizing it before underwriting.` });
+    }
+    if (lossKinds.includes(l.kind)) {
+      const last = (m[9] + m[10] + m[11]) / 3, before = m.slice(0, 9).reduce((a2, b2) => a2 + b2, 0) / 9;
+      if (before > 0 && last > before * 1.3 && (last - before) * 12 > 10000) notes.push({ rows: [l.name], text: `${l.name} is rising: the last 3 months average ${usd(last)} a month vs. ${usd(before)} before. Ask what changed.` });
+    }
+  });
+  const mgmt = sum(t12Lines.filter((l) => l.kind === 'management').map((l) => l.total));
+  const egi12 = sum(t12Lines.filter((l) => l.section === 'income').map((l) => l.total));
+  if (mgmt > 0 && egi12 > 0 && mgmt / egi12 < 0.025) notes.push({ rows: t12Lines.filter((l) => l.kind === 'management').map((l) => l.name), text: `Management is ${pct(mgmt / egi12 * 100)} of EGI. A new owner usually pays about 3%, so NOI may be overstated.` });
+  const gpr12 = sum(t12Lines.filter((l) => l.kind === 'gpr').map((l) => l.total));
+  const conc = Math.abs(sum(t12Lines.filter((l) => l.kind === 'concessions').map((l) => l.total)));
+  if (gpr12 > 0 && conc / gpr12 > 0.03) notes.push({ rows: t12Lines.filter((l) => l.kind === 'concessions').map((l) => l.name), text: `Concessions are ${pct(conc / gpr12 * 100)} of gross potential rent. Ask if they are burning off or still being offered.` });
+  if (t12Lines.length >= 5 && !t12Lines.some((l) => l.kind === 'insurance')) notes.push({ rows: [], text: 'No insurance line was found. Check whether it is paid elsewhere or missing from this statement.' });
+  if (t12Lines.length >= 5 && !t12Lines.some((l) => l.kind === 'taxes')) notes.push({ rows: [], text: 'No real estate tax line was found. Check whether taxes are paid elsewhere or missing from this statement.' });
+  table.forEach((r) => { r.refs = notes.map((x, k) => (x.rows.includes(r.label) ? k + 1 : 0)).filter(Boolean); });
   const maxN = Math.max(1, ...noiM.map((x) => Math.abs(x)));
   const minIdx = noiM.length ? noiM.indexOf(Math.min(...noiM)) : -1;
   const bars = noiM.map((x, i) => ({ m: String(months[i]).replace(/\s*20(\d\d)$/, ' ’$1'), v: kfmt(x), h: Math.max(4, Math.round(Math.max(0, x) / maxN * 130)) + 'px', low: i === minIdx, full: String(months[i]), inc: usd(egiM[i]), ex: usd(opexM[i]), noi: usd(x), margin: egiM[i] ? pct(x / egiM[i] * 100) : '—', door: units ? usd(x / units) : '', vs: noiM.length ? signed((x / (noiM.reduce((a2, b2) => a2 + b2, 0) / noiM.length) - 1) * 100) + '%' : '' }));
@@ -228,7 +266,7 @@ export function buildT12(d, basis = 't12') {
   });
   const pu = unitsFromPerUnit(d);
   if (pu && units && !near(pu, units, 0.01)) checks.push(`The statement’s per-unit figures imply ${int(pu)} units, but ${int(units)} were used. Confirm the unit count.`);
-  return { kind: 't12', title: 'T12 X-Ray', name, checks, canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
+  return { kind: 't12', title: 'T12 X-Ray', name, checks, notes, canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
 }
 
 export const buildView = (type, data, opts) => (type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data, opts && opts.t12Basis));

@@ -932,3 +932,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .mix-flagged { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .mix-flagged b, .mix-notes li b { flex: 0 0 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: #FBF1E4; color: #8A4A0C; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .mix-flagged b:first-of-type { margin-left: 4px; }
+/* Note markers sit right after the last word and never wrap apart from it */
+.mix-flagged { display: inline !important; }
+.mix-refs { display: inline-flex; gap: 3px; margin-left: 6px; white-space: nowrap; vertical-align: 1px; }
+.mix-refs b { margin-left: 0 !important; width: 17px; height: 17px; flex-basis: 17px; font-size: 10.5px; }
+.mix-notes li { align-items: baseline; }
+.mix-notes li b { position: relative; top: -1px; margin-top: 0; }
