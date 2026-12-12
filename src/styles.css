@@ -834,3 +834,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media print { .chart-tip { display: none; } }
 .bar-col:hover .bar-fill { filter: brightness(1.25); } .bar-col:hover .bar-v { color: var(--ink2); font-weight: 700; } .mixpie path:hover { opacity: .85; }
 .chart-tip-r strong { white-space: nowrap; }
+.capg-t td { padding-top: 14px; padding-bottom: 14px; line-height: 1.25; } .capg-t td small { margin-top: 4px; } .capg-t th { padding-top: 12px; padding-bottom: 12px; } .capg-t th small { margin-top: 3px; }
