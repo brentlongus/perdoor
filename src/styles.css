@@ -943,3 +943,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .xr-kpis > div.nr-m { border-right: none !important; }
   .xr-kpis > div.nb-m { border-bottom: none !important; }
 }
+.ask-empty { color: var(--muted2) !important; font-style: italic; }

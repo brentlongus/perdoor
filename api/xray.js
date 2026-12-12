@@ -62,7 +62,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
       logUsage('ask', msg);
       await record({ mode: 'ask', ok: true }, msg, t0, info);
       const answer = (msg.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
-      return res.status(200).json({ type: 'answer', answer: answer || 'No answer came back. Try rephrasing the question.' });
+      return res.status(200).json({ type: 'answer', answer: answer && !/^(null|undefined|none|n\/a)\.?$/i.test(answer) ? answer : null });
     } catch (err) {
       console.error('ask error', err && err.status, err && err.message);
       if (err && (err.status === 429 || err.status === 529)) return fail(res, 503, 'perdoor is busy right now. Please try again in a minute.');

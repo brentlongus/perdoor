@@ -19,22 +19,23 @@ export default function Ask({ kind, onAsk, onClose }) {
     const i = items.length;
     setItems((xs) => [...xs, { q: question, a: null }]);
     try {
-      const a = await onAsk(question);
-      setItems((xs) => xs.map((x, j) => (j === i ? { ...x, a } : x)));
+      const raw = await onAsk(question);
+      const a = typeof raw === 'string' && raw.trim() && !/^(null|undefined|none|n\/a)\.?$/i.test(raw.trim()) ? raw.trim() : '';
+      setItems((xs) => xs.map((x, j) => (j === i ? (a ? { ...x, a } : { ...x, a: 'No answer came back for that one. Try asking it a different way.', empty: true }) : x)));
     } catch (e) {
       setItems((xs) => xs.map((x, j) => (j === i ? { ...x, a: (e && e.message) || 'We couldn’t answer that. Please try again.', err: true } : x)));
     }
     setBusy(false);
   };
   return (
-    <section className="ask" aria-label="Ask about this document">
+    <section className={'ask' + (items.some((x) => x.a && !x.err && !x.empty) ? '' : ' no-print')} aria-label="Ask about this document">
       <div className="ask-head"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}><h2>Ask about this document</h2>{onClose ? <button type="button" className="textlink no-print" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}</div><span>Answers come only from your file. Each question reads the file again, so keep this page open.</span></div>
       {items.length ? (
         <ol className="ask-list">
           {items.map((x, i) => (
-            <li key={i}>
+            <li key={i} className={x.err || x.empty ? 'no-print' : ''}>
               <strong>{x.q}</strong>
-              {x.a == null ? <span className="ask-wait"><Spinner size={16} />Reading the document…</span> : <p className={x.err ? 'err' : ''}>{x.a}</p>}
+              {x.a == null ? <span className="ask-wait"><Spinner size={16} />Reading the document…</span> : <p className={x.err ? 'err' : x.empty ? 'ask-empty' : ''}>{x.a}</p>}
             </li>
           ))}
         </ol>
