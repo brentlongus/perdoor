@@ -7,7 +7,7 @@ export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={110} per="#8E8A83" door="#FFFFFF" /></a>
+        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#8E8A83" door="#0A0A0A" /></a>
         <span className="spacer" />
         <a className="head-new" {...linkProps('/')}><span aria-hidden="true">+</span>New X-Ray</a>
       </div>

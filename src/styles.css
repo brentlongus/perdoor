@@ -824,3 +824,11 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 /* Recent: more room above the heading and between heading and list */
 .recent { gap: 22px; margin-top: 20px; }
 @media (max-width: 640px) { .recent { gap: 16px; margin-top: 10px; } }
+
+/* Inner pages: light header instead of the black bar */
+.site-head { background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.site-head-in { padding-top: 14px; padding-bottom: 14px; }
+.site-head :where(a, button):focus-visible { outline-color: var(--navy); }
+.head-new { min-height: 38px; padding: 0 14px; border-radius: 8px; background: var(--navy); color: #FFFFFF; font-size: 14px; }
+.head-new:hover { background: #17307A; }
+.site-head .wrap.site-head-in { max-width: 920px; }
