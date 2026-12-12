@@ -41,12 +41,12 @@ function Kpis({ kpis }) {
   );
 }
 
-function Table({ head, rows, firstWidth = '1.6fr', label }) {
-  const cols = `minmax(0, ${firstWidth}) ` + head.slice(1).map(() => 'minmax(0, 1fr)').join(' ');
+function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
+  const cols = `minmax(0, ${firstWidth}) ` + head.slice(1).map(() => (nowrapHead ? 'minmax(max-content, 1fr)' : 'minmax(0, 1fr)')).join(' ');
   return (
     <div tabIndex={0} role="region" aria-label={label || 'Table'} style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 8 }}>
       <div role="table" style={{ display: 'grid', gridTemplateColumns: cols, minWidth: head.length > 7 ? 820 : head.length > 4 ? 620 : 420, fontSize: 14 }}>
-        <div role="row" style={{ display: 'contents' }}>{head.map((h, i) => <div key={'h' + i} role="columnheader" style={{ padding: '10px 12px', background: '#F4F6FB', fontWeight: 700, fontSize: 13, color: 'var(--text3)', textAlign: i ? 'right' : 'left' }}>{h}</div>)}</div>
+        <div role="row" style={{ display: 'contents' }}>{head.map((h, i) => <div key={'h' + i} role="columnheader" style={{ whiteSpace: nowrapHead ? 'nowrap' : undefined, padding: '10px 12px', background: '#F4F6FB', fontWeight: 700, fontSize: 13, color: 'var(--text3)', textAlign: i ? 'right' : 'left' }}>{h}</div>)}</div>
         {rows.map((r, ri) => <div key={'r' + ri} role="row" style={{ display: 'contents' }}>{r.cells.map((c, i) => (
           <div key={ri + '-' + i} role={i ? 'cell' : 'rowheader'} style={{ padding: '10px 12px', borderTop: '1px solid var(--line)', textAlign: i ? 'right' : 'left', fontWeight: r.strong ? 800 : r.sub ? 700 : 500, background: r.strong ? 'var(--navy-soft)' : r.sub ? '#F9FAFC' : '#FFFFFF', color: 'var(--ink2)', fontVariantNumeric: 'tabular-nums' }}>{c}</div>
         ))}</div>)}
@@ -237,7 +237,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {view.kind === 'rent_roll' && <>
         {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /></Section> : null}
         {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /></Section> : null}
-        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
+        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <ExpChart exp={view.exp} />
         </Section> : null}
