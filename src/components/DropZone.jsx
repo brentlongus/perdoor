@@ -20,7 +20,7 @@ export default function DropZone({ onFile, title = 'Drop your deal file here', c
         ? <span className="dz-types"><em>OM</em><em>Rent roll</em><em>T12</em><small>We figure out which</small></span>
         : chip ? <span className="chip"><Scan size={16} color="#1E3A8A" />{chip}</span> : null}
       <span className="cta"><Upload size={17} color="#FFFFFF" w={2.2} />Choose a file</span>
-      <span className="fine"><strong>Free</strong> · PDF, Excel or CSV · or drag it in</span>
+      <span className="fine">PDF, Excel or CSV · or drag it in</span>
     </label>
   );
 }
