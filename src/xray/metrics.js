@@ -7,6 +7,20 @@ const sum = (arr) => arr.reduce((a, b) => a + (ok(b) ? b : 0), 0);
 const neutral = { tone: 'neutral' }, warn = { tone: 'warn' };
 const propLine = (p, extra) => [p && p.units ? int(p.units) + ' units' : null, p && p.year_built ? 'built ' + p.year_built : null, p && p.address, extra].filter(Boolean).join(' · ');
 
+
+// Units implied by per-unit columns on a T12 (line total ÷ per-unit figure). Used only when two or more
+// lines agree within 1%, so a single misread number can't set the unit count.
+export function unitsFromPerUnit(d) {
+  const est = (d.lines || []).filter((l) => l && ok(l.total) && ok(l.per_unit_total) && Math.abs(l.per_unit_total) > 0 && Math.abs(l.total) > 1000)
+    .map((l) => Math.abs(l.total) / Math.abs(l.per_unit_total)).filter((u) => u >= 2 && u <= 20000).sort((a, b) => a - b);
+  if (est.length < 2) return null;
+  const mid = est[Math.floor(est.length / 2)];
+  const agree = est.filter((u) => Math.abs(u / mid - 1) <= 0.01);
+  return agree.length >= 2 ? Math.round(sum(agree) / agree.length) : null;
+}
+const near = (a, b, tol) => Math.abs(a - b) <= Math.max(tol * Math.abs(b), 1);
+const mixCount = (s) => { const m = String(s || '').match(/\b\d{1,4}\b(?=\s*[-x×]?\s*(?:units?\s*)?(?:studio|one|two|three|four|1|2|3|4|s\b|br|bd|bed|jr))/gi); return m ? sum(m.map(Number)) : 0; };
+
 /* ---------------- OM ---------------- */
 export function buildOm(d) {
   const p = d.property || {}, pf = d.broker_pro_forma || {}, ac = d.actual || {};
@@ -50,7 +64,14 @@ export function buildOm(d) {
     .concat([[], ['Questions to ask']]).concat(questions.map((q) => [q.tag, q.text]))
     .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
   const share = [kpis.find((k) => k.l === 'Cap rate on actuals'), kpis.find((k) => k.l === 'NOI gap'), kpis.find((k) => k.l === 'Price per door')].filter(Boolean).map((k) => k.l + ' ' + k.v).join(' · ');
-  return { kind: 'om', title: 'OM X-Ray', name, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, compare, questions, csv, share: name + ' · ' + share };
+  const checks = [];
+  const mc = mixCount(p.unit_mix);
+  if (units && mc > 0 && !near(mc, units, 0.005)) checks.push(`The unit mix adds to ${int(mc)} units, but the OM says ${int(units)}. Confirm the unit count before relying on per-door figures.`);
+  [['pro forma', pf], ['actual', ac]].forEach(([w, side]) => {
+    if (units && ok(side.opex_per_unit_annual) && ok(side.opex_total_annual) && side.opex_total_annual > 0 && !near(side.opex_per_unit_annual * units, side.opex_total_annual, 0.03)) checks.push(`The ${w} expenses don’t tie out: ${usd(side.opex_per_unit_annual)} per door × ${int(units)} units is ${usd(side.opex_per_unit_annual * units)}, but the total shown is ${usd(side.opex_total_annual)}.`);
+  });
+  if (pfNoi && acNoi && pfNoi > acNoi * 1.25) checks.push(`The pro forma NOI is ${signed((pfNoi / acNoi - 1) * 100)}% above actual. Ask what drives the jump.`);
+  return { kind: 'om', title: 'OM X-Ray', name, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, compare, questions, csv, share: name + ' · ' + share };
 }
 
 /* ---------------- Rent roll ---------------- */
@@ -113,7 +134,13 @@ export function buildRentRoll(d) {
     .concat([[], ['What stands out'], ...(d.flags || []).map((f) => [f])])
     .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
   const share = kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ');
-  return { kind: 'rent_roll', title: 'Rent Roll X-Ray', name, facts: [asOf ? 'as of ' + asOf : null, p.address].filter(Boolean).join(' · '), kpis, mix, mixTotal, mixHead: head, exp, expNote, flags: d.flags || [], csv, share: name + ' · ' + share };
+  const checks = [];
+  const stated = n(p.units);
+  if (stated && units && !near(stated, units, 0.005)) checks.push(`The floor plans add to ${int(units)} units, but the rent roll header says ${int(stated)}. Some units may be missing or counted twice.`);
+  plans.filter((f) => f.occupied > f.units).forEach((f) => checks.push(`${f.name}: ${int(f.occupied)} occupied but only ${int(f.units)} units. Occupancy for this plan was capped at 100%.`));
+  const expSum = sum((d.lease_expirations || []).map((e) => e && e.count));
+  if (occ && expSum > occ * 1.02) checks.push(`Lease expirations add to ${int(expSum)}, more than the ${int(occ)} occupied units. Check for duplicate or future leases.`);
+  return { kind: 'rent_roll', title: 'Rent Roll X-Ray', name, checks, facts: [asOf ? 'as of ' + asOf : null, p.address].filter(Boolean).join(' · '), kpis, mix, mixTotal, mixHead: head, exp, expNote, flags: d.flags || [], csv, share: name + ' · ' + share };
 }
 
 /* ---------------- T12 ---------------- */
@@ -173,7 +200,15 @@ export function buildT12(d, basis = 't12') {
     .concat(d.excluded_below_line ? [[], ['Left out (below the line)', d.excluded_below_line]] : [])
     .concat([[], ['What stands out'], ...(d.flags || []).map((f) => [f])])
     .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
-  return { kind: 't12', title: 'T12 X-Ray', name, canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
+  const checks = [];
+  t12Lines.forEach((l) => {
+    if (checks.length >= 3 || !Array.isArray(l.monthly) || l.monthly.length < 12 || l.monthly.some((x) => !ok(x))) return;
+    const m = sum(l.monthly);
+    if (Math.abs(m - l.total) > Math.max(500, 0.01 * Math.abs(l.total))) checks.push(`${l.name}: the 12 months add to ${usd(m)}, but the total column says ${usd(l.total)}. The total was used.`);
+  });
+  const pu = unitsFromPerUnit(d);
+  if (pu && units && !near(pu, units, 0.01)) checks.push(`The statement’s per-unit figures imply ${int(pu)} units, but ${int(units)} were used. Confirm the unit count.`);
+  return { kind: 't12', title: 'T12 X-Ray', name, checks, canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: d.flags || [], excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
 }
 
 export const buildView = (type, data, opts) => (type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data, opts && opts.t12Basis));

@@ -20,8 +20,8 @@ const property = {
   type: 'object',
   properties: {
     name: str('Property name'),
-    address: str('Street address, city, state'),
-    units: num('Total number of units. Look everywhere: titles, headers, footnotes, property summaries, per-unit or per-door lines, unit counts on a rent roll. null only if truly not stated.'),
+    address: str('Street address, city, state and ZIP. Look on the cover page, page headers and footers, letterhead, the property summary, report titles and the file name. If there is no street address, give city and state. null only if no location appears anywhere.'),
+    units: num('Total number of units. Look everywhere: titles, headers, footers, footnotes, property summaries, the file name, "### units" or "### doors" anywhere, unit counts on a rent roll. If the statement shows per-unit (per door) figures next to totals, units = total ÷ per-unit. null only if truly not stated or derivable.'),
     rentable_sf: num('Total rentable square feet'),
     year_built: num('Year built'),
     unit_mix: str('Short unit mix summary, e.g. "48 one-bed · 56 two-bed · 16 three-bed"'),
@@ -128,6 +128,7 @@ export const TOOLS = [
               kind: { type: 'string', enum: ['gpr', 'loss_to_lease', 'vacancy', 'concessions', 'bad_debt', 'other_income', 'taxes', 'insurance', 'payroll', 'repairs', 'turnover', 'utilities', 'management', 'admin_marketing', 'contract_services', 'other_expense'] },
               total: { type: 'number', description: 'Total for the 12 months' },
               monthly: { type: 'array', items: { type: ['number', 'null'] }, description: 'The 12 monthly amounts, oldest first' },
+              per_unit_total: { type: ['number', 'null'], description: 'If the statement shows a per-unit (per door) figure for this line for the 12 months, that figure exactly as shown. Otherwise null.' },
             },
             required: ['name', 'section', 'kind', 'total'],
           },

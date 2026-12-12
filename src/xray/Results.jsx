@@ -78,7 +78,7 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, onUnitsChange }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, dealUnits, unitsFrom, onUnitsChange }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!uwInit);
   const [askOpen, setAskOpen] = useState(false);
@@ -190,7 +190,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <div className="units-ask">
           <label htmlFor="units-in">Units</label>
           <input id="units-in" className="field" inputMode="numeric" placeholder="e.g. 120" value={unitsIn} maxLength={6} onChange={(e) => setUnitsIn(e.target.value.replace(/[^0-9]/g, ''))} aria-describedby="units-note" />
-          <span id="units-note">{Number(unitsIn) > 0 ? 'Entered by you. Used for every per-door figure.' : 'Not in the document. Add it to see per-door figures.'}</span>
+          <span id="units-note">{Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property. Change it if needed.' : 'Entered by you. Used for every per-door figure.') : 'Not in the document. Add it to see per-door figures.'}</span>
         </div>
       ) : null}
 
@@ -206,6 +206,12 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {cmp && view.canAnn ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
       <Kpis kpis={view.kpis} />
+      {view.checks && view.checks.length ? (
+        <div className="xr-checks" role="note" aria-label="Numbers to double-check">
+          <strong>Numbers to double-check</strong>
+          <ul>{view.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>
+        </div>
+      ) : null}
 
       {view.kind === 'om' && <>
         {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} /></Section> : null}

@@ -9,7 +9,8 @@ import { saveRecent, setRecentUnits } from '../xray/recent.js';
 import { track } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
-import { buildView } from '../xray/metrics.js';
+import { buildView, unitsFromPerUnit } from '../xray/metrics.js';
+import { recallProp, rememberProp } from '../xray/props.js';
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
@@ -52,9 +53,17 @@ export default function XRay({ tool, sample }) {
       if (live.current) setDeal((d) => ({ city: d.city || hints.city || '', state: d.state || hints.state || '', units: d.units || hints.units || '', auto: !!(hints.city || hints.units) }));
       const out = await runXray(prepared, t ? t.type : null);
       if (!live.current) return;
+      if (out.data && !out.data.property) out.data.property = {};
       const p = (out.data && out.data.property) || {};
+      // Fill gaps: units from per-unit columns, then units and address from an earlier X-Ray of the same property.
+      let unitsNote = '';
+      if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; unitsNote = 'derived'; } }
+      const mem = recallProp(p.name);
+      if (!p.address && mem.address) p.address = mem.address;
+      const memUnits = !(p.units > 0) && mem.units > 0 ? String(mem.units) : '';
+      rememberProp(p.name, { units: p.units, address: p.address });
       const fromAi = dealFromAddress(p.address);
-      setDeal((d) => ({ city: d.city || fromAi.city || '', state: d.state || fromAi.state || '', units: d.units || (p.units ? String(p.units) : ''), auto: d.auto || !!(fromAi.city || p.units) }));
+      setDeal((d) => ({ city: d.city || fromAi.city || '', state: d.state || fromAi.state || '', units: d.units || (p.units ? String(p.units) : '') || memUnits, unitsFrom: !d.units && !(p.units > 0) && memUnits ? 'memory' : '', auto: d.auto || !!(fromAi.city || p.units) }));
       const found = byType(out.type);
       const mismatch = t && found && found.type !== t.type;
       setShown(found);
@@ -107,7 +116,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} onUnitsChange={(u) => { pendingUnits.current = u; if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} />
+        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} />
       </>}
 
       {head && state.step !== 'working' ? (

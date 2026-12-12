@@ -868,3 +868,8 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 }
 @media (max-width: 640px) { .xr-facts:not(:has(strong)) { margin-top: -14px; padding-bottom: 0; } }
 .work-steps { gap: 11px; margin: 14px 0 10px; } .work-steps li { font-size: 14.5px; }
+/* Cross-checks: quiet, ruled note under the KPIs */
+.xr-checks { border-left: 2px solid #B45309; padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 6px; break-inside: avoid; }
+.xr-checks strong { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8A4A0C; }
+.xr-checks ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.xr-checks li { font-size: 14px; line-height: 1.5; color: var(--text3); }
