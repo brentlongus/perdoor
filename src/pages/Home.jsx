@@ -5,6 +5,7 @@ import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
+import HomeSponsor from '../components/HomeSponsor.jsx';
 import { listRecent, removeRecent, toggleStar } from '../xray/recent.js';
 
 export default function Home({ onFeedback }) {
@@ -26,6 +27,7 @@ export default function Home({ onFeedback }) {
         </div>
       </section>
 
+      <HomeSponsor />
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">

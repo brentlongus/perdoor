@@ -182,8 +182,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
       {needUnits ? (
         <div className="units-ask">
-          <label htmlFor="units-in"><strong>Units</strong> <span>{Number(unitsIn) > 0 ? 'entered by you · used for every per-door figure' : 'not in the document. Add the unit count to see per-door figures.'}</span></label>
-          <input id="units-in" className="field" inputMode="numeric" placeholder="e.g. 120" value={unitsIn} maxLength={6} onChange={(e) => setUnitsIn(e.target.value.replace(/[^0-9]/g, ''))} />
+          <label htmlFor="units-in">Units</label>
+          <input id="units-in" className="field" inputMode="numeric" placeholder="e.g. 120" value={unitsIn} maxLength={6} onChange={(e) => setUnitsIn(e.target.value.replace(/[^0-9]/g, ''))} aria-describedby="units-note" />
+          <span id="units-note">{Number(unitsIn) > 0 ? 'Entered by you. Used for every per-door figure.' : 'Not in the document. Add it to see per-door figures.'}</span>
         </div>
       ) : null}
 
