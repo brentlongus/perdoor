@@ -17,6 +17,7 @@ export default function DropZone({ onFile, title = 'Drop your deal file here', c
       <strong className="title">{over ? 'Drop it here' : title}</strong>
       <span className="dz-sub">{chip === 'types' ? 'OM, rent roll or T12 · PDF, Excel or CSV' : chip}</span>
       <span className="cta"><Upload size={17} color="#FFFFFF" w={2.2} />Choose a file</span>
+      <span className="dz-size">Up to 150 MB</span>
     </label>
   );
 }

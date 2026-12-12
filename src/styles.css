@@ -795,3 +795,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .drop .cta { margin-top: 10px !important; }
 .drop-card .drop { min-height: 240px; gap: 10px; padding: 44px 32px 44px; }
 .drop.compact { gap: 10px; }
+.drop .dz-size { margin-top: 2px; font-size: 12px; color: var(--muted2); }
