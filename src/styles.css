@@ -796,3 +796,17 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .drop-card .drop { min-height: 240px; gap: 10px; padding: 44px 32px 44px; }
 .drop.compact { gap: 10px; }
 .drop .dz-size { margin-top: 2px; font-size: 12px; color: var(--muted2); }
+
+/* Home drop box: dark glass that sits inside the hero */
+.drop-card { background: #151E31; border: 1px solid #26314A; box-shadow: none; }
+.drop-card .drop, .drop-card .drop:hover { background: transparent; color: #FFFFFF; }
+.drop-card .drop::before { border-color: #3A4766; }
+.drop-card .drop:hover::before { border-color: #5A6A8F; background: #18223A; }
+.drop-card .drop.is-over::before { border-style: solid; border-color: #A7B3CC; background: #1B2742; }
+.drop-card .drop:focus-within::before { border-style: solid; border-color: #A7B3CC; }
+.drop-card .drop .title { color: #FFFFFF; }
+.drop-card .drop .dz-sub { color: #A7B3CC; }
+.drop-card .drop .dz-size { color: #8C95A8; }
+.drop-card .drop .cta { background: #FFFFFF; color: #1E3A8A; }
+.drop-card .drop .cta svg { color: #1E3A8A; stroke: #1E3A8A; }
+.drop-card .drop:hover .cta { background: #E8EEFB; }
