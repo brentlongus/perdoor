@@ -24,3 +24,8 @@ export const Download = (p) => <S {...p}><path d="M12 4v12M7 11l5 5 5-5" /><path
 export const Spinner = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="spin"><circle cx="12" cy="12" r="9" fill="none" stroke="#DCE3F0" strokeWidth="3" /><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="#1E3A8A" strokeWidth="3" strokeLinecap="round" /></svg>
 );
+export const Mail = (p) => <S {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></S>;
+export const Msg = (p) => <S {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" /></S>;
+export const Hash = (p) => <S {...p}><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" /></S>;
+export const InI = (p) => <S {...p}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v6M8 7.5v.01M12 16v-3.5a2 2 0 0 1 4 0V16M12 10v6" /></S>;
+export const LinkI = (p) => <S {...p}><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></S>;

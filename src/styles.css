@@ -894,3 +894,28 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 /* Which X-Ray this is: clear at a glance */
 .xr-kind { font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
 @media (max-width: 640px) { .xr-kind { font-size: 14px; } }
+/* Share panel */
+.share-pop { width: 400px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sh-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sh-head strong { font-size: 15px; color: var(--ink2); }
+.sh-head span { font-size: 12.5px; color: var(--muted2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-x { padding: 4px; margin: -4px -4px 0 0; color: var(--muted); border-radius: 6px; }
+.sh-x:hover { color: var(--ink2); background: #F4F6FB; }
+.sh-link { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #FAFBFC; }
+.sh-link input { all: unset; flex: 1; min-width: 0; font-size: 13px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-copy { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 6px; background: var(--navy); color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sh-copy:hover { filter: brightness(1.12); }
+.sh-copy:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.sh-copy.done { background: #0F766E; }
+.sh-ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sh-ways a, .sh-ways button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink2); font-size: 12.5px; font-weight: 600; text-decoration: none; transition: border-color .15s, color .15s; }
+.sh-ways a:hover, .sh-ways button:hover { border-color: #B8C6E3; color: var(--navy); }
+.sh-ways a:focus-visible, .sh-ways button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.sh-ways svg { color: var(--navy); }
+.sh-status { margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--navy-soft); font-size: 13px; color: var(--navy); }
+.sh-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); display: flex; gap: 7px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: var(--muted2); }
+.sh-note svg { flex: 0 0 auto; margin-top: 2px; }
+@media (max-width: 640px) { .share-pop { padding: 16px; } }
+.recent .recent-foot { background: transparent; padding: 8px 18px 2px; font-size: 11.5px; color: #8E97A8; gap: 6px; }
+.recent .recent-foot { border-top: none; padding: 2px 18px 8px; }
