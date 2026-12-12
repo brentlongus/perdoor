@@ -4,6 +4,7 @@ import MixPie from './MixPie.jsx';
 import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
 import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid } from './LoanSize.jsx';
 import RentBars from './RentBars.jsx';
+import { useTip } from './ChartTip.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import OptionsPanel from './OptionsPanel.jsx';
@@ -215,15 +216,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /></Section> : null}
         {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" head={view.mixHead} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} /></Section> : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {view.exp.map((e) => (
-              <div key={e.m} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr) 36px', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                <span style={{ color: 'var(--muted)' }}>{e.m}</span>
-                <span style={{ height: 14, borderRadius: 4, background: '#EEF1F6' }}><span style={{ display: 'block', height: '100%', width: e.w, borderRadius: 4, background: 'var(--navy)' }} /></span>
-                <span style={{ textAlign: 'right', fontWeight: 600, color: 'var(--ink2)' }}>{e.n}</span>
-              </div>
-            ))}
-          </div>
+          <ExpChart exp={view.exp} />
         </Section> : null}
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
       </>}
@@ -231,15 +224,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       {view.kind === 't12' && <>
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
-          <div role="img" aria-label={view.chartNote} style={{ display: 'grid', gridTemplateColumns: `repeat(${view.bars.length}, minmax(0, 1fr))`, gap: 6, alignItems: 'end', height: 180 }}>
-            {view.bars.map((b, i) => (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 0 }}>
-                <span className="bar-v" style={{ fontSize: 10, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{b.v}</span>
-                <span style={{ width: '62%', maxWidth: 30, height: b.h, borderRadius: '2px 2px 0 0', background: b.low ? '#FFFFFF' : '#2C4689', boxShadow: b.low ? 'inset 0 0 0 1.5px #2C4689' : 'none' }} />
-                <span className="bar-m" style={{ fontSize: 10, color: 'var(--muted2)', whiteSpace: 'nowrap' }}><span className="bar-m-long">{b.m}</span><span className="bar-m-short">{b.m.slice(0, 1)}</span></span>
-              </div>
-            ))}
-          </div>
+          <NoiChart bars={view.bars} note={view.chartNote} />
         </Section> : null}
         {raw ? (capOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Value at a range of cap rates</strong>Pick a cap rate range and see the value grid on 12, 3 and 1-month NOI.</span><em>Open</em></button>) : null}
@@ -263,5 +248,39 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </section>
 
     </article>
+  );
+}
+
+function ExpChart({ exp }) {
+  const { tipFor, boxProps, tipEl } = useTip();
+  return (
+    <div {...boxProps} style={{ ...boxProps.style, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {exp.map((e) => (
+        <div key={e.m} {...tipFor(e.full, [['Leases expiring', e.n], e.share ? ['Share of units', e.share] : null])} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr) 36px', alignItems: 'center', gap: 10, fontSize: 13 }}>
+          <span style={{ color: 'var(--muted)' }}>{e.m}</span>
+          <span style={{ height: 14, borderRadius: 4, background: '#EEF1F6' }}><span style={{ display: 'block', height: '100%', width: e.w, borderRadius: 4, background: 'var(--navy)' }} /></span>
+          <span style={{ textAlign: 'right', fontWeight: 600, color: 'var(--ink2)' }}>{e.n}</span>
+        </div>
+      ))}
+      {tipEl}
+    </div>
+  );
+}
+
+function NoiChart({ bars, note }) {
+  const { tipFor, boxProps, tipEl } = useTip();
+  return (
+    <div {...boxProps}>
+      <div role="img" aria-label={note} style={{ display: 'grid', gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))`, gap: 6, alignItems: 'end', height: 180 }}>
+        {bars.map((b, i) => (
+          <div key={i} className="bar-col" {...tipFor(b.full, [['Income', b.inc], ['Expenses', b.ex], ['NOI', b.noi], ['NOI margin', b.margin], b.door ? ['NOI per door', b.door] : null, b.vs ? ['vs. monthly average', b.vs] : null])} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 4, minWidth: 0, height: '100%' }}>
+            <span className="bar-v" style={{ fontSize: 10, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{b.v}</span>
+            <span className="bar-fill" style={{ width: '62%', maxWidth: 30, height: b.h, borderRadius: '2px 2px 0 0', background: b.low ? '#FFFFFF' : '#2C4689', boxShadow: b.low ? 'inset 0 0 0 1.5px #2C4689' : 'none' }} />
+            <span className="bar-m" style={{ fontSize: 10, color: 'var(--muted2)', whiteSpace: 'nowrap' }}><span className="bar-m-long">{b.m}</span><span className="bar-m-short">{b.m.slice(0, 1)}</span></span>
+          </div>
+        ))}
+      </div>
+      {tipEl}
+    </div>
   );
 }

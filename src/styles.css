@@ -825,3 +825,12 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .drop-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .hero .drop-col .priv { border-top: none; padding-top: 0; max-width: none; padding-left: 2px; font-size: 13px; line-height: 1.5; color: #8E97AA; }
 .home-spons { margin-top: 24px; border-top: 1px solid var(--line); } @media (max-width: 640px) { .home-spons { margin-top: 16px; } }
+/* Chart hover tips */
+.chart-tip { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 14px)); pointer-events: none; min-width: 170px; max-width: 240px; padding: 10px 12px; background: #0F172A; color: #E6E9F0; border-radius: 6px; font-size: 12.5px; line-height: 1.35; box-shadow: 0 8px 24px -10px rgba(15,23,42,.5); }
+.chart-tip-t { font-weight: 700; color: #FFFFFF; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.chart-tip-r { display: flex; justify-content: space-between; gap: 14px; padding: 1px 0; }
+.chart-tip-r span { color: #A7B3CC; }
+.chart-tip-r strong { font-weight: 600; font-variant-numeric: tabular-nums; color: #FFFFFF; }
+@media print { .chart-tip { display: none; } }
+.bar-col:hover .bar-fill { filter: brightness(1.25); } .bar-col:hover .bar-v { color: var(--ink2); font-weight: 700; } .mixpie path:hover { opacity: .85; }
+.chart-tip-r strong { white-space: nowrap; }

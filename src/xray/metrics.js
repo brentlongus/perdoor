@@ -98,7 +98,7 @@ export function buildRentRoll(d) {
 
   const exps = (d.lease_expirations || []).filter((e) => e && e.month).slice(0, 12);
   const maxE = Math.max(1, ...exps.map((e) => e.count || 0));
-  const exp = exps.map((e) => ({ m: monLabel(e.month), n: int(e.count || 0), w: Math.round((e.count || 0) / maxE * 100) + '%' }));
+  const exp = exps.map((e) => ({ m: monLabel(e.month), n: int(e.count || 0), w: Math.round((e.count || 0) / maxE * 100) + '%', full: monLabel(e.month), share: units ? pct((e.count || 0) / units * 100) : '' }));
   const next90 = sum(exps.slice(0, 3).map((e) => e.count));
   const mtm = n(d.month_to_month);
   const expNote = exps.length ? int(next90) + ' leases expire in the next 90 days' + (occ ? ' (' + pct(next90 / occ * 100, 0) + ' of occupied units)' : '') + '.' + (mtm ? ' ' + int(mtm) + ' more are month-to-month or expired.' : '') : '';
@@ -164,7 +164,7 @@ export function buildT12(d, basis = 't12') {
 
   const maxN = Math.max(1, ...noiM.map((x) => Math.abs(x)));
   const minIdx = noiM.length ? noiM.indexOf(Math.min(...noiM)) : -1;
-  const bars = noiM.map((x, i) => ({ m: String(months[i]).replace(/\s*20(\d\d)$/, ' ’$1'), v: kfmt(x), h: Math.max(4, Math.round(Math.max(0, x) / maxN * 130)) + 'px', low: i === minIdx }));
+  const bars = noiM.map((x, i) => ({ m: String(months[i]).replace(/\s*20(\d\d)$/, ' ’$1'), v: kfmt(x), h: Math.max(4, Math.round(Math.max(0, x) / maxN * 130)) + 'px', low: i === minIdx, full: String(months[i]), inc: usd(egiM[i]), ex: usd(opexM[i]), noi: usd(x), margin: egiM[i] ? pct(x / egiM[i] * 100) : '—', door: units ? usd(x / units) : '', vs: noiM.length ? signed((x / (noiM.reduce((a2, b2) => a2 + b2, 0) / noiM.length) - 1) * 100) + '%' : '' }));
 
   const name = p.name || 'Your T12';
   const csv = [['T12 summary', name], ['Period', d.period_label || ''], ['Basis', basisLabel], ['Units', units || ''], []].concat(kpis.map((k) => [k.l, k.v, k.sub]))

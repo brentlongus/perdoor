@@ -1,9 +1,23 @@
+import { useTip } from './ChartTip.jsx';
 // Grouped bars: average in-place vs. market rent for each floor plan. Plain SVG so it prints.
 const IN = '#1E3A8A', MK = '#9DB4FF';
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
+const psf = (v, sf) => (v > 0 && sf > 0 ? '$' + (v / sf).toFixed(2) : null);
+function planRows(p) {
+  const gap = p.avg_in_place_rent > 0 && p.avg_market_rent > 0 ? p.avg_market_rent - p.avg_in_place_rent : null;
+  return [
+    p.units > 0 ? ['Units', Math.round(p.units).toLocaleString('en-US') + (p.occupied >= 0 && p.occupied != null ? ' (' + Math.round(p.occupied) + ' occupied)' : '')] : null,
+    p.avg_sf > 0 ? ['Avg size', Math.round(p.avg_sf).toLocaleString('en-US') + ' SF'] : null,
+    ['In-place rent', p.avg_in_place_rent > 0 ? money(p.avg_in_place_rent) + (psf(p.avg_in_place_rent, p.avg_sf) ? ' · ' + psf(p.avg_in_place_rent, p.avg_sf) + '/SF' : '') : 'n/a'],
+    ['Market rent', p.avg_market_rent > 0 ? money(p.avg_market_rent) + (psf(p.avg_market_rent, p.avg_sf) ? ' · ' + psf(p.avg_market_rent, p.avg_sf) + '/SF' : '') : 'n/a'],
+    gap != null ? ['Loss to lease', money(gap) + ' · ' + (gap / p.avg_market_rent * 100).toFixed(1) + '%'] : null,
+  ];
+}
+
 export default function RentBars({ plans }) {
   const rows = plans.filter((p) => p.avg_in_place_rent > 0 || p.avg_market_rent > 0);
+  const { tipFor, boxProps, tipEl } = useTip();
   if (!rows.length) return null;
   const max = Math.max(...rows.flatMap((p) => [p.avg_in_place_rent || 0, p.avg_market_rent || 0]));
   const step = max <= 1500 ? 250 : max <= 3000 ? 500 : 1000;
@@ -19,6 +33,7 @@ export default function RentBars({ plans }) {
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: IN }} />Avg in-place rent</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: MK }} />Avg market rent</span>
       </div>
+      <div {...boxProps}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: W, height: 'auto' }} role="img" aria-label={'Average rent by floor plan. ' + label}>
         {ticks.map((t) => (
           <g key={t}>
@@ -30,7 +45,8 @@ export default function RentBars({ plans }) {
           const cx = padL + gw * i + gw / 2;
           const bars = [[p.avg_in_place_rent, IN, cx - bw - 2], [p.avg_market_rent, MK, cx + 2]];
           return (
-            <g key={p.name}>
+            <g key={p.name} {...tipFor(p.name, planRows(p))}>
+              <rect x={padL + gw * i} y={padT} width={gw} height={plotH + padB - 4} fill="transparent" />
               {bars.map(([v, c, x], j) => (v > 0 ? (
                 <g key={j}>
                   <rect x={x} y={y(v)} width={bw} height={padT + plotH - y(v)} rx="3" fill={c} />
@@ -43,6 +59,8 @@ export default function RentBars({ plans }) {
           );
         })}
       </svg>
+      {tipEl}
+      </div>
     </div>
   );
 }
