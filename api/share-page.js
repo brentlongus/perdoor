@@ -1,6 +1,7 @@
 // /r: the shared X-Ray page. Same app as everywhere else, but with link-preview tags
 // (title, description, image) so iMessage, Slack, LinkedIn and email show a proper card.
 import { readPreview } from './_preview.js';
+import { redis } from './_store.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 let cached = null;
@@ -14,7 +15,12 @@ export default async function handler(req, res) {
     try { const r = await fetch(origin + '/index.html'); if (r.ok) html = cached = await r.text(); } catch (e) { /* below */ }
   }
   if (!html) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
-  const p = req.query && req.query.p;
+  let p = req.query && req.query.p;
+  // Short links (/r/<id>): the preview card text is stored with the link.
+  const id = req.query && req.query.id;
+  if (!p && id && /^[A-Za-z0-9]{6,16}$/.test(String(id))) {
+    try { const [raw] = (await redis([['GET', 'share:' + id]])) || []; if (raw) p = JSON.parse(raw).p || ''; } catch (e) { /* plain page */ }
+  }
   const pv = p ? readPreview(p) : null;
   if (pv) {
     const title = `${pv.title}: ${pv.name}`;

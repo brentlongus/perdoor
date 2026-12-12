@@ -1,6 +1,6 @@
 // Shareable result links. The summary (never the file) is compressed into the part of the
-// link after "#", which browsers never send to any server. perdoor stores nothing, and the
-// link works for as long as the site does. A short preview (?p=: type, property name, facts
+// link after "#", which browsers never send to any server. When shared, it is turned into a
+// short encrypted link (see shortenShareUrl below). A short preview (?p=: type, property name, facts
 // and two headline numbers) sits before the "#" so link previews in iMessage, Slack and
 // LinkedIn can show a proper card.
 import { buildView } from './metrics.js';
@@ -45,4 +45,39 @@ export async function readShareHash(hash) {
   const obj = JSON.parse(new TextDecoder().decode(raw));
   if (!obj || !['om', 'rent_roll', 't12'].includes(obj.t) || !obj.d) throw new Error('bad');
   return obj;
+}
+
+// Short links: the long link's summary is encrypted in the browser (AES-GCM) with a fresh key
+// that stays after the "#". Only the scrambled copy and the preview card text are stored, under
+// a short id: perdoor can't read the summary. If anything fails, the long link is used.
+const shortCache = new Map();
+export function shortenShareUrl(longUrl) {
+  if (!longUrl || !/\/r(\?|#)/.test(longUrl) || typeof crypto === 'undefined' || !crypto.subtle) return Promise.resolve(longUrl);
+  if (shortCache.has(longUrl)) return shortCache.get(longUrl);
+  const job = (async () => {
+    const u = new URL(longUrl);
+    const code = u.hash.replace(/^#/, '');
+    const raw = crypto.getRandomValues(new Uint8Array(16));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(code)));
+    const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c: b64url(ct), iv: b64url(iv), p: u.searchParams.get('p') || '' }) });
+    const j = r.ok ? await r.json() : null;
+    if (!j || !j.id) throw new Error('no id');
+    return u.origin + '/r/' + j.id + '#k' + b64url(raw);
+  })().catch(() => { shortCache.delete(longUrl); return longUrl; });
+  shortCache.set(longUrl, job);
+  return job;
+}
+
+// Open a short link: fetch the scrambled copy, unlock it with the key from the "#".
+export async function readShortLink(id, hash) {
+  const k = String(hash || '').replace(/^#/, '');
+  if (k[0] !== 'k') throw new Error('no key');
+  const r = await fetch('/api/share?id=' + encodeURIComponent(id));
+  if (!r.ok) throw new Error('missing');
+  const j = await r.json();
+  const key = await crypto.subtle.importKey('raw', unb64url(k.slice(1)), 'AES-GCM', false, ['decrypt']);
+  const code = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64url(j.iv) }, key, unb64url(j.c)));
+  return readShareHash(code);
 }

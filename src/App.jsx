@@ -31,7 +31,7 @@ export default function App() {
     <>
       {!isHome && <Header />}
       {isHome ? <Home onFeedback={() => setModal('feedback')} />
-        : path === '/r' ? <Shared key={window.location.hash} />
+        : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />
         : isXray ? <XRay key={path} tool={tool || null} sample={!!tool && search.get('sample') === '1'} />
         : (
           <main className="tool-main" style={{ paddingTop: 64 }}>

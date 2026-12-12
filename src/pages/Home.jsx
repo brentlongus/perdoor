@@ -24,7 +24,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} />
             </div>
-            <p className="priv"><Lock size={14} color="#A7B3CC" /><span><strong>Private.</strong> Your document is read once, then deleted. Never stored, shared or used to train AI. Our sponsors never get your information.</span></p>
+            <p className="priv"><Lock size={14} color="#A7B3CC" /><span><strong>Private.</strong> Your document is read once, then deleted. Never stored, shared or used to train AI. Your reports stay in your browser, and share links are encrypted. Our sponsors never get your information.</span></p>
           </div>
         </div>
       </section>

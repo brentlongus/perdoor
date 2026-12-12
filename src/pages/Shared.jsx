@@ -3,7 +3,7 @@ import { findRecentByHash, setRecentUnits } from '../xray/recent.js';
 import { track } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
-import { readShareHash } from '../xray/shareLink.js';
+import { readShareHash, readShortLink } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
 import { linkProps } from '../lib/router.js';
 import SponsorCard from '../components/SponsorCard.jsx';
@@ -31,7 +31,8 @@ export default function Shared() {
   }, []);
   useEffect(() => {
     let off = false;
-    readShareHash(window.location.hash)
+    const sid = (window.location.pathname.match(/^\/r\/([A-Za-z0-9]{6,16})$/) || [])[1];
+    (sid ? readShortLink(sid, window.location.hash) : readShareHash(window.location.hash))
       .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
       .catch(() => { if (!off) setState({ step: 'error' }); });
     return () => { off = true; };
