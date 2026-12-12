@@ -975,3 +975,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .adm-lim-in { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: #FFFFFF; width: 130px; }
 .adm-lim-in input { all: unset; flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--ink2); }
 .adm-lim-in em { font-style: normal; color: var(--muted2); }
+.work-steps li { color: #6F7887; }
+.work-steps li { color: #6A7382; }
+.foot-links { flex-wrap: wrap; row-gap: 8px; } .foot-links > * { white-space: nowrap; }

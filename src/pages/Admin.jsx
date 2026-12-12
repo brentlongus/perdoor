@@ -108,6 +108,7 @@ function Dashboard({ onOut }) {
             <Kpi label="Avg time" value={sum.avgSecs ? Math.round(sum.avgSecs) + 's' : '—'} sub="per X-Ray" />
           </section>
 
+          {(() => { const t = data.days[data.days.length - 1] || {}; const runs = Number(t.runs) || 0, bad = Number(t.fail) || 0; return bad >= 3 && bad / Math.max(1, runs) > 0.2 ? <p className="adm-warn" role="alert">{bad} of today’s {runs} X-Rays didn’t work ({Math.round(bad / runs * 100)}%). Check “Recent X-Rays” below for the reasons.</p> : null; })()}
           <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
 
           <section className="adm-grid2">

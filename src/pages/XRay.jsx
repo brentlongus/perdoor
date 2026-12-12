@@ -108,7 +108,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'error' && (
         <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid #F2C9C4', background: '#FEF6F5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <strong style={{ fontSize: 17, color: 'var(--err)' }}>{state.code === 'limit' ? 'Daily limit reached' : 'We couldn’t X-Ray that file'}</strong>
+          <h1 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--err)' }}>{state.code === 'limit' ? 'Daily limit reached' : 'We couldn’t X-Ray that file'}</h1>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--text3)' }}>{state.msg}</p>
           <div>{state.code === 'limit' ? <a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>Back to home</a> : <button type="button" className="btn btn-primary" onClick={again}>Try another file</button>}</div>
         </section>
