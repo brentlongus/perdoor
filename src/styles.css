@@ -815,3 +815,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .home-spons-cta { order: 2; margin-left: auto; }
   .home-spons-line { order: 3; flex-basis: 100%; }
 }
+/* Tool cards: quieter header */
+.pcard-head { display: flex; flex-direction: column; gap: 6px; padding: 24px 30px 20px !important; border-bottom: 1px solid var(--line) !important; position: relative; }
+.pcard-head::after { content: ''; position: absolute; left: 30px; bottom: -1px; width: 32px; height: 2px; background: var(--navy); }
+.pcard-name { font-size: 23px !important; letter-spacing: -0.02em !important; }
+.pcard-for { font-size: 13.5px; color: var(--muted2); }
+@media (max-width: 640px) { .pcard-name { font-size: 22px !important; } .pcard-head::after { left: 22px; } .pcard-head { padding-left: 22px !important; padding-right: 22px !important; } }

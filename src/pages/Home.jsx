@@ -58,7 +58,7 @@ export default function Home({ onFeedback }) {
           <div className="prev-grid">
             {XRAYS.map((t) => (
               <article key={t.id} className="pcard">
-                <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span></div>
+                <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span><span className="pcard-for">{{ om: 'Offering memorandum · PDF', rrm: 'Unit-level rent roll · Excel or PDF', tm: '12-month operating statement · Excel or PDF' }[t.id]}</span></div>
                 <div className="pcard-body">
                   <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
                   <a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See a full sample<Arrow size={15} /></a>
