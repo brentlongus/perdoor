@@ -51,7 +51,7 @@ export default function Home({ onFeedback }) {
                   </div>
                 );
               })}
-              <div className="recent-foot"><Lock size={11} color="#A3AAB8" />Saved only in this browser. perdoor doesn’t keep your runs, and no one else can see them.</div>
+              <div className="recent-foot"><Lock size={11} color="#A3AAB8" />Saved only in this browser.</div>
             </div>
           </section>
         ) : null}
