@@ -36,7 +36,7 @@ export default function Home({ onFeedback }) {
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays</p><span className="recent-private" title="Saved in this browser only. perdoor doesn’t keep your runs, and no one else can see them." tabIndex={0}><Lock size={12} color="#1E3A8A" />Only on this device</span></div>
             <div className="recent-list">
               {recent.map((r) => {
-                const to = r.url.replace(/^https?:\/\/[^/]+/, '').replace('/r#', '/r?mine=1#');
+                const to = (() => { try { const u = new URL(r.url, window.location.origin); u.searchParams.set('mine', '1'); return u.pathname + u.search + u.hash; } catch (e) { return r.url; } })();
                 return (
                   <div key={r.url} className="recent-wrap">
                     <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>

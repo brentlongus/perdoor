@@ -7,7 +7,7 @@ import { readShareHash } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
 import { linkProps } from '../lib/router.js';
 import SponsorCard from '../components/SponsorCard.jsx';
-import { sponsorFor } from '../lib/sponsors.js';
+import { sponsorFor, loadSponsors } from '../lib/sponsors.js';
 import { dealFromAddress } from '../xray/client.js';
 import { byType } from '../lib/tools.js';
 
@@ -21,6 +21,14 @@ export default function Shared() {
   useEffect(() => { if (!mine) track('shared_open'); /* eslint-disable-next-line */ }, []);
   const [state, setState] = useState({ step: 'loading' });
   const [intro, setIntro] = useState(true);
+  // Wait for the sponsor list (already loading since the page opened), at most 1.2 seconds.
+  const [sponsorsReady, setSponsorsReady] = useState(false);
+  useEffect(() => {
+    let on = true;
+    const t = setTimeout(() => on && setSponsorsReady(true), 1200);
+    loadSponsors().then(() => { if (on) setSponsorsReady(true); });
+    return () => { on = false; clearTimeout(t); };
+  }, []);
   useEffect(() => {
     let off = false;
     readShareHash(window.location.hash)
@@ -31,13 +39,13 @@ export default function Shared() {
   // A short sponsor moment before the report, only when a sponsor applies.
   const prop = (state.raw && state.raw.data && state.raw.data.property) || {};
   const deal = { ...dealFromAddress(prop.address), units: prop.units ? String(prop.units) : '' };
-  const hasSponsor = state.step === 'done' && !!sponsorFor('xrayWorking', deal);
+  const hasSponsor = state.step === 'done' && sponsorsReady && !!sponsorFor('xrayWorking', deal);
   useEffect(() => {
-    if (state.step !== 'done') return undefined;
+    if (state.step !== 'done' || !sponsorsReady) return undefined;
     if (!hasSponsor) { setIntro(false); return undefined; }
     const t = setTimeout(() => setIntro(false), INTRO_MS);
     return () => clearTimeout(t);
-  }, [state.step, hasSponsor]);
+  }, [state.step, hasSponsor, sponsorsReady]);
   useEffect(() => { if (state.view) document.title = state.view.title + ' · ' + state.view.name + ' · perdoor'; }, [state.view]);
   // Result pages hide the header's New X-Ray button.
   useEffect(() => { const on = state.step === 'done'; document.body.toggleAttribute('data-result', on); return () => document.body.removeAttribute('data-result'); }, [state.step === 'done']);
@@ -51,7 +59,7 @@ export default function Shared() {
           <div><a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>X-Ray your own file</a></div>
         </section>
       )}
-      {state.step === 'done' && intro && hasSponsor ? (
+      {state.step === 'done' && intro && (hasSponsor || !sponsorsReady) ? (
         <div className="reopen">
           <div className="reopen-head">
             <span className="work-kicker">Opening your {byType(state.raw.type).name}</span>

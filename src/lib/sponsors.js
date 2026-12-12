@@ -21,9 +21,13 @@ let LIST = [
   },
 ];
 let loading = null;
+// Fetch logos ahead of time so the card appears complete.
+function preloadLogos() {
+  try { LIST.forEach((s) => { if (s.logo) { const i = new Image(); i.decoding = 'async'; i.src = s.logo; } }); } catch (e) { /* ignore */ }
+}
 export function loadSponsors() {
   if (!loading) {
-    loading = fetch('/api/sponsors').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.sponsors)) LIST = j.sponsors; return LIST; }).catch(() => LIST);
+    loading = fetch('/api/sponsors').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.sponsors)) LIST = j.sponsors; preloadLogos(); return LIST; }).catch(() => LIST);
   }
   return loading;
 }

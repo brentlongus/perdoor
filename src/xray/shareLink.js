@@ -1,6 +1,9 @@
 // Shareable result links. The summary (never the file) is compressed into the part of the
 // link after "#", which browsers never send to any server. perdoor stores nothing, and the
-// link works for as long as the site does.
+// link works for as long as the site does. A short preview (?p=: type, property name, facts
+// and two headline numbers) sits before the "#" so link previews in iMessage, Slack and
+// LinkedIn can show a proper card.
+import { buildView } from './metrics.js';
 const b64url = (bytes) => {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -25,7 +28,13 @@ export async function makeShareUrl(type, data, opts, uw) {
     try { code = 'z' + b64url(await pipe(json, new CompressionStream('deflate-raw'))); } catch (e) { code = null; }
   }
   if (!code) code = 'j' + b64url(json);
-  return window.location.origin + '/r#' + code;
+  let pv = '';
+  try {
+    const v = buildView(type, data, opts);
+    const k = (v.kpis || []).slice(0, 2).map((x) => [x.l, x.v]);
+    pv = '?p=' + b64url(new TextEncoder().encode(JSON.stringify({ t: type, n: String(v.name || '').slice(0, 90), f: String(v.facts || '').slice(0, 120), k })));
+  } catch (e) { pv = ''; }
+  return window.location.origin + '/r' + pv + '#' + code;
 }
 
 export async function readShareHash(hash) {
