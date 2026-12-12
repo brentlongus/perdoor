@@ -769,3 +769,24 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 [role="region"][tabindex]:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .adm-top-in { flex-wrap: wrap; }
 @media (max-width: 560px) { .adm-top-in { gap: 10px; } .adm-range { height: 34px; font-size: 13px; } .adm-tag { display: none; } }
+
+/* Recent X-Rays as one calm list: name on the left, type and date on the right */
+.recent .recent-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #FFFFFF; }
+.recent .recent-wrap { position: relative; border-top: 1px solid var(--line); transition: background-color .15s; }
+.recent .recent-wrap:first-child { border-top: none; }
+.recent .recent-wrap:hover { background: #F8FAFD; }
+.recent .recent-wrap .recent-item, .recent .recent-wrap:has(.recent-star.on) .recent-item { flex-direction: row; align-items: center; gap: 18px; height: auto; padding: 13px 96px 13px 18px; border: none !important; border-radius: 0; background: transparent !important; }
+.recent .recent-item strong { order: 1; flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; }
+.recent .recent-item .recent-kind { order: 2; flex: 0 0 auto; padding-right: 0; font-size: 11.5px; letter-spacing: .06em; }
+.recent .recent-star, .recent .recent-x { position: absolute; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; width: 30px; height: 30px; border: none !important; background: transparent !important; border-radius: 6px; }
+.recent .recent-star { right: 48px !important; opacity: .45; }
+.recent .recent-star.on, .recent .recent-wrap:hover .recent-star, .recent .recent-star:focus-visible { opacity: 1; }
+.recent .recent-x { right: 12px !important; opacity: 0; }
+.recent .recent-wrap:hover .recent-x, .recent .recent-x:focus-visible { opacity: 1; }
+.recent .recent-x:hover { color: var(--err); background: #FEF2F2 !important; }
+@media (hover: none) { .recent .recent-x, .recent .recent-star { opacity: 1; } }
+@media (max-width: 560px) {
+  .recent .recent-wrap .recent-item, .recent .recent-wrap:has(.recent-star.on) .recent-item { flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px 84px 12px 14px; }
+  .recent .recent-item strong { order: 2; max-width: 100%; }
+  .recent .recent-item .recent-kind { order: 1; }
+}
