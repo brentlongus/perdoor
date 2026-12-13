@@ -73,6 +73,7 @@ export function About({ onClose }) {
       <div className="about-by">
         <span className="about-label">Built by</span>
         <p><strong>Brent Long</strong>, 35+ years in multifamily finance, brokerage and investment.</p>
+        <p className="about-why">Inspired by great coffee, and by knowing how hard it is to dig into the details of a deal, rent rolls and T12s in particular.</p>
       </div>
       <div className="about-foot"><a href="mailto:hello@perdoor.com">hello@perdoor.com</a><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
