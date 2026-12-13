@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { linkProps } from '../lib/router.js';
+import { linkProps, goBack } from '../lib/router.js';
+import { Back } from '../components/icons.jsx';
 import { track } from '../lib/track.js';
 
 // "What happens to your file": the data path in plain steps, what is and isn't kept, and a one-click wipe.
@@ -27,6 +28,7 @@ export default function YourData() {
   };
   return (
     <main className="tool-main yd" style={{ paddingTop: 48 }}>
+      <button type="button" className="xr-back" onClick={goBack}><Back size={16} />Back</button>
       <p className="xr-kind">Your data</p>
       <h1 className="page-title" style={{ marginTop: 6 }}>What happens to your file</h1>
       <p className="page-blurb">Offering memorandums, rent rolls and T12s are often confidential. perdoor is built so that it never keeps them, and keeps as little else as possible.</p>
@@ -48,7 +50,10 @@ export default function YourData() {
         <div style={{ marginTop: 14 }}>{cleared ? <p role="status" className="yd-done">Cleared. Nothing from perdoor is left in this browser.</p> : <button type="button" className="btn btn-primary" onClick={clear}>Clear my data</button>}</div>
       </section>
 
-      <p className="ex-p" style={{ marginTop: 32 }}>Questions about privacy? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a> · <a {...linkProps('/')}>Back to perdoor</a></p>
+      <div className="yd-end">
+        <button type="button" className="btn btn-ghost" onClick={goBack}><Back size={16} />Back</button>
+        <p className="ex-p" style={{ margin: 0 }}>Questions about privacy? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
+      </div>
     </main>
   );
 }

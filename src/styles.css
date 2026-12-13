@@ -1052,3 +1052,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .xr-privacy { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0; font-size: 13px; color: var(--muted); }
 .xr-privacy a { color: var(--navy); }
 .priv-link { color: #FFFFFF; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.yd-end { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); }
