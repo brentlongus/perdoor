@@ -15,7 +15,7 @@ export default function TellColleague() {
   };
   return (
     <section className="tell no-print" aria-label="Tell a colleague about perdoor">
-      <div><strong>Know someone who’d use this?</strong><span>Tell a colleague about perdoor. Only a link to the site is shared, never your report.</span></div>
+      <div><strong>Know someone who’d use this tool?</strong><span>Tell a colleague about perdoor. Only a link to the site is shared, never your report.</span></div>
       <div className="tell-ways">
         <a href={`mailto:?subject=${enc('A free tool for multifamily deals')}&body=${enc(MSG + '\n\n' + SITE)}`} onClick={() => track('tell_email')}><Mail size={15} />Email</a>
         <a href={`sms:?&body=${enc(MSG + ' ' + SITE)}`} onClick={() => track('tell_text')}><Msg size={15} />Text</a>
