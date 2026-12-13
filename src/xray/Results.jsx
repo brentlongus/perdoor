@@ -162,6 +162,14 @@ function applyOpts(view, o) {
   return { ...view, kpis, perDoorOff: true };
 }
 
+// The facts line, with the property address linked to Google Maps. Nothing is sent anywhere unless the reader clicks.
+function FactsText({ text, address }) {
+  const i = address ? text.indexOf(address) : -1;
+  if (i < 0) return text;
+  const href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
+  return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
+}
+
 export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!uwInit);
@@ -255,11 +263,11 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span className="xr-kind">{view.title}{sample ? ' · Sample' : ''}</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
-          {view.facts ? <span className="xr-facts-m">{view.facts}</span> : null}
+          {view.facts ? <span className="xr-facts-m"><FactsText text={view.facts} address={view.address} /></span> : null}
         </div>
       </header>
       {view.facts || preparedLine ? <div className="xr-facts">
-        {view.facts ? <span>{view.facts}</span> : null}
+        {view.facts ? <span><FactsText text={view.facts} address={view.address} /></span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">

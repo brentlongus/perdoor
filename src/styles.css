@@ -1147,3 +1147,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .xr-topbar .xr-tools .tool-btn .tool-lab, .xr-topbar .xr-tools .tool-cust .tool-lab { display: none; }
   .xr-topbar .xr-tools .tool-cust { margin-right: 6px; }
 }
+/* address links to a map */
+.xr-map { color: inherit; text-decoration: underline; text-decoration-color: #C9D1E0; text-underline-offset: 3px; }
+.xr-map svg { color: var(--navy); opacity: .7; vertical-align: -1px; margin-left: 4px; }
+.xr-map:hover { color: var(--navy); text-decoration-color: currentColor; }
+.xr-map:hover svg { opacity: 1; }
+@media print { .xr-map { text-decoration: none; } .xr-map svg { display: none; } }
