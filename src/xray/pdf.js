@@ -1,3 +1,4 @@
+import TILE from './pdf-tile.png?inline';
 // One-click PDF of a result: renders the page section to an image and splits it across Letter pages.
 export async function savePdf(el, fileName) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
@@ -26,7 +27,8 @@ export async function savePdf(el, fileName) {
     if (page) pdf.addPage();
     pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h / pxPerPt);
     pdf.setFontSize(8); pdf.setTextColor(120);
-    pdf.text('perdoor.com · AI-read summary, check against the source documents · Page ' + (page + 1) + ' of ' + total, margin, pageH - margin + 6);
+    pdf.addImage(TILE, 'PNG', margin, pageH - margin - 1.2, 8, 8);
+    pdf.text('perdoor.com · AI-read summary, check against the source documents · Page ' + (page + 1) + ' of ' + total, margin + 12, pageH - margin + 6);
     y += h; page += 1;
   }
   pdf.save(fileName);
