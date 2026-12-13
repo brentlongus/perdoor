@@ -1078,3 +1078,21 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .tools-sub { margin: 0; color: var(--muted, #5B6475); font-size: 15px; }
 @media (max-width: 640px) { .pcard-prev { padding: 14px 40px; } }
 .pcard-prev { background: #FFFFFF !important; } /* sketch panel white so each card reads as one piece */
+
+/* About modal */
+.modal.about { gap: 18px; padding: 28px 30px 24px; }
+.about-head { display: flex; align-items: center; gap: 14px; }
+.about-head img { border-radius: 9px; flex: none; }
+.about-head h2 { font-size: 20px; }
+.about-head span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.modal .about-lead { font-size: 16px; color: var(--ink2); padding-top: 18px; border-top: 1px solid var(--line); }
+.about-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 10px; }
+.about-facts li { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.about-facts li + li { border-left: 1px solid var(--line); }
+.about-facts strong { font-size: 14px; color: var(--navy); font-weight: 700; }
+.about-facts span { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.about-by { padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.about-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.about-by strong { color: var(--ink2); }
+.about-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 2px; font-size: 14px; }
+@media (max-width: 520px) { .about-facts { grid-template-columns: 1fr; } .about-facts li + li { border-left: none; border-top: 1px solid var(--line); } }

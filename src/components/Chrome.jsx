@@ -27,7 +27,7 @@ export function Footer({ onDisclaimer, onAbout }) {
   );
 }
 
-export function Modal({ title, onClose, children }) {
+export function Modal({ title, head, className = '', onClose, children }) {
   const ref = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
@@ -40,9 +40,9 @@ export function Modal({ title, onClose, children }) {
   }, [onClose]);
   return (
     <div className="modal-back no-print" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+      <div className={'modal ' + className} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <h2>{title}</h2>
+          {head || <h2>{title}</h2>}
           <button type="button" className="btn-reset" aria-label="Close" onClick={onClose} style={{ padding: 8, color: 'var(--muted)' }}><Close size={16} /></button>
         </div>
         {children}
@@ -52,14 +52,26 @@ export function Modal({ title, onClose, children }) {
 }
 
 export function About({ onClose }) {
+  const head = (
+    <div className="about-head">
+      <img src="/favicon.svg" alt="" width="40" height="40" />
+      <div><h2>About perdoor</h2><span>Simple tools for multifamily pros</span></div>
+    </div>
+  );
   return (
-    <Modal title="About perdoor" onClose={onClose}>
-      <p><strong style={{ color: 'var(--ink2)' }}>Simple tools for multifamily pros.</strong></p>
-      <p>AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, get back to the deal.</p>
-      <p>Free, no login and private. Your file is read once to build your summary, then discarded, and your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
-      <p>perdoor is built by Brent Long, who has spent more than 35 years in multifamily finance, brokerage and investment.</p>
-      <p>Questions? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
-      <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
+    <Modal title="About perdoor" head={head} className="about" onClose={onClose}>
+      <p className="about-lead">AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, get back to the deal.</p>
+      <ul className="about-facts">
+        <li><strong>Free</strong><span>No fees, no paywall</span></li>
+        <li><strong>No login</strong><span>Nothing to sign up for</span></li>
+        <li><strong>Private</strong><span>Read once, then deleted</span></li>
+      </ul>
+      <p>Your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
+      <div className="about-by">
+        <span className="about-label">Built by</span>
+        <p><strong>Brent Long</strong>, 35+ years in multifamily finance, brokerage and investment.</p>
+      </div>
+      <div className="about-foot"><a href="mailto:hello@perdoor.com">hello@perdoor.com</a><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
   );
 }
