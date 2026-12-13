@@ -32,3 +32,16 @@ Not legal advice; prices checked Dec 13, 2026.
 
 ## Map preview (parked)
 Address on reports links to Google Maps (live). A hover aerial preview would need a map API key (Mapbox or Google), server-side proxy, and a line on the Your data page that addresses go to a map provider.
+
+## Moat: why perdoor instead of ChatGPT (keep in mind for marketing and design)
+Brent's framing: we need a moat vs. people just running files through a general AI.
+Edges we have now:
+- Same clean, institutional format every time (no prompt writing, no re-checking the math: the AI only extracts, perdoor computes).
+- Every X-Ray saved in one place to come back to, instead of lost in old chats.
+- Private, encrypted share links, with control over forwarding.
+- Excel export with live formulas, PDF, print.
+Edges to build toward (later):
+- Login for portability: your X-Rays on every device, team folders (natural Pro feature).
+- Combined deal view: OM + rent roll + T12 for one property, cross-checked against each other.
+- Property memory: units and address remembered per property, history of runs on the same deal.
+- Network effect from shares: every shared link is a branded perdoor report in front of a new user.
