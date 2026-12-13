@@ -1071,3 +1071,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .pcard-prev { padding: 20px 22px; }
 .pcard-prev svg { transition: transform .2s; }
 .pcard-prev:hover svg { transform: translateY(-2px); }
+
+/* tool cards: calmer */
+.pcard-head::after { display: none; }
+.tools-lead { display: flex; flex-direction: column; gap: 8px; }
+.tools-sub { margin: 0; color: var(--muted, #5B6475); font-size: 15px; }
+@media (max-width: 640px) { .pcard-prev { padding: 14px 40px; } }

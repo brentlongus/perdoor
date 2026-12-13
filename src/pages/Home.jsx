@@ -71,7 +71,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2>
+          <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2><p className="tools-sub">Every report exports to Excel with live formulas.</p></div>
           <div className="prev-grid">
             {XRAYS.map((t) => (
               <article key={t.id} className="pcard">
