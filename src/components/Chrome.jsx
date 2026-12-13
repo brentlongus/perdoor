@@ -53,9 +53,12 @@ export function Modal({ title, head, className = '', onClose, children }) {
 
 export function About({ onClose }) {
   const head = (
-    <div className="about-head">
+    <div className="about-top">
+      <img className="about-photo" src="/about-cup.webp" alt="A white coffee cup with the perdoor logo, on a sunlit wooden table" width="1120" height="630" />
+      <div className="about-head">
       <img src="/favicon.svg" alt="" width="40" height="40" />
       <div><h2>About perdoor</h2><span>Simple tools for multifamily pros</span></div>
+      </div>
     </div>
   );
   return (
