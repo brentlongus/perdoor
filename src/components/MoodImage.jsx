@@ -1,28 +1,30 @@
-// A quiet black-and-white workspace drawing for the About box: two screens with a deal summary,
-// a laptop and a notepad. Drawn as lines so it matches the site and needs no photo license.
+// A black-and-white drawing of an office door with the perdoor wordmark on the glass.
+// Drawn as lines so it matches the site and needs no photo license.
+const MARK = (
+  <g fill="none" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
+    <g stroke="#9AA0A8"><circle cx="50" cy="50" r="39" /><path d="M11 11V130" /><path d="M112.5 50H190.5A39 39 0 1 0 181.4 75.1" /><path d="M214 89V11M214 50A39 39 0 0 1 266.3 13.4" /></g>
+    <g stroke="#2B2F36"><circle cx="317" cy="50" r="39" /><path d="M356 -25V89" /><rect x="379.5" y="11" width="78" height="78" rx="12" /><rect x="481" y="11" width="78" height="78" rx="12" /><path d="M582.5 89V11M582.5 50A39 39 0 0 1 634.8 13.4" /></g>
+  </g>
+);
 export default function MoodImage() {
-  const ink = '#2B2F36', mid = '#8A9099', soft = '#C9CDD3', fill = '#F3F4F6';
+  const ink = '#2B2F36', soft = '#C9CDD3', wall = '#F4F4F5';
   return (
-    <svg viewBox="0 0 640 250" width="100%" role="img" aria-label="A clean desk with two screens showing a deal summary, a laptop and a notepad" style={{ display: 'block', borderRadius: 8, background: '#FAFAFA' }}>
-      <rect x="0" y="0" width="640" height="250" fill="#FAFAFA" />
-      <path d="M0 196H640" stroke={soft} strokeWidth="1.5" />
-      <g fill="#FFFFFF" stroke={ink} strokeWidth="2">
-        <rect x="118" y="40" width="200" height="126" rx="6" />
-        <rect x="330" y="40" width="200" height="126" rx="6" />
-      </g>
-      <g stroke={ink} strokeWidth="2" fill="none"><path d="M218 166V184M190 186H246" /><path d="M430 166V184M402 186H458" /></g>
-      <g fill={fill} stroke="none"><rect x="132" y="54" width="172" height="10" rx="2" /><rect x="344" y="54" width="172" height="10" rx="2" /></g>
-      <g fill={mid}><rect x="140" y="128" width="14" height="22" /><rect x="162" y="118" width="14" height="32" /><rect x="184" y="108" width="14" height="42" /><rect x="206" y="122" width="14" height="28" /><rect x="228" y="98" width="14" height="52" /><rect x="250" y="104" width="14" height="46" /><rect x="272" y="90" width="14" height="60" /></g>
-      <path d="M140 150H292" stroke={soft} strokeWidth="1.5" />
-      <g fill={soft}><rect x="132" y="74" width="80" height="6" rx="2" /><rect x="132" y="84" width="54" height="6" rx="2" /></g>
-      <g stroke={soft} strokeWidth="1.5">{[80, 94, 108, 122, 136, 150].map((y) => <path key={y} d={`M344 ${y}H516`} />)}</g>
-      <g fill={mid}>{[73, 87, 101, 115, 129, 143].map((y, i) => <rect key={y} x="470" y={y} width={[30, 38, 26, 34, 40, 22][i]} height="5" rx="1.5" />)}</g>
-      <g fill={soft}>{[73, 87, 101, 115, 129, 143].map((y) => <rect key={y} x="350" y={y} width="62" height="5" rx="1.5" />)}</g>
-      <g stroke={ink} strokeWidth="2" fill="#FFFFFF"><path d="M168 228L186 198H286L304 228Z" /></g>
-      <path d="M200 212H272M196 220H276" stroke={soft} strokeWidth="1.5" />
-      <g transform="rotate(-6 470 215)"><rect x="430" y="198" width="76" height="38" rx="3" fill="#FFFFFF" stroke={ink} strokeWidth="2" /><path d="M440 210H494M440 219H484M440 228H490" stroke={soft} strokeWidth="1.5" /></g>
-      <path d="M520 226L566 206" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-      <g stroke={ink} strokeWidth="2" fill="#FFFFFF"><path d="M560 158H588V190Q588 196 582 196H566Q560 196 560 190Z" /><path d="M588 166Q598 166 598 174Q598 182 588 182" fill="none" /></g>
+    <svg viewBox="0 0 640 260" width="100%" role="img" aria-label="An office door with the perdoor logo on its glass" style={{ display: 'block', borderRadius: 8 }}>
+      <rect width="640" height="260" fill={wall} />
+      <g stroke="#E4E5E8" strokeWidth="1">{[40, 80, 120, 160, 200].map((y) => <path key={y} d={`M0 ${y}H640`} />)}</g>
+      <path d="M0 226H640" stroke={ink} strokeWidth="2" />
+      <rect x="0" y="226" width="640" height="34" fill="#E9EAEC" />
+      <rect x="252" y="16" width="136" height="210" fill="#FFFFFF" stroke={ink} strokeWidth="2.5" />
+      <rect x="262" y="26" width="116" height="200" fill="#FBFBFC" stroke={ink} strokeWidth="2" />
+      <rect x="272" y="36" width="96" height="176" fill="#F0F1F3" stroke={soft} strokeWidth="1.5" />
+      <g stroke="#FFFFFF" strokeWidth="6" opacity="0.9"><path d="M280 206L330 42" /><path d="M300 206L348 52" /></g>
+      <rect x="272" y="98" width="96" height="24" fill="#FFFFFF" opacity="0.8" />
+      <g transform="translate(281.5 103) scale(0.12)">{MARK}</g>
+      <path d="M358 132V172" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+      <rect x="408" y="112" width="40" height="24" rx="2" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
+      <path d="M415 121H441M415 128H434" stroke={soft} strokeWidth="1.5" />
+      <g stroke={ink} strokeWidth="2" fill="#FFFFFF"><path d="M150 226L156 188H192L198 226Z" /></g>
+      <g stroke={ink} strokeWidth="2" fill="none" strokeLinecap="round"><path d="M174 188C172 160 158 148 146 140" /><path d="M174 188C176 156 190 142 206 136" /><path d="M174 188C174 158 170 130 176 108" /><path d="M174 188C180 166 198 160 212 162" /><path d="M174 188C166 170 148 168 136 170" /></g>
     </svg>
   );
 }
