@@ -249,7 +249,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
-      <button type="button" className="xr-back no-print" onClick={goBack}><Back size={20} />Back</button>
+      <div className="xr-topbar no-print"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -257,7 +257,6 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
           {view.facts ? <span className="xr-facts-m">{view.facts}</span> : null}
         </div>
-        <div ref={toolsRef} className="no-print xr-tools-slot">{tools(false)}</div>
       </header>
       {view.facts || preparedLine ? <div className="xr-facts">
         {view.facts ? <span>{view.facts}</span> : null}

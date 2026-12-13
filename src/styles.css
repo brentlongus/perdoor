@@ -1135,3 +1135,15 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .work-tile { position: absolute; top: 8px; right: 4px; width: 44px; height: 44px; margin: 0 !important; }
 .work-kicker, .work-title, .work-doc-type, .work-size { padding-right: 60px; }
 @media (max-width: 640px) { .work-tile { width: 36px; height: 36px; top: 6px; } .work-kicker, .work-title, .work-doc-type, .work-size { padding-right: 48px; } }
+
+/* report actions share the top row with Back */
+.xr-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -18px; margin-bottom: 6px; }
+.xr-topbar .xr-back { margin: 0 !important; height: 38px; min-height: 38px; }
+.xr-topbar .xr-tools-slot { flex: 0 1 auto; min-width: 0; }
+.xr-topbar .xr-tools-slot .xr-tools { justify-content: flex-end !important; flex-wrap: nowrap; }
+.xr-topbar .xr-tools > :last-child { margin-left: 0; }
+@media (max-width: 640px) {
+  .xr-topbar { margin-top: -10px; margin-bottom: 2px; gap: 8px; }
+  .xr-topbar .xr-tools .tool-btn .tool-lab, .xr-topbar .xr-tools .tool-cust .tool-lab { display: none; }
+  .xr-topbar .xr-tools .tool-cust { margin-right: 6px; }
+}
