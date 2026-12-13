@@ -249,7 +249,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
-      <button type="button" className="xr-back no-print" onClick={goBack}><Back size={16} />Back</button>
+      <button type="button" className="xr-back no-print" onClick={goBack}><Back size={20} />Back</button>
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>

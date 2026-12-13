@@ -28,7 +28,7 @@ export default function YourData() {
   };
   return (
     <main className="tool-main yd" style={{ paddingTop: 48 }}>
-      <button type="button" className="xr-back" onClick={goBack}><Back size={16} />Back</button>
+      <button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>
       <p className="xr-kind">Your data</p>
       <h1 className="page-title" style={{ marginTop: 6 }}>What happens to your file</h1>
       <p className="page-blurb">Offering memorandums, rent rolls and T12s are often confidential. perdoor is built so that it never keeps them, and keeps as little else as possible.</p>
@@ -51,7 +51,7 @@ export default function YourData() {
       </section>
 
       <div className="yd-end">
-        <button type="button" className="btn btn-ghost" onClick={goBack}><Back size={16} />Back</button>
+        <button type="button" className="btn btn-ghost" onClick={goBack}><Back size={20} />Back</button>
         <p className="ex-p" style={{ margin: 0 }}>Questions about privacy? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
       </div>
     </main>

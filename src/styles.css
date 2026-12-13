@@ -1121,3 +1121,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .foot-links button, .foot-links a { color: var(--muted) !important; text-decoration: none !important; font-size: 14px; transition: color .15s; }
 .foot-links button:hover, .foot-links a:hover { color: var(--navy) !important; text-decoration: underline !important; }
 .foot-links button:focus-visible, .foot-links a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+/* Back: bigger and easier to hit */
+.xr-back { font-size: 16.5px !important; font-weight: 600 !important; color: var(--ink2) !important; gap: 8px !important; min-height: 44px; }
+.xr-back:hover { color: var(--navy) !important; }
