@@ -1,3 +1,4 @@
+import ToolGlyph from '../components/ToolGlyph.jsx';
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
@@ -76,7 +77,7 @@ export default function Home({ onFeedback }) {
               <article key={t.id} className="pcard">
                 <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span><span className="pcard-for">{{ om: 'From your offering memorandum', rrm: 'From your rent roll', tm: 'From your 12-month operating statement' }[t.id]}</span></div>
                 <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
-                  <img src={'/previews/' + ({ om: 'om', rrm: 'rr', tm: 't12' }[t.id] || 'om') + '.webp'} alt="" loading="lazy" width="720" height="440" />
+                  <ToolGlyph type={t.type} />
                 </a>
                 <div className="pcard-body">
                   <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>

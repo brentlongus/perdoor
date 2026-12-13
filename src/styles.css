@@ -1068,3 +1068,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 /* The preview sits inset like a small window onto the report */
 .pcard-prev { aspect-ratio: auto; padding: 18px 18px 0; background: #F4F6F9; border-bottom: 1px solid var(--line); }
 .pcard-prev img { aspect-ratio: 3 / 2; height: auto; border: 1px solid #E3E7EE; border-bottom: none; border-radius: 6px 6px 0 0; background: #FFFFFF; object-fit: cover; object-position: top left; }
+.pcard-prev { padding: 20px 22px; }
+.pcard-prev svg { transition: transform .2s; }
+.pcard-prev:hover svg { transform: translateY(-2px); }
