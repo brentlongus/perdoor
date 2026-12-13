@@ -64,12 +64,7 @@ export function About({ onClose }) {
   return (
     <Modal title="About perdoor" head={head} className="about" onClose={onClose}>
       <p className="about-lead">AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, get back to the deal.</p>
-      <ul className="about-facts">
-        <li><strong>Free</strong><span>No fees, no paywall</span></li>
-        <li><strong>No login</strong><span>Nothing to sign up for</span></li>
-        <li><strong>Private</strong><span>Read once, then deleted</span></li>
-      </ul>
-      <p>Your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
+      <p>Free, no login and private. Your file is read once, then deleted, and your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
       <div className="about-by">
         <span className="about-label">Built by</span>
         <div className="about-person"><img src="/brent.webp" alt="Brent Long" width="60" height="60" /><div><strong>Brent Long &amp; Team</strong><span>35+ years in multifamily finance, brokerage and investment</span></div></div>
