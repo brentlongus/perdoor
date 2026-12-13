@@ -1115,3 +1115,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .modal .about-why { font-style: normal; margin: 2px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--navy); font-size: 14.5px; line-height: 1.55; color: var(--text3); }
 .about-li { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--navy); text-decoration: none; width: fit-content; }
 .about-li:hover { text-decoration: underline; }
+
+/* footer links: one quiet style */
+.foot-links { gap: 22px; }
+.foot-links button, .foot-links a { color: var(--muted) !important; text-decoration: none !important; font-size: 14px; transition: color .15s; }
+.foot-links button:hover, .foot-links a:hover { color: var(--navy) !important; text-decoration: underline !important; }
+.foot-links button:focus-visible, .foot-links a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
