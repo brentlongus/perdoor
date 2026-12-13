@@ -72,7 +72,7 @@ export function About({ onClose }) {
       <p>Your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
       <div className="about-by">
         <span className="about-label">Built by</span>
-        <div className="about-person"><img src="/brent.webp" alt="Brent Long" width="56" height="56" /><div><p><strong>Brent Long</strong>, 35+ years in multifamily finance, brokerage and investment.</p><p className="about-why">Inspired by great coffee, and by knowing how hard it is to dig into the details of a deal, rent rolls and T12s in particular.</p></div></div>
+        <div className="about-person"><img src="/brent.webp" alt="Brent Long" width="56" height="56" /><div><p><strong>Brent Long &amp; Team</strong>, 35+ years in multifamily finance, brokerage and investment.</p><p className="about-why">Inspired by great coffee, and by knowing how hard it is to dig into the details of a deal, rent rolls and T12s in particular.</p></div></div>
       </div>
       <div className="about-foot"><a href="mailto:hello@perdoor.com">hello@perdoor.com</a><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
