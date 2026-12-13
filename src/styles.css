@@ -1180,3 +1180,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .basis em { grid-column: 1 / -1; margin-top: 2px; }
   .basis-top-m { display: inline; font-weight: 700; color: #166534; }
 }
+.about-person .about-who { font-size: 13.5px; font-weight: 600; color: var(--text3); }
