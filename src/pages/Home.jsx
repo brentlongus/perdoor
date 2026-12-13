@@ -11,6 +11,7 @@ import { listRecent, removeRecent, toggleStar } from '../xray/recent.js';
 export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const [recent, setRecent] = useState(listRecent);
+  const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
   return (
     <main>
       <section className="hero" aria-label="Upload a document">
@@ -47,7 +48,14 @@ export default function Home({ onFeedback }) {
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.url))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>
-                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setRecent(removeRecent(r.url))}><Close size={13} /></button>
+                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.url)}><Close size={13} /></button>
+                    {confirming === r.url ? (
+                      <div className="recent-confirm" role="alertdialog" aria-label={'Remove ' + r.name + '?'} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>
+                        <span>Remove <strong>{r.name}</strong>? This can’t be undone.</span>
+                        <button type="button" className="rc-yes" autoFocus onClick={() => { setRecent(removeRecent(r.url)); setConfirming(null); }}>Remove</button>
+                        <button type="button" className="rc-no" onClick={() => setConfirming(null)}>Cancel</button>
+                      </div>
+                    ) : null}
                   </div>
                 );
               })}

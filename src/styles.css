@@ -1003,3 +1003,15 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .ex-contacts span, .ex-contacts small { color: var(--muted); }
 .ex-contacts a { color: var(--navy); text-decoration: none; width: fit-content; }
 .ex-contacts a:hover { text-decoration: underline; }
+/* Remove confirmation, shown over the row */
+.recent-wrap { position: relative; }
+.recent-confirm { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 18px; background: #FFFFFF; border-radius: 6px; box-shadow: inset 0 0 0 1px #E3C7C2; }
+.recent-confirm > span { flex: 1; min-width: 0; font-size: 14px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-confirm strong { color: var(--ink2); }
+.recent-confirm button { all: unset; cursor: pointer; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13.5px; font-weight: 600; }
+.rc-yes { background: #B42318; color: #FFFFFF; }
+.rc-yes:hover { background: #912018; }
+.rc-no { color: var(--ink2); border: 1px solid var(--line); }
+.recent-confirm button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+@media (max-width: 640px) { .recent-confirm { padding-left: 12px; gap: 6px; } .recent-confirm > span { font-size: 13px; } }
+.recent-confirm .rc-yes { background: #B42318; color: #FFFFFF; } .recent-confirm .rc-yes:hover { background: #912018; } .recent-confirm .rc-no { color: var(--ink2); box-shadow: inset 0 0 0 1px var(--line); } @media (max-width: 640px) { .recent-confirm > span { white-space: normal; line-height: 1.3; } }
