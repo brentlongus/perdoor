@@ -32,7 +32,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} />
             </div>
-            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Your document is read once, then deleted. perdoor never stores or shares it, and it is never used to train AI. Your reports stay in your browser, and share links are encrypted. No cookies or trackers. Our sponsors never get your information. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Your file is read once, then deleted, never stored or used to train AI. Reports stay in your browser. No cookies, no trackers, nothing shared with sponsors. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
         </div>
       </section>
