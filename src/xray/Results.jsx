@@ -68,6 +68,30 @@ function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
   );
 }
 
+// OM executive summary: the deal in the OM's own terms, condensed for a meeting.
+function ExecSummary({ x, perDoor }) {
+  const strip = (v) => (perDoor ? v : String(v).replace(/\s*·\s*\$[\d,.]+ per door/i, ''));
+  const Rows = ({ rows }) => <dl className="ex-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{strip(v)}</dd></div>)}</dl>;
+  const Bullets = ({ items }) => <ul className="ex-ul">{items.map((t, i) => <li key={i}>{t}</li>)}</ul>;
+  return (
+    <div className="ex">
+      {x.highlights.length || x.glance.length ? (
+        <div className="ex-two">
+          {x.highlights.length ? <Section title="Investment highlights"><Bullets items={x.highlights} /><p className="ex-src">As presented in the OM.</p></Section> : null}
+          {x.glance.length ? <Section title="Property at a glance"><Rows rows={x.glance} />{x.amenities.length ? <p className="ex-amen"><strong>Amenities</strong> {x.amenities.join(' · ')}</p> : null}</Section> : null}
+        </div>
+      ) : null}
+      {x.location.length || x.plan ? (
+        <div className="ex-two">
+          {x.location.length ? <Section title="Location and market">{x.submarket ? <p className="ex-sub">{x.submarket}</p> : null}<Bullets items={x.location} /></Section> : null}
+          {x.plan ? <Section title="Business plan"><p className="ex-p">{x.plan}</p></Section> : null}
+        </div>
+      ) : null}
+      {x.terms.length ? <Section title="Offering"><Rows rows={x.terms} /></Section> : null}
+    </div>
+  );
+}
+
 function Noted({ name, refs }) {
   if (!refs || !refs.length) return name;
   // Glue the last word to the markers so a marker never wraps onto a line by itself.
@@ -167,6 +191,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       const lg = lx ? loanGrid(rawView.noi, rawView.units, loan, loanRates) : null;
       const extras = {
         uw: showUw ? { r: Number(uw.r) || 0, v: Number(uw.v) || 0, o: Number(uw.o) || 0, e: Number(uw.e) || 0, c: Number(uw.c) || 0, units: (raw.data.property || {}).units } : null,
+        exec: view.kind === 'om' && opts.summary !== false ? view.exec : null,
         cap: capOn ? capGridRows(raw.data, capRange) : null,
         loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, basisLabel: rawView.basisLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
       };
@@ -229,6 +254,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       ) : null}
       {cmp && view.canAnn ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
+      {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
       <Kpis kpis={view.kpis} />
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Numbers to double-check">
@@ -238,6 +264,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       ) : null}
 
       {view.kind === 'om' && <>
+        {opts.summary !== false && view.exec ? <ExecSummary x={view.exec} perDoor={opts.perDoor !== false} /> : null}
         {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} /></Section> : null}
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} />, r.pf, r.ac, r.gap], strong: r.total }))} />

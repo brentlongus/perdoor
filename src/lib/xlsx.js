@@ -364,6 +364,26 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
   ws.getCell(r, 1).value = url ? { text: 'Made with perdoor.com · open this report', hyperlink: url } : { text: 'Made with perdoor.com', hyperlink: 'https://perdoor.com' };
   ws.getCell(r, 1).font = font({ size: 9, color: { argb: NAVY }, underline: true });
 
+  // OM: an "Executive summary" sheet with the deal in the OM's own terms.
+  const X = extras.exec;
+  if (X) {
+    const es = wb.addWorksheet('Executive summary', { views: [{ showGridLines: false }], pageSetup: { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    es.columns = [{ width: 22 }, { width: 90 }];
+    let q = 1;
+    const put = (a, b, o = {}) => { const c1 = es.getCell(q, 1), c2 = es.getCell(q, 2); c1.value = a; c2.value = b; c1.font = font({ color: { argb: o.k || '6B7280' }, bold: !!o.bold }); c2.font = font({ bold: !!o.bold2, size: o.size || 11 }); c1.alignment = { vertical: 'top' }; c2.alignment = { wrapText: true, vertical: 'top' }; q++; };
+    const head = (t) => { q++; const c = es.getCell(q, 1); c.value = t.toUpperCase(); c.font = font({ bold: true, color: { argb: NAVY }, size: 10 }); es.mergeCells(q, 1, q, 2); q++; };
+    const c0 = es.getCell(q, 1); c0.value = name || 'Executive summary'; c0.font = font({ bold: true, size: 15 }); es.mergeCells(q, 1, q, 2); q++;
+    if (facts) { const c = es.getCell(q, 1); c.value = facts; c.font = font({ color: { argb: '6B7280' } }); es.mergeCells(q, 1, q, 2); q++; }
+    if (X.summary) { head('Executive summary'); const c = es.getCell(q, 1); c.value = X.summary; c.alignment = { wrapText: true, vertical: 'top' }; c.font = font(); es.mergeCells(q, 1, q, 2); es.getRow(q).height = Math.min(200, 16 * Math.ceil(X.summary.length / 110) + 6); q++; }
+    if (X.highlights && X.highlights.length) { head('Investment highlights'); X.highlights.forEach((t) => put('•', t)); }
+    if (X.glance && X.glance.length) { head('Property at a glance'); X.glance.forEach(([k, v]) => put(k, v)); if (X.amenities && X.amenities.length) put('Amenities', X.amenities.join(' · ')); }
+    if ((X.location && X.location.length) || X.submarket) { head('Location and market'); if (X.submarket) put('Submarket', X.submarket); (X.location || []).forEach((t) => put('•', t)); }
+    if (X.plan) { head('Business plan'); put('', X.plan); }
+    if (X.terms && X.terms.length) { head('Offering'); X.terms.forEach(([k, v]) => put(k, v)); }
+    es.eachRow((row) => { const t = String(row.getCell(2).value || ''); if (t.length > 95) row.height = 15 * Math.ceil(t.length / 95) + 3; });
+    // Open the workbook on the summary tab.
+    wb.views = [{ x: 0, y: 0, width: 12000, height: 20000, firstSheet: 0, activeTab: wb.worksheets.length - 1, visibility: 'visible' }];
+  }
   const buf = await wb.xlsx.writeBuffer();
   if (typeof document === 'undefined') return buf; // for tests
   const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

@@ -95,7 +95,39 @@ export function buildOm(d) {
     if (units && ok(side.opex_per_unit_annual) && ok(side.opex_total_annual) && side.opex_total_annual > 0 && !near(side.opex_per_unit_annual * units, side.opex_total_annual, 0.03)) checks.push(`The ${w} expenses don’t tie out: ${usd(side.opex_per_unit_annual)} per door × ${int(units)} units is ${usd(side.opex_per_unit_annual * units)}, but the total shown is ${usd(side.opex_total_annual)}.`);
   });
   if (pfNoi && acNoi && pfNoi > acNoi * 1.25) checks.push(`The pro forma NOI is ${signed((pfNoi / acNoi - 1) * 100)}% above actual. Worth exploring what drives the jump.`);
-  return { kind: 'om', title: 'OM X-Ray', name, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, notes, steps: nextSteps(checks, notes, 'Consider getting the T12 and current rent roll to compare with the actuals'), compare, questions, csv, share: name + ' · ' + share };
+  // Executive summary: the OM's own story, condensed for a meeting. Text comes from the OM via the AI.
+  const txt = (v, max = 600) => (typeof v === 'string' && v.trim() && !/^(null|n\/a|none|not stated)\.?$/i.test(v.trim()) ? v.trim().slice(0, max) : '');
+  const list = (a, n, max = 300) => (Array.isArray(a) ? a.map((x) => txt(x, max)).filter(Boolean).slice(0, n) : []);
+  const dt = d.details || {}, lc = d.location || {};
+  const glance = [
+    ['Product', txt(dt.product, 80)],
+    ['Units', units ? int(units) + (dt.avg_unit_sf > 0 ? ' · avg ' + int(dt.avg_unit_sf) + ' SF' : '') : ''],
+    ['Built', p.year_built ? String(p.year_built) : ''],
+    ['Buildings', txt(dt.buildings, 100)],
+    ['Site', txt(dt.site, 60)],
+    ['Unit mix', txt(p.unit_mix, 160)],
+    ['Parking', txt(dt.parking, 120)],
+    ['Utilities', txt(dt.utilities, 160)],
+    ['Renovations', txt(dt.renovations, 160)],
+  ].filter((r) => r[1]);
+  const terms = [
+    ['Asking price', price ? usd(price) + (units ? ' · ' + usd(price / units) + ' per door' : '') : 'Unpriced'],
+    ['Offers due', txt(d.offers_due, 60)],
+    ['Financing', txt(d.financing, 220)],
+    ['Listing broker', txt(d.broker, 80)],
+  ].filter((r) => r[1]);
+  const exec = {
+    summary: txt(d.summary, 1200),
+    highlights: list(d.highlights, 6),
+    glance,
+    amenities: list(dt.amenities, 8, 60),
+    submarket: txt(lc.submarket, 100),
+    location: list(lc.points, 5),
+    plan: txt(d.business_plan, 700),
+    terms,
+  };
+  const hasExec = !!(exec.summary || exec.highlights.length || exec.location.length || exec.plan || glance.length > 3);
+  return { kind: 'om', title: 'OM X-Ray', name, exec: hasExec ? exec : null, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, notes, steps: nextSteps(checks, notes, 'Consider getting the T12 and current rent roll to compare with the actuals'), compare, questions, csv, share: name + ' · ' + share };
 }
 
 /* ---------------- Rent roll ---------------- */

@@ -2,13 +2,13 @@
 export const XRAYS = [
   {
     id: 'om', type: 'om', path: '/om-xray', name: 'OM X-Ray', main: 'OM', doc: 'OM', docLong: 'offering memorandum',
-    blurb: 'Upload an offering memorandum and get the deal snapshot: price per door, cap rate on actuals, pro forma vs. T12 and the questions to ask.',
+    blurb: 'Upload an offering memorandum and get a one-page executive summary of the deal: the story, highlights, property and market, plus price per door, cap rate on actuals, pro forma vs. T12 and the questions to ask.',
     tip: 'Works best when the OM includes a rent roll summary, a T12 and the broker’s pro forma.',
     formula: 'Cap rate on actuals = T12 NOI ÷ asking price\nGap = broker pro forma ÷ actual − 1\nValue at broker’s cap = T12 NOI ÷ broker cap rate',
-    explain: 'AI reads the price, unit mix, rent roll summary, T12 and the broker’s pro forma from the OM, then we compare them and flag the biggest gaps. Always confirm the numbers against the source documents.',
-    who: 'Buyers and their lenders use it to triage offering memorandums fast and walk into the first call with the right questions.',
-    rows: ['Price per door and per SF', 'Broker cap rate vs. cap rate on actuals', 'Pro forma vs. actuals, line by line', 'Red flags and the questions to ask', 'Excel export with live formulas'],
-    steps: ['Reading the pages…', 'Finding price, units and address…', 'Pulling the broker pro forma…', 'Finding the actual T12 numbers…', 'Comparing pro forma to actuals…', 'Checking for red flags…', 'Writing your deal snapshot…'],
+    explain: 'AI reads the whole OM and condenses it into an executive summary (the offering, highlights, property, location and business plan), then pulls the price, unit mix, T12 and the broker’s pro forma, and we compare them and flag the biggest gaps. Always confirm the numbers against the source documents.',
+    who: 'Buyers, lenders and investment committees use it to get through long offering memorandums fast, brief a meeting on one page and walk into the first call with the right questions.',
+    rows: ['Executive summary of the deal for meetings', 'Price per door and broker cap vs. cap on actuals', 'Pro forma vs. actuals, line by line', 'Red flags and the questions to ask', 'Excel export with live formulas'],
+    steps: ['Reading the pages…', 'Finding price, units and address…', 'Pulling the broker pro forma…', 'Finding the actual T12 numbers…', 'Comparing pro forma to actuals…', 'Checking for red flags…', 'Writing the executive summary…'],
   },
   {
     id: 'rrm', type: 'rent_roll', path: '/rent-roll-xray', name: 'Rent Roll X-Ray', main: 'Rent Roll', doc: 'rent roll', docLong: 'rent roll',
