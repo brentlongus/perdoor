@@ -69,12 +69,15 @@ export default function Home({ onFeedback }) {
             </div>
           </section>
         ) : null}
-        <section aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+        <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2>
           <div className="prev-grid">
             {XRAYS.map((t) => (
               <article key={t.id} className="pcard">
                 <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span><span className="pcard-for">{{ om: 'From your offering memorandum', rrm: 'From your rent roll', tm: 'From your 12-month operating statement' }[t.id]}</span></div>
+                <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
+                  <img src={'/previews/' + ({ om: 'om', rrm: 'rr', tm: 't12' }[t.id] || 'om') + '.webp'} alt="" loading="lazy" width="720" height="440" />
+                </a>
                 <div className="pcard-body">
                   <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
                   <a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See a full sample<Arrow size={15} /></a>

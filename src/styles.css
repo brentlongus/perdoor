@@ -1057,3 +1057,14 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .work-tile { display: block; margin-bottom: 14px; border-radius: 9px; animation: tile-pulse 1.8s ease-in-out infinite; }
 @keyframes tile-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(30,58,138,.28); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(30,58,138,0); } }
 @media (prefers-reduced-motion: reduce) { .work-tile { animation: none; } }
+/* Quiet full-width band behind the three tools */
+.tools-band { position: relative; padding: 56px 0 60px; background: #F4F6F9; box-shadow: 0 0 0 100vmax #F4F6F9; clip-path: inset(0 -100vmax); border-top: 1px solid #E8EBF0; }
+/* A muted preview of each sample report, at the top of its card */
+.pcard-prev { display: block; margin: 0; border-bottom: 1px solid var(--line); background: #FFFFFF; overflow: hidden; aspect-ratio: 16 / 9; }
+.pcard-prev img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: grayscale(.25); opacity: .92; transition: opacity .2s, filter .2s; }
+.pcard-prev:hover img, .pcard-prev:focus-visible img { opacity: 1; filter: none; }
+.pcard-prev:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+@media (max-width: 640px) { .tools-band { padding: 40px 0 44px; } }
+/* The preview sits inset like a small window onto the report */
+.pcard-prev { aspect-ratio: auto; padding: 18px 18px 0; background: #F4F6F9; border-bottom: 1px solid var(--line); }
+.pcard-prev img { aspect-ratio: 3 / 2; height: auto; border: 1px solid #E3E7EE; border-bottom: none; border-radius: 6px 6px 0 0; background: #FFFFFF; object-fit: cover; object-position: top left; }
