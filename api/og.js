@@ -7,6 +7,8 @@ import { readPreview } from './_preview.js';
 
 const font = (w) => fs.readFileSync(path.join(process.cwd(), 'api', '_og', `inter-latin-${w}-normal.woff`));
 let FONTS = null;
+// The wordmark as an image (grey per, white door with panel o's) for the dark card.
+const MARK = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -40 654 185" width="236" height="67" fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8E8A83"><circle cx="50" cy="50" r="39"/><path d="M11 11V130"/><path d="M112.5 50H190.5A39 39 0 1 0 181.4 75.1"/><path d="M214 89V11M214 50A39 39 0 0 1 266.3 13.4"/></g><g stroke="#FFFFFF"><circle cx="317" cy="50" r="39"/><path d="M356 -25V89"/><rect x="379.5" y="11" width="78" height="78" rx="12"/><rect x="481" y="11" width="78" height="78" rx="12"/><path d="M582.5 89V11M582.5 50A39 39 0 0 1 634.8 13.4"/></g></svg>').toString('base64');
 const h = (type, style, ...children) => ({ type, props: { style, children: children.length <= 1 ? children[0] : children } });
 
 export default async function handler(req, res) {
@@ -15,7 +17,7 @@ export default async function handler(req, res) {
   const nameSize = pv.name.length > 44 ? 58 : pv.name.length > 30 ? 68 : 80;
   const tree = h('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 72px', background: '#0B1220', color: '#FFFFFF', fontFamily: 'Inter' },
     h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-      h('div', { display: 'flex', fontSize: 44, fontWeight: 800, letterSpacing: '-0.03em' }, h('span', { color: '#8E8A83' }, 'per'), h('span', { color: '#FFFFFF' }, 'door')),
+      { type: 'img', props: { src: MARK, width: 236, height: 67, style: { display: 'flex' } } },
       h('div', { display: 'flex', padding: '10px 18px', borderRadius: 8, background: '#1E3A8A', fontSize: 24, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }, pv.title)),
     h('div', { display: 'flex', flexDirection: 'column', gap: 18 },
       h('div', { display: 'flex', fontSize: nameSize, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05 }, pv.name),

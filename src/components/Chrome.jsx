@@ -7,7 +7,7 @@ export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#8E8A83" door="#0A0A0A" /></a>
+        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#9AA3B5" door="#1E3A8A" /></a>
         <span className="spacer" />
         <a className="head-new" {...linkProps('/')}><span aria-hidden="true">+</span>New X-Ray</a>
       </div>
@@ -19,7 +19,7 @@ export function Footer({ onDisclaimer, onAbout }) {
   return (
     <footer className="site-foot no-print">
       <div className="wrap site-foot-in">
-        <span className="foot-mark" role="img" aria-label="perdoor.com"><Wordmark width={96} per="#0A0A0A" door="#0A0A0A" /><span>.com</span></span>
+        <span className="foot-mark" role="img" aria-label="perdoor.com"><Wordmark width={96} per="#9AA3B5" door="#1E3A8A" /><span>.com</span></span>
         <span>Quick estimates only. Not advice. © {new Date().getFullYear()} perdoor.com</span>
         <span className="foot-links"><button type="button" onClick={onAbout}>About</button><a {...linkProps('/your-data')}>Your data</a><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href={'mailto:?subject=' + encodeURIComponent('A free tool for multifamily deals') + '&body=' + encodeURIComponent('Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. No login.\n\nhttps://perdoor.com')}>Tell a colleague</a><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
       </div>
