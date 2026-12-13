@@ -1153,3 +1153,8 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .xr-map:hover { color: var(--navy); text-decoration-color: currentColor; }
 .xr-map:hover svg { opacity: 1; }
 @media print { .xr-map { text-decoration: none; } .xr-map svg { display: none; } }
+
+/* privacy note in About: a quiet panel */
+.about-priv { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 10px; background: #F5F7FB; border: 1px solid #E4E9F2; }
+.about-priv svg { flex: none; margin-top: 3px; }
+.modal .about-priv p { font-size: 14px; line-height: 1.6; color: var(--text3); }
