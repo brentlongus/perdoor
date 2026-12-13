@@ -381,6 +381,7 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     if (X.plan) { head('Business plan'); put('', X.plan); }
     if (X.demo) { head('Demographics' + (X.demo.source ? ' (' + X.demo.source + ')' : '')); put('', X.demo.head.slice(1).join('   |   '), { bold2: true }); X.demo.rows.forEach((r) => put(r[0], r.slice(1).join('   |   '))); }
     if (X.terms && X.terms.length) { head('Offering'); X.terms.forEach(([k, v]) => put(k, v)); }
+    if (X.contacts && X.contacts.length) { head('Contacts (as listed in the OM)'); X.contacts.forEach((c) => put(c.name, [c.title, c.firm || X.firm, c.phone, c.email, c.license ? 'Lic. ' + c.license : ''].filter(Boolean).join(' · '))); }
     es.eachRow((row) => { const t = String(row.getCell(2).value || ''); if (t.length > 95) row.height = 15 * Math.ceil(t.length / 95) + 3; });
     // Unit mix and rent grid on its own tab, with live totals (unit-weighted averages).
     if (X.grid && X.grid.rows.length) {

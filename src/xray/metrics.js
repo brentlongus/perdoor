@@ -157,6 +157,8 @@ export function buildOm(d) {
     plan: txt(d.business_plan, 700),
     grid,
     demo,
+    contacts: (Array.isArray(d.contacts) ? d.contacts : []).map((c) => c && { name: txt(c.name, 80), title: txt(c.title, 80), firm: txt(c.firm, 80), phone: txt(c.phone, 40), email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(txt(c.email, 120)) ? txt(c.email, 120) : '', license: txt(c.license, 40) }).filter((c) => c && c.name).slice(0, 6),
+    firm: txt(d.broker, 80),
     terms,
   };
   const hasExec = !!(grid || exec.summary || exec.highlights.length || exec.location.length || exec.plan || glance.length > 3);

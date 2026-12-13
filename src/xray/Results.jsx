@@ -94,6 +94,17 @@ function ExecSummary({ x, perDoor }) {
         <Table label="Demographics" nowrapHead head={x.demo.head} firstWidth="1.6fr" rows={x.demo.rows.map((r) => ({ cells: r }))} />
       </Section> : null}
       {x.terms.length ? <Section title="Offering"><Rows rows={x.terms} /></Section> : null}
+      {x.contacts.length ? <Section title="Contacts" note="As listed in the OM.">
+        <ul className="ex-contacts">{x.contacts.map((c, i) => (
+          <li key={i}>
+            <strong>{c.name}</strong>
+            {c.title || c.firm || x.firm ? <span>{[c.title, c.firm || x.firm].filter(Boolean).join(', ')}</span> : null}
+            {c.phone ? <a href={'tel:' + c.phone.replace(/[^\d+]/g, '')}>{c.phone}</a> : null}
+            {c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : null}
+            {c.license ? <small>Lic. {c.license}</small> : null}
+          </li>
+        ))}</ul>
+      </Section> : null}
     </div>
   );
 }

@@ -55,6 +55,10 @@ export const SAMPLE_OM = {
   business_plan: 'Complete interior renovations on the remaining 78 units (new flooring, cabinets, fixtures and appliances) at about $14,500 per unit, targeting $150 to $175 monthly premiums, and add smart-home packages and package lockers for added fee income.',
   financing: 'Offered free and clear.',
   broker: 'Example Realty Advisors',
+  contacts: [
+    { name: 'Jordan Sample', title: 'Senior Managing Director', phone: '(602) 555-0142', email: 'jordan@example.com' },
+    { name: 'Casey Example', title: 'Director', phone: '(602) 555-0187', email: 'casey@example.com' },
+  ],
   broker_pro_forma: { avg_rent_monthly: 1825, occupancy_pct: 95.0, other_income_per_unit_monthly: 95, opex_per_unit_annual: 7900, real_estate_taxes_annual: 260000, noi_annual: 1500000 },
   actual: { avg_rent_monthly: 1648, occupancy_pct: 93.3, other_income_per_unit_monthly: 75, opex_per_unit_annual: 8591, real_estate_taxes_annual: 260000, noi_annual: 1367301 },
   actual_basis: 'T12 ending Oct 2026',

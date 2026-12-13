@@ -997,3 +997,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media (max-width: 640px) { .ex-lead { font-size: 16px; } .ex-dl > div { grid-template-columns: 100px minmax(0, 1fr); } .ex-two { grid-template-columns: 1fr; } }
 @media print { .ex-two { grid-template-columns: 1fr 1fr; } }
 .ex-sub { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--ink2); }
+.ex-contacts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px 28px; }
+.ex-contacts li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.45; }
+.ex-contacts strong { font-size: 15px; color: var(--ink2); }
+.ex-contacts span, .ex-contacts small { color: var(--muted); }
+.ex-contacts a { color: var(--navy); text-decoration: none; width: fit-content; }
+.ex-contacts a:hover { text-decoration: underline; }

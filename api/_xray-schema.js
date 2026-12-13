@@ -109,7 +109,12 @@ export const TOOLS = [
         },
         business_plan: str('The value-add or business plan the OM proposes, in 1 to 3 sentences (renovation scope and premiums, fee income, expense savings, lease-up). null if none.'),
         financing: str('Financing offered or in place, e.g. "Assumable Freddie Mac loan, $14.2M at 3.85%, matures 2031" or "Offered free and clear". null if not stated.'),
-        broker: str('Listing brokerage firm, e.g. "Example Realty Advisors". Firm only, no individual names.'),
+        broker: str('Listing brokerage firm, e.g. "Example Realty Advisors".'),
+        contacts: {
+          type: 'array', maxItems: 6,
+          description: 'The listing team’s contact details exactly as printed in the OM (usually on the cover, back page or a contacts page). Business contacts only. Empty if none are printed.',
+          items: { type: 'object', properties: { name: { type: 'string' }, title: str('Title, e.g. "Senior Managing Director"'), firm: str('Firm, if different from the listing broker'), phone: str('Phone as printed'), email: str('Email as printed'), license: str('License number, if printed') }, required: ['name'] },
+        },
         broker_pro_forma: plSide('The broker’s pro forma / year-1 projection'),
         actual: plSide('Actual trailing figures (T12, T3 or in-place), as shown in the OM'),
         actual_basis: str('What the actual figures are based on, e.g. "T12 ending Sep 2026"'),
