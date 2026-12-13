@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import Wordmark from './Wordmark.jsx';
-import MoodImage from './MoodImage.jsx';
 import { Close } from './icons.jsx';
 import { linkProps } from '../lib/router.js';
 
@@ -58,7 +57,6 @@ export function About({ onClose }) {
       <p><strong style={{ color: 'var(--ink2)' }}>Simple tools for multifamily pros.</strong></p>
       <p>AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, get back to the deal.</p>
       <p>Free, no login and private. Your file is read once to build your summary, then discarded, and your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
-      <MoodImage />
       <p>perdoor is built by Brent Long, who has spent more than 35 years in multifamily finance, brokerage and investment.</p>
       <p>Questions? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
       <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
