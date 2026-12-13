@@ -109,6 +109,25 @@ function ExecSummary({ x, perDoor }) {
   );
 }
 
+// A small month-by-month line for one expense line, with its first-to-last-quarter change.
+function Spark({ t }) {
+  const W = 240, H = 56, P = 4;
+  const lo = Math.min(...t.m), hi = Math.max(...t.m), span = hi - lo || 1;
+  const pts = t.m.map((v, i) => [P + i * ((W - 2 * P) / (t.m.length - 1)), H - P - ((v - lo) / span) * (H - 2 * P)]);
+  const peak = t.m.indexOf(hi);
+  const ch = t.change;
+  return (
+    <figure className="spark">
+      <figcaption><strong>{t.name}</strong><span>{t.total} · {ch == null ? '' : Math.abs(ch) < 0.5 ? 'flat, last 3 vs. first 3 months' : (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(1) + '% last 3 vs. first 3 months'}</span></figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${t.name}, monthly, from ${'$' + Math.round(lo).toLocaleString('en-US')} to ${'$' + Math.round(hi).toLocaleString('en-US')}`}>
+        <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#2C4689" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
+        <circle cx={pts[peak][0]} cy={pts[peak][1]} r="3" fill="#2C4689" />
+      </svg>
+      <div className="spark-ax"><span>{t.months[0]}</span><span>high {'$' + Math.round(hi).toLocaleString('en-US')}{t.months[peak] ? ' in ' + t.months[peak] : ''}</span><span>{t.months[t.months.length - 1]}</span></div>
+    </figure>
+  );
+}
+
 function Noted({ name, refs }) {
   if (!refs || !refs.length) return name;
   // Glue the last word to the markers so a marker never wraps onto a line by itself.
@@ -128,7 +147,7 @@ function Flags({ items }) {
         <li key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line)' : 'none', breakInside: 'avoid' }}>
           {f.tag ? <span style={{ flex: '0 0 86px', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
             : <span aria-hidden="true" style={{ flex: '0 0 8px', width: 8, height: 8, marginTop: 7, borderRadius: 99, background: 'var(--navy)' }} />}
-          <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}</span>
+          <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}{f.page ? <span className="src-page" title={'From page ' + f.page + ' of the document'}>p. {f.page}</span> : null}</span>
         </li>
       ))}
     </ul>
@@ -273,6 +292,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
       {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
       <Kpis kpis={view.kpis} />
+      {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Numbers to double-check">
           <strong>Numbers to double-check</strong>
@@ -295,14 +315,24 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /></Section> : null}
         {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /></Section> : null}
         {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
+        {opts.tables && view.trade ? <Section title="Recent leases, last 90 days" note="New leases and renewals that started in the 90 days before the as-of date, compared with the rent roll’s in-place and market rents.">
+          {view.trade.lead ? <p className="ex-p" style={{ margin: '0 0 12px' }}>{view.trade.lead}</p> : null}
+          <Table label="Recent leases" nowrapHead head={view.trade.head} rows={[...view.trade.rows.map((r) => ({ cells: r })), ...(view.trade.total ? [{ cells: view.trade.total, strong: true }] : [])]} />
+        </Section> : null}
+        {view.status && (view.status.length || view.aging.length) ? (
+          <div className="ex-two">
+            {view.status.length ? <Section title="Unit status"><dl className="ex-dl">{view.status.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Section> : null}
+            {view.aging.length ? <Section title="Balances by age"><dl className="ex-dl">{view.aging.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Section> : null}
+          </div>
+        ) : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <ExpChart exp={view.exp} />
         </Section> : null}
-        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
+        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
       </>}
 
       {view.kind === 't12' && <>
-        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags.map((t) => ({ text: t }))} /></Section> : null}
+        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <NoiChart bars={view.bars} note={view.chartNote} />
         </Section> : null}
@@ -310,6 +340,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Value at a range of cap rates</strong>Pick a cap rate range and see the value grid on 12, 3 and 1-month NOI.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={rawView.noi} units={rawView.units} basisLabel={rawView.basisLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
+        {opts.charts && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
+          <div className="trends">{view.trends.map((t) => <Spark key={t.name} t={t} />)}</div>
+        </Section> : null}
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
           <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
           <NoteList notes={view.notes} />
@@ -318,7 +351,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
       {view.steps && view.steps.length ? (
         <Section title="Next steps">
-          <ul className="xr-steps">{view.steps.map((t, i) => <li key={i}><span aria-hidden="true" />{t}</li>)}</ul>
+          <ul className="xr-steps">{view.steps.map((t, i) => <li key={i}><span aria-hidden="true" />{typeof t === 'string' ? t : <>{t.text}<b className="step-ref" aria-label={'see note ' + t.ref}>{t.ref}</b></>}</li>)}</ul>
         </Section>
       ) : null}
       {onAsk ? <>

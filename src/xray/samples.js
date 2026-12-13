@@ -63,10 +63,10 @@ export const SAMPLE_OM = {
   actual: { avg_rent_monthly: 1648, occupancy_pct: 93.3, other_income_per_unit_monthly: 75, opex_per_unit_annual: 8591, real_estate_taxes_annual: 260000, noi_annual: 1367301 },
   actual_basis: 'T12 ending Oct 2026',
   questions: [
-    { tag: 'RENTS', text: 'The pro forma rent is 10.7% above in-place, but loss to lease on the rent roll is only about 4.8%. The rest depends on renovation premiums. Ask for the renovation budget, the units done so far and the premiums they achieved.' },
-    { tag: 'EXPENSES', text: 'Pro forma expenses are 8.0% below the T12, mostly in payroll and repairs. Ask what is being cut and whether it is realistic for a 1998 property.' },
-    { tag: 'TAXES', text: 'Taxes are carried at the current bill. A sale at $24,000,000 may trigger a reassessment. Check local rules and rerun NOI with a post-sale tax estimate.' },
-    { tag: 'PRICING', text: 'On actual T12 NOI the price is a 5.70% cap, not 6.25%. Holding the broker’s cap on actual NOI implies about $21,876,816.' },
+    { tag: 'CAPEX', text: 'The OM cites $160 renovation premiums but gives no renovation budget or scope for the remaining 78 units. Worth exploring the cost per unit and timeline behind the premium.', page: 18 },
+    { tag: 'INSURANCE', text: 'Insurance is carried at $145,000 ($1,208 per door) with no renewal date or loss history. Worth exploring whether the premium is due to reset after a sale.', page: 24 },
+    { tag: 'OCCUPANCY', text: 'The OM cites 93.8% submarket occupancy but shows no rent comps for the renovated units. Comps for renovated product would help test the pro forma rents.', page: 31 },
+    { tag: 'OTHER', text: 'Smart-home packages and package lockers are part of the business plan, but no install cost or adoption rate is given.', page: 18 },
   ],
 };
 
@@ -80,12 +80,19 @@ export const SAMPLE_RENT_ROLL = {
   ],
   lease_expirations: [9, 11, 8, 10, 12, 9, 7, 10, 11, 8, 9, 8].map((count, i) => ({ month: (i === 0 ? '2026-12' : '2027-' + String(i).padStart(2, '0')), count })),
   month_to_month: 4,
+  recent_leases: [
+    { name: '1 BR / 1 BA', count: 9, avg_rent: 1489 },
+    { name: '2 BR / 2 BA', count: 11, avg_rent: 1808 },
+    { name: '3 BR / 2 BA', count: 3, avg_rent: 2140 },
+  ],
+  vacancy_status: { vacant_ready: 3, vacant_not_ready: 5, notice: 6, preleased: 4 },
+  balance_aging: { d0_30: 8120, d31_60: 3650, d61_plus: 2550 },
   balances_owed_total: 14320,
   units_with_balance: 9,
   flags: [
-    '28 leases expire in the next 90 days, about 25% of occupied units. Ask about the renewal plan and the rents being offered.',
-    'Two-bed in-place rents sit about $90 under market, the widest gap of the three plans.',
-    '$14,320 is owed across 9 units. Ask for an aged receivables report before closing.',
+    { text: '28 leases expire in the next 90 days, about 25% of occupied units. The renewal plan and rents being offered may be worth exploring.', page: 4 },
+    { text: 'Two-bed in-place rents sit about $90 under market, the widest gap of the three plans.', page: 2 },
+    { text: '$14,320 is owed across 9 units. An aged receivables report would show how much is collectible.', page: 6 },
   ],
 };
 
@@ -114,10 +121,10 @@ export const SAMPLE_T12 = {
     L('Contract services', 'expense', 'contract_services', 42000),
   ],
   flags: [
-    'Repairs jumped by about $24,000 in July, which looks like a one-time item. Ask the seller whether it recurs before you underwrite it.',
-    'Income rose through the year, so the last three months annualized run ahead of the T12.',
-    'Vacancy, concessions and bad debt together cost $193,752, or 7.8% of gross potential rent.',
-    'Management fee is 3.0% of effective gross income.',
+    { text: 'Repairs jumped by about $24,000 in July, which may be a one-time item. Worth exploring whether it recurs.', page: 2 },
+    { text: 'Income rose through the year, so the last three months annualized run ahead of the T12.', page: 1 },
+    { text: 'Vacancy, concessions and bad debt together cost $193,752, or 7.8% of gross potential rent.', page: 1 },
+    { text: 'Management fee is 3.0% of effective gross income.', page: 2 },
   ],
 };
 
