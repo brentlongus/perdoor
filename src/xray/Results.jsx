@@ -90,6 +90,9 @@ function ExecSummary({ x, perDoor }) {
           {x.plan ? <Section title="Business plan"><p className="ex-p">{x.plan}</p></Section> : null}
         </div>
       ) : null}
+      {x.demo ? <Section title="Demographics" note={'As shown in the OM' + (x.demo.source ? ' (' + x.demo.source + ')' : '') + '.'}>
+        <Table label="Demographics" nowrapHead head={x.demo.head} firstWidth="1.6fr" rows={x.demo.rows.map((r) => ({ cells: r }))} />
+      </Section> : null}
       {x.terms.length ? <Section title="Offering"><Rows rows={x.terms} /></Section> : null}
     </div>
   );

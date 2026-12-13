@@ -379,6 +379,7 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     if (X.glance && X.glance.length) { head('Property at a glance'); X.glance.forEach(([k, v]) => put(k, v)); if (X.amenities && X.amenities.length) put('Amenities', X.amenities.join(' · ')); }
     if ((X.location && X.location.length) || X.submarket) { head('Location and market'); if (X.submarket) put('Submarket', X.submarket); (X.location || []).forEach((t) => put('•', t)); }
     if (X.plan) { head('Business plan'); put('', X.plan); }
+    if (X.demo) { head('Demographics' + (X.demo.source ? ' (' + X.demo.source + ')' : '')); put('', X.demo.head.slice(1).join('   |   '), { bold2: true }); X.demo.rows.forEach((r) => put(r[0], r.slice(1).join('   |   '))); }
     if (X.terms && X.terms.length) { head('Offering'); X.terms.forEach(([k, v]) => put(k, v)); }
     es.eachRow((row) => { const t = String(row.getCell(2).value || ''); if (t.length > 95) row.height = 15 * Math.ceil(t.length / 95) + 3; });
     // Unit mix and rent grid on its own tab, with live totals (unit-weighted averages).

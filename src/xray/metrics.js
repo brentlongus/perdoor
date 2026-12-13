@@ -133,6 +133,11 @@ export function buildOm(d) {
     const pick = (r) => r.filter((_, i) => keep[i]);
     grid = { head: pick(cols.map((c) => c[0])), rows: um.map((r) => pick(row(r))), total: um.length > 1 ? pick(total) : null, mismatch: units && tu && Math.abs(tu - units) > 0.5 ? `The unit mix adds to ${int(tu)} units; the OM states ${int(units)}.` : '' };
   }
+  // Demographics table copied from the OM (1, 3 and 5 miles). Nothing is estimated here.
+  const dg = d.demographics || {};
+  const radii = list(dg.radii, 3, 20);
+  const dRows = (Array.isArray(dg.rows) ? dg.rows : []).map((r) => r && [txt(r.label, 60), ...radii.map((_, i) => txt(Array.isArray(r.values) ? r.values[i] : '', 30) || '—')]).filter((r) => r && r[0] && r.slice(1).some((v) => v !== '—')).slice(0, 12);
+  const demo = radii.length && dRows.length ? { head: ['Within', ...radii], rows: dRows, source: txt(dg.source, 80) } : null;
   const exec = {
     summary: txt(d.summary, 1200),
     highlights: list(d.highlights, 6),
@@ -142,6 +147,7 @@ export function buildOm(d) {
     location: list(lc.points, 5),
     plan: txt(d.business_plan, 700),
     grid,
+    demo,
     terms,
   };
   const hasExec = !!(grid || exec.summary || exec.highlights.length || exec.location.length || exec.plan || glance.length > 3);

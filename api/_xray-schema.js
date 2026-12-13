@@ -94,6 +94,19 @@ export const TOOLS = [
             required: ['name'],
           },
         },
+        demographics: {
+          type: 'object',
+          description: 'The OM’s demographics table for 1, 3 and 5 mile radii (or the closest radii it shows), copied exactly. null if the OM has none. Never estimate or fill in numbers the OM does not show.',
+          properties: {
+            radii: { type: 'array', maxItems: 3, items: { type: 'string' }, description: 'Column labels as shown, e.g. ["1 mile", "3 miles", "5 miles"]' },
+            rows: {
+              type: 'array', maxItems: 12,
+              description: 'Up to 12 rows, most useful first: population, 5-year population growth, households, median and average household income, median age, renter-occupied share, median home value, daytime employees.',
+              items: { type: 'object', properties: { label: { type: 'string' }, values: { type: 'array', maxItems: 3, items: { type: ['string', 'null'] }, description: 'Values in the same order as radii, formatted as shown, e.g. "12,450", "$78,900", "4.2%"' } }, required: ['label', 'values'] },
+            },
+            source: str('Source and year, if shown, e.g. "Esri, 2026"'),
+          },
+        },
         business_plan: str('The value-add or business plan the OM proposes, in 1 to 3 sentences (renovation scope and premiums, fee income, expense savings, lease-up). null if none.'),
         financing: str('Financing offered or in place, e.g. "Assumable Freddie Mac loan, $14.2M at 3.85%, matures 2031" or "Offered free and clear". null if not stated.'),
         broker: str('Listing brokerage firm, e.g. "Example Realty Advisors". Firm only, no individual names.'),
