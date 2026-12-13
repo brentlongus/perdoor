@@ -1102,3 +1102,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .about-photo { display: block; width: calc(100% + 60px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -28px -30px 0; border-radius: 18px 18px 0 0; }
 .modal.about > div:first-child > button { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92) !important; border-radius: 999px; color: var(--ink2) !important; }
 .modal .about-why { font-style: italic; color: var(--muted); margin-top: 4px; }
+.about-person { display: flex; gap: 14px; align-items: flex-start; }
+.about-person img { width: 56px; height: 56px; border-radius: 50%; flex: none; object-fit: cover; border: 1px solid var(--line); margin-top: 2px; }
