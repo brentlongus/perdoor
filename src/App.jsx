@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Header, Footer, About, Disclaimer, Feedback } from './components/Chrome.jsx';
+import YourData from './pages/YourData.jsx';
 import Home from './pages/Home.jsx';
 import XRay from './pages/XRay.jsx';
 import Shared from './pages/Shared.jsx';
@@ -12,7 +13,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor' };
+const TITLES = { '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Your data · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -32,6 +33,7 @@ export default function App() {
       {!isHome && <Header />}
       {isHome ? <Home onFeedback={() => setModal('feedback')} />
         : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />
+        : path === '/your-data' ? <YourData />
         : isXray ? <XRay key={path} tool={tool || null} sample={!!tool && search.get('sample') === '1'} />
         : (
           <main className="tool-main" style={{ paddingTop: 64 }}>

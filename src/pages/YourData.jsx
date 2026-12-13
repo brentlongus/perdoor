@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { linkProps } from '../lib/router.js';
+import { track } from '../lib/track.js';
+
+// "What happens to your file": the data path in plain steps, what is and isn't kept, and a one-click wipe.
+const STEPS = [
+  ['Your browser prepares the file', 'Large PDFs are compressed on your own device. Spreadsheets are turned into plain text there too.'],
+  ['The AI reads it once', 'perdoor sends the file to Anthropic’s Claude AI to read the numbers. perdoor does not save the file anywhere.'],
+  ['perdoor does the math', 'The AI only pulls out the figures. Every calculation (cap rates, per-door figures, gaps) runs in your browser.'],
+  ['The summary comes back to you', 'It is kept only in this browser, in your recent X-Rays, until you remove it or clear your data below.'],
+];
+const ROWS = [
+  ['Your uploaded file', 'Not stored by perdoor', 'Read once to build your summary, then discarded'],
+  ['Your report', 'Only in this browser', 'Saved in your recent X-Rays on this device; perdoor has no copy'],
+  ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
+  ['Usage counts', 'Anonymous', 'Kind of document, city, state, unit count, time taken and AI cost. Nothing ties these to you'],
+  ['Sponsors', 'Nothing', 'Sponsors see only anonymous view and click counts. Sponsor matching happens in your browser'],
+  ['Cookies and trackers', 'None', 'No ad trackers, analytics cookies or third-party scripts'],
+];
+
+export default function YourData() {
+  const [cleared, setCleared] = useState(false);
+  const clear = () => {
+    try { Object.keys(localStorage).filter((k) => k.startsWith('perdoor.')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* private mode */ }
+    track('data_cleared');
+    setCleared(true);
+  };
+  return (
+    <main className="tool-main yd" style={{ paddingTop: 48 }}>
+      <p className="xr-kind">Your data</p>
+      <h1 className="page-title" style={{ marginTop: 6 }}>What happens to your file</h1>
+      <p className="page-blurb">Offering memorandums, rent rolls and T12s are often confidential. perdoor is built so that it never keeps them, and keeps as little else as possible.</p>
+
+      <ol className="yd-steps">{STEPS.map(([t, d], i) => <li key={t}><b>{i + 1}</b><div><strong>{t}</strong><span>{d}</span></div></li>)}</ol>
+
+      <section className="xr-sec"><h2>What perdoor keeps</h2>
+        <div className="yd-table" role="table" aria-label="What perdoor keeps">
+          {ROWS.map(([a, b, c]) => <div role="row" key={a}><span role="cell"><strong>{a}</strong></span><span role="cell" className="yd-k">{b}</span><span role="cell">{c}</span></div>)}
+        </div>
+      </section>
+
+      <section className="xr-sec"><h2>The AI provider</h2>
+        <p className="ex-p">perdoor uses Claude, made by Anthropic, through Anthropic’s business service. Under Anthropic’s commercial terms, it does not train its AI on what perdoor sends. Anthropic may keep inputs for a limited time under its commercial data retention policy; perdoor is applying for zero data retention so that nothing is kept there either.</p>
+      </section>
+
+      <section className="xr-sec"><h2>Clear my data</h2>
+        <p className="ex-p">Removes your recent X-Rays and the unit counts and addresses perdoor remembered for your properties, from this browser. It can’t be undone. Shared links you already sent keep working.</p>
+        <div style={{ marginTop: 14 }}>{cleared ? <p role="status" className="yd-done">Cleared. Nothing from perdoor is left in this browser.</p> : <button type="button" className="btn btn-primary" onClick={clear}>Clear my data</button>}</div>
+      </section>
+
+      <p className="ex-p" style={{ marginTop: 32 }}>Questions about privacy? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a> · <a {...linkProps('/')}>Back to perdoor</a></p>
+    </main>
+  );
+}

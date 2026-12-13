@@ -1034,3 +1034,21 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .spark svg { display: block; border-bottom: 1px solid var(--line); }
 .spark-ax { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted2); }
 .trends { grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); } .spark svg { height: auto; }
+/* Your data page */
+.yd { max-width: 860px; }
+.yd-steps { list-style: none; margin: 28px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.yd-steps li { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #FFFFFF; }
+.yd-steps b { flex: 0 0 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: var(--navy); color: #FFFFFF; font-size: 12.5px; }
+.yd-steps div { display: flex; flex-direction: column; gap: 4px; }
+.yd-steps strong { font-size: 14.5px; color: var(--ink2); }
+.yd-steps span { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.yd-table { display: flex; flex-direction: column; }
+.yd-table > div { display: grid; grid-template-columns: 180px 150px minmax(0, 1fr); gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--body); }
+.yd-table > div:first-child { border-top: none; }
+.yd-table strong { color: var(--ink2); }
+.yd-k { font-weight: 600; color: var(--navy); }
+.yd-done { margin: 0; font-size: 14.5px; font-weight: 600; color: #0F766E; }
+@media (max-width: 640px) { .yd-table > div { grid-template-columns: 1fr; gap: 2px; } }
+.xr-privacy { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0; font-size: 13px; color: var(--muted); }
+.xr-privacy a { color: var(--navy); }
+.priv-link { color: #FFFFFF; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }

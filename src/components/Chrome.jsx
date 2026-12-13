@@ -21,7 +21,7 @@ export function Footer({ onDisclaimer, onAbout }) {
       <div className="wrap site-foot-in">
         <span className="foot-mark" role="img" aria-label="perdoor.com"><Wordmark width={96} per="#0A0A0A" door="#0A0A0A" /><span>.com</span></span>
         <span>Quick estimates only. Not advice. © {new Date().getFullYear()} perdoor.com</span>
-        <span className="foot-links"><button type="button" onClick={onAbout}>About</button><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href={'mailto:?subject=' + encodeURIComponent('A free tool for multifamily deals') + '&body=' + encodeURIComponent('Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. No login.\n\nhttps://perdoor.com')}>Tell a colleague</a><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
+        <span className="foot-links"><button type="button" onClick={onAbout}>About</button><a {...linkProps('/your-data')}>Your data</a><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href={'mailto:?subject=' + encodeURIComponent('A free tool for multifamily deals') + '&body=' + encodeURIComponent('Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. No login.\n\nhttps://perdoor.com')}>Tell a colleague</a><a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span>
       </div>
     </footer>
   );
@@ -56,8 +56,8 @@ export function About({ onClose }) {
     <Modal title="About perdoor" onClose={onClose}>
       <p><strong style={{ color: 'var(--ink2)' }}>Simple tools for multifamily pros.</strong></p>
       <p>AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, get back to the deal.</p>
-      <p>Free, no login and private. Your file is read once to build your summary, then discarded. perdoor never stores or shares your files, names or figures.</p>
-      <p>To run the site we keep simple, anonymous counts: which kind of document was X-Rayed, the property’s city, state and unit count, how long it took and what it cost. No cookies track you, and nothing ties these counts to you.</p>
+      <p>Free, no login and private. Your file is read once to build your summary, then discarded, and your reports stay in your browser. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p>
+      <p>perdoor is built by Brent Long, who has spent more than 35 years in multifamily finance, brokerage and investment.</p>
       <p>Questions? <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
       <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
