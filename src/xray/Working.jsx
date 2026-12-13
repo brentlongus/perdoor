@@ -11,9 +11,13 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
   const secs = Math.max(0, (now - started) / 1000);
-  const pct = Math.min(95, 100 * (1 - Math.exp(-secs / (EXPECT * 0.55))));
-  const per = EXPECT / steps.length;
-  const active = Math.max(doc && !known ? 1 : 0, Math.min(steps.length - 1, Math.floor(secs / per * 0.9)));
+  const pct = Math.min(95, 100 * (1 - Math.exp(-secs / (EXPECT * 0.45))));
+  // Early steps tick off quickly, later ones take longer: step i finishes at EXPECT * 0.9 * (i/n)^2
+  // (for eight steps: about 1s, 5s, 11s, 20s, 32s, 46s, 62s). The last step stays open until the result arrives.
+  const n = steps.length;
+  let done = 0;
+  while (done < n - 1 && secs >= EXPECT * 0.9 * Math.pow((done + 1) / n, 2)) done++;
+  const active = Math.max(doc && !known ? 1 : 0, done);
   const size = fileSize ? (fileSize > 1048576 ? (fileSize / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(fileSize / 1024)) + ' KB') : '';
   const left = Math.max(0, Math.round(EXPECT - secs));
   return (
@@ -33,7 +37,12 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
           ))}
         </ol>
         <div className="work-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress"><span style={{ width: pct + '%' }} /></div>
-        <span className="work-time">{prep ? <strong className="work-prep">{prep}</strong> : secs < 3 ? 'Usually about 90 seconds. Keep this page open.' : left > 5 ? `${Math.round(secs)}s · about ${left}s to go` : `${Math.round(secs)}s · almost there, long files take a little longer`}</span>
+        <div className="work-time">{prep ? <strong className="work-prep">{prep}</strong> : (
+          <>
+            <strong className="work-pct">{Math.round(pct)}%</strong>
+            <span>{secs < 3 ? 'Usually about 90 seconds. Keep this page open.' : left > 5 ? <>About <b>{left}s</b> to go</> : 'Almost there, long files take a little longer'}</span>
+          </>
+        )}</div>
       </div>
     </section>
   );
