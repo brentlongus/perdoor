@@ -81,6 +81,9 @@ function ExecSummary({ x, perDoor }) {
           {x.glance.length ? <Section title="Property at a glance"><Rows rows={x.glance} />{x.amenities.length ? <p className="ex-amen"><strong>Amenities</strong> {x.amenities.join(' · ')}</p> : null}</Section> : null}
         </div>
       ) : null}
+      {x.grid ? <Section title="Unit mix and rents" note={'Rents are monthly. Market is the broker’s market or pro forma rent. Totals are weighted by units.' + (x.grid.mismatch ? ' ' + x.grid.mismatch : '')}>
+        <Table label="Unit mix and rents" nowrapHead head={x.grid.head} firstWidth="1.1fr" rows={[...x.grid.rows.map((r) => ({ cells: r })), ...(x.grid.total ? [{ cells: x.grid.total, strong: true }] : [])]} />
+      </Section> : null}
       {x.location.length || x.plan ? (
         <div className="ex-two">
           {x.location.length ? <Section title="Location and market">{x.submarket ? <p className="ex-sub">{x.submarket}</p> : null}<Bullets items={x.location} /></Section> : null}

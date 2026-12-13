@@ -33,6 +33,11 @@ export const SAMPLE_OM = {
       'Submarket occupancy of 93.8% and 3.1% trailing rent growth, per the OM.',
     ],
   },
+  unit_mix: [
+    { name: 'A1', beds: 1, baths: 1, units: 48, sf: 680, in_place_rent: 1412, market_rent: 1575 },
+    { name: 'B1', beds: 2, baths: 2, units: 56, sf: 975, in_place_rent: 1735, market_rent: 1925 },
+    { name: 'C1', beds: 3, baths: 2, units: 16, sf: 1210, in_place_rent: 2058, market_rent: 2275 },
+  ],
   business_plan: 'Complete interior renovations on the remaining 78 units (new flooring, cabinets, fixtures and appliances) at about $14,500 per unit, targeting $150 to $175 monthly premiums, and add smart-home packages and package lockers for added fee income.',
   financing: 'Offered free and clear.',
   broker: 'Example Realty Advisors',

@@ -381,8 +381,29 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     if (X.plan) { head('Business plan'); put('', X.plan); }
     if (X.terms && X.terms.length) { head('Offering'); X.terms.forEach(([k, v]) => put(k, v)); }
     es.eachRow((row) => { const t = String(row.getCell(2).value || ''); if (t.length > 95) row.height = 15 * Math.ceil(t.length / 95) + 3; });
+    // Unit mix and rent grid on its own tab, with live totals (unit-weighted averages).
+    if (X.grid && X.grid.rows.length) {
+      const g = X.grid;
+      const um = wb.addWorksheet('Unit mix', { views: [{ showGridLines: false }] });
+      um.columns = g.head.map((h, k) => ({ width: k === 0 ? 20 : 13 }));
+      g.head.forEach((h, k) => { const c = um.getCell(1, k + 1); c.value = h; c.font = font({ bold: true, color: { argb: '6B7280' } }); if (k) c.alignment = { horizontal: 'right' }; c.border = { bottom: { style: 'thin', color: { argb: 'D9DEE7' } } }; });
+      g.rows.forEach((r, i) => r.forEach((v, k) => { const c = um.getCell(i + 2, k + 1); const cv = cellValue(v); c.value = cv.v === '—' ? null : cv.v; if (cv.fmt) c.numFmt = cv.fmt; c.font = font(); if (k) c.alignment = { horizontal: 'right' }; }));
+      const last = g.rows.length + 1, tr = last + 1, L = (k) => String.fromCharCode(65 + k);
+      const ix = (name) => g.head.indexOf(name);
+      um.getCell(tr, 1).value = 'Total / average';
+      const iu = ix('Units');
+      for (let k = 1; k < g.head.length; k++) {
+        const c = um.getCell(tr, k + 1), col = L(k), U = iu >= 0 ? L(iu) : null, h = g.head[k];
+        if (h === 'Units') { c.value = { formula: `SUM(${col}2:${col}${last})` }; c.numFmt = '#,##0'; }
+        else if (h === '% of units' && U) { c.value = { formula: `IF(${U}${tr}=0,"",SUM(${col}2:${col}${last}))` }; c.numFmt = '0.0%'; }
+        else if ((h === 'Size (SF)' || h === 'In-place' || h === 'Market') && U) { c.value = { formula: `IF(SUMIF(${col}2:${col}${last},">0",${U}2:${U}${last})=0,"",SUMPRODUCT(${col}2:${col}${last},${U}2:${U}${last})/SUMIF(${col}2:${col}${last},">0",${U}2:${U}${last}))` }; c.numFmt = h === 'Size (SF)' ? '#,##0' : '$#,##0'; }
+        else if (h === '$/SF') { const rent = L(k - 1), sfc = ix('Size (SF)') >= 0 ? L(ix('Size (SF)')) : null; if (sfc) { c.value = { formula: `IF(OR(${rent}${tr}="",${sfc}${tr}=""),"",${rent}${tr}/${sfc}${tr})` }; c.numFmt = '$0.00'; } }
+        c.alignment = { horizontal: 'right' };
+      }
+      for (let k = 1; k <= g.head.length; k++) { const c = um.getCell(tr, k); c.font = font({ bold: true }); c.border = { top: { style: 'thin', color: { argb: 'D9DEE7' } } }; }
+    }
     // Open the workbook on the summary tab.
-    wb.views = [{ x: 0, y: 0, width: 12000, height: 20000, firstSheet: 0, activeTab: wb.worksheets.length - 1, visibility: 'visible' }];
+    wb.views = [{ x: 0, y: 0, width: 12000, height: 20000, firstSheet: 0, activeTab: wb.worksheets.findIndex((w) => w.name === 'Executive summary'), visibility: 'visible' }];
   }
   const buf = await wb.xlsx.writeBuffer();
   if (typeof document === 'undefined') return buf; // for tests

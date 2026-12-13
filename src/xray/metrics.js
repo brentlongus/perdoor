@@ -105,7 +105,7 @@ export function buildOm(d) {
     ['Built', p.year_built ? String(p.year_built) : ''],
     ['Buildings', txt(dt.buildings, 100)],
     ['Site', txt(dt.site, 60)],
-    ['Unit mix', txt(p.unit_mix, 160)],
+    ['Unit mix', Array.isArray(d.unit_mix) && d.unit_mix.length ? '' : txt(p.unit_mix, 160)],
     ['Parking', txt(dt.parking, 120)],
     ['Utilities', txt(dt.utilities, 160)],
     ['Renovations', txt(dt.renovations, 160)],
@@ -116,6 +116,23 @@ export function buildOm(d) {
     ['Financing', txt(d.financing, 220)],
     ['Listing broker', txt(d.broker, 80)],
   ].filter((r) => r[1]);
+  // OM unit mix and rent grid, with a totals row (unit-weighted averages).
+  const um = (Array.isArray(d.unit_mix) ? d.unit_mix : []).filter((r) => r && txt(r.name, 60)).slice(0, 30);
+  let grid = null;
+  if (um.length) {
+    const has = (k) => um.some((r) => n(r[k]) > 0);
+    const bb = (r) => (n(r.beds) != null || n(r.baths) != null ? (n(r.beds) === 0 ? 'Studio' : (n(r.beds) != null ? n(r.beds) + ' BR' : '')) + (n(r.baths) != null ? ' / ' + n(r.baths) + ' BA' : '') : '');
+    const cols = [['Floor plan', true], ['Bed / bath', um.some((r) => bb(r))], ['Units', has('units')], ['% of units', has('units')], ['Size (SF)', has('sf')], ['In-place', has('in_place_rent')], ['$/SF', has('in_place_rent') && has('sf')], ['Market', has('market_rent')], ['$/SF', has('market_rent') && has('sf')]];
+    const tu = sum(um.map((r) => n(r.units) || 0));
+    const wavg = (k) => { let w = 0, t = 0; um.forEach((r) => { const u = n(r.units) || 0, v = n(r[k]); if (u > 0 && v > 0) { w += u; t += u * v; } }); return w ? t / w : null; };
+    const psf = (rent, sfv) => (rent > 0 && sfv > 0 ? '$' + (rent / sfv).toFixed(2) : '—');
+    const row = (r) => [txt(r.name, 60), bb(r) || '—', n(r.units) > 0 ? int(r.units) : '—', tu && n(r.units) > 0 ? pct(n(r.units) / tu * 100) : '—', n(r.sf) > 0 ? int(r.sf) : '—', n(r.in_place_rent) > 0 ? usd(r.in_place_rent) : '—', psf(n(r.in_place_rent), n(r.sf)), n(r.market_rent) > 0 ? usd(r.market_rent) : '—', psf(n(r.market_rent), n(r.sf))];
+    const aSf = wavg('sf'), aIp = wavg('in_place_rent'), aMk = wavg('market_rent');
+    const total = ['Total', '', tu ? int(tu) : '—', tu ? '100%' : '—', aSf ? int(aSf) : '—', aIp ? usd(aIp) : '—', psf(aIp, aSf), aMk ? usd(aMk) : '—', psf(aMk, aSf)];
+    const keep = cols.map((c) => c[1]);
+    const pick = (r) => r.filter((_, i) => keep[i]);
+    grid = { head: pick(cols.map((c) => c[0])), rows: um.map((r) => pick(row(r))), total: um.length > 1 ? pick(total) : null, mismatch: units && tu && Math.abs(tu - units) > 0.5 ? `The unit mix adds to ${int(tu)} units; the OM states ${int(units)}.` : '' };
+  }
   const exec = {
     summary: txt(d.summary, 1200),
     highlights: list(d.highlights, 6),
@@ -124,9 +141,10 @@ export function buildOm(d) {
     submarket: txt(lc.submarket, 100),
     location: list(lc.points, 5),
     plan: txt(d.business_plan, 700),
+    grid,
     terms,
   };
-  const hasExec = !!(exec.summary || exec.highlights.length || exec.location.length || exec.plan || glance.length > 3);
+  const hasExec = !!(grid || exec.summary || exec.highlights.length || exec.location.length || exec.plan || glance.length > 3);
   return { kind: 'om', title: 'OM X-Ray', name, exec: hasExec ? exec : null, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, notes, steps: nextSteps(checks, notes, 'Consider getting the T12 and current rent roll to compare with the actuals'), compare, questions, csv, share: name + ' · ' + share };
 }
 
