@@ -1165,3 +1165,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .adm-decide strong { font-size: 22px; font-weight: 700; color: var(--ink2); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .adm-decide small { font-size: 12px; color: var(--muted); line-height: 1.4; }
 @media (max-width: 760px) { .adm-decide { grid-template-columns: 1fr 1fr; } }
+.recent-sub { font-size: 13px; color: var(--muted); }
+.tools-sub { max-width: 760px; line-height: 1.55; }

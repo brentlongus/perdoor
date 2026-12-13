@@ -27,7 +27,7 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Free.</span></h1>
-            <p className="lede">Upload an OM, rent roll or T12. perdoor X-Rays it in about 90 seconds, and you get the numbers, the gaps and the questions to ask. Share it with your team in one private link.</p>
+            <p className="lede">Upload an OM, rent roll or T12. perdoor X-Rays it in about 90 seconds, and you get the numbers, the gaps and the questions to ask. Every X-Ray is saved in one place in your browser, easy to find later, and shares with your team in one private link.</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
@@ -42,7 +42,7 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your recent X-Rays</p></div>
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span></div>
             <div className="recent-list">
               {recent.map((r) => {
                 const to = (() => { try { const u = new URL(r.url, window.location.origin); u.searchParams.set('mine', '1'); return u.pathname + u.search + u.hash; } catch (e) { return r.url; } })();
@@ -71,7 +71,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2><p className="tools-sub">Every report shares as a private, encrypted link and exports to Excel with live formulas.</p></div>
+          <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2><p className="tools-sub">The same clean format every time, saved in one place to come back to, shared in one private link, and exported to Excel with live formulas. No digging through old AI chats.</p></div>
           <div className="prev-grid">
             {XRAYS.map((t) => (
               <article key={t.id} className="pcard">
