@@ -1113,3 +1113,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .about-person strong { font-size: 16px; color: var(--ink2); }
 .about-person span { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 .modal .about-why { font-style: normal; margin: 2px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--navy); font-size: 14.5px; line-height: 1.55; color: var(--text3); }
+.about-li { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--navy); text-decoration: none; width: fit-content; }
+.about-li:hover { text-decoration: underline; }
