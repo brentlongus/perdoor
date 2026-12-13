@@ -11,6 +11,13 @@ import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
 import { buildView, unitsFromPerUnit } from '../xray/metrics.js';
 import { recallProp, rememberProp } from '../xray/props.js';
+
+// One short line for the recent list: size and place, then the headline figure.
+const recentDetail = (v) => {
+  const facts = String(v.facts || '').split(' · ').filter((f) => /units|, [A-Z]{2}$/.test(f)).slice(0, 2);
+  const k = (v.kpis || []).find((x) => x && x.v && x.v !== 'Unpriced' && x.v !== '—');
+  return [...facts, k ? k.l + ' ' + k.v : ''].filter(Boolean).join(' · ').slice(0, 120);
+};
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
@@ -71,7 +78,7 @@ export default function XRay({ tool, sample }) {
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
-      makeShareUrl(out.type, out.data, opts).then((url) => { saveRecent({ url, name: v.name, title: v.title }); recentUrl.current = url; if (pendingUnits.current) setRecentUnits(url, pendingUnits.current); }).catch(() => {});
+      makeShareUrl(out.type, out.data, opts).then((url) => { saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v) }); recentUrl.current = url; if (pendingUnits.current) setRecentUnits(url, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.', code: (e && e.code) || '' });

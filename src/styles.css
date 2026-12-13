@@ -1015,3 +1015,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .recent-confirm button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 @media (max-width: 640px) { .recent-confirm { padding-left: 12px; gap: 6px; } .recent-confirm > span { font-size: 13px; } }
 .recent-confirm .rc-yes { background: #B42318; color: #FFFFFF; } .recent-confirm .rc-yes:hover { background: #912018; } .recent-confirm .rc-no { color: var(--ink2); box-shadow: inset 0 0 0 1px var(--line); } @media (max-width: 640px) { .recent-confirm > span { white-space: normal; line-height: 1.3; } }
+/* Recent list: even tags, a detail line under the name */
+.recent .recent-item .recent-type { justify-self: stretch; text-align: center; }
+.recent-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recent-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-main small { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .recent .recent-item .recent-type { justify-self: start; } }
