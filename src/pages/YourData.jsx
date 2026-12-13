@@ -6,7 +6,7 @@ import { track } from '../lib/track.js';
 // "What happens to your file": the data path in plain steps, what is and isn't kept, and a one-click wipe.
 const STEPS = [
   ['Your browser prepares the file', 'Large PDFs are compressed on your own device. Spreadsheets are turned into plain text there too.'],
-  ['The AI reads it once', 'perdoor sends the file to Anthropic’s Claude AI to read the numbers. perdoor does not save the file anywhere.'],
+  ['The AI reads it once', 'perdoor sends the file to Anthropic’s AI to read the numbers. perdoor does not save the file anywhere.'],
   ['perdoor does the math', 'The AI only pulls out the figures. Every calculation (cap rates, per-door figures, gaps) runs in your browser.'],
   ['The summary comes back to you', 'It is kept only in this browser, in your recent X-Rays, until you remove it or clear your data below.'],
 ];
@@ -42,7 +42,7 @@ export default function YourData() {
       </section>
 
       <section className="xr-sec"><h2>The AI provider</h2>
-        <p className="ex-p">perdoor uses Claude, made by Anthropic, through Anthropic’s business service. Under Anthropic’s commercial terms, it does not train its AI on what perdoor sends. Anthropic may keep inputs for a limited time under its commercial data retention policy; perdoor is applying for zero data retention so that nothing is kept there either.</p>
+        <p className="ex-p">perdoor uses AI from Anthropic, through Anthropic’s business service. Under Anthropic’s commercial terms, it does not train its AI on what perdoor sends. Anthropic may keep inputs for a limited time under its commercial data retention policy; perdoor is applying for zero data retention so that nothing is kept there either.</p>
       </section>
 
       <section className="xr-sec"><h2>Clear my data</h2>
