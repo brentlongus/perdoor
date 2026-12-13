@@ -108,6 +108,8 @@ function Dashboard({ onOut }) {
             <Kpi label="Avg time" value={sum.avgSecs ? Math.round(sum.avgSecs) + 's' : '—'} sub="per X-Ray" />
           </section>
 
+          <Decide t={sum.t} runs={sum.runs} days={data.days.length} />
+
           {(() => { const t = data.days[data.days.length - 1] || {}; const runs = Number(t.runs) || 0, bad = Number(t.fail) || 0; return bad >= 3 && bad / Math.max(1, runs) > 0.2 ? <p className="adm-warn" role="alert">{bad} of today’s {runs} X-Rays didn’t work ({Math.round(bad / runs * 100)}%). Check “Recent X-Rays” below for the reasons.</p> : null; })()}
           <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
 
@@ -158,6 +160,29 @@ function Dashboard({ onOut }) {
   );
 }
 
+// The numbers that will decide sponsored vs. paid: is it used often, do people come back, does it spread.
+function Decide({ t, runs, days }) {
+  const n = (k) => Number(t[k]) || 0;
+  const pct = (a, b) => (b ? Math.round(a / b * 100) + '%' : '—');
+  const shares = n('ev:share_copy') + n('ev:share_email') + n('ev:share_text') + n('ev:share_slack') + n('ev:share_linkedin');
+  const dls = n('ev:download_pdf') + n('ev:download_xlsx') + n('ev:download_csv') + n('ev:print');
+  const per = (a) => (runs ? (a / runs).toFixed(2) : '—');
+  const rows = [
+    ['X-Rays per day', runs ? (runs / days).toFixed(1) : '—', `${int(n('type:om'))} OM · ${int(n('type:rent_roll'))} rent roll · ${int(n('type:t12'))} T12`],
+    ['Return visits', pct(n('ev:visit_return'), n('ev:visit')), `${int(n('ev:visit_return'))} of ${int(n('ev:visit'))} visits were from browsers seen before`],
+    ['Repeat users', pct(n('ev:upload_repeat'), n('ev:upload')), `${int(n('ev:upload_repeat'))} of ${int(n('ev:upload'))} uploads came from browsers that ran one before`],
+    ['Shares per X-Ray', per(shares), `${int(shares)} shares (link, email, text, Slack, LinkedIn)`],
+    ['Downloads per X-Ray', per(dls), `${int(dls)} PDF, Excel or print`],
+    ['Shared link → own X-Ray', pct(n('ev:upload_from_share'), n('ev:shared_open')), `${int(n('ev:upload_from_share'))} of ${int(n('ev:shared_open'))} people who opened a shared link then ran their own file`],
+  ];
+  return (
+    <Card title="For the revenue decision" note="Return, repeat and shared-link counts started Dec 13, 2026.">
+      <div className="adm-decide">
+        {rows.map(([l, v, sub]) => <div key={l}><span>{l}</span><strong>{v}</strong><small>{sub}</small></div>)}
+      </div>
+    </Card>
+  );
+}
 const Kpi = ({ label, value, sub }) => <div className="adm-kpi"><span>{label}</span><strong>{value}</strong><small>{sub}</small></div>;
 const Card = ({ title, note, children }) => <section className="adm-card"><div className="adm-card-h"><h2>{title}</h2>{note ? <small>{note}</small> : null}</div>{children}</section>;
 const List = ({ rows, empty = '—' }) => (rows.length ? <ul className="adm-list">{rows.map(([k, v]) => <li key={k}><span>{k}</span><b>{typeof v === 'string' ? v : int(v)}</b></li>)}</ul> : <p className="adm-muted">{empty}</p>);

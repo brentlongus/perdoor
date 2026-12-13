@@ -6,7 +6,7 @@ import SponsorCard from '../components/SponsorCard.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
 import { saveRecent, setRecentUnits } from '../xray/recent.js';
-import { track } from '../lib/track.js';
+import { track, trackUpload } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
 import { buildView, unitsFromPerUnit } from '../xray/metrics.js';
@@ -42,7 +42,7 @@ export default function XRay({ tool, sample }) {
   }, [sample, tool]);
 
   const start = async (file) => {
-    track('upload');
+    trackUpload();
     const t = tool || null;
     const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Reading the pages…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Checking for red flags…', 'Writing your summary…'];
     setState({ step: 'working', fileName: file.name, fileSize: file.size, started: Date.now(), steps, docType: t ? t.type : null, guessing: !t });
