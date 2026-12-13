@@ -1104,3 +1104,12 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .modal .about-why { font-style: italic; color: var(--muted); margin-top: 4px; }
 .about-person { display: flex; gap: 14px; align-items: flex-start; }
 .about-person img { width: 56px; height: 56px; border-radius: 50%; flex: none; object-fit: cover; border: 1px solid var(--line); margin-top: 2px; }
+
+/* Built by, refined */
+.about-by { gap: 12px !important; }
+.about-person { align-items: center !important; }
+.about-person img { width: 60px !important; height: 60px !important; margin-top: 0 !important; }
+.about-person > div { display: flex; flex-direction: column; gap: 3px; }
+.about-person strong { font-size: 16px; color: var(--ink2); }
+.about-person span { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.modal .about-why { font-style: normal; margin: 2px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--navy); font-size: 14.5px; line-height: 1.55; color: var(--text3); }
