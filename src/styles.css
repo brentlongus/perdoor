@@ -1167,3 +1167,16 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media (max-width: 760px) { .adm-decide { grid-template-columns: 1fr 1fr; } }
 .recent-sub { font-size: 13px; color: var(--muted); }
 .tools-sub { max-width: 760px; line-height: 1.55; }
+
+/* Income basis on phones: four equal segments in one row, easy to tap */
+.basis-top-m { display: none; }
+@media (max-width: 640px) {
+  .basis { display: grid !important; grid-template-columns: repeat(4, 1fr); row-gap: 8px; }
+  .basis > span { grid-column: 1 / -1; margin: 0; }
+  .basis button { height: 44px !important; min-width: 0; padding: 0 6px; font-size: 15px; }
+  .basis > span + button { border-radius: 8px 0 0 8px; }
+  .basis button:last-of-type { border-radius: 0 8px 8px 0; }
+  .basis .basis-top { display: none; }
+  .basis em { grid-column: 1 / -1; margin-top: 2px; }
+  .basis-top-m { display: inline; font-weight: 700; color: #166534; }
+}
