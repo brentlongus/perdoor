@@ -276,7 +276,9 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     const g = extras.t12uw;
     r++;
     section('Your underwriting');
-    headRow(['Line item', g.startLabel === 'T12' ? 'T12' : g.startLabel + ' annualized', 'Yours'].concat(g.pctRows ? ['% of GPR'] : []));
+    const U0 = unitsRef || null;
+    const anyMo = g.inc.some((x) => x.mo);
+    headRow(['Line item', g.startLabel === 'T12' ? 'T12' : g.startLabel + ' annualized', 'Yours', g.pctRows ? '% of GPR' : ''].concat(anyMo ? ['Yours / mo'].concat(U0 ? ['Per door / mo'] : []) : []));
     const W = g.pctRows ? 4 : 3;
     const gprRefs = [];
     const lineRow = (x) => {
@@ -289,6 +291,11 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
       } else {
         const b = ws.getCell(r, 3); b.value = x.y; b.numFmt = USD; asInput(b); b.alignment = { horizontal: 'right' };
         if (x.gpr) gprRefs.push(`C${r}`);
+      }
+      if (x.mo) {
+        // Reference: your annual other income ÷ 12, and per door.
+        const m = setF(r, 5, `C${r}/12`, USD, null); m.font = font({ color: { argb: MUTED } }); m.alignment = { horizontal: 'right' };
+        if (U0) { const q = setF(r, 6, `IF(${U0}=0,"",C${r}/12/${U0})`, USD, null); q.font = font({ color: { argb: MUTED } }); q.alignment = { horizontal: 'right' }; }
       }
       lineBorder(r, W); r++;
     };

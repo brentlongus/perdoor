@@ -39,7 +39,13 @@ export function t12UwCalc(data, a, range) {
     });
     const rest = incAll.filter((l) => l.kind !== 'gpr' && !dedKinds.includes(l.kind)).map(money);
     inc = [...gprLines, ...ded, ...rest];
-  } else inc = incAll.map(money);
+  } else {
+    // No gross potential rent to take a % of: deductions stay in dollars, and a concessions line is always there.
+    inc = incAll.map(money);
+    if (!inc.some((l) => l.kind === 'concessions')) inc.splice(Math.min(1, inc.length), 0, money({ key: 'c:concessions', kind: 'concessions', name: 'Concessions', section: 'income', total: 0 }));
+  }
+  // Other income gets a monthly reference line (annual ÷ 12, and per door).
+  inc = inc.map((l) => ({ ...l, monthly: l.kind === 'other_income' || (!l.pct && l.kind !== 'gpr' && l.total >= 0 && !['loss_to_lease', 'vacancy', 'concessions', 'bad_debt'].includes(l.kind)) }));
   const exp = all.filter((l) => l.section !== 'income').map(money);
   const sum = (xs, k) => xs.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const resDoor = num(a.res);
@@ -67,7 +73,7 @@ export function t12UwCsv(data, a, range) {
 export const t12UwXlsx = (data, a, range) => {
   const x = t12UwCalc(data, a, range);
   return { startLabel: x.startLabel, units: x.units, resDoor: x.resDoor, caps: x.caps,
-    inc: x.inc.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours), gpr: r.kind === 'gpr', p: r.pct ? r.p / 100 : null })),
+    inc: x.inc.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours), gpr: r.kind === 'gpr', p: r.pct ? r.p / 100 : null, mo: !!r.monthly })),
     exp: x.exp.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })), pctRows: x.inc.some((r) => r.pct) };
 };
 
@@ -76,18 +82,19 @@ export default function T12Underwrite({ data, canAnn, value, onChange, range, on
   const setVal = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '') } });
   const setPct = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.]/g, '') } });
   const door = (v) => (x.units ? usd(v / x.units) : '');
+  const mo = (v) => usd(v / 12) + ' / mo' + (x.units ? ' · ' + usd(v / 12 / x.units) + ' / door' : '');
   const chg = (a, b) => (ok(a) && ok(b) && Math.abs(b) > 0 && Math.round(a) !== Math.round(b) ? signed((a / b - 1) * 100) + '%' : '');
   const numIn = (s) => { const n = parseFloat(s); return isFinite(n) ? n : 0; };
   const mid = x.caps.length ? x.caps[Math.floor((x.caps.length - 1) / 2)] : null;
   const row = (r) => (
     <tr key={r.key} className={(r.changed ? 'chg' : '') + (r.pct ? ' pctrow' : '')}>
       <th scope="row">{r.name}</th>
-      <td>{r.total ? usd(r.total) : '—'}{r.pct && r.total ? <small>{pct(r.p0, 1)} of GPR</small> : null}</td>
+      <td>{r.total ? usd(r.total) : '—'}{r.pct && r.total ? <small>{pct(r.p0, 1)} of GPR</small> : null}{r.monthly && r.total ? <small>{mo(r.total)}</small> : null}</td>
       <td className="in">
         {r.pct ? (
           <><span className="uw-in"><input inputMode="decimal" aria-label={'Your ' + r.name + ', % of gross potential rent'} value={value.vals[r.key] != null ? value.vals[r.key] : r.p0.toFixed(1)} onChange={(e) => setPct(r.key, e.target.value)} /><em>%</em></span><small className="uw-eq">{usd(r.yours)}</small></>
         ) : (
-          <span className="uw-in"><em>$</em><input inputMode="decimal" aria-label={'Your ' + r.name} value={value.vals[r.key] != null ? wc(value.vals[r.key]) : wc(String(Math.round(r.total)))} onChange={(e) => setVal(r.key, e.target.value)} /></span>
+          <><span className="uw-in"><em>$</em><input inputMode="decimal" aria-label={'Your ' + r.name} value={value.vals[r.key] != null ? wc(value.vals[r.key]) : wc(String(Math.round(r.total)))} onChange={(e) => setVal(r.key, e.target.value)} /></span>{r.monthly ? <small className="uw-eq">{mo(r.yours)}</small> : null}</>
         )}
       </td>
       <td>{door(r.yours)}</td>
