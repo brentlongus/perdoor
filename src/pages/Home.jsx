@@ -10,6 +10,8 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { listRecent, removeRecent, toggleStar } from '../xray/recent.js';
 
+// Units for a saved run: what was typed, else what the summary line recorded.
+const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
 const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 // Today, Yesterday, then the date.
 const when = (t) => {
@@ -52,7 +54,7 @@ export default function Home({ onFeedback }) {
                   <div key={r.url} className="recent-wrap">
                     <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
                       <span className="recent-type">{String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
-                      <span className="recent-main"><strong>{r.name}</strong>{r.detail ? <small>{r.detail}</small> : null}{r.uw ? <small className="recent-uw"><b>Underwritten</b> · {r.uw}</small> : null}</span>
+                      <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}{r.uw ? <small className="recent-uw"><b>Underwritten</b> · {r.uw}</small> : null}</span>
                       <span className="recent-date">{r.updated ? <><em>Updated</em>{when(r.updated) + ', ' + clock(r.updated)}</> : when(r.when)}</span>
                     </a>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.url))}>

@@ -1285,3 +1285,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%), linear-gradient(to right, transparent 0%, #000 45%, #000 85%, transparent 100%); }
 @media (max-width: 760px) { .band-photo { width: 100vw; } }
 .recent-uw { color: var(--muted2) !important; font-weight: 400 !important; font-size: 12px; } .recent-uw b { font-weight: 600; color: var(--muted); }
+.recent-units { font-weight: 500; color: var(--muted); }
