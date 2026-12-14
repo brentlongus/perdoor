@@ -97,7 +97,6 @@ export default function Home({ onFeedback }) {
           {SPONSORS_ON ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div> : <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>Free to use</strong><span className="t">No fees, no paywall and no login. Run as many deals as you like.</span></div></div>}
           <div className="fact"><span className="ic"><Chat color="#8C95A8" /></span><div><strong>Ideas or corrections?</strong><span className="t">A tool you wish we had, or a number that looks off. <button type="button" className="ulink" onClick={onFeedback}>Tell us</button></span></div></div>
         </div>
-        <div className="home-scape" aria-hidden="true"><img src="/community.svg" alt="" width="1600" height="190" loading="lazy" /></div>
       </section>
     </main>
   );
