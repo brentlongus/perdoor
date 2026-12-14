@@ -271,6 +271,42 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     if (price) out('Vs. asking price', `IF(${price}=0,"",${VAL}/${price}-1)`, '+0.0%;-0.0%');
   }
 
+  // T12 underwriting: reported vs. your line items (yours are inputs), reserves, NOI, then value at each cap rate.
+  if (extras.t12uw) {
+    const g = extras.t12uw;
+    r++;
+    section('Your underwriting');
+    headRow(['Line item', g.startLabel === 'T12' ? 'T12' : g.startLabel + ' annualized', 'Yours']);
+    const lineRow = (x) => {
+      labelRow(x.name);
+      const a = ws.getCell(r, 2); a.value = x.t; a.numFmt = USD; a.alignment = { horizontal: 'right' };
+      const b = ws.getCell(r, 3); b.value = x.y; b.numFmt = USD; asInput(b); b.alignment = { horizontal: 'right' };
+      lineBorder(r, 3); r++;
+    };
+    const total = (label, f2, f3, bold) => {
+      labelRow(label, bold);
+      for (const [k, f] of [[2, f2], [3, f3]]) { const c = setF(r, k, f, USD, null); c.alignment = { horizontal: 'right' }; if (bold) c.font = font({ bold: true }); }
+      lineBorder(r, 3); const at = r; r++; return at;
+    };
+    const i0 = r; g.inc.forEach(lineRow); const i1 = r - 1;
+    const EGI = total('Effective gross income', g.inc.length ? `SUM(B${i0}:B${i1})` : '0', g.inc.length ? `SUM(C${i0}:C${i1})` : '0', true);
+    const e0 = r; g.exp.forEach(lineRow); const e1 = r - 1;
+    let U = unitsRef;
+    if (!U && g.units) { labelRow('Units'); const c = ws.getCell(r, 3); c.value = g.units; c.numFmt = '#,##0'; asInput(c); U = A(r, 3, true); lineBorder(r, 3); r++; }
+    labelRow(U ? 'Reserves per door / yr' : 'Reserves per year'); const rc = ws.getCell(r, 3); rc.value = g.resDoor || 0; rc.numFmt = USD; asInput(rc); rc.alignment = { horizontal: 'right' }; const RES = A(r, 3, true); lineBorder(r, 3); r++;
+    labelRow('Replacement reserves'); ws.getCell(r, 2).value = 0; ws.getCell(r, 2).numFmt = USD; setF(r, 3, U ? `${RES}*${U}` : RES, USD, null).alignment = { horizontal: 'right' }; const resRow = r; lineBorder(r, 3); r++;
+    const OPEX = total('Total operating expenses', g.exp.length ? `SUM(B${e0}:B${e1})` : '0', (g.exp.length ? `SUM(C${e0}:C${e1})+` : '') + `C${resRow}`, true);
+    const NOI = total('Net operating income', `B${EGI}-B${OPEX}`, `C${EGI}-C${OPEX}`, true);
+    r++;
+    headRow(['Cap rate', 'Value at reported NOI', 'Value at your NOI']);
+    for (const cap of g.caps) {
+      const cc = ws.getCell(r, 1); cc.value = cap / 100; cc.numFmt = PCT2; asInput(cc); cc.alignment = { horizontal: 'left' };
+      setF(r, 2, `IF($A${r}=0,"",$B$${NOI}/$A${r})`, USD, null).alignment = { horizontal: 'right' };
+      setF(r, 3, `IF($A${r}=0,"",$C$${NOI}/$A${r})`, USD, null).alignment = { horizontal: 'right' };
+      lineBorder(r, 3); r++;
+    }
+  }
+
   if (extras.cap && extras.cap.caps && extras.cap.caps.length) {
     const g = extras.cap;
     r++;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
-import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
+import T12Underwrite, { t12UwDefaults, t12UwCsv, t12UwXlsx } from './T12Underwrite.jsx';
 import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid, ltvRows } from './LoanSize.jsx';
 import RentBars from './RentBars.jsx';
 import { useTip } from './ChartTip.jsx';
@@ -172,10 +172,11 @@ function FactsText({ text, address }) {
 
 export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange }) {
   const [custom, setCustom] = useState(false);
-  const [uwOpen, setUwOpen] = useState(!!uwInit);
+  const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
   const [askSeen, setAskSeen] = useState(false);
-  const [capOpen, setCapOpen] = useState(false);
+  const [capOpen, setCapOpen] = useState(!!(uwInit && uwInit.t12));
+  const [t12uw, setT12uw] = useState(() => (uwInit && uwInit.t12 ? { ...t12UwDefaults(), ...uwInit.t12 } : t12UwDefaults()));
   const [capRange, setCapRange] = useState({ lo: 5, hi: 7, step: 0.25 });
   const [loanOpen, setLoanOpen] = useState(false);
   const [loan, setLoan] = useState(loanDefaults);
@@ -212,20 +213,21 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   }, []);
   const [pdfBusy, setPdfBusy] = useState(false);
   const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
-  const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit || {}) } : null));
+  const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit && !uwInit.t12 ? uwInit : {}) } : null));
   const showUw = !!(opts.underwrite && uw && uwOpen);
-  const optKey = JSON.stringify(opts) + JSON.stringify(showUw ? uw : null);
+  const capOn = capOpen && raw && raw.type === 't12';
+  const shareUw = showUw ? uw : capOn ? { t12: t12uw } : undefined;
+  const optKey = JSON.stringify(opts) + JSON.stringify(shareUw || null);
   useEffect(() => {
     let off = false;
     if (sample) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
     if (!raw) { setLink('https://perdoor.com' + tool.path); return undefined; }
     setLink(null);
-    makeShareUrl(raw.type, raw.data, opts, showUw ? uw : undefined).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
+    makeShareUrl(raw.type, raw.data, opts, shareUw).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
-  const capOn = capOpen && raw && raw.type === 't12';
-  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(rawView.noi, rawView.units, loan, loanRates), loan, rawView.basisLabel, loanRates)] : [], view.csv.slice(-3));
+  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(rawView.noi, rawView.units, loan, loanRates), loan, rawView.basisLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
   const saveXlsxNow = async () => {
@@ -236,7 +238,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       const extras = {
         uw: showUw ? { r: Number(uw.r) || 0, v: Number(uw.v) || 0, o: Number(uw.o) || 0, e: Number(uw.e) || 0, c: Number(uw.c) || 0, units: (raw.data.property || {}).units } : null,
         exec: view.kind === 'om' && opts.summary !== false ? view.exec : null,
-        cap: capOn ? capGridRows(raw.data, capRange) : null,
+        t12uw: capOn ? t12UwXlsx(raw.data, t12uw, capRange) : null,
         loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, basisLabel: rawView.basisLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
       };
       await downloadXlsx(view.csv, { extras, filename: 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.xlsx', title: view.title, name: view.name, facts: view.facts, prepared: preparedLine, url: sample ? '' : link });
@@ -343,8 +345,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <NoiChart bars={view.bars} note={view.chartNote} />
         </Section> : null}
-        {raw ? (capOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
-          : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Value at a range of cap rates</strong>Pick a cap rate range and see the value grid on 12, 3 and 1-month NOI.</span><em>Open</em></button>) : null}
+        {raw ? (capOpen ? <T12Underwrite data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
+          : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Underwrite and value this T12</strong>Adjust any income or expense line, add reserves, and see the value across a range of cap rates.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={rawView.noi} units={rawView.units} basisLabel={rawView.basisLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
         {opts.charts && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
