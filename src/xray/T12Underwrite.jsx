@@ -4,7 +4,7 @@ import { buildT12 } from './metrics.js';
 
 // "Your underwriting" for a T12: start from the T12 line items, change any of them (plus reserves),
 // and see the value of your NOI next to the reported NOI across a range of cap rates.
-export const t12UwDefaults = () => ({ start: 't12', vals: {}, res: '250' });
+export const t12UwDefaults = () => ({ start: 't12', vals: {}, res: '250', adj: '0' });
 
 // Keeps a leading minus (credit loss and concessions are negative income lines).
 const wc = (v) => { const t = String(v == null ? '' : v); return t === '-' ? '-' : (t.startsWith('-') ? '-' : '') + withCommas(t); };
@@ -50,14 +50,17 @@ export function t12UwCalc(data, a, range) {
   const sum = (xs, k) => xs.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const resDoor = num(a.res);
   const reserves = units ? resDoor * units : resDoor; // no unit count: the box is the annual amount
+  // Expense adjustment per door per year: a minus is a saving ("we can save $1,000 a door"), a plus adds cost.
+  const adjDoor = num(a.adj);
+  const adjust = units ? adjDoor * units : adjDoor;
   const egi0 = sum(inc, 'total'), egi = sum(inc, 'yours');
-  const opex0 = sum(exp, 'total'), opex = sum(exp, 'yours') + reserves;
+  const opex0 = sum(exp, 'total'), opex = sum(exp, 'yours') + reserves + adjust;
   const noi0 = egi0 - opex0, noi = egi - opex;
   const lo = Math.max(1, Math.min(range.lo, range.hi)), hi = Math.min(20, Math.max(range.lo, range.hi));
   const step = range.step > 0 ? range.step : 0.25;
   const caps = [];
   for (let c = lo; c <= hi + 1e-9 && caps.length < 25; c += step) caps.push(+c.toFixed(3));
-  return { base, units, inc, exp, egi0, egi, opex0, opex, noi0, noi, reserves, resDoor, caps, startLabel: (START.find((s) => s[0] === (a.start || 't12')) || START[0])[1] };
+  return { base, units, inc, exp, egi0, egi, opex0, opex, noi0, noi, reserves, resDoor, adjust, adjDoor, caps, startLabel: (START.find((s) => s[0] === (a.start || 't12')) || START[0])[1] };
 }
 
 export function t12UwCsv(data, a, range) {
@@ -65,14 +68,14 @@ export function t12UwCsv(data, a, range) {
   const line = (r) => [r.name + (r.pct ? ' (' + r.p.toFixed(1) + '% of GPR)' : ''), Math.round(r.total), Math.round(r.yours)];
   return [['Your underwriting', 'Reported (' + x.startLabel + ')', 'Yours'],
     ...x.inc.map(line), ['Effective gross income', Math.round(x.egi0), Math.round(x.egi)],
-    ...x.exp.map(line), ['Replacement reserves', 0, Math.round(x.reserves)], ['Total operating expenses', Math.round(x.opex0), Math.round(x.opex)],
+    ...x.exp.map(line), ['Replacement reserves', 0, Math.round(x.reserves)], ['Expense adjustment', 0, Math.round(x.adjust)], ['Total operating expenses', Math.round(x.opex0), Math.round(x.opex)],
     ['Net operating income', Math.round(x.noi0), Math.round(x.noi)], [],
     ['Cap rate', 'Value at reported NOI', 'Value at your NOI'], ...x.caps.map((c) => [pct(c, 2), Math.round(x.noi0 / (c / 100)), Math.round(x.noi / (c / 100))])];
 }
 
 export const t12UwXlsx = (data, a, range) => {
   const x = t12UwCalc(data, a, range);
-  return { startLabel: x.startLabel, units: x.units, resDoor: x.resDoor, caps: x.caps,
+  return { startLabel: x.startLabel, units: x.units, resDoor: x.resDoor, adjDoor: x.adjDoor, caps: x.caps,
     inc: x.inc.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours), gpr: r.kind === 'gpr', p: r.pct ? r.p / 100 : null, mo: !!r.monthly })),
     exp: x.exp.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })), pctRows: x.inc.some((r) => r.pct) };
 };
@@ -107,11 +110,11 @@ export default function T12Underwrite({ data, canAnn, value, onChange, range, on
       <div className="t12uw-head">
         <h2>Your underwriting</h2>
         <span className="no-print">
-          <button type="button" className="textlink" onClick={() => onChange({ ...value, vals: {}, res: '250' })}>Reset</button>
+          <button type="button" className="textlink" onClick={() => onChange({ ...value, vals: {}, res: '250', adj: '0' })}>Reset</button>
           {onClose ? <button type="button" className="textlink t12uw-close" onClick={onClose}>Close</button> : null}
         </span>
       </div>
-      <p className="t12uw-lead">Starts from the T12. Change any line, add reserves, and see what your NOI is worth across a range of cap rates. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
+      <p className="t12uw-lead">Starts from the T12. Change any line, set reserves and an expense adjustment, and see what your NOI is worth across a range of cap rates. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
       <div className="t12uw-ctl no-print">
         {canAnn ? (
           <label><span>Income starts from</span>
@@ -120,7 +123,6 @@ export default function T12Underwrite({ data, canAnn, value, onChange, range, on
             </span>
           </label>
         ) : null}
-        <label><span>Reserves {x.units ? 'per door / yr' : 'per year'}</span><span className="uw-in"><em>$</em><input inputMode="decimal" value={withCommas(value.res)} onChange={(e) => onChange({ ...value, res: e.target.value.replace(/[^0-9.]/g, '') })} /></span></label>
       </div>
       <div tabIndex={0} role="region" aria-label="Underwriting line items" className="t12uw-wrap">
         <table className="t12uw-t">
@@ -129,7 +131,8 @@ export default function T12Underwrite({ data, canAnn, value, onChange, range, on
             {x.inc.map(row)}
             {sub('Effective gross income', x.egi0, x.egi, 'sub')}
             {x.exp.map(row)}
-            <tr><th scope="row">Replacement reserves</th><td>—</td><td className="tot">{usd(x.reserves)}</td><td>{door(x.reserves)}</td><td className="d" /></tr>
+            <tr className="perdoor"><th scope="row">Replacement reserves<small>{x.units ? 'per door / yr' : 'per year'}</small></th><td>—</td><td className="in"><span className="uw-in"><em>$</em><input inputMode="decimal" aria-label={'Replacement reserves ' + (x.units ? 'per door per year' : 'per year')} value={withCommas(value.res)} onChange={(e) => onChange({ ...value, res: e.target.value.replace(/[^0-9.]/g, '') })} /></span><small className="uw-eq">{usd(x.reserves)} / yr</small></td><td>{door(x.reserves)}</td><td className="d" /></tr>
+            <tr className={'perdoor' + (x.adjust ? ' chg' : '')}><th scope="row">Expense adjustment<small>{x.units ? 'per door / yr · minus = savings' : 'per year · minus = savings'}</small></th><td>—</td><td className="in"><span className="uw-in"><em>$</em><input inputMode="decimal" aria-label={'Expense adjustment ' + (x.units ? 'per door per year' : 'per year') + ', minus for savings'} value={wc(value.adj ?? '0')} onChange={(e) => onChange({ ...value, adj: e.target.value.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '') })} /></span><small className="uw-eq">{usd(x.adjust)} / yr</small></td><td>{door(x.adjust)}</td><td className="d" /></tr>
             {sub('Total operating expenses', x.opex0, x.opex, 'sub')}
             {sub('Net operating income', x.noi0, x.noi, 'noi')}
           </tbody>

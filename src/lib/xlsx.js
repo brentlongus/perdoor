@@ -311,7 +311,9 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     if (!U && g.units) { labelRow('Units'); const c = ws.getCell(r, 3); c.value = g.units; c.numFmt = '#,##0'; asInput(c); U = A(r, 3, true); lineBorder(r, 3); r++; }
     labelRow(U ? 'Reserves per door / yr' : 'Reserves per year'); const rc = ws.getCell(r, 3); rc.value = g.resDoor || 0; rc.numFmt = USD; asInput(rc); rc.alignment = { horizontal: 'right' }; const RES = A(r, 3, true); lineBorder(r, 3); r++;
     labelRow('Replacement reserves'); ws.getCell(r, 2).value = 0; ws.getCell(r, 2).numFmt = USD; setF(r, 3, U ? `${RES}*${U}` : RES, USD, null).alignment = { horizontal: 'right' }; const resRow = r; lineBorder(r, 3); r++;
-    const OPEX = total('Total operating expenses', g.exp.length ? `SUM(B${e0}:B${e1})` : '0', (g.exp.length ? `SUM(C${e0}:C${e1})+` : '') + `C${resRow}`, true);
+    labelRow(U ? 'Expense adjustment per door / yr (minus = savings)' : 'Expense adjustment per year (minus = savings)'); const ac = ws.getCell(r, 3); ac.value = g.adjDoor || 0; ac.numFmt = USD; asInput(ac); ac.alignment = { horizontal: 'right' }; const ADJ = A(r, 3, true); lineBorder(r, 3); r++;
+    labelRow('Expense adjustment'); ws.getCell(r, 2).value = 0; ws.getCell(r, 2).numFmt = USD; setF(r, 3, U ? `${ADJ}*${U}` : ADJ, USD, null).alignment = { horizontal: 'right' }; const adjRow = r; lineBorder(r, 3); r++;
+    const OPEX = total('Total operating expenses', g.exp.length ? `SUM(B${e0}:B${e1})` : '0', (g.exp.length ? `SUM(C${e0}:C${e1})+` : '') + `C${resRow}+C${adjRow}`, true);
     const NOI = total('Net operating income', `B${EGI}-B${OPEX}`, `C${EGI}-C${OPEX}`, true);
     r++;
     headRow(['Cap rate', 'Value at reported NOI', 'Value at your NOI']);
