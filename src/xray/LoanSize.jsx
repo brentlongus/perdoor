@@ -84,7 +84,7 @@ export function loanGrid(noi, units, a, rates) {
   return { by, mins, rows, sp, mid };
 }
 
-export default function LoanSize({ noi, units, basisLabel, value: a, onChange, onClose, onRates, onUnits }) {
+export default function LoanSize({ noi, units, basisLabel, value: a, onChange, onClose, onRates, onUnits, noiChoices, noiPick, onNoiPick }) {
   const [rates, setRates] = useState(undefined); // undefined = loading, null = unavailable
   useEffect(() => { let on = true; loadRates().then((r) => { if (on) { setRates(r); onRates && onRates(r); } }); return () => { on = false; }; }, []);
   const x = loanCalc(noi, units, a, rates);
@@ -105,6 +105,16 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
       </div>
 
       <div className="loan-form no-print">
+        {noiChoices && noiChoices.length > 1 ? (
+          <div className="loan-row">
+            <div className="loan-lab">NOI to size on<small>Your underwriting follows every change you make above.</small></div>
+            <div className="loan-ctl">
+              <span className="t12uw-seg" role="group" aria-label="NOI to size on">
+                {noiChoices.map((c) => <button key={c.k} type="button" aria-pressed={noiPick === c.k} className={noiPick === c.k ? 'on' : ''} onClick={() => onNoiPick(c.k)}>{c.label}<small className="loan-noi">{usd(c.noi)}</small></button>)}
+              </span>
+            </div>
+          </div>
+        ) : null}
         <div className="loan-row">
           <div className="loan-lab">Interest rate<small>{rates === undefined ? 'Getting today’s 10-year…' : T ? <><i className="loan-dot" />Live 10-year, {asOf(T.date)}</> : 'Live rate unavailable, type it in'}</small></div>
           <div className="loan-ctl loan-eq">

@@ -1243,3 +1243,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .t12uw-t tr.pctrow td.in .uw-in { background: #FFFFFF; }
 @media (max-width: 640px) { .t12uw-t tr.pctrow td.in .uw-in em { display: inline; } }
 .t12uw-t th[scope="row"] small { display: block; font-size: 11.5px; color: var(--muted2); font-weight: 500; margin-top: 2px; }
+.loan .t12uw-seg button { flex-direction: column; gap: 1px; height: 52px; padding: 0 16px; }
+.loan .t12uw-seg .loan-noi { font-size: 11.5px; font-weight: 600; opacity: .75; }
+@media (max-width: 640px) { .loan .t12uw-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } }
