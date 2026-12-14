@@ -240,8 +240,16 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const [savedAt, setSavedAt] = useState(savedAtInit || null);
   const uwLineRef = useRef(uwLine);
   uwLineRef.current = uwLine;
-  useEffect(() => { if (onRunUpdate && link && !sample && raw && /\/r[/?]/.test(link) && onRunUpdate(link, uwLineRef.current) && uwLineRef.current) setSavedAt(Date.now()); /* eslint-disable-next-line */ }, [link]);
-  const saveState = !onRunUpdate || sample || !uwX ? null : !link ? 'saving' : savedAt ? 'saved' : null;
+  useEffect(() => {
+    if (!onRunUpdate || !link || sample || !raw || !/\/r[/?]/.test(link)) return undefined;
+    // The first save of a new run can land a moment after this link: try a few times.
+    let tries = 0, t = null;
+    const go = () => { if (onRunUpdate(link, uwLineRef.current)) setSavedAt(Date.now()); else if (++tries < 6) t = setTimeout(go, 700); };
+    go();
+    return () => clearTimeout(t);
+    /* eslint-disable-next-line */
+  }, [link]);
+  const saveState = !onRunUpdate || sample ? null : !link ? 'saving' : savedAt ? 'saved' : null;
   const savedWhen = savedAt ? (new Date(savedAt).toDateString() === new Date().toDateString() ? '' : new Date(savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ') + new Date(savedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
   const savedNote = saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved to Your X-Rays · ' + savedWhen : '';
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(loanNoi, rawView.units, loan, loanRates), loan, loanLabel, loanRates)] : [], view.csv.slice(-3));
@@ -276,7 +284,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   return (
     <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <PrintHeader title={view.title} />
-      <div className="xr-topbar no-print"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>
+      <div className="xr-topbar no-print"><span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -290,7 +298,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
-        <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}</small>{view.name}</span>{tools(true)}</div>
+        <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}{saveState ? <em className={'xr-sticky-saved' + (saveState === 'saving' ? ' busy' : '')}>{saveState === 'saving' ? ' · Saving…' : ' · Saved'}</em> : null}</small>{view.name}</span>{tools(true)}</div>
       </div> : null}
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
