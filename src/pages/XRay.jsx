@@ -22,6 +22,7 @@ import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { takePending } from '../lib/pending.js';
+import { updateRecent } from '../xray/recent.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
 export default function XRay({ tool, sample }) {
@@ -128,7 +129,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} />
+        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} onRunUpdate={(url, uwLine) => { if (updateRecent(recentUrl.current, { url, uw: uwLine || undefined })) recentUrl.current = url; }} />
       </>}
 
       {head && state.step !== 'working' ? (

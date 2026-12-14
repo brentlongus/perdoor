@@ -37,6 +37,13 @@ export function setRecentUnits(url, units) {
   if (!url || !list.some((x) => x.url === url)) return;
   write(list.map((x) => (x.url === url ? { ...x, units: Number(units) > 0 ? String(units) : undefined } : x)));
 }
+// A saved run changed (its link now carries your underwriting): point the entry at the new link and note the change.
+export function updateRecent(oldUrl, patch) {
+  const list = listRecent();
+  if (!oldUrl || !list.some((x) => x.url === oldUrl)) return false;
+  write(list.map((x) => (x.url === oldUrl ? { ...x, ...patch } : x)));
+  return true;
+}
 export function findRecentByHash(hash) {
   if (!hash) return null;
   return listRecent().find((x) => { const i = x.url.indexOf('#'); return i >= 0 && x.url.slice(i) === hash; }) || null;

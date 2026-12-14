@@ -51,7 +51,7 @@ export default function Home({ onFeedback }) {
                   <div key={r.url} className="recent-wrap">
                     <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
                       <span className="recent-type">{String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
-                      <span className="recent-main"><strong>{r.name}</strong>{r.detail ? <small>{r.detail}</small> : null}</span>
+                      <span className="recent-main"><strong>{r.name}</strong>{r.detail ? <small>{r.detail}</small> : null}{r.uw ? <small className="recent-uw">{r.uw}</small> : null}</span>
                       <span className="recent-date">{when(r.when)}</span>
                     </a>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.url))}>

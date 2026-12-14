@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { findRecentByHash, setRecentUnits } from '../xray/recent.js';
+import { useEffect, useRef, useState } from 'react';
+import { updateRecent, findRecentByHash, setRecentUnits } from '../xray/recent.js';
 import { track, trackSharedOpen } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
@@ -18,6 +18,7 @@ export default function Shared() {
   const [optsOverride, setOptsOverride] = useState(null);
   const mine = new URLSearchParams(window.location.search).get('mine') === '1';
   const [savedRun] = useState(() => (mine ? findRecentByHash(window.location.hash) : null));
+  const savedUrl = useRef(savedRun ? savedRun.url : null);
   useEffect(() => { if (!mine) trackSharedOpen(); /* eslint-disable-next-line */ }, []);
   const [state, setState] = useState({ step: 'loading' });
   const [intro, setIntro] = useState(true);
@@ -70,7 +71,7 @@ export default function Shared() {
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       ) : null}
-      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results onRunUpdate={savedRun ? (url, uwLine) => { if (updateRecent(savedUrl.current, { url, uw: uwLine || undefined })) savedUrl.current = url; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
     </main>
   );
 }

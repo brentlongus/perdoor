@@ -170,7 +170,7 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
@@ -234,6 +234,12 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const useUw = capOn && loanNoiPick === 'uw' && Number.isFinite(uwNoi);
   const loanNoi = useUw ? uwNoi : rawView.noi;
   const loanLabel = useUw ? 'your underwriting' : rawView.basisLabel;
+  // Keep the saved run in "Your X-Rays" in step: its link and a one-line note of your underwriting.
+  const short = (v) => (Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : usd(v));
+  const uwLine = uwX ? (() => { const mid = uwX.caps.length ? uwX.caps[Math.floor((uwX.caps.length - 1) / 2)] : null; return 'Your NOI ' + short(uwX.noi) + (mid ? ' · ' + short(uwX.noi / (mid / 100)) + ' at ' + pct(mid, 2) + ' cap' : ''); })() : '';
+  const uwLineRef = useRef(uwLine);
+  uwLineRef.current = uwLine;
+  useEffect(() => { if (onRunUpdate && link && !sample && raw && /\/r[/?]/.test(link)) onRunUpdate(link, uwLineRef.current); /* eslint-disable-next-line */ }, [link]);
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(loanNoi, rawView.units, loan, loanRates), loan, loanLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
