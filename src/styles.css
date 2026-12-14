@@ -1267,3 +1267,7 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .uw-sum-h { align-items: center; }
 .recent-date em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .05em; }
 @media (max-width: 640px) { .uw-sum-h { flex-wrap: wrap; gap: 4px 10px; } .uw-saved { margin: 0; order: 3; flex-basis: 100%; } }
+/* A light line drawing of an apartment community, for texture at the foot of the home page */
+.home-scape { margin: -24px calc(50% - 50vw) -57px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+.home-scape img { display: block; width: 100%; min-width: 900px; height: auto; opacity: .55; }
+@media print { .home-scape { display: none; } }
