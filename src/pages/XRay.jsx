@@ -5,7 +5,7 @@ import Working from '../xray/Working.jsx';
 import SponsorCard from '../components/SponsorCard.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
-import { saveRecent, setRecentUnits } from '../xray/recent.js';
+import { saveRecent, setRecentUnits, findRecent, listCases, openHref } from '../xray/recent.js';
 import { track, trackUpload } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
@@ -25,8 +25,18 @@ import { takePending } from '../lib/pending.js';
 import { updateRecent } from '../xray/recent.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
+// The cases saved for the property behind this entry, for the switcher on the report.
+export function caseInfo(id) {
+  const cur = id ? findRecent(id) : null;
+  if (!cur) return null;
+  // Base first, then the copies in the order they were made.
+  const list = listCases(cur.title, cur.name).sort((a, b) => (a.case ? 1 : 0) - (b.case ? 1 : 0) || (a.when || 0) - (b.when || 0));
+  return { current: cur.case || 'Base', list: list.map((x) => ({ id: x.id, name: x.case || 'Base', href: openHref(x), on: x.id === cur.id })) };
+}
+
 export default function XRay({ tool, sample }) {
-  const recentUrl = useRef(null);
+  const recentUrl = useRef(null); // id of this run's saved entry
+  const [, setCasesTick] = useState(0);
   const pendingUnits = useRef('');
   const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true } : { step: 'upload' }));
   const [shown, setShown] = useState(tool);
@@ -79,7 +89,7 @@ export default function XRay({ tool, sample }) {
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
-      makeShareUrl(out.type, out.data, opts).then((url) => { saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v) }); recentUrl.current = url; if (pendingUnits.current) setRecentUnits(url, pendingUnits.current); }).catch(() => {});
+      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v) }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.', code: (e && e.code) || '' });
@@ -129,7 +139,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} runAt={state.at} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
+        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} runAt={state.at} cases={caseInfo(recentUrl.current)} onSaveCopy={(name, url, uwLine) => { const cur = findRecent(recentUrl.current); if (!cur) return false; recentUrl.current = saveRecent({ ...cur, id: undefined, starred: cur.starred, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; }} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
       </>}
 
       {head && state.step !== 'working' ? (

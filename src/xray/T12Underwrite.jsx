@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ok, usd, pct, signed, num, withCommas } from '../lib/fmt.js';
 import { buildT12 } from './metrics.js';
 
@@ -80,8 +80,12 @@ export const t12UwXlsx = (data, a, range) => {
     exp: x.exp.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })), pctRows: x.inc.some((r) => r.pct) };
 };
 
-export default function T12Underwrite({ savedNote, saving, data, canAnn, value, onChange, range, onRange, onClose }) {
+export default function T12Underwrite({ onCopy, copyDefault, copyBusy, savedNote, saving, data, canAnn, value, onChange, range, onRange, onClose }) {
   const x = useMemo(() => t12UwCalc(data, value, range), [data, value, range]);
+  // "Save as a copy": a named case (Downside, Lender view…) that starts from these numbers.
+  const [copying, setCopying] = useState(null); // null, or the name being typed
+  const [copied, setCopied] = useState('');
+  const doCopy = () => { const nm = (copying || '').trim() || copyDefault; if (onCopy && onCopy(nm)) { setCopied(nm); setCopying(null); setTimeout(() => setCopied(''), 6000); } };
   const setVal = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '') } });
   const setPct = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.]/g, '') } });
   const door = (v) => (x.units ? usd(v / x.units) : '');
@@ -111,10 +115,20 @@ export default function T12Underwrite({ savedNote, saving, data, canAnn, value, 
         <h2>Your underwriting</h2>
         {savedNote ? <span className={'uw-saved no-print' + (saving ? ' busy' : '')} aria-live="polite">{savedNote}</span> : null}
         <span className="no-print">
+          {onCopy ? <button type="button" className="textlink" disabled={copyBusy} onClick={() => setCopying(copyDefault)}>Save as a copy</button> : null}
           <button type="button" className="textlink" onClick={() => onChange({ ...value, vals: {}, res: '250', adj: '0' })}>Reset</button>
           {onClose ? <button type="button" className="textlink t12uw-close" onClick={onClose}>Close</button> : null}
         </span>
       </div>
+      {copying !== null ? (
+        <form className="t12uw-copy no-print" onSubmit={(e) => { e.preventDefault(); doCopy(); }}>
+          <label><span>Name this case</span><input className="field" autoFocus maxLength={40} value={copying} onChange={(e) => setCopying(e.target.value)} onFocus={(e) => e.target.select()} placeholder="Downside" /></label>
+          <button type="submit" className="btn btn-primary" disabled={copyBusy}>Save copy</button>
+          <button type="button" className="textlink" onClick={() => setCopying(null)}>Cancel</button>
+          <small>Starts from the numbers below. Your current case stays as it is.</small>
+        </form>
+      ) : null}
+      {copied ? <p className="t12uw-copied no-print" role="status">Saved as <strong>{copied}</strong>. Changes now go to this copy. Switch cases at the top of the report.</p> : null}
       <p className="t12uw-lead">Starts from the T12. Change any line, set reserves and an expense adjustment, and see what your NOI is worth across a range of cap rates. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
       <div className="t12uw-ctl no-print">
         {canAnn ? (

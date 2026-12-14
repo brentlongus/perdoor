@@ -170,7 +170,7 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
@@ -297,7 +297,13 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </header>
       {view.facts || preparedLine || runAt ? <div className="xr-facts">
         {view.facts ? <span><FactsText text={view.facts} address={view.address} /></span> : null}
-        {runAt && !sample ? <span className="xr-dates">Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
+        {cases && cases.list.length > 1 ? (
+          <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
+            <em>Cases</em>
+            {cases.list.map((c) => <a key={c.id} href={c.href} className={c.on ? 'on' : ''} aria-current={c.on ? 'true' : undefined} onClick={(e) => { e.preventDefault(); if (!c.on) window.location.assign(c.href); }}>{c.name}</a>)}
+          </span>
+        ) : null}
+        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
@@ -391,7 +397,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <NoiChart bars={view.bars} note={view.chartNote} />
         </Section> : null}
-        {raw ? (capOpen ? <T12Underwrite savedNote={savedNote} saving={saveState === 'saving'} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
+        {raw ? (capOpen ? <T12Underwrite onCopy={onSaveCopy && !sample ? (name) => onSaveCopy(name, link, uwLineRef.current) : null} copyDefault={'Case ' + ((cases ? cases.list.length : 1) + 1)} copyBusy={!link} savedNote={savedNote} saving={saveState === 'saving'} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Underwrite and value this T12</strong>Adjust any income or expense line, add reserves, and see the value across a range of cap rates.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} noiChoices={capOn && Number.isFinite(uwNoi) ? [{ k: 'rep', label: rawView.basisLabel === 'Trailing 12 months' ? 'Reported T12' : 'Reported', noi: rawView.noi }, { k: 'uw', label: 'Your underwriting', noi: uwNoi }] : null} noiPick={useUw ? 'uw' : 'rep'} onNoiPick={setLoanNoiPick} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}

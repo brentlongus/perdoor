@@ -8,7 +8,7 @@ import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
-import { listRecent, removeRecent, toggleStar } from '../xray/recent.js';
+import { listRecent, removeRecent, toggleStar, groupOf, openHref } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
@@ -23,6 +23,8 @@ const when = (t) => {
 export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const [recent, setRecent] = useState(listRecent);
+  // One row per property: its most recently changed case, with a count when there are several.
+  const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1 }); else { had.n += 1; if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
   const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
   return (
     <main>
@@ -48,23 +50,23 @@ export default function Home({ onFeedback }) {
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span></div>
             <div className="recent-list">
-              {recent.map((r) => {
-                const to = (() => { try { const u = new URL(r.url, window.location.origin); u.searchParams.set('mine', '1'); return u.pathname + u.search + u.hash; } catch (e) { return r.url; } })();
+              {groups.map(({ r, n }) => {
+                const to = openHref(r);
                 return (
-                  <div key={r.url} className="recent-wrap">
+                  <div key={r.id} className="recent-wrap">
                     <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
                       <span className="recent-type">{String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
-                      <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}{r.uw ? <small className="recent-uw"><b>Underwritten</b> · {r.uw}</small> : null}</span>
+                      <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}{r.uw ? <small className="recent-uw"><b>{n > 1 && r.case ? r.case : 'Underwritten'}</b> · {r.uw}</small> : null}</span>
                       <span className="recent-date">{r.updated ? <><em>Updated</em>{when(r.updated) + ', ' + clock(r.updated)}<small className="recent-orig">Run {when(r.when) + ', ' + clock(r.when)}</small></> : when(r.when)}</span>
                     </a>
-                    <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.url))}>
+                    <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>
-                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.url)}><Close size={13} /></button>
-                    {confirming === r.url ? (
+                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.id)}><Close size={13} /></button>
+                    {confirming === r.id ? (
                       <div className="recent-confirm" role="alertdialog" aria-label={'Remove ' + r.name + '?'} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>
-                        <span>Remove <strong>{r.name}</strong>? This can’t be undone.</span>
-                        <button type="button" className="rc-yes" autoFocus onClick={() => { setRecent(removeRecent(r.url)); setConfirming(null); }}>Remove</button>
+                        <span>Remove <strong>{r.name}</strong>{n > 1 ? ' and its ' + n + ' cases' : ''}? This can’t be undone.</span>
+                        <button type="button" className="rc-yes" autoFocus onClick={() => { setRecent(removeRecent(r.id)); setConfirming(null); }}>Remove</button>
                         <button type="button" className="rc-no" onClick={() => setConfirming(null)}>Cancel</button>
                       </div>
                     ) : null}
