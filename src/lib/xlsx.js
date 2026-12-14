@@ -276,12 +276,21 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     const g = extras.t12uw;
     r++;
     section('Your underwriting');
-    headRow(['Line item', g.startLabel === 'T12' ? 'T12' : g.startLabel + ' annualized', 'Yours']);
+    headRow(['Line item', g.startLabel === 'T12' ? 'T12' : g.startLabel + ' annualized', 'Yours'].concat(g.pctRows ? ['% of GPR'] : []));
+    const W = g.pctRows ? 4 : 3;
+    const gprRefs = [];
     const lineRow = (x) => {
       labelRow(x.name);
       const a = ws.getCell(r, 2); a.value = x.t; a.numFmt = USD; a.alignment = { horizontal: 'right' };
-      const b = ws.getCell(r, 3); b.value = x.y; b.numFmt = USD; asInput(b); b.alignment = { horizontal: 'right' };
-      lineBorder(r, 3); r++;
+      if (x.p != null && gprRefs.length) {
+        // Deductions: your % of GPR is the input; the dollars follow your GPR.
+        const d = ws.getCell(r, 4); d.value = x.p; d.numFmt = PCT1; asInput(d); d.alignment = { horizontal: 'right' };
+        setF(r, 3, `-D${r}*(${gprRefs.join('+')})`, USD, null).alignment = { horizontal: 'right' };
+      } else {
+        const b = ws.getCell(r, 3); b.value = x.y; b.numFmt = USD; asInput(b); b.alignment = { horizontal: 'right' };
+        if (x.gpr) gprRefs.push(`C${r}`);
+      }
+      lineBorder(r, W); r++;
     };
     const total = (label, f2, f3, bold) => {
       labelRow(label, bold);

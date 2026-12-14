@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 // A tiny client-side router: real URLs, no hash, back button works.
-export function navigate(to) {
+export function navigate(to, o) {
   if (to === window.location.pathname + window.location.search) return;
-  window.history.pushState({ pd: 1 }, '', to);
+  window.history[o && o.replace ? 'replaceState' : 'pushState']({ pd: 1 }, '', to);
   window.dispatchEvent(new Event('pd:navigate'));
   window.scrollTo(0, 0);
 }
@@ -24,6 +24,8 @@ export function useLocation() {
     const on = () => setLoc(read());
     window.addEventListener('popstate', on);
     window.addEventListener('pd:navigate', on);
+    // A child may have navigated during first render, before this listener existed.
+    if (read().path !== loc.path || window.location.search !== '?' + loc.search.toString() && (window.location.search || loc.search.toString())) on();
     return () => { window.removeEventListener('popstate', on); window.removeEventListener('pd:navigate', on); };
   }, []);
   return loc;

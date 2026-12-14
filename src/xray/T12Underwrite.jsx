@@ -11,16 +11,36 @@ const wc = (v) => { const t = String(v == null ? '' : v); return t === '-' ? '-'
 
 const START = [['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1']];
 
+// Income deductions are underwritten as a % of gross potential rent, the way most people think about them.
+const DED = [['loss_to_lease', 'Loss to lease'], ['vacancy', 'Vacancy'], ['concessions', 'Concessions'], ['bad_debt', 'Credit loss']];
+const typedIn = (a, k) => a.vals && a.vals[k] != null && a.vals[k] !== '' && a.vals[k] !== '-';
+
 export function t12UwCalc(data, a, range) {
   const base = buildT12(data, a.start || 't12');
   const units = base.units || null;
-  const rows = (base.uwLines || []).map((l, i) => {
-    const typed = a.vals && a.vals[i] != null && a.vals[i] !== '' && a.vals[i] !== '-';
-    const yours = typed ? num(a.vals[i]) : l.total;
-    return { ...l, i, yours, changed: typed && Math.round(yours) !== Math.round(l.total) };
-  });
-  const inc = rows.filter((r) => r.section === 'income');
-  const exp = rows.filter((r) => r.section !== 'income');
+  const all = (base.uwLines || []).map((l, i) => ({ ...l, key: String(i) }));
+  const money = (l) => {
+    const yours = typedIn(a, l.key) ? num(a.vals[l.key]) : l.total;
+    return { ...l, yours, changed: typedIn(a, l.key) && Math.round(yours) !== Math.round(l.total) };
+  };
+  const incAll = all.filter((l) => l.section === 'income');
+  const gprLines = incAll.filter((l) => l.kind === 'gpr').map(money);
+  const gpr0 = gprLines.reduce((s, l) => s + l.total, 0), gpr = gprLines.reduce((s, l) => s + l.yours, 0);
+  let inc;
+  if (gpr0 > 0) {
+    const dedKinds = DED.map((d) => d[0]);
+    const ded = DED.map(([k, label]) => {
+      const m = incAll.filter((l) => l.kind === k);
+      const total = m.reduce((s, l) => s + l.total, 0);
+      const key = 'p:' + k;
+      const p0 = -total / gpr0 * 100;
+      const p = typedIn(a, key) ? num(a.vals[key]) : p0;
+      return { key, kind: k, name: m.length === 1 ? m[0].name : label, section: 'income', total, pct: true, p0, p, yours: -p / 100 * gpr, changed: typedIn(a, key) && Math.abs(p - p0) > 0.005 };
+    });
+    const rest = incAll.filter((l) => l.kind !== 'gpr' && !dedKinds.includes(l.kind)).map(money);
+    inc = [...gprLines, ...ded, ...rest];
+  } else inc = incAll.map(money);
+  const exp = all.filter((l) => l.section !== 'income').map(money);
   const sum = (xs, k) => xs.reduce((s, r) => s + (Number(r[k]) || 0), 0);
   const resDoor = num(a.res);
   const reserves = units ? resDoor * units : resDoor; // no unit count: the box is the annual amount
@@ -36,7 +56,7 @@ export function t12UwCalc(data, a, range) {
 
 export function t12UwCsv(data, a, range) {
   const x = t12UwCalc(data, a, range);
-  const line = (r) => [r.name, Math.round(r.total), Math.round(r.yours)];
+  const line = (r) => [r.name + (r.pct ? ' (' + r.p.toFixed(1) + '% of GPR)' : ''), Math.round(r.total), Math.round(r.yours)];
   return [['Your underwriting', 'Reported (' + x.startLabel + ')', 'Yours'],
     ...x.inc.map(line), ['Effective gross income', Math.round(x.egi0), Math.round(x.egi)],
     ...x.exp.map(line), ['Replacement reserves', 0, Math.round(x.reserves)], ['Total operating expenses', Math.round(x.opex0), Math.round(x.opex)],
@@ -47,24 +67,31 @@ export function t12UwCsv(data, a, range) {
 export const t12UwXlsx = (data, a, range) => {
   const x = t12UwCalc(data, a, range);
   return { startLabel: x.startLabel, units: x.units, resDoor: x.resDoor, caps: x.caps,
-    inc: x.inc.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })),
-    exp: x.exp.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })) };
+    inc: x.inc.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours), gpr: r.kind === 'gpr', p: r.pct ? r.p / 100 : null })),
+    exp: x.exp.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })), pctRows: x.inc.some((r) => r.pct) };
 };
 
 export default function T12Underwrite({ data, canAnn, value, onChange, range, onRange, onClose }) {
   const x = useMemo(() => t12UwCalc(data, value, range), [data, value, range]);
-  const setVal = (i, v) => onChange({ ...value, vals: { ...value.vals, [i]: v.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '') } });
+  const setVal = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '') } });
+  const setPct = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.]/g, '') } });
   const door = (v) => (x.units ? usd(v / x.units) : '');
   const chg = (a, b) => (ok(a) && ok(b) && Math.abs(b) > 0 && Math.round(a) !== Math.round(b) ? signed((a / b - 1) * 100) + '%' : '');
   const numIn = (s) => { const n = parseFloat(s); return isFinite(n) ? n : 0; };
   const mid = x.caps.length ? x.caps[Math.floor((x.caps.length - 1) / 2)] : null;
   const row = (r) => (
-    <tr key={r.i} className={r.changed ? 'chg' : ''}>
+    <tr key={r.key} className={(r.changed ? 'chg' : '') + (r.pct ? ' pctrow' : '')}>
       <th scope="row">{r.name}</th>
-      <td>{usd(r.total)}</td>
-      <td className="in"><span className="uw-in"><em>$</em><input inputMode="decimal" aria-label={'Your ' + r.name} value={value.vals[r.i] != null ? wc(value.vals[r.i]) : wc(String(Math.round(r.total)))} onChange={(e) => setVal(r.i, e.target.value)} /></span></td>
+      <td>{r.total ? usd(r.total) : '—'}{r.pct && r.total ? <small>{pct(r.p0, 1)} of GPR</small> : null}</td>
+      <td className="in">
+        {r.pct ? (
+          <><span className="uw-in"><input inputMode="decimal" aria-label={'Your ' + r.name + ', % of gross potential rent'} value={value.vals[r.key] != null ? value.vals[r.key] : r.p0.toFixed(1)} onChange={(e) => setPct(r.key, e.target.value)} /><em>%</em></span><small className="uw-eq">{usd(r.yours)}</small></>
+        ) : (
+          <span className="uw-in"><em>$</em><input inputMode="decimal" aria-label={'Your ' + r.name} value={value.vals[r.key] != null ? wc(value.vals[r.key]) : wc(String(Math.round(r.total)))} onChange={(e) => setVal(r.key, e.target.value)} /></span>
+        )}
+      </td>
       <td>{door(r.yours)}</td>
-      <td className="d">{chg(r.yours, r.total)}</td>
+      <td className="d">{r.pct ? (r.changed ? signed(r.p - r.p0, 1) + ' pts' : '') : chg(r.yours, r.total)}</td>
     </tr>
   );
   const sub = (label, a, b, cls) => <tr className={cls}><th scope="row">{label}</th><td>{usd(a)}</td><td className="tot">{usd(b)}</td><td>{door(b)}</td><td className="d">{chg(b, a)}</td></tr>;
@@ -77,7 +104,7 @@ export default function T12Underwrite({ data, canAnn, value, onChange, range, on
           {onClose ? <button type="button" className="textlink t12uw-close" onClick={onClose}>Close</button> : null}
         </span>
       </div>
-      <p className="t12uw-lead">Starts from the T12. Change any line, add reserves, and see what your NOI is worth across a range of cap rates.</p>
+      <p className="t12uw-lead">Starts from the T12. Change any line, add reserves, and see what your NOI is worth across a range of cap rates. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
       <div className="t12uw-ctl no-print">
         {canAnn ? (
           <label><span>Income starts from</span>

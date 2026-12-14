@@ -86,9 +86,14 @@ export default function XRay({ tool, sample }) {
   };
 
   // A file dropped on the home page arrives here.
-  useEffect(() => { const f = takePending(); if (f) start(f); /* eslint-disable-next-line */ }, []);
+  const hadFile = useRef(false);
+  useEffect(() => { const f = takePending(); if (f) { hadFile.current = true; start(f); } /* eslint-disable-next-line */ }, []);
 
-  const again = () => { prepRef.current = null; setDeal({ city: '', state: '', units: '' }); setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
+  // The generic /x-ray page only exists to run a file dropped on the home page. Without one
+  // (Back, refresh, "run another"), go to the home page, which has the drop zone.
+  const stray = !tool && state.step === 'upload' && !hadFile.current;
+  useEffect(() => { if (!tool && state.step === 'upload' && !hadFile.current) navigate('/', { replace: true }); /* eslint-disable-next-line */ }, [state.step]);
+  const again = () => { if (!tool) { navigate('/'); return; } prepRef.current = null; setDeal({ city: '', state: '', units: '' }); setState({ step: 'upload' }); if (sample && tool) navigate(tool.path); window.scrollTo(0, 0); };
   const head = shown || tool;
 
   // Result pages hide the header's New X-Ray button.
@@ -96,7 +101,7 @@ export default function XRay({ tool, sample }) {
   return (
     <main className="tool-main">
 
-      {state.step === 'upload' && <>
+      {state.step === 'upload' && !stray && <>
         <h1 className="page-title">{tool ? tool.name : 'X-Ray a deal'}</h1>
         <p className="page-blurb">{tool ? tool.blurb : 'Upload an OM, rent roll or T12. We work out which it is and build the summary.'}</p>
         <div style={{ marginTop: 8 }}>
