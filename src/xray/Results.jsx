@@ -170,7 +170,7 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate }) {
+export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
@@ -237,9 +237,13 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   // Keep the saved run in "Your X-Rays" in step: its link and a one-line note of your underwriting.
   const short = (v) => (Math.abs(v) >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : usd(v));
   const uwLine = uwX ? (() => { const mid = uwX.caps.length ? uwX.caps[Math.floor((uwX.caps.length - 1) / 2)] : null; return 'Your NOI ' + short(uwX.noi) + (mid ? ' · ' + short(uwX.noi / (mid / 100)) + ' at ' + pct(mid, 2) + ' cap' : ''); })() : '';
+  const [savedAt, setSavedAt] = useState(savedAtInit || null);
   const uwLineRef = useRef(uwLine);
   uwLineRef.current = uwLine;
-  useEffect(() => { if (onRunUpdate && link && !sample && raw && /\/r[/?]/.test(link)) onRunUpdate(link, uwLineRef.current); /* eslint-disable-next-line */ }, [link]);
+  useEffect(() => { if (onRunUpdate && link && !sample && raw && /\/r[/?]/.test(link) && onRunUpdate(link, uwLineRef.current) && uwLineRef.current) setSavedAt(Date.now()); /* eslint-disable-next-line */ }, [link]);
+  const saveState = !onRunUpdate || sample || !uwX ? null : !link ? 'saving' : savedAt ? 'saved' : null;
+  const savedWhen = savedAt ? (new Date(savedAt).toDateString() === new Date().toDateString() ? '' : new Date(savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ') + new Date(savedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+  const savedNote = saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved to Your X-Rays · ' + savedWhen : '';
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(loanNoi, rawView.units, loan, loanRates), loan, loanLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
@@ -327,7 +331,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         if (lx && Number.isFinite(lx.loan) && lx.loan > 0) items.push(['Loan amount', usd(lx.loan), (useUw ? 'on your NOI' : 'on reported NOI') + (rawView.units ? ' · ' + usd(lx.loan / rawView.units) + ' per door' : '')]);
         return (
           <div className="uw-sum" role="note" aria-label="Your underwriting">
-            <div className="uw-sum-h"><strong>Your underwriting</strong><button type="button" className="textlink no-print" onClick={() => { const el = document.querySelector('.t12uw'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }}>Edit</button></div>
+            <div className="uw-sum-h"><strong>Your underwriting</strong>{savedNote ? <span className={'uw-saved no-print' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite">{savedNote}</span> : null}<button type="button" className="textlink no-print" onClick={() => { const el = document.querySelector('.t12uw'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }}>Edit</button></div>
             <div className="uw-sum-g" style={{ '--n': items.length }}>{items.map(([l, v, sub]) => <div key={l}><span>{l}</span><b>{v}</b>{sub ? <small>{sub}</small> : null}</div>)}</div>
           </div>
         );
@@ -376,7 +380,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <NoiChart bars={view.bars} note={view.chartNote} />
         </Section> : null}
-        {raw ? (capOpen ? <T12Underwrite data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
+        {raw ? (capOpen ? <T12Underwrite savedNote={savedNote} saving={saveState === 'saving'} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Underwrite and value this T12</strong>Adjust any income or expense line, add reserves, and see the value across a range of cap rates.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} noiChoices={capOn && Number.isFinite(uwNoi) ? [{ k: 'rep', label: rawView.basisLabel === 'Trailing 12 months' ? 'Reported T12' : 'Reported', noi: rawView.noi }, { k: 'uw', label: 'Your underwriting', noi: uwNoi }] : null} noiPick={useUw ? 'uw' : 'rep'} onNoiPick={setLoanNoiPick} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}

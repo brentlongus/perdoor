@@ -80,7 +80,7 @@ export const t12UwXlsx = (data, a, range) => {
     exp: x.exp.map((r) => ({ name: r.name, t: Math.round(r.total), y: Math.round(r.yours) })), pctRows: x.inc.some((r) => r.pct) };
 };
 
-export default function T12Underwrite({ data, canAnn, value, onChange, range, onRange, onClose }) {
+export default function T12Underwrite({ savedNote, saving, data, canAnn, value, onChange, range, onRange, onClose }) {
   const x = useMemo(() => t12UwCalc(data, value, range), [data, value, range]);
   const setVal = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, '') } });
   const setPct = (k, v) => onChange({ ...value, vals: { ...value.vals, [k]: v.replace(/[^0-9.]/g, '') } });
@@ -109,6 +109,7 @@ export default function T12Underwrite({ data, canAnn, value, onChange, range, on
     <section className="t12uw" aria-label="Your underwriting">
       <div className="t12uw-head">
         <h2>Your underwriting</h2>
+        {savedNote ? <span className={'uw-saved no-print' + (saving ? ' busy' : '')} aria-live="polite">{savedNote}</span> : null}
         <span className="no-print">
           <button type="button" className="textlink" onClick={() => onChange({ ...value, vals: {}, res: '250', adj: '0' })}>Reset</button>
           {onClose ? <button type="button" className="textlink t12uw-close" onClick={onClose}>Close</button> : null}

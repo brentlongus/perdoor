@@ -41,7 +41,7 @@ export function setRecentUnits(url, units) {
 export function updateRecent(oldUrl, patch) {
   const list = listRecent();
   if (!oldUrl || !list.some((x) => x.url === oldUrl)) return false;
-  write(list.map((x) => (x.url === oldUrl ? { ...x, ...patch } : x)));
+  write(list.map((x) => (x.url === oldUrl ? { ...x, ...patch, ...((patch.uw || '') !== (x.uw || '') ? { updated: Date.now() } : {}) } : x)));
   return true;
 }
 export function findRecentByHash(hash) {
