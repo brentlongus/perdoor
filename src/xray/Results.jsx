@@ -18,7 +18,7 @@ import { track as trackEv } from '../lib/track.js';
 import { goBack, linkProps } from '../lib/router.js';
 import TellColleague from '../components/TellColleague.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
-import { downloadCsv, slug } from '../lib/fmt.js';
+import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
 const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
@@ -229,7 +229,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   }, [raw, sample, optKey]);
   // Loan sizing can run on your underwritten NOI once the T12 underwriting is open.
   const [loanNoiPick, setLoanNoiPick] = useState('uw');
-  const uwNoi = capOn ? t12UwCalc(raw.data, t12uw, capRange).noi : null;
+  const uwX = capOn ? t12UwCalc(raw.data, t12uw, capRange) : null;
+  const uwNoi = uwX ? uwX.noi : null;
   const useUw = capOn && loanNoiPick === 'uw' && Number.isFinite(uwNoi);
   const loanNoi = useUw ? uwNoi : rawView.noi;
   const loanLabel = useUw ? 'your underwriting' : rawView.basisLabel;
@@ -307,6 +308,24 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
       {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
       <Kpis kpis={view.kpis} />
+      {uwX ? (() => {
+        // Your underwriting, carried up to the summary so a changed number shows at the top too.
+        const mid = uwX.caps.length ? uwX.caps[Math.floor((uwX.caps.length - 1) / 2)] : null;
+        const val = mid ? uwX.noi / (mid / 100) : null;
+        const lx = loanOpen && loanRates !== undefined ? loanCalc(loanNoi, rawView.units, loan, loanRates) : null;
+        const items = [
+          ['Your NOI', usd(uwX.noi), (uwX.noi0 ? signed((uwX.noi / uwX.noi0 - 1) * 100) + '% vs. reported' : '') + (uwX.units ? ' · ' + usd(uwX.noi / uwX.units) + ' per door' : '')],
+          [mid ? 'Your value at ' + pct(mid, 2) + ' cap' : 'Your value', val ? usd(val) : '—', val && uwX.units ? usd(val / uwX.units) + ' per door' : ''],
+          ['Your expense ratio', uwX.egi ? pct(uwX.opex / uwX.egi * 100) : '—', uwX.egi0 ? pct(uwX.opex0 / uwX.egi0 * 100) + ' reported' : ''],
+        ];
+        if (lx && Number.isFinite(lx.loan) && lx.loan > 0) items.push(['Loan amount', usd(lx.loan), (useUw ? 'on your NOI' : 'on reported NOI') + (rawView.units ? ' · ' + usd(lx.loan / rawView.units) + ' per door' : '')]);
+        return (
+          <div className="uw-sum" role="note" aria-label="Your underwriting">
+            <div className="uw-sum-h"><strong>Your underwriting</strong><button type="button" className="textlink no-print" onClick={() => { const el = document.querySelector('.t12uw'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }}>Edit</button></div>
+            <div className="uw-sum-g" style={{ '--n': items.length }}>{items.map(([l, v, sub]) => <div key={l}><span>{l}</span><b>{v}</b>{sub ? <small>{sub}</small> : null}</div>)}</div>
+          </div>
+        );
+      })() : null}
       {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Numbers to double-check">
