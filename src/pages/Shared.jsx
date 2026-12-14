@@ -71,7 +71,7 @@ export default function Shared() {
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       ) : null}
-      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results savedAtInit={savedRun ? savedRun.updated || savedRun.when : null} onRunUpdate={savedRun ? (url, uwLine) => { const ok = updateRecent(savedUrl.current, { url, uw: uwLine || undefined }); if (ok) savedUrl.current = url; return ok; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results savedAtInit={savedRun ? savedRun.updated || savedRun.when : null} runAt={savedRun ? savedRun.when : null} onRunUpdate={savedRun ? (url, uwLine) => { const ok = updateRecent(savedUrl.current, { url, uw: uwLine || undefined }); if (ok) savedUrl.current = url; return ok; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedRun.url, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
     </main>
   );
 }

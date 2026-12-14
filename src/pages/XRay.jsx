@@ -75,7 +75,7 @@ export default function XRay({ tool, sample }) {
       const found = byType(out.type);
       const mismatch = t && found && found.type !== t.type;
       setShown(found);
-      setState({ step: 'done', view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: [mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '', prepared.compressed ? prepared.note : ''].filter(Boolean).join(' ') });
+      setState({ step: 'done', at: Date.now(), view: buildView(out.type, out.data), raw: { type: out.type, data: out.data }, truncated: !!out.truncated, note: [mismatch ? `This looks like a ${found.doc}, not ${t.doc === 'OM' ? 'an OM' : 'a ' + t.doc}, so here’s the ${found.name}.` : '', prepared.compressed ? prepared.note : ''].filter(Boolean).join(' ') });
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
@@ -129,7 +129,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
+        <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} runAt={state.at} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
       </>}
 
       {head && state.step !== 'working' ? (
