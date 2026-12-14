@@ -1,3 +1,4 @@
+import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useState } from 'react';
 import { linkProps, goBack } from '../lib/router.js';
 import { Back } from '../components/icons.jsx';
@@ -16,7 +17,7 @@ const ROWS = [
   ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
   ['Usage counts', 'Anonymous', 'Kind of document, city, state, unit count, time taken and AI cost. Nothing ties these to you'],
   ['Return visits', 'A yes/no marker in this browser', 'So perdoor can count first visits vs. return visits, and whether a run came from a shared link. Only the totals reach perdoor. Clear my data removes it'],
-  ['Sponsors', 'Nothing', 'Sponsors see only anonymous view and click counts. Sponsor matching happens in your browser'],
+  ...(SPONSORS_ON ? [['Sponsors', 'Nothing', 'Sponsors see only anonymous view and click counts. Sponsor matching happens in your browser']] : []),
   ['Cookies and trackers', 'None', 'No ad trackers, analytics cookies or third-party scripts'],
 ];
 

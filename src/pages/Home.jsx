@@ -7,6 +7,7 @@ import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
+import { SPONSORS_ON } from '../lib/sponsors.js';
 import { listRecent, removeRecent, toggleStar } from '../xray/recent.js';
 
 // Today, Yesterday, then the date.
@@ -33,7 +34,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} />
             </div>
-            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Your file is read once, then deleted, never stored or used to train AI. Reports stay in your browser unless you share them. No cookies, no trackers, nothing shared with sponsors. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Your file is read once, then deleted, never stored or used to train AI. Reports stay in your browser unless you share them. No cookies, no trackers. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
         </div>
       </section>
@@ -91,7 +92,7 @@ export default function Home({ onFeedback }) {
 
         <div className="facts">
           <div className="fact"><span className="ic"><House color="#8C95A8" /></span><div><strong>Built by an operator</strong><span className="t">35+ years in multifamily. It gives you what you need in a simple, clean format.</span></div></div>
-          <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div>
+          {SPONSORS_ON ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div> : <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>Free to use</strong><span className="t">No fees, no paywall and no login. Run as many deals as you like.</span></div></div>}
           <div className="fact"><span className="ic"><Chat color="#8C95A8" /></span><div><strong>Ideas or corrections?</strong><span className="t">A tool you wish we had, or a number that looks off. <button type="button" className="ulink" onClick={onFeedback}>Tell us</button></span></div></div>
         </div>
       </section>

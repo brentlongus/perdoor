@@ -53,7 +53,11 @@ const matches = (t, deal) => {
   return true;
 };
 
+// Sponsorship is parked for now. Flip to true to bring every placement back (home strip, loading card, shared-link intro).
+export const SPONSORS_ON = false;
+
 export function sponsorFor(slot, deal = {}) {
+  if (!SPONSORS_ON && !sponsorPreview()) return null;
   const show = isTestHost() || sponsorPreview();
   return LIST.find((s) => (s.live || show) && matches(s.target, deal)) || null;
 }

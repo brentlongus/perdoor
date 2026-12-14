@@ -35,7 +35,7 @@ export function t12UwCalc(data, a, range) {
       const key = 'p:' + k;
       const p0 = -total / gpr0 * 100;
       const p = typedIn(a, key) ? num(a.vals[key]) : p0;
-      return { key, kind: k, name: m.length === 1 ? m[0].name : label, section: 'income', total, pct: true, p0, p, yours: -p / 100 * gpr, changed: typedIn(a, key) && Math.abs(p - p0) > 0.005 };
+      return { key, kind: k, name: label, section: 'income', total, pct: true, p0, p, yours: -p / 100 * gpr, changed: typedIn(a, key) && Math.abs(p - p0) > 0.005 };
     });
     const rest = incAll.filter((l) => l.kind !== 'gpr' && !dedKinds.includes(l.kind)).map(money);
     inc = [...gprLines, ...ded, ...rest];
