@@ -285,7 +285,7 @@ async function flood(pt) {
   const pa = (p && p.features && p.features[0] && p.features[0].attributes) || {};
   if (!a) return { mapped: false }; // no digital flood map here
   return {
-    mapped: true, zone: a.FLD_ZONE || '', subtype: a.ZONE_SUBTY ? String(a.ZONE_SUBTY).toLowerCase() : '', sfha: a.SFHA_TF === 'T',
+    mapped: true, zone: a.FLD_ZONE || '', subtype: a.ZONE_SUBTY ? String(a.ZONE_SUBTY).toLowerCase().replace(/^0\.2 pct annual chance flood hazard.*/, '0.2% annual chance (500-year) flood area').replace(/\bpct\b/g, '%') : '', sfha: a.SFHA_TF === 'T',
     bfe: a.STATIC_BFE > -9000 ? a.STATIC_BFE : null, panel: pa.FIRM_PAN || '', effective: pa.EFF_DATE ? new Date(pa.EFF_DATE).toISOString().slice(0, 10) : '',
   };
 }
