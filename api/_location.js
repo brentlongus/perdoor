@@ -276,10 +276,11 @@ async function flood(pt) {
   const q = (layer, fields) => {
     const u = new URL(FEMA() + '/arcgis/rest/services/public/NFHL/MapServer/' + layer + '/query');
     for (const [k, v] of Object.entries({ geometry: pt.lng + ',' + pt.lat, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', outFields: fields, returnGeometry: 'false', f: 'json' })) u.searchParams.set(k, v);
-    return timed(u.toString(), {}, 12000).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    return timed(u.toString(), {}, 14000).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   };
-  const [z, p] = await Promise.all([q(28, 'FLD_ZONE,ZONE_SUBTY,SFHA_TF,STATIC_BFE'), q(3, 'FIRM_PAN,EFF_DATE')]);
-  if (!z || !Array.isArray(z.features)) return null;
+  let [z, p] = await Promise.all([q(28, 'FLD_ZONE,ZONE_SUBTY,SFHA_TF,STATIC_BFE'), q(3, 'FIRM_PAN,EFF_DATE')]);
+  if (!z || !Array.isArray(z.features)) z = await q(28, 'FLD_ZONE,ZONE_SUBTY,SFHA_TF,STATIC_BFE'); // FEMA is sometimes slow: one retry
+  if (!z || !Array.isArray(z.features)) return { mapped: null }; // no answer from FEMA
   const a = (z.features[0] && z.features[0].attributes) || null;
   const pa = (p && p.features && p.features[0] && p.features[0].attributes) || {};
   if (!a) return { mapped: false }; // no digital flood map here
