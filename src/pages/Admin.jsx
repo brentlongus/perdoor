@@ -190,7 +190,8 @@ function Accounts() {
   const [d, setD] = useState(null);
   useEffect(() => { api('GET', null, '?view=accounts').then((r) => { if (!r.error) setD(r); }); }, []);
   if (!d) return null;
-  const a = d.accounts || [];
+  const pvN = (d.accounts || []).filter((x) => x.pv).length;
+  const a = (d.accounts || []).filter((x) => !x.pv);
   const n = (p) => a.filter((x) => x.plan === p).length;
   const mrr = a.reduce((t, x) => t + (x.plan === 'pro' ? (x.interval === 'year' ? 190 / 12 : 19) : x.plan === 'plus' ? (x.interval === 'year' ? 390 / 12 : 39) : 0), 0);
   const csv = (all) => {
@@ -199,7 +200,7 @@ function Accounts() {
     const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'perdoor-accounts-' + new Date().toISOString().slice(0, 10) + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
   };
   return (
-    <Card title="Accounts" note={d.paywall ? 'Paid plans are on.' : 'Paid plans are off (PAYWALL isn’t set to on).'}>
+    <Card title="Accounts" note={(d.paywall ? 'Paid plans are on.' : 'Paid plans are off (PAYWALL isn’t set to on).') + (pvN ? ' ' + pvN + ' preview account' + (pvN === 1 ? '' : 's') + ' not counted.' : '')}>
       <List rows={[['Sign-ups', a.length], ['Free', n('free')], ['Pro', n('pro')], ['Pro Plus', n('plus')], ['Free users out of X-Rays', a.filter((x) => x.plan === 'free' && x.freeUsed >= 3).length], ['Monthly recurring revenue', usd(mrr, 0)]]} />
       <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0 0' }}>
         <button type="button" className="btn btn-ghost" onClick={() => csv(false)} disabled={!a.some((x) => x.mkt)}>Download emails (opted in, {a.filter((x) => x.mkt).length})</button>

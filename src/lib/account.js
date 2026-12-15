@@ -6,19 +6,29 @@ const KEY = 'perdoor.session';
 const get = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 const put = (t) => { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } };
 
-let state = { loaded: false, paywall: false, account: null };
+// Preview mode for this browser: /?preview=on to start, /?preview=off to stop.
+const PV = 'perdoor.preview';
+try {
+  const q = new URLSearchParams(window.location.search).get('preview');
+  if (q === 'on') localStorage.setItem(PV, '1');
+  if (q === 'off') localStorage.removeItem(PV);
+} catch (e) { /* ignore */ }
+export const previewOn = () => { try { return localStorage.getItem(PV) === '1'; } catch (e) { return false; } };
+export const stopPreview = () => { try { localStorage.removeItem(PV); localStorage.removeItem(KEY); } catch (e) { /* ignore */ } window.location.assign('/'); };
+
+let state = { loaded: false, paywall: false, preview: false, account: null };
 const subs = new Set();
 const emit = () => subs.forEach((f) => f(state));
 const set = (patch) => { state = { ...state, ...patch }; emit(); };
 
-export const authHeader = () => { const t = get(); return t ? { Authorization: 'Bearer ' + t } : {}; };
+export const authHeader = () => { const t = get(); return { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(previewOn() ? { 'X-Perdoor-Preview': '1' } : {}) }; };
 
 let inflight = null;
 export function refreshAccount() {
   if (inflight) return inflight;
   inflight = fetch('/api/auth', { headers: authHeader() })
     .then((r) => r.json())
-    .then((j) => { if (!j.account && get()) put(''); set({ loaded: true, paywall: !!j.paywall, account: j.account || null }); return state; })
+    .then((j) => { if (!j.account && get()) put(''); set({ loaded: true, paywall: !!j.paywall, preview: !!j.preview, account: j.account || null }); return state; })
     .catch(() => { set({ loaded: true }); return state; })
     .finally(() => { inflight = null; });
   return inflight;
@@ -53,7 +63,7 @@ export function waitForLink(poll, onDone) {
   const tick = async () => {
     if (stop) return;
     try {
-      const j = await (await fetch('/api/auth?poll=' + encodeURIComponent(poll))).json();
+      const j = await (await fetch('/api/auth?poll=' + encodeURIComponent(poll), { headers: authHeader() })).json();
       if (j.state === 'done' && j.session) { put(j.session); await refreshAccount(); if (!stop) onDone(state.account); return; }
       if (j.state === 'expired') return;
     } catch (e) { /* try again */ }
@@ -64,6 +74,13 @@ export function waitForLink(poll, onDone) {
 }
 
 // Stripe: checkout opens a Stripe page. `newTab` keeps an X-Ray in progress on this page.
+export async function previewBilling(action, item) {
+  const r = await fetch('/api/billing', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ action, item }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+
 export async function billing(action, item, back, newTab) {
   const win = newTab ? window.open('', '_blank') : null;
   try {

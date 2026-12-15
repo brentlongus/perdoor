@@ -10,6 +10,7 @@ export default function SignInForm({ onDone, title = 'Sign in with your email', 
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [demo, setDemo] = useState(null); // preview mode: the code and link that would be emailed
   const stop = useRef(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -19,7 +20,8 @@ export default function SignInForm({ onDone, title = 'Sign in with your email', 
     e && e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      const { poll } = await startSignIn(email.trim(), mkt);
+      const { poll, preview } = await startSignIn(email.trim(), mkt);
+      setDemo(preview || null);
       setSent(true); setCode('');
       if (stop.current) stop.current();
       stop.current = waitForLink(poll, (a) => doneRef.current && doneRef.current(a));
@@ -44,6 +46,7 @@ export default function SignInForm({ onDone, title = 'Sign in with your email', 
           <button type="submit" className="btn btn-primary" disabled={busy || code.replace(/\D/g, '').length !== 6}>{busy ? 'Checking…' : 'Sign in'}</button>
         </div>
         <p className="signin-wait"><Spinner size={14} /> Waiting for you to open the link…</p>
+        {demo ? <div className="pv-box"><strong>Preview: this is what the email would hold</strong><span>Code <b>{demo.code}</b> · or <a href={demo.link} target="_blank" rel="noopener">open the sign-in link</a> in a new tab to see this page carry on by itself.</span></div> : null}
         {err ? <p className="signin-err" role="alert">{err}</p> : null}
         <p className="signin-small">Nothing there? Check spam, or <button type="button" className="ulink" onClick={send} disabled={busy}>send it again</button> · <button type="button" className="ulink" onClick={() => { if (stop.current) stop.current(); setSent(false); setErr(''); }}>use a different email</button></p>
       </form>

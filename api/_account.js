@@ -7,6 +7,10 @@ export const env = (name) => process.env[name] || Object.entries(process.env).fi
 
 // The paywall switch. Off until PAYWALL=on is set in Vercel, so the site keeps working while billing is set up.
 export const paywallOn = () => /^(on|1|true|yes)$/i.test(String(env('PAYWALL') || ''));
+// Preview mode: lets Brent walk through the whole flow before Stripe and email are connected.
+// Only while paid plans are off, only for browsers that ask for it. Preview accounts are kept apart
+// from real ones (different ids, marked pv=1), emails aren't sent and payments are simulated.
+export const isPreview = (req) => !paywallOn() && String((req && req.headers && req.headers['x-perdoor-preview']) || '') === '1';
 
 // The plans. Prices are in cents.
 export const PLANS = {
@@ -24,7 +28,7 @@ export const cleanEmail = (e) => {
   const s = String(e || '').trim().toLowerCase().slice(0, 200);
   return /^[^\s@"<>,;]+@[^\s@"<>,;]+\.[a-z]{2,}$/.test(s) ? s : '';
 };
-export const idOf = (email) => crypto.createHash('sha256').update('perdoor-acct|' + email).digest('base64url').slice(0, 22);
+export const idOf = (email, pv) => crypto.createHash('sha256').update((pv ? 'perdoor-preview|' : 'perdoor-acct|') + email).digest('base64url').slice(0, 22);
 export const rand = (n = 24) => crypto.randomBytes(n).toString('base64url');
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('base64url');
 const toObj = (a) => { const o = {}; if (Array.isArray(a)) for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; else if (a && typeof a === 'object') Object.assign(o, a); return o; };
@@ -38,20 +42,20 @@ export async function getAccount(id) {
   return {
     id, email: a.email, plan: PLANS[a.plan] ? a.plan : 'free', interval: a.interval || '', status: a.status || '',
     created: Number(a.created) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0,
-    usedMonth: Number(r[1]) || 0, cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
+    usedMonth: Number(r[1]) || 0, pv: a.pv === '1', cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
   };
 }
 
 // Make the account if it's new. Returns the id.
-export async function ensureAccount(email, mkt) {
-  const id = idOf(email);
+export async function ensureAccount(email, mkt, pv) {
+  const id = idOf(email, pv);
   const now = String(Date.now());
   await redis([
     ['HSETNX', 'acct:' + id, 'email', email],
     ['HSETNX', 'acct:' + id, 'plan', 'free'],
     ['HSETNX', 'acct:' + id, 'created', now],
     ['HSETNX', 'acct:' + id, 'mkt', mkt === false ? '0' : '1'],
-    ['HSET', 'acct:' + id, 'last', now],
+    ['HSET', 'acct:' + id, 'last', now, ...(pv ? ['pv', '1'] : [])],
     ['SADD', 'accts', id],
   ]);
   return id;
@@ -94,26 +98,28 @@ export async function accountFromReq(req) {
   const t = bearer(req);
   if (!t || !hasStore()) return null;
   const r = await redis([['GET', 'sess:' + sha(t)]]);
-  return r && r[0] ? getAccount(r[0]) : null;
+  const a = r && r[0] ? await getAccount(r[0]) : null;
+  // Preview accounts work only in preview, real ones only outside it.
+  return a && a.pv === isPreview(req) ? a : null;
 }
 
 // ---- Sign-in links and codes ----
 // One request makes a link (for the email), a 6-digit code (for typing in) and a poll id (so the tab that asked
 // carries on by itself once the link is opened anywhere). All three expire after 20 minutes.
-export async function startSignIn(email, mkt) {
+export async function startSignIn(email, mkt, pv) {
   const link = rand(24), poll = rand(24);
   const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-  const rec = JSON.stringify({ email, mkt: mkt !== false, poll });
+  const rec = JSON.stringify({ email, mkt: mkt !== false, poll, pv: !!pv });
   const ex = String(LINK_MIN * 60);
   await redis([
     ['SET', 'ml:' + sha(link), rec, 'EX', ex],
-    ['SET', 'mc:' + idOf(email), JSON.stringify({ code: sha(code), poll, mkt: mkt !== false, tries: 0 }), 'EX', ex],
+    ['SET', 'mc:' + idOf(email, pv), JSON.stringify({ code: sha(code), poll, mkt: mkt !== false, tries: 0 }), 'EX', ex],
     ['SET', 'poll:' + sha(poll), '-', 'EX', ex],
   ]);
   return { link, code, poll };
 }
-async function finish(email, mkt, poll) {
-  const id = await ensureAccount(email, mkt);
+async function finish(email, mkt, poll, pv) {
+  const id = await ensureAccount(email, mkt, pv);
   const session = await newSession(id);
   // Hand a second session to the waiting tab, if it's still waiting.
   if (poll) { const s2 = await newSession(id); await redis([['SET', 'poll:' + sha(poll), s2, 'XX', 'EX', '600']]); }
@@ -124,11 +130,11 @@ export async function useLink(link) {
   const r = await redis([['GET', k], ['DEL', k]]);
   if (!r || !r[0]) return null;
   let rec; try { rec = JSON.parse(r[0]); } catch (e) { return null; }
-  await redis([['DEL', 'mc:' + idOf(rec.email)]]);
-  return finish(rec.email, rec.mkt, rec.poll);
+  await redis([['DEL', 'mc:' + idOf(rec.email, rec.pv)]]);
+  return finish(rec.email, rec.mkt, rec.poll, rec.pv);
 }
-export async function useCode(email, code) {
-  const k = 'mc:' + idOf(email);
+export async function useCode(email, code, pv) {
+  const k = 'mc:' + idOf(email, pv);
   const r = await redis([['GET', k]]);
   if (!r || !r[0]) return { error: 'expired' };
   let rec; try { rec = JSON.parse(r[0]); } catch (e) { return { error: 'expired' }; }
@@ -138,7 +144,7 @@ export async function useCode(email, code) {
     return { error: 'wrong' };
   }
   await redis([['DEL', k]]);
-  return finish(email, rec.mkt, null);
+  return finish(email, rec.mkt, null, pv);
 }
 export async function checkPoll(poll) {
   const k = 'poll:' + sha(poll);

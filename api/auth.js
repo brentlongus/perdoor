@@ -9,7 +9,7 @@
 // POST {action:'signout'}
 import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
-import { paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS } from './_account.js';
+import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS } from './_account.js';
 
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     const a = await accountFromReq(req);
-    return res.status(200).json({ paywall: paywallOn(), account: publicAccount(a), plans: { pro: PLANS.pro, plus: PLANS.plus, free: PLANS.free } });
+    return res.status(200).json({ paywall: paywallOn() || isPreview(req), preview: isPreview(req), account: publicAccount(a), plans: { pro: PLANS.pro, plus: PLANS.plus, free: PLANS.free } });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
@@ -44,13 +44,16 @@ export default async function handler(req, res) {
   if (b.action === 'start') {
     const email = cleanEmail(b.email);
     if (!email) return res.status(400).json({ error: 'Check your email address.' });
-    if (!emailReady()) return res.status(503).json({ error: 'Sign-in email isn’t set up yet. Please try again later.' });
+    const pv = isPreview(req);
+    if (!pv && !emailReady()) return res.status(503).json({ error: 'Sign-in email isn’t set up yet. Please try again later.' });
     // At most 5 emails an hour to one address and 15 an hour from one network.
     const ke = 'rl:se:' + hash(email), ki = 'rl:si:' + hash(ipOf(req));
     const r = await redis([['INCR', ke], ['EXPIRE', ke, '3600', 'NX'], ['INCR', ki], ['EXPIRE', ki, '3600', 'NX']]);
     if (r && (r[0] > 5 || r[2] > 15)) return res.status(429).json({ error: 'Too many sign-in emails. Please wait a bit and try again.' });
-    const { link, code, poll } = await startSignIn(email, b.mkt !== false);
+    const { link, code, poll } = await startSignIn(email, b.mkt !== false, pv);
     const url = siteUrl(req) + '/signin?t=' + encodeURIComponent(link);
+    // Preview: nothing is emailed; the page shows the code and link instead.
+    if (pv) return res.status(200).json({ ok: true, poll, preview: { code, link: '/signin?t=' + encodeURIComponent(link) } });
     const ok = await sendEmail({
       to: email,
       subject: 'Your perdoor sign-in code: ' + code,
@@ -70,7 +73,7 @@ export default async function handler(req, res) {
   if (b.action === 'code') {
     const email = cleanEmail(b.email);
     if (!email) return res.status(400).json({ error: 'Check your email address.' });
-    const out = await useCode(email, b.code);
+    const out = await useCode(email, b.code, isPreview(req));
     if (out.error === 'wrong') return res.status(400).json({ error: 'That code isn’t right. Check the email and try again.' });
     if (out.error) return res.status(400).json({ error: 'That code has expired. Ask for a new one.' });
     return res.status(200).json({ session: out.session, account: publicAccount(await getAccount(out.id)) });

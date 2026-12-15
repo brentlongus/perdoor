@@ -1,7 +1,7 @@
 // /api/billing: Stripe checkout and the billing portal. Needs a signed-in account.
 // POST {action:'checkout', item:'pro_month'|'pro_year'|'plus_month'|'plus_year'|'single', back?} → { url }
 // POST {action:'portal'} → { url }
-import { accountFromReq, setFields, siteUrl } from './_account.js';
+import { accountFromReq, setFields, siteUrl, isPreview } from './_account.js';
 import { redis } from './_store.js';
 import { stripe, stripeReady, priceIds, CATALOG } from './_stripe.js';
 
@@ -11,6 +11,7 @@ export default async function handler(req, res) {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};
+  if (isPreview(req)) return preview(req, res, b);
   if (!stripeReady()) return res.status(503).json({ error: 'Payments aren’t set up yet. Please try again soon.' });
   const a = await accountFromReq(req);
   if (!a) return res.status(401).json({ error: 'signin' });
@@ -59,6 +60,30 @@ export default async function handler(req, res) {
   } catch (e) {
     console.error('billing error', e && e.status, e && e.message);
     return res.status(502).json({ error: 'We couldn’t reach the payment service. Please try again.' });
+  }
+  return res.status(400).json({ error: 'Unknown request.' });
+}
+
+// Preview: a stand-in checkout on perdoor itself. No card, no Stripe, preview accounts only.
+async function preview(req, res, b) {
+  const a = await accountFromReq(req);
+  if (!a) return res.status(401).json({ error: 'signin' });
+  const back = typeof b.back === 'string' && /^\/[A-Za-z0-9/_?=&.%-]*$/.test(b.back) && !b.back.startsWith('//') ? b.back : '/account';
+  if (b.action === 'portal') return res.status(200).json({ url: '/preview-checkout?portal=1' });
+  if (b.action === 'checkout') {
+    if (!CATALOG[b.item]) return res.status(400).json({ error: 'Pick a plan.' });
+    return res.status(200).json({ url: '/preview-checkout?item=' + encodeURIComponent(b.item) + '&back=' + encodeURIComponent(back) });
+  }
+  if (b.action === 'preview-pay') {
+    const c = CATALOG[b.item];
+    if (!c) return res.status(400).json({ error: 'Pick a plan.' });
+    if (!c.plan) await redis([['HINCRBY', 'acct:' + a.id, 'credits', '1']]);
+    else await setFields(a.id, { plan: c.plan, interval: c.interval, status: 'active', sub: 'preview', renews: Date.now() + (c.interval === 'year' ? 365 : 30) * 864e5, cancelAt: 0, cust: 'preview' });
+    return res.status(200).json({ ok: true, back });
+  }
+  if (b.action === 'preview-cancel') {
+    await setFields(a.id, { plan: 'free', interval: '', status: 'canceled', sub: '', renews: 0, cancelAt: 0 });
+    return res.status(200).json({ ok: true });
   }
   return res.status(400).json({ error: 'Unknown request.' });
 }

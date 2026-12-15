@@ -69,7 +69,7 @@ export default async function handler(req, res) {
       const list = (ids || []).slice(0, 20000);
       const rows = list.length ? (await redis(list.map((id) => ['HGETALL', 'acct:' + id]))) || [] : [];
       const toO = (a) => { const o = {}; if (Array.isArray(a)) for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; else if (a) Object.assign(o, a); return o; };
-      const accounts = rows.map(toO).filter((a) => a.email).map((a) => ({ email: a.email, plan: a.plan || 'free', interval: a.interval || '', created: Number(a.created) || 0, last: Number(a.last) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0, mkt: a.mkt !== '0', status: a.status || '' }))
+      const accounts = rows.map(toO).filter((a) => a.email).map((a) => ({ email: a.email, plan: a.plan || 'free', interval: a.interval || '', created: Number(a.created) || 0, last: Number(a.last) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0, mkt: a.mkt !== '0', status: a.status || '', pv: a.pv === '1' }))
         .sort((x, y) => y.created - x.created);
       return res.status(200).json({ accounts, paywall: /^(on|1|true|yes)$/i.test(String(env('PAYWALL') || '')) });
     }

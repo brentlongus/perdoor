@@ -3,7 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
-import { paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
+import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
   if (blocked === 'person') return fail(res, 429, askMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free X-Rays. Please come back tomorrow.');
   // Paid plans: every X-Ray needs a signed-in account with an X-Ray left. Questions need sign-in but aren't counted.
   let acct = null;
-  if (paywallOn()) {
+  if (paywallOn() || isPreview(req)) {
     acct = await accountFromReq(req).catch(() => null);
     if (!acct) return res.status(401).json({ error: 'Sign in with your email to run an X-Ray.', code: 'signin' });
     if (!askMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });

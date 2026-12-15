@@ -7,6 +7,8 @@ import Shared from './pages/Shared.jsx';
 import Pricing from './pages/Pricing.jsx';
 import Account from './pages/Account.jsx';
 import SignIn from './pages/SignIn.jsx';
+import PreviewCheckout from './pages/PreviewCheckout.jsx';
+import { useAccount, stopPreview } from './lib/account.js';
 import { useLocation, linkProps } from './lib/router.js';
 import { byPath } from './lib/tools.js';
 import { sponsorPreview, loadSponsors } from './lib/sponsors.js';
@@ -25,6 +27,7 @@ export default function App() {
   const isHome = path === '/';
   const isXray = !!tool || path === '/x-ray';
   const isAdmin = path === '/admin';
+  const { preview } = useAccount();
   const [, setSponsorsReady] = useState(0);
   useEffect(() => { loadSponsors().then(() => setSponsorsReady((n) => n + 1)); if (!/^\/admin/.test(path)) trackVisit(); /* eslint-disable-next-line */ }, []);
 
@@ -33,12 +36,14 @@ export default function App() {
   if (isAdmin) return <Suspense fallback={null}><Admin /></Suspense>;
   return (
     <>
+      {preview ? <div className="pv-bar no-print" role="status"><span><strong>Preview mode.</strong> Only you see this. Sign-in emails and payments are simulated.</span><button type="button" onClick={stopPreview}>Turn off</button></div> : null}
       {!isHome && <Header />}
       {isHome ? <Home onFeedback={() => setModal('feedback')} />
         : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />
         : path === '/your-data' ? <YourData />
         : path === '/pricing' ? <Pricing />
         : path === '/account' ? <Account search={search} />
+        : path === '/preview-checkout' ? <PreviewCheckout search={search} />
         : path === '/signin' ? <SignIn key={search.get('t') || 'form'} search={search} />
         : isXray ? <XRay key={path} tool={tool || null} sample={!!tool && search.get('sample') === '1'} />
         : (

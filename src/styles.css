@@ -1505,3 +1505,17 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .acct-line.muted { color: var(--muted2); font-size: 13px; }
 .acct-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 @media (max-width: 640px) { .pr-compare { display: none; } }
+
+/* Preview mode */
+.pv-bar { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 8px 16px; background: #FFF1D6; border-bottom: 1px solid var(--warn-line); font-size: 13px; color: #7A4B00; }
+.pv-bar button { all: unset; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pv-box { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px dashed var(--warn-line); border-radius: 10px; background: var(--warn-bg); font-size: 13px; color: #7A4B00; }
+.pv-box b { font-size: 15px; letter-spacing: .12em; color: var(--ink2); }
+.pv-co { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; padding: 32px; border: 1px solid var(--line); border-radius: 14px; }
+.pv-co h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink2); }
+.pv-tag { margin: 0; align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #FFF1D6; color: #7A4B00; font-size: 12px; font-weight: 700; }
+.pv-note { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.pv-sum { margin: 0; border-top: 1px solid var(--line); }
+.pv-sum div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.pv-sum dt { color: var(--muted2); }
+.pv-sum dd { margin: 0; color: var(--ink2); text-align: right; }
