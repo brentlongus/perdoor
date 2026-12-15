@@ -2,15 +2,18 @@
 // Drawn as SVG (no map tiles), so it prints and saves to PDF cleanly.
 export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B42318', education: '#6D28D9', shopping: '#B45309' };
 
-export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
+export const DRIVE_COLORS = { 10: '#1E3A8A', 15: '#3B5BBF', 20: '#7C93D6' };
+
+// `drive` switches the map to drive-time areas: { mi: miles from center to the edge of the view, areas: [{ min, polys }] }.
+export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive }) {
   const W = 640, H = 420, cx = W / 2, cy = H / 2, R = 190;
-  const maxMi = Math.max(...rings);
+  const maxMi = drive ? drive.mi : Math.max(...rings);
   const s = R / maxMi; // px per mile
   const cos = Math.cos((point.lat * Math.PI) / 180);
   const pts = [];
   for (const g of groups || []) for (const x of g.items) {
     const dx = (x.lng - point.lng) * 69.17 * cos, dy = (x.lat - point.lat) * 69.0;
-    if (Math.hypot(dx, dy) > maxMi * 1.04) continue;
+    if (drive ? Math.abs(dx * s) > W / 2 - 10 || Math.abs(dy * s) > H / 2 - 10 : Math.hypot(dx, dy) > maxMi * 1.04) continue;
     const px = cx + dx * s, py = cy - dy * s;
     pts.push({ n: x.n, x: px, y: py, x0: px, y0: py, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name });
   }
@@ -36,17 +39,22 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
     }
     if (!moved) break;
   }
-  const bar = maxMi > 2 ? 1 : 0.25; // scale bar length in miles
+  const bar = maxMi > 9 ? 2 : maxMi > 2 ? 1 : 0.25; // scale bar length in miles
   return (
     <div className="locmap" style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: '#F7F8FB', aspectRatio: W + ' / ' + H }}>
     {/* The street map sits under the drawing; both are 640×420, so the rings line up with it. */}
     {base ? <img src={base} alt="" crossOrigin="anonymous" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={'Map of 1, 3 and 5 mile rings with ' + pts.length + ' nearby places'} style={{ display: 'block', position: 'relative' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={(drive ? 'Map of 10, 15 and 20 minute drive-time areas' : 'Map of 1, 3 and 5 mile rings') + ' with ' + pts.length + ' nearby places'} style={{ display: 'block', position: 'relative' }}>
       <defs>
         <pattern id="lm-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#E7EAF1" strokeWidth="1" /></pattern>
       </defs>
       {base ? null : <rect width={W} height={H} fill="url(#lm-grid)" />}
-      {rings.slice().reverse().map((mi, i) => (
+      {drive ? drive.areas.slice().reverse().map((a) => (
+        <path key={'d' + a.min} fillRule="evenodd"
+          d={a.polys.map((ring) => ring.map(([x, y], i) => (i ? 'L' : 'M') + (cx + (x - point.lng) * 69.17 * cos * s).toFixed(1) + ' ' + (cy - (y - point.lat) * 69.0 * s).toFixed(1)).join(' ') + ' Z').join(' ')}
+          fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={a.min <= 10 ? 0.22 : a.min <= 15 ? 0.14 : 0.09} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth="1.6" strokeOpacity="0.85" />
+      )) : null}
+      {drive ? null : rings.slice().reverse().map((mi, i) => (
         <g key={mi}>
           <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} />
         </g>
@@ -64,7 +72,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
         </g>
       ))}
       {/* Ring labels sit at the bottom of each ring, drawn last, so dots don't hide them. */}
-      {rings.map((mi) => <text key={'t' + mi} x={cx} y={cy + mi * s + 15} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi === 0.5 ? '½' : mi} mi</text>)}
+      {drive ? null : rings.map((mi) => <text key={'t' + mi} x={cx} y={cy + mi * s + 15} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi === 0.5 ? '½' : mi} mi</text>)}
       <g>
         <circle cx={cx} cy={cy} r="15" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
         <circle cx={cx} cy={cy} r="6" fill="#0F172A" />
@@ -77,7 +85,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
         <line x1="0" y1="0" x2={s * bar} y2="0" stroke="#0F172A" strokeWidth="2" />
         <line x1="0" y1="-4" x2="0" y2="4" stroke="#0F172A" strokeWidth="2" />
         <line x1={s * bar} y1="-4" x2={s * bar} y2="4" stroke="#0F172A" strokeWidth="2" />
-        <text x={s * bar + 8} y="4" fontSize="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{bar === 1 ? '1 mile' : '¼ mile'}</text>
+        <text x={s * bar + 8} y="4" fontSize="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{bar === 2 ? '2 miles' : bar === 1 ? '1 mile' : '¼ mile'}</text>
       </g>
     </svg>
     </div>

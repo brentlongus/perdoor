@@ -5,7 +5,7 @@ import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
 import T12Underwrite, { t12UwDefaults, t12UwCsv, t12UwXlsx, t12UwCalc } from './T12Underwrite.jsx';
 import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid, ltvRows } from './LoanSize.jsx';
 import RentBars from './RentBars.jsx';
-import LocMap, { PLACE_COLORS } from './LocMap.jsx';
+import LocMap, { PLACE_COLORS, DRIVE_COLORS } from './LocMap.jsx';
 import { useTip } from './ChartTip.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
@@ -173,6 +173,28 @@ function applyOpts(view, o) {
 // The facts line, with the property address linked to Google Maps. Nothing is sent anywhere unless the reader clicks.
 // "2401 W Peoria Ave, Phoenix, AZ 85029" → the Location X-Ray with street and ZIP filled in.
 const locHref = (a) => { const zip = (String(a).match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || ''; const street = String(a).split(',')[0].trim(); return '/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip; };
+// The location map, with a Rings | Drive times switch when drive times are available.
+function LocView({ view }) {
+  const [mode, setMode] = useState('rings');
+  const dv = view.drive && mode === 'drive' ? view.drive : null;
+  return (
+    <>
+      {view.drive ? <div className="loc-switch no-print" role="radiogroup" aria-label="Map view">
+        <button type="button" role="radio" aria-checked={mode === 'rings'} className={mode === 'rings' ? 'on' : ''} onClick={() => setMode('rings')}>1, 3 and 5 miles</button>
+        <button type="button" role="radio" aria-checked={mode === 'drive'} className={mode === 'drive' ? 'on' : ''} onClick={() => setMode('drive')}>10, 15 and 20 minute drive</button>
+      </div> : null}
+      <LocMap point={view.point} groups={view.near} base={dv ? view.maps && view.maps.drive : view.maps && view.maps.rings} drive={dv ? { mi: dv.mi, areas: dv.areas } : null} />
+      <div className="loc-legend">
+        <span><i style={{ background: '#0F172A' }} />Property</span>
+        {dv ? dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min] }} />{a.min} min drive</span>) : null}
+        {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
+        {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
+      </div>
+      <ChartSrc>{dv ? 'Drive-time areas from Geoapify (OpenStreetMap roads, no traffic)' : 'Drawn to scale from the address'}{(dv ? view.maps && view.maps.drive : view.maps && view.maps.rings) ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
+    </>
+  );
+}
+
 function FactsText({ text, address }) {
   const i = address ? text.indexOf(address) : -1;
   if (i < 0) return text;
@@ -396,14 +418,11 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
         <Section title="Map" keep>
-          <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} />
-          <div className="loc-legend">
-            <span><i style={{ background: '#0F172A' }} />Property</span>
-            {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
-            {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
-          </div>
-          <ChartSrc>Drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
+          <LocView view={view} />
         </Section>
+        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 20 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
+          <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
+        </Section> : null}
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>

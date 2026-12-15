@@ -50,8 +50,8 @@ export async function geocode(street, zip) {
 }
 
 // 2. Block groups within the largest ring
-async function blockGroups(lat, lng) {
-  const radius = Math.max(...RINGS);
+async function blockGroups(lat, lng, radiusMi) {
+  const radius = Math.max(Math.max(...RINGS), Math.min(radiusMi || 0, 15));
   const out = [];
   for (const svc of ['tigerWMS_ACS2024', 'tigerWMS_ACS2023', 'tigerWMS_Current']) {
     let offset = 0, ok = false;
@@ -68,7 +68,7 @@ async function blockGroups(lat, lng) {
         const a = f.attributes || {};
         const la = Number(String(a.INTPTLAT || '').replace('+', '')), lo = Number(String(a.INTPTLON || '').replace('+', ''));
         if (!a.GEOID || !isFinite(la) || !isFinite(lo)) continue;
-        out.push({ geoid: String(a.GEOID), state: a.STATE, county: a.COUNTY, tract: a.TRACT, bg: a.BLKGRP, d: miles(lat, lng, la, lo) });
+        out.push({ geoid: String(a.GEOID), state: a.STATE, county: a.COUNTY, tract: a.TRACT, bg: a.BLKGRP, lat: la, lng: lo, d: miles(lat, lng, la, lo) });
       }
       if (!j.exceededTransferLimit || j.features.length === 0) break;
       offset += j.features.length;
@@ -116,11 +116,14 @@ async function acsFor(groups) {
 
 // Sum the block groups inside each ring. Medians are weighted averages of block-group medians (an estimate).
 function rings(groups, rows) {
-  return RINGS.map((mi) => {
+  return RINGS.map((mi) => ({ mi, ...sumArea(groups, rows, (g) => g.d <= mi) }));
+}
+function sumArea(groups, rows, inside) {
+  {
     const s = { pop: 0, hh: 0, aggInc: 0, occ: 0, own: 0, rent: 0, units: 0, vacant: 0, ed25: 0, bach: 0, lf: 0, unemp: 0, n: 0 };
     const wm = { medInc: [0, 0], medVal: [0, 0], medRent: [0, 0], medAge: [0, 0] };
     for (const g of groups) {
-      if (g.d > mi) continue;
+      if (!inside(g)) continue;
       const r = rows[g.geoid];
       if (!r) continue;
       s.n++;
@@ -132,14 +135,14 @@ function rings(groups, rows) {
     const avg = (k) => (wm[k][1] ? Math.round(wm[k][0] / wm[k][1]) : null);
     const ratio = (a, b) => (b > 0 ? a / b * 100 : null);
     return {
-      mi, groups: s.n, pop: s.pop, hh: s.hh, hhSize: s.hh ? s.pop / s.hh : null,
+      groups: s.n, pop: s.pop, hh: s.hh, hhSize: s.hh ? s.pop / s.hh : null,
       medInc: avg('medInc'), avgInc: s.hh ? Math.round(s.aggInc / s.hh) : null,
       renterPct: ratio(s.rent, s.occ), ownerPct: ratio(s.own, s.occ), renters: s.rent,
       vacancyPct: ratio(s.vacant, s.units), units: s.units,
       medVal: avg('medVal'), medRent: avg('medRent'), medAge: wm.medAge[1] ? Math.round(wm.medAge[0] / wm.medAge[1] * 10) / 10 : null,
       bachPct: ratio(s.bach, s.ed25), unempPct: ratio(s.unemp, s.lf),
     };
-  });
+  }
 }
 
 // 4. Nearby anchors (OpenStreetMap data). With GEOAPIFY_API_KEY set, Geoapify's hosted service is used;
@@ -245,7 +248,7 @@ function groupPlaces(lat, lng, raw) {
 // a close aerial of the site, a wider aerial of the neighborhood, and a light street map
 // sized so the 1, 3 and 5 mile rings on the report line up with it (640×420, 5 miles = 190 px).
 export const RING_MAP = { w: 640, h: 420, r: 190 };
-function maps(pt) {
+function maps(pt, driveMi) {
   const token = env('MAPBOX_TOKEN') || env('MAPBOX_ACCESS_TOKEN');
   if (!token) return null;
   const base = env('MAPBOX_BASE') || 'https://api.mapbox.com';
@@ -258,6 +261,8 @@ function maps(pt) {
     site: img('satellite-streets-v12', pin, 17, 640, 400),
     area: img('satellite-streets-v12', pin, 14.2, 640, 400),
     rings: img('light-v11', '', +ringZoom.toFixed(3), RING_MAP.w, RING_MAP.h),
+    // The drive-time view: same size, scaled so the farthest drive-time point sits 190 px from the center.
+    ...(driveMi > 0 ? { drive: img('light-v11', '', +Math.log2((78271.517 * Math.cos(pt.lat * Math.PI / 180)) / (driveMi * 1.04 * 1609.344 / RING_MAP.r)).toFixed(3), RING_MAP.w, RING_MAP.h), driveMi: +(driveMi * 1.04).toFixed(2) } : {}),
   };
 }
 
@@ -309,7 +314,7 @@ async function lodesState(st) {
 }
 const packCounty = (c) => Object.entries(c).map(([bg, v]) => bg + ':' + v.join(',')).join(';');
 const unpackCounty = (s) => { const o = {}; for (const part of String(s || '').split(';')) { const [bg, v] = part.split(':'); if (bg && v) o[bg] = v.split(',').map(Number); } return o; };
-async function jobsFor(groups) {
+async function jobsFor(groups, drives) {
   const counties = [...new Set(groups.map((g) => g.state + g.county))].slice(0, 12);
   const keys = counties.map((c) => 'lodes:v1:' + c);
   const data = {};
@@ -330,23 +335,71 @@ async function jobsFor(groups) {
     }
   }
   if (!Object.keys(data).length) return null;
-  const rings = RINGS.map((mi) => {
+  const area = (inside) => {
     const sum = new Array(2 + SECTORS.length).fill(0);
     for (const g of groups) {
-      if (g.d > mi) continue;
+      if (!inside(g)) continue;
       const v = (data[g.state + g.county] || {})[g.geoid];
       if (v) for (let k = 0; k < sum.length; k++) sum[k] += v[k];
     }
-    return { mi, jobs: sum[0], highWage: sum[0] ? sum[1] / sum[0] * 100 : null, sectors: SECTORS.map((name, k) => ({ name, n: sum[2 + k] })).sort((a, b) => b.n - a.n).slice(0, 6) };
-  });
-  return { year: yr, rings };
+    return { jobs: sum[0], highWage: sum[0] ? sum[1] / sum[0] * 100 : null, sectors: SECTORS.map((name, k) => ({ name, n: sum[2 + k] })).sort((a, b) => b.n - a.n).slice(0, 6) };
+  };
+  const rings = RINGS.map((mi) => ({ mi, ...area((g) => g.d <= mi) }));
+  const drive = (drives || []).map((dv) => ({ min: dv.min, jobs: area((g) => inPolys(g.lng, g.lat, dv.polys)).jobs }));
+  return { year: yr, rings, drive };
 }
+
+// 7. Drive-time areas (Geoapify isolines): what's reachable by car in 10, 15 and 20 minutes.
+//    One request for all three; Geoapify charges only the largest range.
+export const DRIVE_MIN = [10, 15, 20];
+async function driveTimes(pt) {
+  const key = env('GEOAPIFY_API_KEY') || env('GEOAPIF_API_KEY');
+  if (!key) return null;
+  const base = GEOAPIFY() + '/v1/isoline';
+  const get = (qs) => timed(base + '?' + qs + '&apiKey=' + encodeURIComponent(key), {}, 15000).then(async (r) => ({ status: r.status, j: await r.json().catch(() => null) })).catch(() => null);
+  let r = await get(`lat=${pt.lat}&lon=${pt.lng}&type=time&mode=drive&range=${DRIVE_MIN.map((m) => m * 60).join(',')}`);
+  // Long calculations come back as 202 with an id to fetch a moment later.
+  for (let i = 0; r && r.status === 202 && r.j && r.j.properties && r.j.properties.id && i < 4; i++) {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    r = await get('id=' + encodeURIComponent(r.j.properties.id));
+  }
+  const feats = r && r.status === 200 && r.j && Array.isArray(r.j.features) ? r.j.features : null;
+  if (!feats || !feats.length) return null;
+  const out = [];
+  for (const f of feats) {
+    const sec = Number(f.properties && f.properties.range);
+    const g = f.geometry || {};
+    const polys = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map((p) => p[0]) : [];
+    if (!polys.length || !sec) continue;
+    // Keep shapes light: at most ~240 points each, 5 decimals.
+    const slim = polys.map((ring) => { const step = Math.max(1, Math.ceil(ring.length / 240)); return ring.filter((_, i) => i % step === 0).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]); });
+    out.push({ min: Math.round(sec / 60), polys: slim });
+  }
+  out.sort((a, b) => a.min - b.min);
+  return out.length ? out : null;
+}
+function inPoly(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const inPolys = (x, y, polys) => polys.some((r) => inPoly(x, y, r));
+const farthest = (pt, drives) => Math.max(0, ...(drives || []).flatMap((d) => d.polys.flat().map(([x, y]) => miles(pt.lat, pt.lng, y, x))));
 
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
-  const [groups, near, fz] = await Promise.all([blockGroups(pt.lat, pt.lng), places(pt.lat, pt.lng).catch(() => null), flood(pt).catch(() => null)]);
+  const [drives, near, fz] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null), flood(pt).catch(() => null)]);
+  const reach = farthest(pt, drives);
+  const groups = await blockGroups(pt.lat, pt.lng, reach);
   if (!groups.length) throw new LocError('The Census map service didn’t answer. Please try again in a minute.', 502);
-  const [{ year, rows }, jobs] = await Promise.all([acsFor(groups), jobsFor(groups).catch((e) => { console.warn('[lodes]', e && e.message); return null; })]);
+  const [{ year, rows }, jobs] = await Promise.all([acsFor(groups), jobsFor(groups, drives).catch((e) => { console.warn('[lodes]', e && e.message); return null; })]);
+  const drive = drives ? {
+    reachMi: Math.round(Math.min(reach, 15) * 10) / 10,
+    areas: drives.map((dv) => ({ min: dv.min, polys: dv.polys, ...sumArea(groups, rows, (g) => inPolys(g.lng, g.lat, dv.polys)), jobs: jobs && jobs.drive ? (jobs.drive.find((x) => x.min === dv.min) || {}).jobs ?? null : null })),
+  } : null;
   return {
     property: { name: pt.matched ? titleCase(pt.matched.split(',')[0]) : street, address: pt.matched ? niceAddress(pt.matched) : street + ' ' + zip },
     input: { street, zip },
@@ -354,7 +407,8 @@ export async function locationSnapshot(street, zip) {
     acsYear: year,
     rings: rings(groups, rows),
     places: near,
-    maps: maps(pt),
+    maps: maps(pt, drive && drive.reachMi),
+    drive,
     flood: fz,
     jobs,
     market: await rdcZip(pt.zip || zip).catch(() => null),

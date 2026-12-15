@@ -1644,3 +1644,9 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 
 .checks .checks-more { color: var(--muted2); font-size: 14px; }
 .checks .checks-more span { width: 18px; flex: 0 0 18px; text-align: center; font-weight: 700; color: var(--muted2); }
+
+.loc-switch { display: inline-flex; align-self: flex-start; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft); }
+.loc-switch button { all: unset; cursor: pointer; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.loc-switch button.on { background: #FFFFFF; color: var(--ink2); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.loc-switch button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.loc-legend i.sq { border-radius: 3px; opacity: .75; }

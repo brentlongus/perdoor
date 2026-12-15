@@ -455,6 +455,23 @@ export function buildLocation(d) {
     head: ['Month', 'Median list price', 'Per sq ft', 'Active listings', 'Days on market', 'With a price cut'],
     rows: M.months.slice(0, 6).map((x) => [mon(x.month), m(x.price), ok(x.ppsf) ? '$' + Math.round(x.ppsf) : '—', ok(x.active) ? int(x.active) : '—', ok(x.dom) ? String(Math.round(x.dom)) : '—', ok(frac(x.cutShare)) ? frac(x.cutShare).toFixed(0) + '%' : '—']),
   } : null;
+  // Drive-time areas: the same figures as the rings, for what's reachable by car in 10, 15 and 20 minutes.
+  const DV = d.drive && d.drive.areas && d.drive.areas.length ? d.drive : null;
+  const drive = DV ? {
+    areas: DV.areas.map((a) => ({ min: a.min, polys: a.polys })),
+    mi: (d.maps && d.maps.driveMi) || (DV.reachMi ? DV.reachMi * 1.04 : 6),
+    head: ['Drive time', ...DV.areas.map((a) => a.min + ' minutes')],
+    rows: [
+      ['Population', ...DV.areas.map((a) => n(a.pop))],
+      ['Households', ...DV.areas.map((a) => n(a.hh))],
+      ['Median household income', ...DV.areas.map((a) => m(a.medInc))],
+      ['Average household income', ...DV.areas.map((a) => m(a.avgInc))],
+      ['Renter-occupied homes', ...DV.areas.map((a) => pc(a.renterPct))],
+      ['Median gross rent', ...DV.areas.map((a) => m(a.medRent))],
+      ['Median home value', ...DV.areas.map((a) => m(a.medVal))],
+      ...(DV.areas.some((a) => ok(a.jobs)) ? [['Jobs located here', ...DV.areas.map((a) => n(a.jobs))]] : []),
+    ],
+  } : null;
   const jobs = J ? {
     year: d.jobs.year,
     head: ['Within', ...J.map((r) => r.mi + (r.mi === 1 ? ' mile' : ' miles'))],
@@ -492,12 +509,13 @@ export function buildLocation(d) {
     .concat([demo.head], demo.rows)
     .concat(F && F.mapped === true ? [[], ['FEMA flood zone', 'Zone ' + F.zone, F.sfha ? 'Special flood hazard area' : 'Not a special flood hazard area', F.panel ? 'FIRM panel ' + F.panel + (F.effective ? ', effective ' + F.effective : '') : '']] : [])
     .concat(jobs ? [[], ['Jobs (Census LEHD ' + jobs.year + ')', ...jobs.head.slice(1)], ...jobs.rows, [], ['Top industries, 3 miles', 'Jobs', 'Share']].concat(jobs.top.map((x) => [x.name, x.n, ok(x.share) ? x.share.toFixed(1) + '%' : ''])) : [])
+    .concat(drive ? [[], drive.head, ...drive.rows] : [])
     .concat(market ? [[], ['Home market, ZIP ' + market.zip + ' (' + market.source + ')'], market.head, ...market.rows] : [])
     .concat(near ? [[], ['Nearby', 'Name', 'Miles', 'Address']].concat(...near.map((g) => g.items.map((x) => [g.label, x.name, x.mi, x.addr || '']))) : [])
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
     // A street-address title gets its ZIP: "4400 N Scottsdale Rd, 85251".
-    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, jobs, market, flood: F, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, drive, jobs, market, flood: F, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }
