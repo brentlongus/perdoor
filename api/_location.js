@@ -388,6 +388,14 @@ function inPoly(x, y, ring) {
 }
 const inPolys = (x, y, polys) => polys.some((r) => inPoly(x, y, r));
 const farthest = (pt, drives) => Math.max(0, ...(drives || []).flatMap((d) => d.polys.flat().map(([x, y]) => miles(pt.lat, pt.lng, y, x))));
+// For the map view: most of the largest area (90th percentile of its edge), so a long arm along a freeway
+// doesn't shrink everything else. The Census count still uses the full shape.
+const viewReach = (pt, drives) => {
+  const last = drives && drives[drives.length - 1];
+  if (!last) return 0;
+  const d = last.polys.flat().map(([x, y]) => miles(pt.lat, pt.lng, y, x)).sort((a, b) => a - b);
+  return Math.min(15, Math.max(3, d[Math.floor(d.length * 0.9)] * 1.12));
+};
 
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
@@ -398,6 +406,7 @@ export async function locationSnapshot(street, zip) {
   const [{ year, rows }, jobs] = await Promise.all([acsFor(groups), jobsFor(groups, drives).catch((e) => { console.warn('[lodes]', e && e.message); return null; })]);
   const drive = drives ? {
     reachMi: Math.round(Math.min(reach, 15) * 10) / 10,
+    viewMi: Math.round(viewReach(pt, drives) * 10) / 10,
     areas: drives.map((dv) => ({ min: dv.min, polys: dv.polys, ...sumArea(groups, rows, (g) => inPolys(g.lng, g.lat, dv.polys)), jobs: jobs && jobs.drive ? (jobs.drive.find((x) => x.min === dv.min) || {}).jobs ?? null : null })),
   } : null;
   return {
@@ -407,7 +416,7 @@ export async function locationSnapshot(street, zip) {
     acsYear: year,
     rings: rings(groups, rows),
     places: near,
-    maps: maps(pt, drive && drive.reachMi),
+    maps: maps(pt, drive && drive.viewMi),
     drive,
     flood: fz,
     jobs,
