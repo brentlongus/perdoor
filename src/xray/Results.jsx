@@ -13,6 +13,7 @@ import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
+import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer } from '../components/icons.jsx';
 import { track as trackEv } from '../lib/track.js';
@@ -441,10 +442,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
-      <section aria-label="Important" className="xr-disc" style={{ padding: '14px 16px', borderRadius: 8, border: '1px solid var(--line)', background: '#F9FAFC', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
-        <strong style={{ fontSize: 13, color: 'var(--ink2)' }}>Important: please read</strong>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>This summary was produced automatically by AI from the document provided{shared ? ' to the sender' : ''}. AI can misread numbers, miss items, mix up periods or pick the wrong figure when a document is unclear, and calculations here rely entirely on what was read. perdoor does not verify the document, its source or its accuracy. Check every figure against the original documents and do your own due diligence before relying on it.</p>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}>For general information only. This is not an appraisal, valuation, underwriting, loan quote, offer, or legal, tax, accounting or investment advice, and it should not be the sole basis for any decision. Provided as is, without warranty. perdoor.com is not liable for any loss arising from its use. Consult qualified professionals before acting.</p>
+      <section aria-label="Important" className="xr-disc" style={{ padding: '12px 16px', borderRadius: 8, border: '1px solid var(--line)', background: '#F9FAFC', breakInside: 'avoid' }}>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}><strong style={{ color: 'var(--ink2)' }}>Important.</strong> {shared ? DISC_LEAD.replace('the document provided', 'the document provided to the sender') : DISC_LEAD} {DISC_LEGAL}</p>
       </section>
         <PrintFooter />
       </div>

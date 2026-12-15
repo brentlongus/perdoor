@@ -1,3 +1,4 @@
+import { DISC_LINE } from '../lib/disclaimer.js';
 // Turns the raw numbers the AI read into the summary people see. All math happens here,
 // in plain code, so every result can be traced back to a number in the document.
 import { ok, usd, pct, signed, int, kfmt } from '../lib/fmt.js';
@@ -100,7 +101,7 @@ export function buildOm(d) {
     .concat(kpis.map((k) => [k.l, k.v, k.sub]))
     .concat([[], ['Item', 'Broker pro forma', 'Actual', 'Gap']]).concat(compare.map((r) => [r.label, r.pf, r.ac, r.gap]))
     .concat([[], ['Questions to ask']]).concat(questions.map((q) => [q.tag, withPage(q)]))
-    .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
+    .concat([[], [DISC_LINE], ['Made with perdoor.com']]);
   const share = [kpis.find((k) => k.l === 'Cap rate on actuals'), kpis.find((k) => k.l === 'NOI gap'), kpis.find((k) => k.l === 'Price per door')].filter(Boolean).map((k) => k.l + ' ' + k.v).join(' · ');
   const checks = [];
   const mc = mixCount(p.unit_mix);
@@ -275,7 +276,7 @@ export function buildRentRoll(d) {
     .concat(status.length ? [[], ['Unit status'], ...status] : [])
     .concat(aging.length ? [[], ['Balances by age'], ...aging] : [])
     .concat([[], ['What stands out'], ...normFlags(d.flags).map((f) => [withPage(f)])])
-    .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
+    .concat([[], [DISC_LINE], ['Made with perdoor.com']]);
   const share = kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ');
   const checks = [];
   const stated = n(p.units);
@@ -382,7 +383,7 @@ export function buildT12(d, basis = 't12') {
     .concat(hasM ? [[], ['Month', 'EGI', 'Expenses', 'NOI'], ...months.map((m, i) => [m, Math.round(egiM[i]), Math.round(opexM[i]), Math.round(noiM[i])])] : [])
     .concat(d.excluded_below_line ? [[], ['Left out (below the line)', d.excluded_below_line]] : [])
     .concat([[], ['What stands out'], ...normFlags(d.flags).map((f) => [withPage(f)])])
-    .concat([[], ['AI-read summary. Check against the source document.'], ['Made with perdoor.com']]);
+    .concat([[], [DISC_LINE], ['Made with perdoor.com']]);
   const checks = [];
   t12Lines.forEach((l) => {
     if (checks.length >= 3 || !Array.isArray(l.monthly) || l.monthly.length < 12 || l.monthly.some((x) => !ok(x))) return;

@@ -35,7 +35,7 @@ export async function savePdf(el, fileName) {
     pdf.setTextColor(30, 58, 138);
     pdf.textWithLink('hello@perdoor.com', fx, fy, { url: 'mailto:hello@perdoor.com' });
     pdf.setTextColor(120);
-    pdf.text('AI-read summary, check against the source documents · Page ' + (page + 1) + ' of ' + total, pageW - margin, fy, { align: 'right' });
+    pdf.text('Page ' + (page + 1) + ' of ' + total, pageW - margin, fy, { align: 'right' });
     y += h; page += 1;
   }
   pdf.save(fileName);

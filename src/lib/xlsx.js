@@ -1,3 +1,4 @@
+import { DISC_LEAD, DISC_LEGAL } from './disclaimer.js';
 // Builds a formatted Excel workbook (.xlsx) from a report, in the browser, with live formulas.
 // Totals, per-door figures, ratios, loan sizing and value grids are Excel formulas tied to the
 // numbers above them, so changing an input (blue on yellow) updates the sheet.
@@ -410,7 +411,7 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
   // Footer and disclaimer
   r++;
   merge(r);
-  ws.getCell(r, 1).value = 'AI-read summary. Check every figure against the source document. For general information only: not an appraisal, valuation, loan quote or investment, legal or tax advice.';
+  ws.getCell(r, 1).value = DISC_LEAD + ' ' + DISC_LEGAL;
   ws.getCell(r, 1).font = font({ size: 9, italic: true, color: { argb: MUTED } });
   ws.getCell(r, 1).alignment = { wrapText: true };
   ws.getRow(r).height = 28;

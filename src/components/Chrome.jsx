@@ -94,8 +94,8 @@ export function About({ onClose }) {
 export function Disclaimer({ onClose }) {
   return (
     <Modal title="Disclaimer" onClose={onClose}>
-      <p>perdoor.com provides free calculators and AI-assisted document summaries for general information and education only. Results are estimates based on the numbers you enter or the files you upload, and they may contain errors or omissions. Nothing on this site is an appraisal, underwriting, a loan quote or commitment, an offer to buy or sell, or legal, tax, accounting or investment advice, and it should not be the sole basis for any decision.</p>
-      <p>AI summaries can misread or leave out information. Always check results against the source documents and consult qualified professionals before acting. perdoor.com makes no warranty, express or implied, about the accuracy, completeness or fitness of any result, and is not liable for any loss or damage arising from use of the site. Sponsors do not review, endorse or guarantee any result. By using this site you accept these terms.</p>
+      <p>perdoor gives AI summaries of the documents you upload, for general information only. AI can misread or miss figures, so check every result against the source documents and consult qualified professionals before acting.</p>
+      <p>Nothing here is an appraisal, underwriting, loan quote, offer, or legal, tax, accounting or investment advice. Results are provided as is, without warranty, and perdoor is not liable for any loss from their use. By using this site you accept these terms.</p>
       <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
   );
