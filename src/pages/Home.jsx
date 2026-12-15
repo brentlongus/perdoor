@@ -33,7 +33,7 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Free.</span></h1>
-            <p className="lede">Upload an OM, rent roll or T12. perdoor X-Rays it in about 90 seconds, and you get the numbers, the gaps and the questions to ask. Every X-Ray is saved in one place in your browser, easy to find later, and shares with your team in one private link.</p>
+            <p className="lede">Upload an OM, rent roll or T12 and get the numbers, the gaps and the questions to ask in about 90 seconds. Every X-Ray is saved in your browser and shares in one private link.</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
