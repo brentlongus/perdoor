@@ -182,6 +182,7 @@ async function placesGeoapify(lat, lng, key) {
     const u = new URL(GEOAPIFY() + '/v2/places');
     for (const [k, v] of Object.entries({ ...params, filter: `circle:${lng},${lat},${radius}`, bias: `proximity:${lng},${lat}`, apiKey: key })) u.searchParams.set(k, v);
     const r = await timed(u.toString(), {}, 12000).catch(() => null);
+    if (r && !r.ok) console.warn('[geoapify]', r.status, params.categories, params.name || '', (await r.text().catch(() => '')).slice(0, 200));
     const j = r && r.ok ? await r.json().catch(() => null) : null;
     return j && Array.isArray(j.features) ? j.features : null;
   };
@@ -207,7 +208,7 @@ async function placesGeoapify(lat, lng, key) {
   const [extra, counted] = await Promise.all([
     Promise.all(missing.slice(0, 8).map(([label]) => call({ categories: 'commercial', name: nameOf(label), limit: '3' }))),
     // Counts reach 3 miles (4,828 m); the nearest may be farther, so it's looked up within 10 miles.
-    Promise.all(COUNTED.map(([label]) => call({ categories: 'catering', name: label, limit: '100' }))),
+    Promise.all(COUNTED.map(([label]) => call({ categories: 'catering.cafe,catering.fast_food,catering.restaurant', name: label, limit: '100' }))),
   ]);
   for (const list of extra) for (const f of list || []) { const it = toItem(f); if (it) items.push({ ...it, shop: it.shop || 'retail' }); }
   const out = groupPlaces(lat, lng, items);

@@ -470,7 +470,8 @@ export function buildLocation(d) {
     .concat(d.places && d.places.counts && d.places.counts.length ? [[], ['Chain', 'Within 1 mile', 'Within 3 miles', 'Nearest (miles)']].concat(d.places.counts.map((c) => [c.name, c.n1, c.n3, c.nearest ?? ''])) : [])
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
-    kind: 'location', title: 'Location X-Ray', name: p.name || p.address || 'Location', address: p.address || null, facts, kpis, demo, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    // A street-address title gets its ZIP: "4400 N Scottsdale Rd, 85251".
+    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }
