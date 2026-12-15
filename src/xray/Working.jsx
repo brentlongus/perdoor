@@ -41,7 +41,7 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
         <div className="work-time">{prep ? <strong className="work-prep">{prep}</strong> : (
           <>
             <strong className="work-pct">{Math.round(pct)}%</strong>
-            <span>{secs < 3 ? 'Usually about ' + EXP + ' seconds. Keep this page open.' : left > 5 ? <>About <b>{left}s</b> to go</> : 'Almost there, long files take a little longer'}</span>
+            <span>{secs < 3 ? 'Usually about ' + EXP + ' seconds. Keep this page open.' : left > 5 ? <>About <b>{left}s</b> to go</> : (doc && doc.input === 'address' ? 'Almost there' : 'Almost there, long files take a little longer')}</span>
           </>
         )}</div>
       </div>

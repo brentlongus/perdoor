@@ -419,6 +419,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             ))}
           </div>
         </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
+        {view.counts && view.counts.length ? <Section title="Popular chains nearby" note="Locations counted by straight-line distance from the address, from OpenStreetMap.">
+          <Table label="Popular chains nearby" head={['Chain', 'Within 1 mile', 'Within 3 miles', 'Nearest']} firstWidth="1.4fr" rows={view.counts.map((c) => ({ cells: [c.name, String(c.n1), String(c.n3), c.nearest != null ? c.nearest.toFixed(1) + ' mi' : 'None within 10 mi'] }))} />
+        </Section> : null}
       </>}
 
       {view.kind === 'rent_roll' && <>

@@ -141,12 +141,15 @@ function rings(groups, rows) {
 const BRANDS = [
   ['Walmart', /^walmart/i], ['Target', /^target$/i], ['Costco', /^costco/i], ['Sam’s Club', /^sam'?’?s club/i],
   ['The Home Depot', /home depot/i], ['Lowe’s', /^lowe'?’?s/i], ['Best Buy', /^best buy/i],
+  ['Kohl’s', /^kohl'?’?s/i], ['Ross Dress for Less', /^ross( dress| stores)?\b/i], ['T.J. Maxx', /^t\.? ?j\.? ?maxx/i],
 ];
+// Chains counted within 1 and 3 miles (a quick read on traffic and spending), not drawn on the map.
+const COUNTED = [['Starbucks', /^starbucks/i], ['Chick-fil-A', /^chick-?fil-?a/i]];
 // Well-known grocery names rank first; names that look like offices are dropped.
 const GROCERY = /fry'?’?s|safeway|albertsons|kroger|ralphs|smith'?’?s|king soopers|publix|h-e-b|heb\b|whole foods|trader joe|sprouts|aldi|bashas|food city|winco|vons|pavilions|giant|stop & shop|wegmans|meijer|hy-vee|harris teeter|food lion|shoprite|market|grocery|foods?\b|supermarket/i;
 // Keep the closest names that look right (good), drop ones that look wrong (bad), then fill from the rest.
 const prefer = (list, good, bad, n) => { const ok = list.filter((x) => !bad.test(x.name)); const top = ok.filter((x) => good.test(x.name)); return [...top, ...ok.filter((x) => !top.includes(x))].slice(0, n).sort((a, b) => a.mi - b.mi); };
-const BIG_BOX = /walmart|target|costco|sam'?’?s club|home depot|lowe'?’?s|best buy/i;
+const BIG_BOX = /walmart|target|costco|sam'?’?s club|home depot|lowe'?’?s|best buy|kohl'?’?s|ross dress|t\.? ?j\.? ?maxx/i;
 async function placesOverpass(lat, lng) {
   const far = 16093, near = 8047; // 10 and 5 miles, in meters
   const brandRe = 'Walmart|Target|Costco|Sam.s Club|Home Depot|Lowe.s|Best Buy';
@@ -175,9 +178,9 @@ nwr["shop"="mall"](around:${far},${lat},${lng});
 // Geoapify Places: one search for the categories, then a name search for any big-box brand not yet found.
 const GEO_CATS = 'commercial.department_store,commercial.supermarket,commercial.houseware_and_hardware.doityourself,commercial.elektronics,commercial.shopping_mall,healthcare.hospital,education.university,education.college';
 async function placesGeoapify(lat, lng, key) {
-  const call = async (params) => {
+  const call = async (params, radius = 16093) => {
     const u = new URL(GEOAPIFY() + '/v2/places');
-    for (const [k, v] of Object.entries({ ...params, filter: `circle:${lng},${lat},16093`, bias: `proximity:${lng},${lat}`, apiKey: key })) u.searchParams.set(k, v);
+    for (const [k, v] of Object.entries({ ...params, filter: `circle:${lng},${lat},${radius}`, bias: `proximity:${lng},${lat}`, apiKey: key })) u.searchParams.set(k, v);
     const r = await timed(u.toString(), {}, 12000).catch(() => null);
     const j = r && r.ok ? await r.json().catch(() => null) : null;
     return j && Array.isArray(j.features) ? j.features : null;
@@ -200,9 +203,20 @@ async function placesGeoapify(lat, lng, key) {
   const items = main.map(toItem).filter(Boolean);
   // Warehouse clubs and big boxes can sit outside the categories above: look them up by name.
   const missing = BRANDS.filter(([, re]) => !items.some((x) => re.test(x.brand || x.name)));
-  const extra = await Promise.all(missing.slice(0, 4).map(([label]) => call({ categories: 'commercial', name: label.replace(/’/g, "'").replace(/^The /, ''), limit: '3' })));
+  const nameOf = (label) => label.replace(/’/g, "'").replace(/^The /, '').replace(/ Dress for Less$/, '');
+  const [extra, counted] = await Promise.all([
+    Promise.all(missing.slice(0, 8).map(([label]) => call({ categories: 'commercial', name: nameOf(label), limit: '3' }))),
+    // Counts reach 3 miles (4,828 m); the nearest may be farther, so it's looked up within 10 miles.
+    Promise.all(COUNTED.map(([label]) => call({ categories: 'catering', name: label, limit: '100' }))),
+  ]);
   for (const list of extra) for (const f of list || []) { const it = toItem(f); if (it) items.push({ ...it, shop: it.shop || 'retail' }); }
-  return groupPlaces(lat, lng, items);
+  const out = groupPlaces(lat, lng, items);
+  out.counts = COUNTED.map(([label, re], i) => {
+    const hits = (counted[i] || []).map(toItem).filter((x) => x && re.test(x.brand || x.name)).map((x) => miles(lat, lng, x.lat, x.lng));
+    if (!counted[i]) return null;
+    return { name: label, n1: hits.filter((d) => d <= 1).length, n3: hits.filter((d) => d <= 3).length, nearest: hits.length ? Math.round(Math.min(...hits) * 10) / 10 : null };
+  }).filter(Boolean);
+  return out;
 }
 
 async function places(lat, lng) {

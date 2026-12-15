@@ -467,9 +467,10 @@ export function buildLocation(d) {
   const csv = [['Location snapshot', p.address || ''], ['Source', 'US Census Bureau, American Community Survey ' + vint + ' 5-year estimates; places from OpenStreetMap'], []]
     .concat([demo.head], demo.rows)
     .concat(near ? [[], ['Nearby', 'Name', 'Miles', 'Address']].concat(...near.map((g) => g.items.map((x) => [g.label, x.name, x.mi, x.addr || '']))) : [])
+    .concat(d.places && d.places.counts && d.places.counts.length ? [[], ['Chain', 'Within 1 mile', 'Within 3 miles', 'Nearest (miles)']].concat(d.places.counts.map((c) => [c.name, c.n1, c.n3, c.nearest ?? ''])) : [])
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
-    kind: 'location', title: 'Location X-Ray', name: p.name || p.address || 'Location', address: p.address || null, facts, kpis, demo, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    kind: 'location', title: 'Location X-Ray', name: p.name || p.address || 'Location', address: p.address || null, facts, kpis, demo, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }

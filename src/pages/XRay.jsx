@@ -74,7 +74,7 @@ export default function XRay({ tool, sample }) {
     trackUpload();
     const label = q.street + ', ' + q.zip;
     prepRef.current = null;
-    setState({ step: 'working', fileName: label, fileSize: 0, started: Date.now(), steps: tool.steps.slice(), docType: 'location', guessing: false, expect: 20 });
+    setState({ step: 'working', fileName: label, fileSize: 0, started: Date.now(), steps: tool.steps.slice(), docType: 'location', guessing: false, expect: 30 });
     try {
       const out = await runXray({ street: q.street, zip: q.zip }, null, 'location');
       if (!live.current) return;
