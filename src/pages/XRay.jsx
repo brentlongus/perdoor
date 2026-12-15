@@ -23,6 +23,8 @@ import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { takePending } from '../lib/pending.js';
 import { updateRecent } from '../xray/recent.js';
+import Gate from '../xray/Gate.jsx';
+import { accountState, refreshAccount } from '../lib/account.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
 // The cases saved for the property behind this entry, for the switcher on the report.
@@ -52,7 +54,21 @@ export default function XRay({ tool, sample }) {
     if (sample && tool) { setState({ step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true }); setShown(tool); }
   }, [sample, tool]);
 
+  // With paid plans on, sign-in and a remaining X-Ray come first. The file waits here meanwhile.
+  const gateFile = useRef(null);
   const start = async (file) => {
+    let s = accountState();
+    if (!s.loaded) s = await refreshAccount();
+    if (!live.current) return;
+    if (s.paywall && (!s.account || s.account.left <= 0)) { gateFile.current = file; setState({ step: 'gate', gate: s.account ? 'upgrade' : 'signin', fileName: file.name }); window.scrollTo(0, 0); return; }
+    run(file);
+  };
+  const afterGate = (a) => {
+    const f = gateFile.current;
+    if (!f || !live.current) return;
+    if (a && a.left > 0) { gateFile.current = null; run(f); } else setState({ step: 'gate', gate: 'upgrade', fileName: f.name });
+  };
+  const run = async (file) => {
     trackUpload();
     const t = tool || null;
     const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Reading the pages…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Checking for red flags…', 'Writing your summary…'];
@@ -92,6 +108,7 @@ export default function XRay({ tool, sample }) {
       makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
+      if (e && (e.code === 'signin' || e.code === 'upgrade')) { gateFile.current = file; setState({ step: 'gate', gate: e.code, fileName: file.name }); refreshAccount(); return; }
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.', code: (e && e.code) || '' });
     }
   };
@@ -121,6 +138,8 @@ export default function XRay({ tool, sample }) {
         <p style={{ margin: '4px 0 0', display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5, color: 'var(--muted)' }}><Lock size={15} color="#1E3A8A" style={{ marginTop: 2 }} /><span><strong style={{ color: 'var(--ink2)' }}>Private.</strong> Your file is read once to build your summary, then discarded. perdoor never stores it or shares it.</span></p>
         {tool ? <a className="textlink" {...linkProps(tool.path + '?sample=1')} style={{ textDecoration: 'none' }}>No file handy? See a sample {tool.doc === 'OM' ? 'OM' : tool.doc} result</a> : null}
       </>}
+
+      {state.step === 'gate' && <Gate kind={state.gate} fileName={state.fileName} onReady={afterGate} />}
 
       {state.step === 'working' && (
         <div className="work-wrap">

@@ -1,0 +1,184 @@
+// Accounts, plans and usage. Stored in the same Upstash Redis as the activity log.
+// An account is just an email, a plan and counters. No files, names or figures are ever stored.
+import crypto from 'node:crypto';
+import { redis, hasStore } from './_store.js';
+
+export const env = (name) => process.env[name] || Object.entries(process.env).find(([k]) => k.toUpperCase() === name)?.[1];
+
+// The paywall switch. Off until PAYWALL=on is set in Vercel, so the site keeps working while billing is set up.
+export const paywallOn = () => /^(on|1|true|yes)$/i.test(String(env('PAYWALL') || ''));
+
+// The plans. Prices are in cents.
+export const PLANS = {
+  free: { name: 'Free', monthly: 0, total: 3 },
+  pro: { name: 'Pro', monthly: 10, price: { month: 1900, year: 19000 } },
+  plus: { name: 'Pro Plus', monthly: 50, price: { month: 3900, year: 39000 } },
+};
+export const SINGLE_PRICE = 500;
+
+const SESSION_DAYS = 180;
+const LINK_MIN = 20;
+
+export const month = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' }).slice(0, 7); // YYYY-MM, Arizona time
+export const cleanEmail = (e) => {
+  const s = String(e || '').trim().toLowerCase().slice(0, 200);
+  return /^[^\s@"<>,;]+@[^\s@"<>,;]+\.[a-z]{2,}$/.test(s) ? s : '';
+};
+export const idOf = (email) => crypto.createHash('sha256').update('perdoor-acct|' + email).digest('base64url').slice(0, 22);
+export const rand = (n = 24) => crypto.randomBytes(n).toString('base64url');
+const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('base64url');
+const toObj = (a) => { const o = {}; if (Array.isArray(a)) for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; else if (a && typeof a === 'object') Object.assign(o, a); return o; };
+
+export async function getAccount(id) {
+  if (!id) return null;
+  const r = await redis([['HGETALL', 'acct:' + id], ['GET', 'use:' + id + ':' + month()]]);
+  if (!r) return null;
+  const a = toObj(r[0]);
+  if (!a.email) return null;
+  return {
+    id, email: a.email, plan: PLANS[a.plan] ? a.plan : 'free', interval: a.interval || '', status: a.status || '',
+    created: Number(a.created) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0,
+    usedMonth: Number(r[1]) || 0, cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
+  };
+}
+
+// Make the account if it's new. Returns the id.
+export async function ensureAccount(email, mkt) {
+  const id = idOf(email);
+  const now = String(Date.now());
+  await redis([
+    ['HSETNX', 'acct:' + id, 'email', email],
+    ['HSETNX', 'acct:' + id, 'plan', 'free'],
+    ['HSETNX', 'acct:' + id, 'created', now],
+    ['HSETNX', 'acct:' + id, 'mkt', mkt === false ? '0' : '1'],
+    ['HSET', 'acct:' + id, 'last', now],
+    ['SADD', 'accts', id],
+  ]);
+  return id;
+}
+
+export async function setFields(id, fields) {
+  const flat = Object.entries(fields).flatMap(([k, v]) => [k, String(v ?? '')]);
+  if (!flat.length) return;
+  await redis([['HSET', 'acct:' + id, ...flat]]);
+}
+
+// What's left for this account right now, and what the next X-Ray will use.
+export function allowance(a) {
+  const plan = PLANS[a.plan] || PLANS.free;
+  const paid = a.plan !== 'free';
+  const planLeft = paid ? Math.max(0, plan.monthly - a.usedMonth) : Math.max(0, PLANS.free.total - a.freeUsed);
+  return { plan: a.plan, planLeft, credits: a.credits, left: planLeft + a.credits, next: planLeft > 0 ? 'plan' : a.credits > 0 ? 'credit' : null };
+}
+
+// Count one finished X-Ray against the account: the plan's allowance first, then a $5 credit.
+export async function consume(a) {
+  const al = allowance(a);
+  if (al.next === 'plan') {
+    if (a.plan === 'free') await redis([['HINCRBY', 'acct:' + a.id, 'freeUsed', '1']]);
+    else { const k = 'use:' + a.id + ':' + month(); await redis([['INCR', k], ['EXPIRE', k, String(70 * 86400)]]); }
+  } else if (al.next === 'credit') {
+    await redis([['HINCRBY', 'acct:' + a.id, 'credits', '-1']]);
+  }
+}
+
+// ---- Sessions: a random token kept in the browser (localStorage, not a cookie), sent as a Bearer header ----
+export async function newSession(id) {
+  const t = rand(32);
+  await redis([['SET', 'sess:' + sha(t), id, 'EX', String(SESSION_DAYS * 86400)]]);
+  return t;
+}
+export async function endSession(t) { if (t) await redis([['DEL', 'sess:' + sha(t)]]); }
+export const bearer = (req) => { const h = String(req.headers.authorization || ''); return h.startsWith('Bearer ') ? h.slice(7).trim().slice(0, 100) : ''; };
+export async function accountFromReq(req) {
+  const t = bearer(req);
+  if (!t || !hasStore()) return null;
+  const r = await redis([['GET', 'sess:' + sha(t)]]);
+  return r && r[0] ? getAccount(r[0]) : null;
+}
+
+// ---- Sign-in links and codes ----
+// One request makes a link (for the email), a 6-digit code (for typing in) and a poll id (so the tab that asked
+// carries on by itself once the link is opened anywhere). All three expire after 20 minutes.
+export async function startSignIn(email, mkt) {
+  const link = rand(24), poll = rand(24);
+  const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+  const rec = JSON.stringify({ email, mkt: mkt !== false, poll });
+  const ex = String(LINK_MIN * 60);
+  await redis([
+    ['SET', 'ml:' + sha(link), rec, 'EX', ex],
+    ['SET', 'mc:' + idOf(email), JSON.stringify({ code: sha(code), poll, mkt: mkt !== false, tries: 0 }), 'EX', ex],
+    ['SET', 'poll:' + sha(poll), '-', 'EX', ex],
+  ]);
+  return { link, code, poll };
+}
+async function finish(email, mkt, poll) {
+  const id = await ensureAccount(email, mkt);
+  const session = await newSession(id);
+  // Hand a second session to the waiting tab, if it's still waiting.
+  if (poll) { const s2 = await newSession(id); await redis([['SET', 'poll:' + sha(poll), s2, 'XX', 'EX', '600']]); }
+  return { id, session };
+}
+export async function useLink(link) {
+  const k = 'ml:' + sha(link);
+  const r = await redis([['GET', k], ['DEL', k]]);
+  if (!r || !r[0]) return null;
+  let rec; try { rec = JSON.parse(r[0]); } catch (e) { return null; }
+  await redis([['DEL', 'mc:' + idOf(rec.email)]]);
+  return finish(rec.email, rec.mkt, rec.poll);
+}
+export async function useCode(email, code) {
+  const k = 'mc:' + idOf(email);
+  const r = await redis([['GET', k]]);
+  if (!r || !r[0]) return { error: 'expired' };
+  let rec; try { rec = JSON.parse(r[0]); } catch (e) { return { error: 'expired' }; }
+  if (rec.tries >= 5) { await redis([['DEL', k]]); return { error: 'expired' }; }
+  if (rec.code !== sha(String(code || '').replace(/\D/g, ''))) {
+    await redis([['SET', k, JSON.stringify({ ...rec, tries: rec.tries + 1 }), 'KEEPTTL']]);
+    return { error: 'wrong' };
+  }
+  await redis([['DEL', k]]);
+  return finish(email, rec.mkt, null);
+}
+export async function checkPoll(poll) {
+  const k = 'poll:' + sha(poll);
+  const r = await redis([['GET', k]]);
+  if (!r || !r[0]) return { state: 'expired' };
+  if (r[0] === '-') return { state: 'waiting' };
+  await redis([['DEL', k]]);
+  return { state: 'done', session: r[0] };
+}
+
+// A signed token for one-click unsubscribe links in emails.
+const unsubKey = () => sha('perdoor-unsub|' + (env('ADMIN_PASSWORD') || 'perdoor'));
+export const unsubToken = (id) => id + '.' + crypto.createHmac('sha256', unsubKey()).update(id).digest('base64url').slice(0, 22);
+export function unsubId(t) {
+  const [id, sig] = String(t || '').split('.');
+  if (!id || !sig) return null;
+  const good = crypto.createHmac('sha256', unsubKey()).update(id).digest('base64url').slice(0, 22);
+  return sig.length === good.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good)) ? id : null;
+}
+
+// ---- Email (Resend) ----
+export const siteUrl = (req) => env('SITE_URL') || ((req && req.headers && req.headers.host) ? (String(req.headers['x-forwarded-proto'] || 'https').split(',')[0] + '://' + req.headers.host) : 'https://perdoor.com');
+export const emailReady = () => !!env('RESEND_API_KEY');
+export async function sendEmail({ to, subject, html, text }) {
+  const key = env('RESEND_API_KEY');
+  if (!key) return false;
+  try {
+    const r = await fetch((env('RESEND_BASE') || 'https://api.resend.com') + '/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env('EMAIL_FROM') || 'perdoor <hello@perdoor.com>', to: [to], subject, html, text, ...(env('EMAIL_REPLY_TO') ? { reply_to: env('EMAIL_REPLY_TO') } : {}) }),
+    });
+    if (!r.ok) console.warn('[email] HTTP', r.status, (await r.text()).slice(0, 300));
+    return r.ok;
+  } catch (e) { console.warn('[email] failed', e && e.message); return false; }
+}
+
+// Small public view of an account for the browser.
+export function publicAccount(a) {
+  if (!a) return null;
+  const al = allowance(a);
+  return { email: a.email, plan: a.plan, planName: PLANS[a.plan].name, interval: a.interval, status: a.status, left: al.left, planLeft: al.planLeft, credits: a.credits, freeUsed: a.freeUsed, usedMonth: a.usedMonth, monthly: PLANS[a.plan].monthly || 0, freeTotal: PLANS.free.total, mkt: a.mkt, billing: !!a.cust, renews: a.renews, cancelAt: a.cancelAt };
+}

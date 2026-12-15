@@ -197,12 +197,14 @@ async function prepareInner(file, onStage) {
   throw new XrayError('That file type isn’t supported. Use a PDF, Excel (.xlsx) or CSV.');
 }
 
+import { authHeader, setAccount } from '../lib/account.js';
+
 export async function runXray(prepared, expect, mode, question) {
   let res;
   try {
     res = await fetch('/api/xray', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeader() },
       body: JSON.stringify({ ...prepared, expect: expect || null, mode: mode || null, question: question || undefined }),
     });
   } catch (e) {
@@ -211,11 +213,14 @@ export async function runXray(prepared, expect, mode, question) {
   let body = null;
   try { body = await res.json(); } catch (e) { /* not JSON */ }
   if (!res.ok || !body || body.error) {
+    if (res.status === 401 && body && body.code === 'signin') throw new XrayError(body.error, 'signin');
+    if (res.status === 402 && body && body.code === 'upgrade') { setAccount(body.account); throw new XrayError(body.error, 'upgrade'); }
     if (res.status === 413) throw new XrayError('That file is too large to send. Try a smaller export, or an Excel version.');
     if (res.status === 504) throw new XrayError('That took too long. Try again, or upload just the key pages.');
     if (res.status === 429) throw new XrayError((body && body.error) || 'perdoor has hit its daily limit. Please come back tomorrow.', 'limit');
     throw new XrayError((body && body.error) || 'Something went wrong reading that file. Please try again.');
   }
+  if (body.account) setAccount(body.account);
   return body; // { type, data }
 }
 

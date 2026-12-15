@@ -113,6 +113,7 @@ function Dashboard({ onOut }) {
           {(() => { const t = data.days[data.days.length - 1] || {}; const runs = Number(t.runs) || 0, bad = Number(t.fail) || 0; return bad >= 3 && bad / Math.max(1, runs) > 0.2 ? <p className="adm-warn" role="alert">{bad} of today’s {runs} X-Rays didn’t work ({Math.round(bad / runs * 100)}%). Check “Recent X-Rays” below for the reasons.</p> : null; })()}
           <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
 
+          <Accounts />
           <section className="adm-grid2">
             <Card title="X-Rays per day"><Bars days={data.days} get={(d) => Number(d.runs) || 0} fmt={int} /></Card>
             <Card title="AI cost per day"><Bars days={data.days} get={(d) => (Number(d.costMicros) || 0) / 1e6} fmt={(v) => usd(v)} /></Card>
@@ -184,6 +185,31 @@ function Decide({ t, runs, days }) {
   );
 }
 const Kpi = ({ label, value, sub }) => <div className="adm-kpi"><span>{label}</span><strong>{value}</strong><small>{sub}</small></div>;
+// Sign-ups: counts by plan, recent accounts, and a CSV of emails for marketing (opted-in only by default).
+function Accounts() {
+  const [d, setD] = useState(null);
+  useEffect(() => { api('GET', null, '?view=accounts').then((r) => { if (!r.error) setD(r); }); }, []);
+  if (!d) return null;
+  const a = d.accounts || [];
+  const n = (p) => a.filter((x) => x.plan === p).length;
+  const mrr = a.reduce((t, x) => t + (x.plan === 'pro' ? (x.interval === 'year' ? 190 / 12 : 19) : x.plan === 'plus' ? (x.interval === 'year' ? 390 / 12 : 39) : 0), 0);
+  const csv = (all) => {
+    const rows = [['email', 'plan', 'billing', 'signed_up', 'free_used', 'credits', 'product_news']].concat(a.filter((x) => all || x.mkt).map((x) => [x.email, x.plan, x.interval, new Date(x.created).toISOString().slice(0, 10), x.freeUsed, x.credits, x.mkt ? 'yes' : 'no']));
+    const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
+    const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'perdoor-accounts-' + new Date().toISOString().slice(0, 10) + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  };
+  return (
+    <Card title="Accounts" note={d.paywall ? 'Paid plans are on.' : 'Paid plans are off (PAYWALL isn’t set to on).'}>
+      <List rows={[['Sign-ups', a.length], ['Free', n('free')], ['Pro', n('pro')], ['Pro Plus', n('plus')], ['Free users out of X-Rays', a.filter((x) => x.plan === 'free' && x.freeUsed >= 3).length], ['Monthly recurring revenue', usd(mrr, 0)]]} />
+      <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0 0' }}>
+        <button type="button" className="btn btn-ghost" onClick={() => csv(false)} disabled={!a.some((x) => x.mkt)}>Download emails (opted in, {a.filter((x) => x.mkt).length})</button>
+        <button type="button" className="btn btn-ghost" onClick={() => csv(true)} disabled={!a.length}>All accounts</button>
+      </p>
+      {a.length ? <div style={{ overflowX: "auto", marginTop: 12 }}><table className="adm-table"><thead><tr><th>Email</th><th>Plan</th><th>Signed up</th><th>Free used</th></tr></thead><tbody>{a.slice(0, 12).map((x) => <tr key={x.email}><td>{x.email}</td><td>{x.plan === 'plus' ? 'Pro Plus' : x.plan === 'pro' ? 'Pro' : 'Free'}{x.interval ? ' · ' + (x.interval === 'year' ? 'annual' : 'monthly') : ''}</td><td>{when(x.created)}</td><td>{x.freeUsed}</td></tr>)}</tbody></table></div> : null}
+    </Card>
+  );
+}
+
 const Card = ({ title, note, children }) => <section className="adm-card"><div className="adm-card-h"><h2>{title}</h2>{note ? <small>{note}</small> : null}</div>{children}</section>;
 const List = ({ rows, empty = '—' }) => (rows.length ? <ul className="adm-list">{rows.map(([k, v]) => <li key={k}><span>{k}</span><b>{typeof v === 'string' ? v : int(v)}</b></li>)}</ul> : <p className="adm-muted">{empty}</p>);
 

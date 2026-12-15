@@ -1,0 +1,104 @@
+// /api/auth: email sign-in and the signed-in account.
+// GET                       → { paywall, account }   (account is null when not signed in)
+// GET ?poll=…               → { state: 'waiting' | 'done' | 'expired', session? }
+// GET ?unsub=…              → unsubscribes from product emails, shows a short page
+// POST {action:'start', email, mkt}      → emails a sign-in link and code; returns { poll }
+// POST {action:'link', token}            → { session, account }
+// POST {action:'code', email, code}      → { session, account }
+// POST {action:'prefs', mkt}             → { account }
+// POST {action:'signout'}
+import crypto from 'node:crypto';
+import { redis, hasStore } from './_store.js';
+import { paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS } from './_account.js';
+
+const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  b = b || {};
+  const q = req.query || {};
+
+  if (req.method === 'GET' && q.unsub) {
+    const id = unsubId(q.unsub);
+    if (id) await setFields(id, { mkt: '0' });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(200).end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>perdoor</title><body style="font-family:Inter,system-ui,sans-serif;max-width:460px;margin:80px auto;padding:0 24px;color:#0F172A"><h1 style="font-size:22px">${id ? 'You’re unsubscribed' : 'That link didn’t work'}</h1><p style="color:#55554F;line-height:1.55">${id ? 'You won’t get product news from perdoor. You’ll still get sign-in links and receipts when you ask for them.' : 'Try the unsubscribe link in your most recent email, or reply to it and we’ll take care of it.'}</p><p><a href="/" style="color:#1E3A8A">Go to perdoor</a></p></body>`);
+  }
+
+  if (req.method === 'GET' && q.poll) {
+    return res.status(200).json(await checkPoll(String(q.poll).slice(0, 64)));
+  }
+
+  if (req.method === 'GET') {
+    const a = await accountFromReq(req);
+    return res.status(200).json({ paywall: paywallOn(), account: publicAccount(a), plans: { pro: PLANS.pro, plus: PLANS.plus, free: PLANS.free } });
+  }
+
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
+  if (!hasStore()) return res.status(503).json({ error: 'Sign-in isn’t set up yet.' });
+
+  if (b.action === 'start') {
+    const email = cleanEmail(b.email);
+    if (!email) return res.status(400).json({ error: 'Check your email address.' });
+    if (!emailReady()) return res.status(503).json({ error: 'Sign-in email isn’t set up yet. Please try again later.' });
+    // At most 5 emails an hour to one address and 15 an hour from one network.
+    const ke = 'rl:se:' + hash(email), ki = 'rl:si:' + hash(ipOf(req));
+    const r = await redis([['INCR', ke], ['EXPIRE', ke, '3600', 'NX'], ['INCR', ki], ['EXPIRE', ki, '3600', 'NX']]);
+    if (r && (r[0] > 5 || r[2] > 15)) return res.status(429).json({ error: 'Too many sign-in emails. Please wait a bit and try again.' });
+    const { link, code, poll } = await startSignIn(email, b.mkt !== false);
+    const url = siteUrl(req) + '/signin?t=' + encodeURIComponent(link);
+    const ok = await sendEmail({
+      to: email,
+      subject: 'Your perdoor sign-in code: ' + code,
+      text: `Sign in to perdoor:\n${url}\n\nOr enter this code: ${code}\n\nThe link and code work for 20 minutes. If you didn’t ask for this, you can ignore this email.`,
+      html: signInHtml(url, code),
+    });
+    if (!ok) return res.status(502).json({ error: 'We couldn’t send the email. Please try again.' });
+    return res.status(200).json({ ok: true, poll });
+  }
+
+  if (b.action === 'link') {
+    const out = await useLink(String(b.token || '').slice(0, 64));
+    if (!out) return res.status(400).json({ error: 'This sign-in link has expired or was already used. Ask for a new one.' });
+    return res.status(200).json({ session: out.session, account: publicAccount(await getAccount(out.id)) });
+  }
+
+  if (b.action === 'code') {
+    const email = cleanEmail(b.email);
+    if (!email) return res.status(400).json({ error: 'Check your email address.' });
+    const out = await useCode(email, b.code);
+    if (out.error === 'wrong') return res.status(400).json({ error: 'That code isn’t right. Check the email and try again.' });
+    if (out.error) return res.status(400).json({ error: 'That code has expired. Ask for a new one.' });
+    return res.status(200).json({ session: out.session, account: publicAccount(await getAccount(out.id)) });
+  }
+
+  if (b.action === 'signout') { await endSession(bearer(req)); return res.status(200).json({ ok: true }); }
+
+  const a = await accountFromReq(req);
+  if (!a) return res.status(401).json({ error: 'signin' });
+  if (b.action === 'prefs') {
+    await setFields(a.id, { mkt: b.mkt ? '1' : '0' });
+    return res.status(200).json({ account: publicAccount(await getAccount(a.id)) });
+  }
+  return res.status(400).json({ error: 'Unknown request.' });
+}
+
+function signInHtml(url, code) {
+  return `<!doctype html><html><body style="margin:0;background:#F7F8FA;font-family:Inter,Segoe UI,Arial,sans-serif;color:#0F172A">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border:1px solid #E4E8F0;border-radius:12px">
+<tr><td style="padding:32px 32px 8px;font-size:20px;font-weight:700;letter-spacing:-0.02em"><span style="color:#9AA3B5">per</span><span style="color:#1E3A8A">door</span></td></tr>
+<tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.55;color:#1F2937">Click below to sign in to perdoor. If you started an X-Ray, it carries on in the tab you left open.</td></tr>
+<tr><td style="padding:24px 32px"><a href="${esc(url)}" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px">Sign in to perdoor</a></td></tr>
+<tr><td style="padding:0 32px 8px;font-size:14px;color:#55554F">Or enter this code:</td></tr>
+<tr><td style="padding:0 32px 24px;font-size:28px;font-weight:700;letter-spacing:0.18em;color:#0F172A">${esc(code)}</td></tr>
+<tr><td style="padding:16px 32px 28px;border-top:1px solid #E4E8F0;font-size:13px;line-height:1.5;color:#6B7280">The link and code work for 20 minutes. If you didn’t ask for this, you can ignore this email.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+// For product-news emails sent later: the one-click unsubscribe link for an account.
+export const unsubscribeUrl = (req, id) => siteUrl(req) + '/api/auth?unsub=' + encodeURIComponent(unsubToken(id));

@@ -1,0 +1,73 @@
+// /api/stripe-webhook: Stripe tells perdoor when someone pays, changes plan or cancels.
+// Events to send (Stripe dashboard → Developers → Webhooks): checkout.session.completed,
+// customer.subscription.created, customer.subscription.updated, customer.subscription.deleted.
+import { redis } from './_store.js';
+import { setFields, getAccount } from './_account.js';
+import { stripe, verifySig, planOfLookup } from './_stripe.js';
+
+async function rawBody(req) {
+  if (typeof req.rawBody === 'string') return req.rawBody;
+  const chunks = [];
+  for await (const c of req) chunks.push(typeof c === 'string' ? Buffer.from(c) : c);
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+// Which account a Stripe object belongs to.
+async function acctOf(obj) {
+  const m = (obj && obj.metadata) || {};
+  if (m.acct) return m.acct;
+  if (obj && obj.client_reference_id) return obj.client_reference_id;
+  if (obj && obj.customer) { const r = await redis([['GET', 'cust:' + obj.customer]]); if (r && r[0]) return r[0]; }
+  return null;
+}
+
+// Apply a subscription's current state to the account.
+async function applySub(id, sub) {
+  const item = sub.items && sub.items.data && sub.items.data[0];
+  const price = item && item.price;
+  const plan = planOfLookup(price && price.lookup_key) || (price && price.unit_amount >= 3900 ? 'plus' : 'pro');
+  const live = ['active', 'trialing', 'past_due'].includes(sub.status);
+  const end = (item && item.current_period_end) || sub.current_period_end || 0;
+  const a = await getAccount(id);
+  // A later, different subscription shouldn't be overwritten by an old one's cancel.
+  if (!live && a && a.sub && a.sub !== sub.id) return;
+  await setFields(id, live
+    ? { plan, sub: sub.id, status: sub.status, interval: (price && price.recurring && price.recurring.interval) || '', renews: end * 1000, cancelAt: sub.cancel_at_period_end || sub.cancel_at ? (sub.cancel_at || end) * 1000 : 0, ...(sub.customer ? { cust: sub.customer } : {}) }
+    : { plan: 'free', sub: '', status: sub.status, interval: '', renews: 0, cancelAt: 0 });
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).end('Use POST.');
+  const raw = await rawBody(req);
+  if (!verifySig(raw, req.headers['stripe-signature'])) return res.status(400).end('Bad signature.');
+  let ev; try { ev = JSON.parse(raw); } catch (e) { return res.status(400).end('Bad JSON.'); }
+
+  // Each event is handled once, even if Stripe sends it again.
+  const seen = await redis([['SET', 'evt:' + ev.id, '1', 'NX', 'EX', String(30 * 86400)]]);
+  if (seen && seen[0] !== 'OK') return res.status(200).json({ ok: true, dup: true });
+
+  try {
+    const obj = ev.data && ev.data.object;
+    const id = await acctOf(obj);
+    if (!id) { console.warn('[stripe] no account for', ev.type, obj && obj.id); return res.status(200).json({ ok: true, skipped: true }); }
+    if (obj.customer) await redis([['SET', 'cust:' + obj.customer, id]]);
+
+    if (ev.type === 'checkout.session.completed') {
+      if (obj.mode === 'payment' && obj.payment_status === 'paid') {
+        const n = obj.metadata && obj.metadata.item === 'single' ? 1 : 0;
+        if (n) await redis([['HINCRBY', 'acct:' + id, 'credits', String(n)]]);
+      } else if (obj.mode === 'subscription' && obj.subscription) {
+        await applySub(id, await stripe('GET', 'subscriptions/' + obj.subscription));
+      }
+    } else if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
+      await applySub(id, obj);
+    }
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    console.error('[stripe] webhook error', e && e.message);
+    await redis([['DEL', 'evt:' + ev.id]]); // let Stripe retry
+    return res.status(500).end('Error.');
+  }
+}
+
+export const config = { api: { bodyParser: false } };

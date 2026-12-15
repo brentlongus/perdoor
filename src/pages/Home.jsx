@@ -8,6 +8,8 @@ import { setPending } from '../lib/pending.js';
 import { useState } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
+import { useAccount } from '../lib/account.js';
+import { AccountNav } from '../components/Chrome.jsx';
 import { listRecent, removeRecent, toggleStar, groupOf, openHref } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
@@ -21,6 +23,7 @@ const when = (t) => {
 };
 
 export default function Home({ onFeedback }) {
+  const { paywall } = useAccount();
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const [recent, setRecent] = useState(listRecent);
   // One row per property: its most recently changed case, with a count when there are several.
@@ -30,11 +33,12 @@ export default function Home({ onFeedback }) {
     <main>
       <section className="hero" aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
+        <div className="wrap hero-nav"><AccountNav dark /></div>
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Free.</span></h1>
-            <p className="lede">Upload an OM, rent roll or T12 and get the numbers, the gaps and the questions to ask in about 90 seconds. Every X-Ray is saved in your browser and shares in one private link.</p>
+            <h1>Drop in a deal.<br /><span className="sky">{paywall ? 'Get the snapshot.' : 'Get the snapshot. Free.'}</span></h1>
+            <p className="lede">Upload an OM, rent roll or T12 and get the numbers, the gaps and the questions to ask in about 90 seconds. Every X-Ray is saved in your browser and shares in one private link.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
@@ -105,7 +109,7 @@ export default function Home({ onFeedback }) {
 
         <div className="facts">
           <div className="fact"><span className="ic"><House color="#8C95A8" /></span><div><strong>Built by an operator</strong><span className="t">35+ years in multifamily. It gives you what you need in a simple, clean format.</span></div></div>
-          {SPONSORS_ON ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div> : <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>Free to use</strong><span className="t">No fees, no paywall and no login. Run as many deals as you like.</span></div></div>}
+          {SPONSORS_ON ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div> : paywall ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>3 free X-Rays</strong><span className="t">Sign in with just your email, no password or card. Then Pro from $19 a month, or $5 for a single X-Ray. <a className="ulink" {...linkProps('/pricing')}>See pricing</a></span></div></div> : <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>Free to use</strong><span className="t">No fees, no paywall and no login. Run as many deals as you like.</span></div></div>}
           <div className="fact"><span className="ic"><Chat color="#8C95A8" /></span><div><strong>Ideas or corrections?</strong><span className="t">A tool you wish we had, or a number that looks off. <button type="button" className="ulink" onClick={onFeedback}>Tell us</button></span></div></div>
         </div>
       </section>

@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import PlanCards, { IntervalSwitch } from '../components/PlanCards.jsx';
+import { Check, Lock } from '../components/icons.jsx';
+import { useAccount, billing, PRICES } from '../lib/account.js';
+import { navigate, linkProps } from '../lib/router.js';
+
+const ROWS = [
+  ['X-Rays', '3 to start', '10 a month', '50 a month'],
+  ['OM, rent roll and T12 X-Rays', true, true, true],
+  ['Ask questions about the file', true, true, true],
+  ['Excel, PDF and CSV downloads', true, true, true],
+  ['T12 underwriting, cases and loan sizing', true, true, true],
+  ['Saved in your browser, private share links', true, true, true],
+  ['Extra X-Rays', '$5 each', '$5 each', '$5 each'],
+  ['Your firm’s name and logo on reports', false, false, 'Coming soon'],
+  ['Combined deal view', false, false, 'Coming soon'],
+  ['Support', 'Email', 'Email', 'Priority email'],
+];
+
+const FAQ = [
+  ['What counts as an X-Ray?', 'Each file you upload and X-Ray. Reopening a saved X-Ray, editing your underwriting, asking questions about the file, downloading and sharing don’t count.'],
+  ['Do unused X-Rays roll over?', 'Monthly X-Rays reset on the 1st of each month. Single X-Rays you buy for $5 never expire, and are used only after your monthly X-Rays run out.'],
+  ['Do I need a password?', 'No. Enter your email and we send you a sign-in link and code. Your X-Rays stay saved in your browser.'],
+  ['Can I cancel or change plans?', 'Yes, anytime from your account. You keep your plan until the end of the period you paid for.'],
+  ['Is my file stored?', 'No. Your file is read once to build your X-Ray, then deleted. It’s never stored or used to train AI. Your account holds only your email, your plan and a count of X-Rays.'],
+  ['Who bills me?', 'perdoor Ventures, through Stripe. Card details go straight to Stripe and never touch perdoor.'],
+];
+
+export default function Pricing() {
+  const { account } = useAccount();
+  const [interval, setIvl] = useState('year');
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const current = account ? account.plan : null;
+
+  const pick = async (item) => {
+    setErr('');
+    if (item === 'free') { navigate(account ? '/' : '/signin?next=/'); return; }
+    if (!account) { navigate('/signin?buy=' + item); return; }
+    setBusy(item);
+    try { await billing('checkout', item, '/account'); } catch (e) { setErr(e.message); setBusy(''); }
+  };
+
+  return (
+    <main className="pricing">
+      <section className="pr-head wrap">
+        <p className="sec-label">Pricing</p>
+        <h1>Start free. Upgrade when it earns its place.</h1>
+        <p className="pr-lede">Your first 3 X-Rays are free. After that, pick the plan that fits your deal flow, or pay $5 for a single X-Ray.</p>
+        <IntervalSwitch value={interval} onChange={setIvl} />
+      </section>
+
+      <section className="wrap pr-cards" aria-label="Plans">
+        <PlanCards interval={interval} current={current} onPick={pick} busy={busy} />
+        {err ? <p className="pr-err" role="alert">{err}</p> : null}
+      </section>
+
+      <section className="wrap pr-single" aria-label="Single X-Ray">
+        <div className="single-in">
+          <div>
+            <h2>Just one deal?</h2>
+            <p>Buy a single X-Ray for ${PRICES.single}. No subscription, and it never expires.</p>
+          </div>
+          <button type="button" className="btn btn-ghost" disabled={busy === 'single'} onClick={() => pick('single')}>{busy === 'single' ? 'Opening…' : 'Buy one X-Ray · $' + PRICES.single}</button>
+        </div>
+      </section>
+
+      <section className="wrap pr-compare" aria-label="Compare plans">
+        <h2>Compare plans</h2>
+        <div className="cmp-scroll">
+          <table className="cmp">
+            <thead><tr><th scope="col"><span className="sr">Feature</span></th><th scope="col">Free</th><th scope="col" className="best">Pro</th><th scope="col">Pro Plus</th></tr></thead>
+            <tbody>
+              {ROWS.map(([label, ...cells]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {cells.map((c, i) => (
+                    <td key={i} className={i === 1 ? 'best' : ''}>
+                      {c === true ? <Check size={16} color="#1E3A8A" style={{ verticalAlign: 'middle' }} /> : c === false ? <span className="cmp-no" aria-label="Not included">–</span> : <span className={c === 'Coming soon' ? 'cmp-soon' : ''}>{c}</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              <tr className="cmp-price">
+                <th scope="row">Price</th>
+                <td>$0</td>
+                <td className="best">${interval === 'year' ? PRICES.pro.year + ' a year' : PRICES.pro.month + ' a month'}</td>
+                <td>${interval === 'year' ? PRICES.plus.year + ' a year' : PRICES.plus.month + ' a month'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="wrap pr-faq" aria-label="Questions">
+        <h2>Questions</h2>
+        <dl>
+          {FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
+        </dl>
+        <p className="pr-foot"><Lock size={14} color="#1E3A8A" /><span>Payments are handled by Stripe. Questions about billing? <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>What happens to your file</a></span></p>
+      </section>
+    </main>
+  );
+}

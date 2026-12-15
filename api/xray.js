@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
+import { paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
@@ -32,6 +33,13 @@ export default async function handler(req, res) {
   const blocked = await checkLimits(ip, askMode ? 'ask' : 'xray').catch(() => null);
   if (blocked === 'cap') return fail(res, 429, 'perdoor has hit its daily limit for free X-Rays. Please come back tomorrow. Sorry about that.');
   if (blocked === 'person') return fail(res, 429, askMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free X-Rays. Please come back tomorrow.');
+  // Paid plans: every X-Ray needs a signed-in account with an X-Ray left. Questions need sign-in but aren't counted.
+  let acct = null;
+  if (paywallOn()) {
+    acct = await accountFromReq(req).catch(() => null);
+    if (!acct) return res.status(401).json({ error: 'Sign in with your email to run an X-Ray.', code: 'signin' });
+    if (!askMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });
+  }
   const fileName = String(name || 'file').slice(0, 200);
   const t0 = Date.now();
   const info = { kind: kind === 'pdf' ? 'pdf' : 'text', compressed: !!(kind === 'pdf' && text), size: kind === 'pdf' ? Math.round(String(data || '').length * 0.75) : String(text || '').length, expect: expect || null };
@@ -108,7 +116,9 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
     const prop = (call.input && call.input.property) || {};
     const place = placeOf(prop.address);
     await record({ mode: 'xray', ok: true, type, city: place.city || null, state: place.state || null, units: Number(prop.units) > 0 ? Math.round(Number(prop.units)) : null, truncated: msg.stop_reason === 'max_tokens' }, msg, t0, info);
-    return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens' });
+    let account;
+    if (acct) { await consume(acct).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+    return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens', ...(account ? { account } : {}) });
   } catch (err) {
     const status = err && err.status;
     console.error('xray error', status, err && err.message);
