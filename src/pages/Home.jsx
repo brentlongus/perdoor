@@ -29,6 +29,7 @@ export default function Home({ onFeedback }) {
   return (
     <main>
       <section className="hero" aria-label="Upload a document">
+        <div className="hero-photo" aria-hidden="true" />
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
@@ -39,7 +40,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} />
             </div>
-            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Your file is read once, then deleted, never stored or used to train AI. Reports stay in your browser unless you share them. No cookies, no trackers. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never stored or used to train AI. No cookies or trackers. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
         </div>
       </section>
@@ -84,7 +85,6 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="band-photo" aria-hidden="true" />
           <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2><p className="tools-sub">The same clean format every time, saved in one place to come back to, shared in one private link, and exported to Excel with live formulas. No digging through old AI chats.</p></div>
           <div className="prev-grid">
             {XRAYS.map((t) => (
