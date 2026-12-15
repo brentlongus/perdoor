@@ -6,11 +6,16 @@
 //   4. OpenStreetMap (Overpass) finds the nearest major retailers, grocery, hospitals, colleges and malls.
 // All free, official or open sources. CENSUS_API_KEY is optional (raises the Census API's daily limit).
 
+import zlib from 'node:zlib';
+import { redis, hasStore } from './_store.js';
+
 const env = (n) => process.env[n] || '';
 const GEOCODER = () => env('CENSUS_GEOCODER_BASE') || 'https://geocoding.geo.census.gov';
 const TIGER = () => env('TIGERWEB_BASE') || 'https://tigerweb.geo.census.gov';
 const ACS = () => env('CENSUS_API_BASE') || 'https://api.census.gov';
 const OVERPASS = () => env('OVERPASS_BASE') || 'https://overpass-api.de';
+const FEMA = () => env('FEMA_BASE') || 'https://hazards.fema.gov';
+const LODES = () => env('LODES_BASE') || 'https://lehd.ces.census.gov';
 const GEOAPIFY = () => env('GEOAPIFY_BASE') || 'https://api.geoapify.com';
 const UA = 'perdoor.com location snapshot (hello@perdoor.com)';
 export const RINGS = [1, 3, 5];
@@ -266,11 +271,91 @@ function maps(pt) {
   };
 }
 
+// 5. FEMA flood zone at the address (National Flood Hazard Layer), plus the FIRM panel and its date.
+async function flood(pt) {
+  const q = (layer, fields) => {
+    const u = new URL(FEMA() + '/arcgis/rest/services/public/NFHL/MapServer/' + layer + '/query');
+    for (const [k, v] of Object.entries({ geometry: pt.lng + ',' + pt.lat, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', outFields: fields, returnGeometry: 'false', f: 'json' })) u.searchParams.set(k, v);
+    return timed(u.toString(), {}, 12000).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  };
+  const [z, p] = await Promise.all([q(28, 'FLD_ZONE,ZONE_SUBTY,SFHA_TF,STATIC_BFE'), q(3, 'FIRM_PAN,EFF_DATE')]);
+  if (!z || !Array.isArray(z.features)) return null;
+  const a = (z.features[0] && z.features[0].attributes) || null;
+  const pa = (p && p.features && p.features[0] && p.features[0].attributes) || {};
+  if (!a) return { mapped: false }; // no digital flood map here
+  return {
+    mapped: true, zone: a.FLD_ZONE || '', subtype: a.ZONE_SUBTY ? String(a.ZONE_SUBTY).toLowerCase() : '', sfha: a.SFHA_TF === 'T',
+    bfe: a.STATIC_BFE > -9000 ? a.STATIC_BFE : null, panel: pa.FIRM_PAN || '', effective: pa.EFF_DATE ? new Date(pa.EFF_DATE).toISOString().slice(0, 10) : '',
+  };
+}
+
+// 6. Jobs located in each ring: Census LEHD LODES workplace counts (WAC), by block, added up to block groups.
+//    The state file is fetched once and kept per county in Redis, so later snapshots are quick.
+const ST = { '01': 'al', '02': 'ak', '04': 'az', '05': 'ar', '06': 'ca', '08': 'co', '09': 'ct', '10': 'de', '11': 'dc', '12': 'fl', '13': 'ga', '15': 'hi', '16': 'id', '17': 'il', '18': 'in', '19': 'ia', '20': 'ks', '21': 'ky', '22': 'la', '23': 'me', '24': 'md', '25': 'ma', '26': 'mi', '27': 'mn', '28': 'ms', '29': 'mo', '30': 'mt', '31': 'ne', '32': 'nv', '33': 'nh', '34': 'nj', '35': 'nm', '36': 'ny', '37': 'nc', '38': 'nd', '39': 'oh', '40': 'ok', '41': 'or', '42': 'pa', '44': 'ri', '45': 'sc', '46': 'sd', '47': 'tn', '48': 'tx', '49': 'ut', '50': 'vt', '51': 'va', '53': 'wa', '54': 'wv', '55': 'wi', '56': 'wy' };
+export const SECTORS = ['Agriculture', 'Mining', 'Utilities', 'Construction', 'Manufacturing', 'Wholesale trade', 'Retail trade', 'Transportation and warehousing', 'Information', 'Finance and insurance', 'Real estate', 'Professional and technical services', 'Management of companies', 'Administrative and support services', 'Education', 'Health care and social assistance', 'Arts and entertainment', 'Hotels and food service', 'Other services', 'Public administration'];
+const LODES_YEARS = [2023, 2022];
+async function lodesState(st) {
+  for (const yr of LODES_YEARS) {
+    const r = await timed(`${LODES()}/data/lodes/LODES8/${ST[st]}/wac/${ST[st]}_wac_S000_JT00_${yr}.csv.gz`, {}, 25000).catch(() => null);
+    if (!r || !r.ok) continue;
+    const text = zlib.gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8');
+    const lines = text.split('\n');
+    const head = lines[0].split(',');
+    const ix = ['C000', 'CE03', ...SECTORS.map((_, i) => 'CNS' + String(i + 1).padStart(2, '0'))].map((c) => head.indexOf(c));
+    if (ix.some((i) => i < 0)) continue;
+    const byCounty = {};
+    for (let i = 1; i < lines.length; i++) {
+      const row = lines[i].split(',');
+      if (row.length < head.length) continue;
+      const bg = row[0].slice(0, 12), co = row[0].slice(0, 5);
+      const c = byCounty[co] || (byCounty[co] = {});
+      const v = c[bg] || (c[bg] = new Array(ix.length).fill(0));
+      for (let k = 0; k < ix.length; k++) v[k] += Number(row[ix[k]]) || 0;
+    }
+    return { yr, byCounty };
+  }
+  return null;
+}
+const packCounty = (c) => Object.entries(c).map(([bg, v]) => bg + ':' + v.join(',')).join(';');
+const unpackCounty = (s) => { const o = {}; for (const part of String(s || '').split(';')) { const [bg, v] = part.split(':'); if (bg && v) o[bg] = v.split(',').map(Number); } return o; };
+async function jobsFor(groups) {
+  const counties = [...new Set(groups.map((g) => g.state + g.county))].slice(0, 12);
+  const keys = counties.map((c) => 'lodes:v1:' + c);
+  const data = {};
+  let yr = null;
+  const cached = hasStore() ? await redis(keys.map((k) => ['GET', k])).catch(() => null) : null;
+  const need = [];
+  counties.forEach((c, i) => { const v = cached && cached[i]; if (v) { const [y, body] = String(v).split('|'); yr = Number(y); data[c] = unpackCounty(body); } else need.push(c); });
+  for (const st of [...new Set(need.map((c) => c.slice(0, 2)))]) {
+    if (!ST[st]) continue;
+    const got = await lodesState(st).catch(() => null);
+    if (!got) continue;
+    yr = got.yr;
+    for (const c of need.filter((x) => x.startsWith(st))) data[c] = got.byCounty[c] || {};
+    // Keep every county in the state for next time, a few at a time (each value stays well under 1 MB).
+    if (hasStore()) {
+      const all = Object.entries(got.byCounty);
+      for (let i = 0; i < all.length; i += 6) await redis(all.slice(i, i + 6).map(([c, v]) => ['SET', 'lodes:v1:' + c, got.yr + '|' + packCounty(v), 'EX', String(200 * 86400)])).catch(() => null);
+    }
+  }
+  if (!Object.keys(data).length) return null;
+  const rings = RINGS.map((mi) => {
+    const sum = new Array(2 + SECTORS.length).fill(0);
+    for (const g of groups) {
+      if (g.d > mi) continue;
+      const v = (data[g.state + g.county] || {})[g.geoid];
+      if (v) for (let k = 0; k < sum.length; k++) sum[k] += v[k];
+    }
+    return { mi, jobs: sum[0], highWage: sum[0] ? sum[1] / sum[0] * 100 : null, sectors: SECTORS.map((name, k) => ({ name, n: sum[2 + k] })).sort((a, b) => b.n - a.n).slice(0, 6) };
+  });
+  return { year: yr, rings };
+}
+
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
-  const [groups, near] = await Promise.all([blockGroups(pt.lat, pt.lng), places(pt.lat, pt.lng).catch(() => null)]);
+  const [groups, near, fz] = await Promise.all([blockGroups(pt.lat, pt.lng), places(pt.lat, pt.lng).catch(() => null), flood(pt).catch(() => null)]);
   if (!groups.length) throw new LocError('The Census map service didn’t answer. Please try again in a minute.', 502);
-  const { year, rows } = await acsFor(groups);
+  const [{ year, rows }, jobs] = await Promise.all([acsFor(groups), jobsFor(groups).catch((e) => { console.warn('[lodes]', e && e.message); return null; })]);
   return {
     property: { name: pt.matched ? titleCase(pt.matched.split(',')[0]) : street, address: pt.matched ? niceAddress(pt.matched) : street + ' ' + zip },
     input: { street, zip },
@@ -279,6 +364,8 @@ export async function locationSnapshot(street, zip) {
     rings: rings(groups, rows),
     places: near,
     maps: maps(pt),
+    flood: fz,
+    jobs,
     asOf: new Date().toISOString().slice(0, 10),
   };
 }

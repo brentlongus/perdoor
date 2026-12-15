@@ -1622,3 +1622,20 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .loc-aerials figcaption { font-size: 13px; color: var(--muted); }
 @media (max-width: 640px) { .loc-aerials { grid-template-columns: 1fr; } }
 @media print { .loc-aerials { grid-template-columns: 1fr 1fr; } }
+
+/* Location X-Ray: flood zone and industries */
+.loc-flood { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 14px 16px; border-radius: 10px; border: 1px solid; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
+.loc-flood strong { font-size: 18px; font-weight: 800; }
+.loc-flood span { flex: 1 1 320px; color: var(--body); }
+.loc-flood.good { border-color: #BFE6CC; background: #F2FBF5; }
+.loc-flood.good strong { color: #15803D; }
+.loc-flood.bad { border-color: #F3C9C4; background: #FDF4F3; }
+.loc-flood.bad strong { color: #B42318; }
+.loc-ind { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.loc-ind h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+.loc-ind-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 2fr) 70px 40px; gap: 12px; align-items: center; font-size: 14px; color: var(--ink2); }
+.loc-ind-bar { height: 10px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+.loc-ind-bar i { display: block; height: 100%; background: #1E3A8A; border-radius: 999px; }
+.loc-ind-row b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.loc-ind-row em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .loc-ind-row { grid-template-columns: minmax(0, 1fr) 70px 40px; } .loc-ind-bar { display: none; } }

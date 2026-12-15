@@ -407,6 +407,22 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>
+        {view.flood ? <Section title="Flood zone" note={'FEMA National Flood Hazard Layer, at the address point. Lenders and insurers make the final call from the official map.'}>
+          {view.flood.mapped ? <div className={'loc-flood ' + (view.flood.sfha ? 'bad' : 'good')}>
+            <strong>Zone {view.flood.zone}</strong>
+            <span>{view.flood.sfha ? 'In a special flood hazard area. Lenders usually require flood insurance here.' : 'Not in a special flood hazard area' + (view.flood.subtype ? ': ' + view.flood.subtype + '.' : '.')}{view.flood.bfe ? ' Base flood elevation ' + view.flood.bfe + ' ft.' : ''}{view.flood.panel ? ' FIRM panel ' + view.flood.panel + (view.flood.effective ? ', effective ' + new Date(view.flood.effective + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') + '.' : ''}</span>
+            {view.address ? <a className="textlink no-print" href={'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">FEMA flood map</a> : null}
+          </div> : <p className="ex-p">FEMA has no digital flood map for this spot. Check the county’s paper map or ask the lender.</p>}
+        </Section> : null}
+        {view.jobs ? <Section title="Jobs nearby" note={'US Census Bureau, LEHD Origin-Destination Employment Statistics ' + view.jobs.year + ': jobs located in the Census block groups whose center falls inside each ring.'}>
+          <Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} />
+          {view.jobs.top.length ? <div className="loc-ind">
+            <h3>Largest industries within 3 miles</h3>
+            {view.jobs.top.map((x) => (
+              <div key={x.name} className="loc-ind-row"><span>{x.name}</span><span className="loc-ind-bar"><i style={{ width: Math.max(2, (x.share || 0) / Math.max(...view.jobs.top.map((y) => y.share || 0)) * 100) + '%' }} /></span><b>{x.n.toLocaleString('en-US')}</b><em>{x.share != null ? x.share.toFixed(0) + '%' : ''}</em></div>
+            ))}
+          </div> : null}
+        </Section> : null}
         {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas.">
           <div className="loc-near">
             {view.near.map((g) => (

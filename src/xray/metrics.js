@@ -438,9 +438,22 @@ export function buildLocation(d) {
     { l: 'Renter households', v: pc(r3.renterPct), sub: ok(r3.renters) ? int(r3.renters) + ' renter households, 3 miles' : '3 miles' },
     { l: 'Median gross rent', v: m(r3.medRent), sub: 'all renter households, 3 miles' },
     { l: 'Median home value', v: m(r3.medVal), sub: 'owner-occupied, 3 miles' },
-    { l: 'Bachelor’s degree or higher', v: pc(r3.bachPct), sub: 'adults 25 and over, 3 miles' },
-    { l: 'Unemployment rate', v: pc(r3.unempPct), sub: 'civilian labor force, 3 miles' },
   ];
+  const J = d.jobs && d.jobs.rings ? d.jobs.rings : null;
+  const j3 = J && (J.find((r) => r.mi === 3) || J[1]);
+  const F = d.flood || null;
+  kpis.push(j3 ? { l: 'Jobs, 3 miles', v: n(j3.jobs), sub: ok(r3.hh) && r3.hh ? (j3.jobs / r3.hh).toFixed(2) + ' jobs per household' : 'located in the ring' } : { l: 'Bachelor’s degree or higher', v: pc(r3.bachPct), sub: 'adults 25 and over, 3 miles' });
+  kpis.push(F && F.mapped ? { l: 'FEMA flood zone', v: 'Zone ' + F.zone, sub: F.sfha ? 'in a special flood hazard area' : 'not in a special flood hazard area' } : { l: 'Unemployment rate', v: pc(r3.unempPct), sub: 'civilian labor force, 3 miles' });
+  const jobs = J ? {
+    year: d.jobs.year,
+    head: ['Within', ...J.map((r) => r.mi + (r.mi === 1 ? ' mile' : ' miles'))],
+    rows: [
+      ['Jobs located here', ...J.map((r) => n(r.jobs))],
+      ['Jobs per household', ...J.map((r, i) => (R[i] && R[i].hh ? (r.jobs / R[i].hh).toFixed(2) : '—'))],
+      ['Earning over $3,333 a month', ...J.map((r) => pc(r.highWage))],
+    ],
+    top: (j3 ? j3.sectors : []).filter((x) => x.n > 0).map((x) => ({ name: x.name, n: x.n, share: j3.jobs ? x.n / j3.jobs * 100 : null })),
+  } : null;
   const demo = {
     head: ['Within', ...R.map((r) => r.mi + (r.mi === 1 ? ' mile' : ' miles'))],
     rows: [
@@ -466,12 +479,14 @@ export function buildLocation(d) {
   const facts = [p.address, 'Census ACS ' + vint + ' 5-year estimates'].filter(Boolean).join(' · ');
   const csv = [['Location snapshot', p.address || ''], ['Source', 'US Census Bureau, American Community Survey ' + vint + ' 5-year estimates; places from OpenStreetMap'], []]
     .concat([demo.head], demo.rows)
+    .concat(F && F.mapped ? [[], ['FEMA flood zone', 'Zone ' + F.zone, F.sfha ? 'Special flood hazard area' : 'Not a special flood hazard area', F.panel ? 'FIRM panel ' + F.panel + (F.effective ? ', effective ' + F.effective : '') : '']] : [])
+    .concat(jobs ? [[], ['Jobs (Census LEHD ' + jobs.year + ')', ...jobs.head.slice(1)], ...jobs.rows, [], ['Top industries, 3 miles', 'Jobs', 'Share']].concat(jobs.top.map((x) => [x.name, x.n, ok(x.share) ? x.share.toFixed(1) + '%' : ''])) : [])
     .concat(near ? [[], ['Nearby', 'Name', 'Miles', 'Address']].concat(...near.map((g) => g.items.map((x) => [g.label, x.name, x.mi, x.addr || '']))) : [])
     .concat(d.places && d.places.counts && d.places.counts.length ? [[], ['Chain', 'Within 1 mile', 'Within 3 miles', 'Nearest (miles)']].concat(d.places.counts.map((c) => [c.name, c.n1, c.n3, c.nearest ?? ''])) : [])
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
     // A street-address title gets its ZIP: "4400 N Scottsdale Rd, 85251".
-    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, jobs, flood: F, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }
