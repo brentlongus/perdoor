@@ -114,6 +114,7 @@ function Dashboard({ onOut }) {
           <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
 
           <Accounts />
+          <MarketData />
           <section className="adm-grid2">
             <Card title="X-Rays per day"><Bars days={data.days} get={(d) => Number(d.runs) || 0} fmt={int} /></Card>
             <Card title="AI cost per day"><Bars days={data.days} get={(d) => (Number(d.costMicros) || 0) / 1e6} fmt={(v) => usd(v)} /></Card>
@@ -185,6 +186,30 @@ function Decide({ t, runs, days }) {
   );
 }
 const Kpi = ({ label, value, sub }) => <div className="adm-kpi"><span>{label}</span><strong>{value}</strong><small>{sub}</small></div>;
+// ZIP market data (Realtor.com): when it last loaded, and a button to load it now.
+function MarketData() {
+  const [m, setM] = useState(undefined);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => { api('GET', null, '?view=rdc').then((r) => setM(r && !r.error ? r.meta : null)); }, []);
+  const run = async () => {
+    setBusy(true); setMsg('Loading… this can take a minute or two.');
+    const r = await api('GET', null, '?job=rdc');
+    setBusy(false);
+    if (r && r.meta && !r.error) { setM(r.meta); setMsg('Done.'); } else setMsg((r && r.error) || 'That didn’t work.');
+  };
+  if (m === undefined) return null;
+  return (
+    <Card title="ZIP market data" note="Realtor.com® Economic Research listing data for the Location X-Ray. Loads itself on the 18th of each month.">
+      <List rows={m ? [['Latest month', m.newest ? m.newest.slice(0, 4) + '-' + m.newest.slice(4) : '—'], ['ZIP codes', (m.zips || 0).toLocaleString('en-US')], ['Last loaded', when(m.ranAt)]] : [['Status', 'Not loaded yet']]} />
+      <p style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '12px 0 0' }}>
+        <button type="button" className="btn btn-ghost" disabled={busy} onClick={run}>{busy ? 'Loading…' : 'Load it now'}</button>
+        {msg ? <span style={{ fontSize: 13, color: 'var(--muted)' }}>{msg}</span> : null}
+      </p>
+    </Card>
+  );
+}
+
 // Sign-ups: counts by plan, recent accounts, and a CSV of emails for marketing (opted-in only by default).
 function Accounts() {
   const [d, setD] = useState(null);

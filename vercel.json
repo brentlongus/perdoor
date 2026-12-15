@@ -9,6 +9,9 @@
     "api/og.js": {
       "maxDuration": 30,
       "includeFiles": "api/_og/**"
+    },
+    "api/admin.js": {
+      "maxDuration": 300
     }
   },
   "rewrites": [
@@ -46,6 +49,12 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/admin?job=rdc",
+      "schedule": "17 10 18 * *"
     }
   ]
 }

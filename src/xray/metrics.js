@@ -444,6 +444,17 @@ export function buildLocation(d) {
   const F = d.flood || null;
   kpis.push(j3 ? { l: 'Jobs, 3 miles', v: n(j3.jobs), sub: ok(r3.hh) && r3.hh ? (j3.jobs / r3.hh).toFixed(2) + ' jobs per household' : 'located in the ring' } : { l: 'Bachelor’s degree or higher', v: pc(r3.bachPct), sub: 'adults 25 and over, 3 miles' });
   kpis.push(F && F.mapped === true ? { l: 'FEMA flood zone', v: 'Zone ' + F.zone, sub: F.sfha ? 'in a special flood hazard area' : 'not in a special flood hazard area' } : { l: 'Unemployment rate', v: pc(r3.unempPct), sub: 'civilian labor force, 3 miles' });
+  // ZIP market (Realtor.com listing data): last 6 months, newest first.
+  const M = d.market && d.market.months && d.market.months.length ? d.market : null;
+  const frac = (v) => (ok(v) ? (Math.abs(v) <= 1.5 ? v * 100 : v) : null);
+  const mon = (ym) => { const [y, mm] = String(ym).split('-'); return new Date(Number(y), Number(mm) - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); };
+  const zipOf = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1] || (d.input && d.input.zip) || '';
+  const market = M ? {
+    zip: zipOf, source: M.source, link: M.link,
+    lead: (() => { const x = M.months[0]; const py = frac(x.priceYoY), ay = frac(x.activeYoY); return [x.price ? 'Median list price ' + m(x.price) + ' in ' + mon(x.month) + (ok(py) ? ', ' + (py >= 0 ? 'up ' : 'down ') + Math.abs(py).toFixed(1) + '% from a year ago' : '') : '', x.active ? int(x.active) + ' active listings' + (ok(ay) ? ' (' + (ay >= 0 ? '+' : '−') + Math.abs(ay).toFixed(0) + '% vs. a year ago)' : '') : ''].filter(Boolean).join('. ') + '.'; })(),
+    head: ['Month', 'Median list price', 'Per sq ft', 'Active listings', 'Days on market', 'With a price cut'],
+    rows: M.months.slice(0, 6).map((x) => [mon(x.month), m(x.price), ok(x.ppsf) ? '$' + Math.round(x.ppsf) : '—', ok(x.active) ? int(x.active) : '—', ok(x.dom) ? String(Math.round(x.dom)) : '—', ok(frac(x.cutShare)) ? frac(x.cutShare).toFixed(0) + '%' : '—']),
+  } : null;
   const jobs = J ? {
     year: d.jobs.year,
     head: ['Within', ...J.map((r) => r.mi + (r.mi === 1 ? ' mile' : ' miles'))],
@@ -481,12 +492,13 @@ export function buildLocation(d) {
     .concat([demo.head], demo.rows)
     .concat(F && F.mapped === true ? [[], ['FEMA flood zone', 'Zone ' + F.zone, F.sfha ? 'Special flood hazard area' : 'Not a special flood hazard area', F.panel ? 'FIRM panel ' + F.panel + (F.effective ? ', effective ' + F.effective : '') : '']] : [])
     .concat(jobs ? [[], ['Jobs (Census LEHD ' + jobs.year + ')', ...jobs.head.slice(1)], ...jobs.rows, [], ['Top industries, 3 miles', 'Jobs', 'Share']].concat(jobs.top.map((x) => [x.name, x.n, ok(x.share) ? x.share.toFixed(1) + '%' : ''])) : [])
+    .concat(market ? [[], ['Home market, ZIP ' + market.zip + ' (' + market.source + ')'], market.head, ...market.rows] : [])
     .concat(near ? [[], ['Nearby', 'Name', 'Miles', 'Address']].concat(...near.map((g) => g.items.map((x) => [g.label, x.name, x.mi, x.addr || '']))) : [])
     .concat(d.places && d.places.counts && d.places.counts.length ? [[], ['Chain', 'Within 1 mile', 'Within 3 miles', 'Nearest (miles)']].concat(d.places.counts.map((c) => [c.name, c.n1, c.n3, c.nearest ?? ''])) : [])
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
     // A street-address title gets its ZIP: "4400 N Scottsdale Rd, 85251".
-    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, jobs, flood: F, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, jobs, market, flood: F, near, counts: (d.places && d.places.counts) || null, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }

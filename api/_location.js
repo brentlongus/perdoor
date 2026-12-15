@@ -8,6 +8,7 @@
 
 import zlib from 'node:zlib';
 import { redis, hasStore } from './_store.js';
+import { rdcZip } from './_rdc.js';
 
 const env = (n) => process.env[n] || '';
 const GEOCODER = () => env('CENSUS_GEOCODER_BASE') || 'https://geocoding.geo.census.gov';
@@ -369,6 +370,7 @@ export async function locationSnapshot(street, zip) {
     maps: maps(pt),
     flood: fz,
     jobs,
+    market: await rdcZip(pt.zip || zip).catch(() => null),
     asOf: new Date().toISOString().slice(0, 10),
   };
 }

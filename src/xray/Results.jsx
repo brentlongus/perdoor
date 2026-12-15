@@ -418,6 +418,10 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             {view.address ? <a className="textlink no-print" href={'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">FEMA flood map</a> : null}
           </div> : <p className="ex-p">{view.flood.mapped === null ? 'FEMA’s flood map service didn’t answer just now. ' : 'FEMA has no digital flood map for this spot. '}{view.address ? <a className="textlink" href={'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Look it up on FEMA’s flood map</a> : null}</p>}
         </Section> : null}
+        {view.market ? <Section title={'Home market, ZIP ' + view.market.zip} note={<>Homes listed for sale in the ZIP code, by month. Source: <a className="textlink" href={view.market.link} target="_blank" rel="noopener noreferrer">{view.market.source}</a>. List prices, not closed sales.</>}>
+          <p className="ex-p">{view.market.lead}</p>
+          <Table label="Home market by month" head={view.market.head} firstWidth="1.1fr" nowrapHead rows={view.market.rows.map((r) => ({ cells: r }))} />
+        </Section> : null}
         {view.jobs ? <Section title="Jobs nearby" note={'US Census Bureau, LEHD Origin-Destination Employment Statistics ' + view.jobs.year + ': jobs located in the Census block groups whose center falls inside each ring.'}>
           <Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} />
           {view.jobs.top.length ? <div className="loc-ind">

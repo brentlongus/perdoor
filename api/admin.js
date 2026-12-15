@@ -2,6 +2,7 @@
 // GET  ?view=me | ?view=summary&days=30
 // POST {action:'login', password} | {action:'logout'} | {action:'sponsors', sponsors:[...]}
 import crypto from 'node:crypto';
+import { refreshRdc, rdcMeta } from './_rdc.js';
 import { redis, hasStore, day, getSponsors, saveSponsors, getLimits, saveLimits, LIMIT_DEFAULTS } from './_store.js';
 
 const env = (name) => process.env[name] || Object.entries(process.env).find(([k]) => k.toUpperCase() === name)?.[1];
@@ -45,6 +46,15 @@ export default async function handler(req, res) {
   }
   if (req.method === 'POST' && b.action === 'logout') { setCookie(res, '', 0); return res.status(200).json({ ok: true }); }
 
+  // Monthly market-data job: run by Vercel's scheduler (or the Refresh button below). At most once an hour.
+  if ((req.query || {}).job === 'rdc') {
+    const cron = env('CRON_SECRET') ? String(req.headers.authorization || '') === 'Bearer ' + env('CRON_SECRET') : /vercel-cron/i.test(String(req.headers['user-agent'] || ''));
+    if (!cron && !signedIn(req)) return res.status(401).json({ error: 'signin' });
+    const lock = await redis([['SET', 'rdc:lock', '1', 'NX', 'EX', '3600']]);
+    if (!lock || lock[0] !== 'OK') return res.status(429).json({ error: 'The market data was refreshed less than an hour ago.', meta: await rdcMeta() });
+    try { return res.status(200).json({ ok: true, meta: await refreshRdc() }); }
+    catch (e) { await redis([['DEL', 'rdc:lock']]); return res.status(502).json({ error: String(e && e.message || e).slice(0, 300) }); }
+  }
   if (!signedIn(req)) return res.status(401).json({ error: 'signin', configured: !!PASS() });
 
   if (req.method === 'POST' && b.action === 'sponsors') {
@@ -64,6 +74,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const view = String((req.query && req.query.view) || 'me');
     if (view === 'me') return res.status(200).json({ ok: true, store: hasStore() });
+    if (view === 'rdc') return res.status(200).json({ meta: await rdcMeta() });
     if (view === 'accounts') {
       const [ids] = (await redis([['SMEMBERS', 'accts']])) || [[]];
       const list = (ids || []).slice(0, 20000);
