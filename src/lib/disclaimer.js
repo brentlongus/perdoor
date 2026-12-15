@@ -1,4 +1,4 @@
-// One disclaimer, used on every report, printout, PDF, Excel and CSV.
-export const DISC_LEAD = 'AI read this from the document provided and can make mistakes. It’s a starting point for your underwriting, not your full underwriting: check every figure against the source.';
-export const DISC_LEGAL = 'For information only: not an appraisal, loan quote, or legal, tax or investment advice. Provided as is; perdoor is not liable for any loss from its use.';
-export const DISC_LINE = 'AI-read summary: a starting point for your underwriting, not your full underwriting. Check every figure against the source document.';
+// One short, calm note for reports, printouts, Excel and CSV. The full legal terms live in the Disclaimer page.
+export const DISC_LEAD = 'A starting point for your underwriting, not a replacement for it. Confirm key figures against the source documents.';
+export const DISC_LEGAL = 'For information only, not investment, legal or tax advice.';
+export const DISC_LINE = DISC_LEAD + ' ' + DISC_LEGAL;

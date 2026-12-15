@@ -27,7 +27,7 @@ const mixCount = (s) => { const m = String(s || '').match(/\b\d{1,4}\b(?=\s*[-x�
 // plus the next document worth getting. Nothing new is invented here.
 const nextSteps = (checks, notes, doc) => {
   const out = [];
-  if (checks && checks.length) out.push('Review the ' + (checks.length === 1 ? 'figure' : checks.length + ' figures') + ' under “Numbers to double-check”');
+  if (checks && checks.length) out.push('Review the ' + (checks.length === 1 ? 'figure' : checks.length + ' figures') + ' under “Figures to confirm”');
   (notes || []).forEach((x, i) => { if (x.act && out.length < 4) out.push({ text: x.act, ref: i + 1 }); });
   if (doc) out.push(doc);
   return out.slice(0, 5);

@@ -35,7 +35,7 @@ export function Footer({ onDisclaimer, onAbout }) {
     <footer className="site-foot no-print">
       <div className="wrap site-foot-in">
         <span className="foot-mark"><Wordmark width={96} per="#9AA3B5" door="#1E3A8A" dotcom="#9AA3B5" label="perdoor.com" /></span>
-        <span>Quick estimates only. Not advice. © {new Date().getFullYear()} perdoor.com</span>
+        <span>© {new Date().getFullYear()} perdoor.com</span>
         <span className="foot-links"><button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/your-data')}>Your data</a><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href={'mailto:?subject=' + encodeURIComponent(paywall ? 'A tool for multifamily deals' : 'A free tool for multifamily deals') + '&body=' + encodeURIComponent(pitch + '\n\nhttps://perdoor.com')}>Tell a colleague</a></span>
       </div>
     </footer>
@@ -94,7 +94,7 @@ export function About({ onClose }) {
 export function Disclaimer({ onClose }) {
   return (
     <Modal title="Disclaimer" onClose={onClose}>
-      <p>perdoor gives AI summaries of the documents you upload, for general information only. Use them as a starting point for your underwriting, not your full underwriting. AI can misread or miss figures, so check every result against the source documents and consult qualified professionals before acting.</p>
+      <p>perdoor summarizes the documents you upload as a starting point for your underwriting, not a replacement for it. Confirm key figures against the source documents and consult qualified professionals before acting.</p>
       <p>Nothing here is an appraisal, underwriting, loan quote, offer, or legal, tax, accounting or investment advice. Results are provided as is, without warranty, and perdoor is not liable for any loss from their use. By using this site you accept these terms.</p>
       <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>

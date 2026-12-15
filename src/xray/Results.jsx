@@ -367,8 +367,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       })() : view.kpis} />
       {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
-        <div className="xr-checks" role="note" aria-label="Numbers to double-check">
-          <strong>Numbers to double-check</strong>
+        <div className="xr-checks" role="note" aria-label="Figures to confirm">
+          <strong>Figures to confirm</strong>
           <ul>{view.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>
         </div>
       ) : null}
@@ -442,9 +442,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
-      <section aria-label="Important" className="xr-disc" style={{ padding: '12px 16px', borderRadius: 8, border: '1px solid var(--line)', background: '#F9FAFC', breakInside: 'avoid' }}>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)' }}><strong style={{ color: 'var(--ink2)' }}>Important.</strong> {shared ? DISC_LEAD.replace('the document provided', 'the document provided to the sender') : DISC_LEAD} {DISC_LEGAL}</p>
-      </section>
+      <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)', breakInside: 'avoid' }}>{DISC_LEAD} {DISC_LEGAL}</p>
         <PrintFooter />
       </div>
       {sample ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? 'Shared with you by link. The original document was never stored.' : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
