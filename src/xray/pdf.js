@@ -1,4 +1,3 @@
-import TILE from './pdf-tile.png?inline';
 // One-click PDF of a result: renders the page section to an image and splits it across Letter pages.
 export async function savePdf(el, fileName) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
@@ -6,7 +5,7 @@ export async function savePdf(el, fileName) {
     scale: 2, backgroundColor: '#FFFFFF', useCORS: true, logging: false, windowWidth: 1000,
     ignoreElements: (n) => n.classList && n.classList.contains('no-print'),
     onclone: (doc) => {
-      doc.querySelectorAll('.print-only').forEach((n) => { n.style.setProperty('display', 'flex', 'important'); });
+      doc.querySelectorAll('.print-only').forEach((n) => { n.style.setProperty('display', n.classList.contains('print-foot') ? 'none' : 'flex', 'important'); });
       doc.querySelectorAll('.xr-reveal > *, .pop').forEach((n) => { n.style.animation = 'none'; });
       const clone = doc.querySelector('.xr-result');
       if (clone) { clone.style.width = '900px'; clone.style.padding = '8px'; }
@@ -27,8 +26,16 @@ export async function savePdf(el, fileName) {
     if (page) pdf.addPage();
     pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h / pxPerPt);
     pdf.setFontSize(8); pdf.setTextColor(120);
-    pdf.addImage(TILE, 'PNG', margin, pageH - margin - 1.2, 8, 8);
-    pdf.text('perdoor.com · AI-read summary, check against the source documents · Page ' + (page + 1) + ' of ' + total, margin + 12, pageH - margin + 6);
+    // The web address and email at the foot of every page, both clickable.
+    const fy = pageH - margin + 6;
+    pdf.setTextColor(30, 58, 138);
+    pdf.textWithLink('perdoor.com', margin, fy, { url: 'https://perdoor.com' });
+    let fx = margin + pdf.getTextWidth('perdoor.com');
+    pdf.setTextColor(120); pdf.text('  ·  ', fx, fy); fx += pdf.getTextWidth('  ·  ');
+    pdf.setTextColor(30, 58, 138);
+    pdf.textWithLink('hello@perdoor.com', fx, fy, { url: 'mailto:hello@perdoor.com' });
+    pdf.setTextColor(120);
+    pdf.text('AI-read summary, check against the source documents · Page ' + (page + 1) + ' of ' + total, pageW - margin, fy, { align: 'right' });
     y += h; page += 1;
   }
   pdf.save(fileName);
