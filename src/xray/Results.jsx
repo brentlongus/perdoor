@@ -445,7 +445,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)', breakInside: 'avoid' }}>{DISC_LEAD} {DISC_LEGAL}</p>
         <PrintFooter />
       </div>
-      {sample ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? 'Shared with you by link. The original document was never stored.' : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
+      {sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? 'Shared with you by link. The original document was never stored.' : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
       {sample ? null : <TellColleague />}
 
     </article>
