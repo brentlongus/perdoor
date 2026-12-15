@@ -11,6 +11,7 @@ const GEOCODER = () => env('CENSUS_GEOCODER_BASE') || 'https://geocoding.geo.cen
 const TIGER = () => env('TIGERWEB_BASE') || 'https://tigerweb.geo.census.gov';
 const ACS = () => env('CENSUS_API_BASE') || 'https://api.census.gov';
 const OVERPASS = () => env('OVERPASS_BASE') || 'https://overpass-api.de';
+const GEOAPIFY = () => env('GEOAPIFY_BASE') || 'https://api.geoapify.com';
 const UA = 'perdoor.com location snapshot (hello@perdoor.com)';
 export const RINGS = [1, 3, 5];
 
@@ -135,13 +136,14 @@ function rings(groups, rows) {
   });
 }
 
-// 4. Nearby anchors from OpenStreetMap
+// 4. Nearby anchors (OpenStreetMap data). With GEOAPIFY_API_KEY set, Geoapify's hosted service is used;
+//    otherwise the public Overpass server, which is free but often busy.
 const BRANDS = [
   ['Walmart', /^walmart/i], ['Target', /^target$/i], ['Costco', /^costco/i], ['Sam’s Club', /^sam'?’?s club/i],
   ['The Home Depot', /home depot/i], ['Lowe’s', /^lowe'?’?s/i], ['Best Buy', /^best buy/i],
 ];
 const BIG_BOX = /walmart|target|costco|sam'?’?s club|home depot|lowe'?’?s|best buy/i;
-async function places(lat, lng) {
+async function placesOverpass(lat, lng) {
   const far = 16093, near = 8047; // 10 and 5 miles, in meters
   const brandRe = 'Walmart|Target|Costco|Sam.s Club|Home Depot|Lowe.s|Best Buy';
   const q = `[out:json][timeout:25];(
@@ -152,18 +154,62 @@ nwr["amenity"="hospital"](around:${far},${lat},${lng});
 nwr["amenity"~"^(university|college)$"](around:${far},${lat},${lng});
 nwr["shop"="mall"](around:${far},${lat},${lng});
 );out center tags 600;`;
-  const r = await timed(OVERPASS() + '/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 28000).catch(() => null);
+  const r = await timed(OVERPASS() + '/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 12000).catch(() => null);
   const j = r && r.ok ? await r.json().catch(() => null) : null;
   if (!j || !Array.isArray(j.elements)) return null;
-  const items = j.elements.map((e) => {
+  return groupPlaces(lat, lng, j.elements.map((e) => {
     const t = e.tags || {};
     const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
     if (la == null || lo == null) return null;
     const name = t.brand || t.name || '';
     if (!name) return null;
     const addr = [t['addr:housenumber'] && t['addr:street'] ? t['addr:housenumber'] + ' ' + t['addr:street'] : t['addr:street'] || '', t['addr:city'] || ''].filter(Boolean).join(', ');
-    return { name: t.name || name, brand: t.brand || '', shop: t.shop || '', amenity: t.amenity || '', lat: la, lng: lo, mi: Math.round(miles(lat, lng, la, lo) * 10) / 10, addr };
-  }).filter(Boolean).sort((a, b) => a.mi - b.mi);
+    return { name: t.name || name, brand: t.brand || '', shop: t.shop || '', amenity: t.amenity || '', lat: la, lng: lo, addr };
+  }));
+}
+
+// Geoapify Places: one search for the categories, then a name search for any big-box brand not yet found.
+const GEO_CATS = 'commercial.department_store,commercial.supermarket,commercial.houseware_and_hardware.doityourself,commercial.elektronics,commercial.shopping_mall,healthcare.hospital,education.university,education.college';
+async function placesGeoapify(lat, lng, key) {
+  const call = async (params) => {
+    const u = new URL(GEOAPIFY() + '/v2/places');
+    for (const [k, v] of Object.entries({ ...params, filter: `circle:${lng},${lat},16093`, bias: `proximity:${lng},${lat}`, apiKey: key })) u.searchParams.set(k, v);
+    const r = await timed(u.toString(), {}, 12000).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    return j && Array.isArray(j.features) ? j.features : null;
+  };
+  const main = await call({ categories: GEO_CATS, limit: '500' });
+  if (!main) return null;
+  const toItem = (f) => {
+    const p = f.properties || {};
+    const raw = (p.datasource && p.datasource.raw) || {};
+    const cats = p.categories || [];
+    const has = (c) => cats.some((x) => x === c || x.startsWith(c + '.'));
+    if (!p.name || p.lat == null || p.lon == null) return null;
+    return {
+      name: p.name, brand: raw.brand || '', lat: p.lat, lng: p.lon,
+      shop: has('commercial.supermarket') ? 'supermarket' : has('commercial.shopping_mall') ? 'mall' : has('commercial') ? 'retail' : '',
+      amenity: has('healthcare.hospital') ? 'hospital' : has('education.university') ? 'university' : has('education.college') ? 'college' : '',
+      addr: [p.address_line1 && p.address_line1 !== p.name ? p.address_line1 : p.street ? [p.housenumber, p.street].filter(Boolean).join(' ') : '', p.city].filter(Boolean).join(', '),
+    };
+  };
+  const items = main.map(toItem).filter(Boolean);
+  // Warehouse clubs and big boxes can sit outside the categories above: look them up by name.
+  const missing = BRANDS.filter(([, re]) => !items.some((x) => re.test(x.brand || x.name)));
+  const extra = await Promise.all(missing.slice(0, 4).map(([label]) => call({ categories: 'commercial', name: label.replace(/’/g, "'").replace(/^The /, ''), limit: '3' })));
+  for (const list of extra) for (const f of list || []) { const it = toItem(f); if (it) items.push({ ...it, shop: it.shop || 'retail' }); }
+  return groupPlaces(lat, lng, items);
+}
+
+async function places(lat, lng) {
+  const key = env('GEOAPIFY_API_KEY') || env('GEOAPIF_API_KEY'); // the second spelling is how it was saved in Vercel
+  if (key) { const g = await placesGeoapify(lat, lng, key).catch(() => null); if (g) return g; }
+  return placesOverpass(lat, lng);
+}
+
+// Nearest of each big-box brand, then the nearest grocery, hospitals, colleges and malls.
+function groupPlaces(lat, lng, raw) {
+  const items = raw.filter(Boolean).map((x) => ({ ...x, mi: Math.round(miles(lat, lng, x.lat, x.lng) * 10) / 10 })).sort((a, b) => a.mi - b.mi);
   const pick = (f, n) => { const seen = new Set(), out = []; for (const x of items) { if (!f(x)) continue; const k = x.name.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break; } return out; };
   const retail = [];
   for (const [label, re] of BRANDS) {
