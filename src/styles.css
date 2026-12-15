@@ -1612,8 +1612,10 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .prev-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 @media (max-width: 1180px) { .prev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .prev-grid { grid-template-columns: minmax(0, 1fr); } }
-.pcard-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.pcard-go { min-height: 38px; padding: 0 14px; font-size: 14px; }
+.pcard-links { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+.pcard-go { min-height: 42px; width: 100%; justify-content: center; text-align: center; font-size: 14.5px; border-color: var(--navy-line); color: var(--navy); }
+.pcard-go:hover { background: var(--navy-soft); }
+.pcard-links .textlink { margin-top: 0; }
 .xr-locl { font-weight: 600; color: var(--navy); text-decoration: none; }
 .xr-locl:hover { text-decoration: underline; text-underline-offset: 3px; }
 .loc-aerials { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
