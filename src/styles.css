@@ -1325,3 +1325,16 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .xr-mode button:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 @media (max-width: 640px) { .xr-mode button { padding: 10px 12px; } .xr-mode button strong { font-size: 15px; } .xr-mode button small { display: none; } }
 @media print { .xr-mode { display: none; } }
+/* Print: say which view this is, keep charts whole, let long tables flow across pages */
+.xr-print-view { display: none; }
+@media print {
+  .xr-print-view { display: inline-block; font-size: 12px; font-weight: 700; color: var(--navy); padding: 2px 8px; border: 1px solid var(--navy-line); border-radius: 999px; }
+  .xr-sec.keep, .spark, .trends { break-inside: avoid; }
+  .t12uw, .loan { break-inside: auto !important; }
+  .t12uw-wrap { overflow: visible !important; border: none; }
+  .t12uw-t { min-width: 0 !important; font-size: 11px; }
+  .t12uw-t th, .t12uw-t td { padding: 4px 6px; }
+  .t12uw-t td.in { width: auto; }
+  .t12uw-t tr, .capg-t tr { break-inside: avoid; }
+  .t12uw-head, .t12uw-lead { break-after: avoid; }
+}

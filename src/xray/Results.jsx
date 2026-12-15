@@ -23,8 +23,8 @@ import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
 const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
-const Section = ({ title, children, note }) => (
-  <section className="xr-sec" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+const Section = ({ title, children, note, keep }) => (
+  <section className={'xr-sec' + (keep ? ' keep' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     <H>{title}</H>{children}{note ? <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>{note}</p> : null}
   </section>
 );
@@ -313,6 +313,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             {cases.list.map((c) => <a key={c.id} href={c.href} className={c.on ? 'on' : ''} aria-current={c.on ? 'true' : undefined} onClick={(e) => { e.preventDefault(); if (!c.on) window.location.assign(c.href); }}>{c.name}</a>)}
           </span>
         ) : null}
+        {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
@@ -405,7 +406,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
 
       {view.kind === 't12' && !capOpen && <>
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
-        {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
+        {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote} keep>
           <NoiChart bars={view.bars} note={view.chartNote} />
           <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
         </Section> : null}
