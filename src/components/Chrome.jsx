@@ -94,7 +94,7 @@ export function About({ onClose }) {
 export function Disclaimer({ onClose }) {
   return (
     <Modal title="Disclaimer" onClose={onClose}>
-      <p>perdoor gives AI summaries of the documents you upload, for general information only. AI can misread or miss figures, so check every result against the source documents and consult qualified professionals before acting.</p>
+      <p>perdoor gives AI summaries of the documents you upload, for general information only. Use them as a starting point for your underwriting, not your full underwriting. AI can misread or miss figures, so check every result against the source documents and consult qualified professionals before acting.</p>
       <p>Nothing here is an appraisal, underwriting, loan quote, offer, or legal, tax, accounting or investment advice. Results are provided as is, without warranty, and perdoor is not liable for any loss from their use. By using this site you accept these terms.</p>
       <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
