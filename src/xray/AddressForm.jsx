@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 // Location X-Ray input: just a street address and a ZIP code.
-export default function AddressForm({ onSubmit }) {
-  const [street, setStreet] = useState('');
-  const [zip, setZip] = useState('');
+export default function AddressForm({ onSubmit, initial }) {
+  const [street, setStreet] = useState((initial && initial.street) || '');
+  const [zip, setZip] = useState((initial && initial.zip) || '');
   const ready = street.trim().length >= 4 && /^\d{5}$/.test(zip);
   return (
     <form className="addr" onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit({ street: street.trim(), zip }); }} aria-label="Property address">

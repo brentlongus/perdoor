@@ -9,6 +9,21 @@ function Frame({ children }) {
   );
 }
 export default function ToolGlyph({ type }) {
+  if (type === 'location') {
+    const dots = [[118, 58, NAVY], [196, 64, NAVY], [214, 112, MID], [128, 118, MID], [100, 92, NAVY], [178, 128, MID]];
+    return (
+      <Frame>
+        <circle cx="160" cy="88" r="70" fill="#F4F6FB" stroke={MID} strokeWidth="1.2" />
+        <circle cx="160" cy="88" r="44" fill="#EAEFF8" stroke={MID} strokeWidth="1.2" strokeDasharray="4 3" />
+        <circle cx="160" cy="88" r="18" fill="#DDE3EE" stroke={MID} strokeWidth="1.2" strokeDasharray="4 3" />
+        {dots.map(([x, y, c], i) => <circle key={i} cx={x} cy={y} r="5" fill={c} />)}
+        <circle cx="160" cy="88" r="9" fill="#FFFFFF" stroke={NAVY} strokeWidth="2.5" />
+        <circle cx="160" cy="88" r="3.5" fill={NAVY} />
+        {[0, 1, 2].map((i) => <rect key={i} x="252" y={40 + i * 24} width={[44, 34, 50][i]} height="7" rx="2" fill={i ? SOFT : NAVY} />)}
+        {[0, 1, 2].map((i) => <rect key={i} x="24" y={44 + i * 24} width={[40, 30, 46][i]} height="7" rx="2" fill={SOFT} />)}
+      </Frame>
+    );
+  }
   if (type === 'om') {
     return (
       <Frame>

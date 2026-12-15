@@ -469,7 +469,7 @@ export function buildLocation(d) {
     .concat(near ? [[], ['Nearby', 'Name', 'Miles', 'Address']].concat(...near.map((g) => g.items.map((x) => [g.label, x.name, x.mi, x.addr || '']))) : [])
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
-    kind: 'location', title: 'Location X-Ray', name: p.name || p.address || 'Location', address: p.address || null, facts, kpis, demo, near, point: d.point, acsYear: yr, vint,
+    kind: 'location', title: 'Location X-Ray', name: p.name || p.address || 'Location', address: p.address || null, facts, kpis, demo, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }

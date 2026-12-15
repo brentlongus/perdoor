@@ -155,7 +155,7 @@ export default function XRay({ tool, sample }) {
       {state.step === 'upload' && !stray && tool && tool.input === 'address' && <>
         <h1 className="page-title">{tool.name}</h1>
         <p className="page-blurb">{tool.blurb}</p>
-        <AddressForm onSubmit={(q) => start({ ...q, name: q.street + ', ' + q.zip })} />
+        <AddressForm initial={(() => { const q = new URLSearchParams(window.location.search); return { street: (q.get('street') || '').slice(0, 120), zip: (q.get('zip') || '').replace(/\D/g, '').slice(0, 5) }; })()} onSubmit={(q) => start({ ...q, name: q.street + ', ' + q.zip })} />
         <a className="textlink" {...linkProps(tool.path + '?sample=1')} style={{ textDecoration: 'none' }}>See a sample location snapshot</a>
       </>}
       {state.step === 'upload' && !stray && !(tool && tool.input === 'address') && <>

@@ -171,6 +171,8 @@ function applyOpts(view, o) {
 }
 
 // The facts line, with the property address linked to Google Maps. Nothing is sent anywhere unless the reader clicks.
+// "2401 W Peoria Ave, Phoenix, AZ 85029" → the Location X-Ray with street and ZIP filled in.
+const locHref = (a) => { const zip = (String(a).match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || ''; const street = String(a).split(',')[0].trim(); return '/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip; };
 function FactsText({ text, address }) {
   const i = address ? text.indexOf(address) : -1;
   if (i < 0) return text;
@@ -308,7 +310,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </div>
       </header>
       {view.facts || preparedLine || runAt ? <div className="xr-facts">
-        {view.facts ? <span><FactsText text={view.facts} address={view.address} /></span> : null}
+        {view.facts ? <span><FactsText text={view.facts} address={view.address} />{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
         {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
             <em>Cases</em>
@@ -386,14 +388,21 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </>}
 
       {view.kind === 'location' && <>
+        {view.maps && view.maps.site ? <Section title="Aerial" keep>
+          <div className="loc-aerials">
+            <figure><img src={view.maps.site} alt={'Aerial of ' + (view.address || 'the site')} crossOrigin="anonymous" loading="eager" /><figcaption>The site</figcaption></figure>
+            <figure><img src={view.maps.area} alt="Aerial of the surrounding area" crossOrigin="anonymous" loading="eager" /><figcaption>About 1 mile around</figcaption></figure>
+          </div>
+          <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
+        </Section> : null}
         <Section title="Map" keep>
-          <LocMap point={view.point} groups={view.near} />
+          <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} />
           <div className="loc-legend">
             <span><i style={{ background: '#0F172A' }} />Property</span>
             {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
             {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
           </div>
-          <ChartSrc>Drawn to scale from the address. Places from OpenStreetMap; numbers match the list below.</ChartSrc>
+          <ChartSrc>Drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below.</ChartSrc>
         </Section>
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />

@@ -142,6 +142,10 @@ const BRANDS = [
   ['Walmart', /^walmart/i], ['Target', /^target$/i], ['Costco', /^costco/i], ['Sam’s Club', /^sam'?’?s club/i],
   ['The Home Depot', /home depot/i], ['Lowe’s', /^lowe'?’?s/i], ['Best Buy', /^best buy/i],
 ];
+// Well-known grocery names rank first; names that look like offices are dropped.
+const GROCERY = /fry'?’?s|safeway|albertsons|kroger|ralphs|smith'?’?s|king soopers|publix|h-e-b|heb\b|whole foods|trader joe|sprouts|aldi|bashas|food city|winco|vons|pavilions|giant|stop & shop|wegmans|meijer|hy-vee|harris teeter|food lion|shoprite|market|grocery|foods?\b|supermarket/i;
+// Keep the closest names that look right (good), drop ones that look wrong (bad), then fill from the rest.
+const prefer = (list, good, bad, n) => { const ok = list.filter((x) => !bad.test(x.name)); const top = ok.filter((x) => good.test(x.name)); return [...top, ...ok.filter((x) => !top.includes(x))].slice(0, n).sort((a, b) => a.mi - b.mi); };
 const BIG_BOX = /walmart|target|costco|sam'?’?s club|home depot|lowe'?’?s|best buy/i;
 async function placesOverpass(lat, lng) {
   const far = 16093, near = 8047; // 10 and 5 miles, in meters
@@ -220,10 +224,30 @@ function groupPlaces(lat, lng, raw) {
   const clean = (x) => ({ name: x.name, mi: x.mi, lat: x.lat, lng: x.lng, addr: x.addr });
   return {
     retail: retail.map(clean),
-    grocery: pick((x) => x.shop === 'supermarket' && !BIG_BOX.test(x.brand || x.name), 5).map(clean),
-    health: pick((x) => x.amenity === 'hospital', 3).map(clean),
-    education: pick((x) => x.amenity === 'university' || x.amenity === 'college', 3).map(clean),
+    grocery: prefer(pick((x) => x.shop === 'supermarket' && !BIG_BOX.test(x.brand || x.name), 15), GROCERY, /advisor|wealth|bank|capital|partners|llc\b|inc\b/i, 5).map(clean),
+    health: prefer(pick((x) => x.amenity === 'hospital', 12), /hospital|medical center|medical centre|health(care)? (center|campus)|clinic/i, /senior|memorial center|behavioral|rehab|hospice|care home|assisted/i, 3).map(clean),
+    education: prefer(pick((x) => x.amenity === 'university' || x.amenity === 'college', 12), /university|college|campus|institute|school of/i, /laboratory|lab\b|research|office|center for/i, 3).map(clean),
     shopping: pick((x) => x.shop === 'mall', 2).map(clean),
+  };
+}
+
+// Mapbox static images (MAPBOX_TOKEN, a public pk. token restricted to perdoor's addresses):
+// a close aerial of the site, a wider aerial of the neighborhood, and a light street map
+// sized so the 1, 3 and 5 mile rings on the report line up with it (640×420, 5 miles = 190 px).
+export const RING_MAP = { w: 640, h: 420, r: 190 };
+function maps(pt) {
+  const token = env('MAPBOX_TOKEN') || env('MAPBOX_ACCESS_TOKEN');
+  if (!token) return null;
+  const base = env('MAPBOX_BASE') || 'https://api.mapbox.com';
+  const ll = pt.lng.toFixed(6) + ',' + pt.lat.toFixed(6);
+  const pin = `pin-l+1e3a8a(${ll})`;
+  const img = (style, overlay, zoom, w, h) => `${base}/styles/v1/mapbox/${style}/static/${overlay ? overlay + '/' : ''}${ll},${zoom},0/${w}x${h}@2x?access_token=${encodeURIComponent(token)}`;
+  const mpp = Math.max(...RINGS) * 1609.344 / RING_MAP.r; // meters per pixel for the ring map
+  const ringZoom = Math.log2((78271.517 * Math.cos(pt.lat * Math.PI / 180)) / mpp);
+  return {
+    site: img('satellite-streets-v12', pin, 17, 640, 400),
+    area: img('satellite-streets-v12', pin, 14.2, 640, 400),
+    rings: img('light-v11', '', +ringZoom.toFixed(3), RING_MAP.w, RING_MAP.h),
   };
 }
 
@@ -239,6 +263,7 @@ export async function locationSnapshot(street, zip) {
     acsYear: year,
     rings: rings(groups, rows),
     places: near,
+    maps: maps(pt),
     asOf: new Date().toISOString().slice(0, 10),
   };
 }
