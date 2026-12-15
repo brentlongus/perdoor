@@ -110,6 +110,11 @@ function ExecSummary({ x, perDoor }) {
 }
 
 // A small month-by-month line for one expense line, with its first-to-last-quarter change.
+// "Source:" line under each chart: which document the numbers came from, and what perdoor did with them.
+function ChartSrc({ children }) { return <p className="chart-src"><b>Source:</b> {children}</p>; }
+const rrSrc = (raw) => { const d = raw && raw.data && raw.data.as_of; return 'Rent roll' + (d ? ' as of ' + new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''); };
+const t12Src = (raw) => { const p = raw && raw.data && raw.data.period_label; return 'T12 operating statement' + (p ? ', ' + p : ''); };
+
 function Spark({ t }) {
   const W = 240, H = 56, P = 4;
   const lo = Math.min(...t.m), hi = Math.max(...t.m), span = hi - lo || 1;
@@ -373,8 +378,8 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </>}
 
       {view.kind === 'rent_roll' && <>
-        {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /></Section> : null}
-        {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /></Section> : null}
+        {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. Units by floor plan as shown in the rent roll; percentages calculated by perdoor.</ChartSrc></Section> : null}
+        {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. In-place is the average lease rent on occupied units; market rent is as listed in the rent roll.</ChartSrc></Section> : null}
         {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
         {opts.tables && view.trade ? <Section title="Recent leases, last 90 days" note="New leases and renewals that started in the 90 days before the as-of date, compared with the rent roll’s in-place and market rents.">
           {view.trade.lead ? <p className="ex-p" style={{ margin: '0 0 12px' }}>{view.trade.lead}</p> : null}
@@ -388,6 +393,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         ) : null}
         {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <ExpChart exp={view.exp} />
+          <ChartSrc>{rrSrc(raw)}. Leases counted by the month they end.</ChartSrc>
         </Section> : null}
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
       </>}
@@ -396,6 +402,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <NoiChart bars={view.bars} note={view.chartNote} />
+          <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
         </Section> : null}
         {raw ? (capOpen ? <T12Underwrite onCopy={onSaveCopy && !sample ? (name) => onSaveCopy(name, link, uwLineRef.current) : null} copyDefault={'Case ' + ((cases ? cases.list.length : 1) + 1)} copyBusy={!link} savedNote={savedNote} saving={saveState === 'saving'} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Underwrite and value this T12</strong>Adjust any income or expense line, add reserves, and see the value across a range of cap rates.</span><em>Open</em></button>) : null}
@@ -403,6 +410,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
         {opts.charts && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
           <div className="trends">{view.trends.map((t) => <Spark key={t.name} t={t} />)}</div>
+          <ChartSrc>{t12Src(raw)}. Monthly amounts for each line, as reported.</ChartSrc>
         </Section> : null}
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
           <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />

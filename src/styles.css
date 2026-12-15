@@ -1312,3 +1312,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .recent-cases { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--navy-soft); color: var(--navy); font-size: 11.5px; font-weight: 700; vertical-align: 2px; }
 @media (max-width: 640px) { .t12uw-copy input { width: 100%; } .t12uw-copy label { flex-basis: 100%; } }
 .recent-main .recent-cases { color: var(--navy) !important; }
+.chart-src { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted2); } .chart-src b { font-weight: 600; color: var(--muted); }
