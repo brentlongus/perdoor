@@ -1,0 +1,202 @@
+// Location X-Ray: a street address and ZIP in, a location snapshot out. No AI involved.
+//   1. Census Geocoder turns the address into a point.
+//   2. TIGERweb lists the Census block groups within 5 miles (with each one's internal point).
+//   3. The American Community Survey 5-year estimates give each block group's figures; a block
+//      group counts toward a ring when its internal point is inside that ring.
+//   4. OpenStreetMap (Overpass) finds the nearest major retailers, grocery, hospitals, colleges and malls.
+// All free, official or open sources. CENSUS_API_KEY is optional (raises the Census API's daily limit).
+
+const env = (n) => process.env[n] || '';
+const GEOCODER = () => env('CENSUS_GEOCODER_BASE') || 'https://geocoding.geo.census.gov';
+const TIGER = () => env('TIGERWEB_BASE') || 'https://tigerweb.geo.census.gov';
+const ACS = () => env('CENSUS_API_BASE') || 'https://api.census.gov';
+const OVERPASS = () => env('OVERPASS_BASE') || 'https://overpass-api.de';
+const UA = 'perdoor.com location snapshot (hello@perdoor.com)';
+export const RINGS = [1, 3, 5];
+
+const timed = async (url, opts = {}, ms = 20000) => {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ac.signal, headers: { 'User-Agent': UA, ...(opts.headers || {}) } }); } finally { clearTimeout(t); }
+};
+const miles = (lat1, lon1, lat2, lon2) => {
+  const R = 3958.8, r = Math.PI / 180;
+  const a = Math.sin((lat2 - lat1) * r / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lon2 - lon1) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+};
+export class LocError extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
+
+// 1. Address → point
+export async function geocode(street, zip) {
+  const u = new URL(GEOCODER() + '/geocoder/locations/address');
+  u.searchParams.set('street', street);
+  u.searchParams.set('zip', zip);
+  u.searchParams.set('benchmark', 'Public_AR_Current');
+  u.searchParams.set('format', 'json');
+  const r = await timed(u.toString(), {}, 15000).catch(() => null);
+  if (!r || !r.ok) throw new LocError('The Census address service didn’t answer. Please try again in a minute.', 502);
+  const j = await r.json().catch(() => null);
+  const m = j && j.result && j.result.addressMatches && j.result.addressMatches[0];
+  if (!m || !m.coordinates) throw new LocError('We couldn’t find that address. Check the street number and ZIP code.');
+  const c = m.addressComponents || {};
+  return { lat: Number(m.coordinates.y), lng: Number(m.coordinates.x), matched: m.matchedAddress || '', city: c.city || '', state: c.state || '', zip: c.zip || zip };
+}
+
+// 2. Block groups within the largest ring
+async function blockGroups(lat, lng) {
+  const radius = Math.max(...RINGS);
+  const out = [];
+  for (const svc of ['tigerWMS_ACS2024', 'tigerWMS_ACS2023', 'tigerWMS_Current']) {
+    let offset = 0, ok = false;
+    out.length = 0;
+    for (let page = 0; page < 5; page++) {
+      const u = new URL(TIGER() + '/arcgis/rest/services/TIGERweb/' + svc + '/MapServer/10/query');
+      const p = { geometry: JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: String(radius), units: 'esriSRUnit_StatuteMile', outFields: 'GEOID,STATE,COUNTY,TRACT,BLKGRP,INTPTLAT,INTPTLON,AREALAND', returnGeometry: 'false', resultOffset: String(offset), resultRecordCount: '5000', f: 'json' };
+      for (const [k, v] of Object.entries(p)) u.searchParams.set(k, v);
+      const r = await timed(u.toString(), {}, 20000).catch(() => null);
+      const j = r && r.ok ? await r.json().catch(() => null) : null;
+      if (!j || j.error || !Array.isArray(j.features)) break;
+      ok = true;
+      for (const f of j.features) {
+        const a = f.attributes || {};
+        const la = Number(String(a.INTPTLAT || '').replace('+', '')), lo = Number(String(a.INTPTLON || '').replace('+', ''));
+        if (!a.GEOID || !isFinite(la) || !isFinite(lo)) continue;
+        out.push({ geoid: String(a.GEOID), state: a.STATE, county: a.COUNTY, tract: a.TRACT, bg: a.BLKGRP, d: miles(lat, lng, la, lo) });
+      }
+      if (!j.exceededTransferLimit || j.features.length === 0) break;
+      offset += j.features.length;
+    }
+    if (ok && out.length) return out;
+  }
+  return out;
+}
+
+// 3. ACS 5-year figures for every block group in the counties touched
+const VARS = {
+  pop: 'B01003_001E', hh: 'B11001_001E', medInc: 'B19013_001E', aggInc: 'B19025_001E',
+  occ: 'B25003_001E', own: 'B25003_002E', rent: 'B25003_003E', units: 'B25002_001E', vacant: 'B25002_003E',
+  medVal: 'B25077_001E', medRent: 'B25064_001E', medAge: 'B01002_001E',
+  ed25: 'B15003_001E', ba: 'B15003_022E', ma: 'B15003_023E', prof: 'B15003_024E', phd: 'B15003_025E',
+  lf: 'B23025_003E', unemp: 'B23025_005E',
+};
+async function acsFor(groups) {
+  const counties = [...new Set(groups.map((g) => g.state + '|' + g.county))];
+  if (counties.length > 12) counties.length = 12;
+  const key = env('CENSUS_API_KEY');
+  for (const year of [2024, 2023]) {
+    const rows = {};
+    let good = 0;
+    await Promise.all(counties.map(async (sc) => {
+      const [st, co] = sc.split('|');
+      const u = ACS() + `/data/${year}/acs/acs5?get=${Object.values(VARS).join(',')}&for=block%20group:*&in=state:${st}&in=county:${co}&in=tract:*` + (key ? '&key=' + encodeURIComponent(key) : '');
+      const r = await timed(u, {}, 20000).catch(() => null);
+      const j = r && r.ok ? await r.json().catch(() => null) : null;
+      if (!Array.isArray(j) || j.length < 2) return;
+      good++;
+      const head = j[0];
+      const ix = (n) => head.indexOf(n);
+      for (const row of j.slice(1)) {
+        const geoid = row[ix('state')] + row[ix('county')] + row[ix('tract')] + row[ix('block group')];
+        const o = {};
+        for (const [k, v] of Object.entries(VARS)) { const n = Number(row[ix(v)]); o[k] = isFinite(n) && n > -100000 ? n : null; }
+        rows[geoid] = o;
+      }
+    }));
+    if (good === counties.length && Object.keys(rows).length) return { year, rows };
+  }
+  throw new LocError('The Census data service didn’t answer. Please try again in a minute.', 502);
+}
+
+// Sum the block groups inside each ring. Medians are weighted averages of block-group medians (an estimate).
+function rings(groups, rows) {
+  return RINGS.map((mi) => {
+    const s = { pop: 0, hh: 0, aggInc: 0, occ: 0, own: 0, rent: 0, units: 0, vacant: 0, ed25: 0, bach: 0, lf: 0, unemp: 0, n: 0 };
+    const wm = { medInc: [0, 0], medVal: [0, 0], medRent: [0, 0], medAge: [0, 0] };
+    for (const g of groups) {
+      if (g.d > mi) continue;
+      const r = rows[g.geoid];
+      if (!r) continue;
+      s.n++;
+      for (const k of ['pop', 'hh', 'aggInc', 'occ', 'own', 'rent', 'units', 'vacant', 'ed25', 'lf', 'unemp']) s[k] += r[k] || 0;
+      s.bach += (r.ba || 0) + (r.ma || 0) + (r.prof || 0) + (r.phd || 0);
+      const w = (k, wt) => { if (r[k] != null && wt > 0) { wm[k][0] += r[k] * wt; wm[k][1] += wt; } };
+      w('medInc', r.hh); w('medVal', r.own); w('medRent', r.rent); w('medAge', r.pop);
+    }
+    const avg = (k) => (wm[k][1] ? Math.round(wm[k][0] / wm[k][1]) : null);
+    const ratio = (a, b) => (b > 0 ? a / b * 100 : null);
+    return {
+      mi, groups: s.n, pop: s.pop, hh: s.hh, hhSize: s.hh ? s.pop / s.hh : null,
+      medInc: avg('medInc'), avgInc: s.hh ? Math.round(s.aggInc / s.hh) : null,
+      renterPct: ratio(s.rent, s.occ), ownerPct: ratio(s.own, s.occ), renters: s.rent,
+      vacancyPct: ratio(s.vacant, s.units), units: s.units,
+      medVal: avg('medVal'), medRent: avg('medRent'), medAge: wm.medAge[1] ? Math.round(wm.medAge[0] / wm.medAge[1] * 10) / 10 : null,
+      bachPct: ratio(s.bach, s.ed25), unempPct: ratio(s.unemp, s.lf),
+    };
+  });
+}
+
+// 4. Nearby anchors from OpenStreetMap
+const BRANDS = [
+  ['Walmart', /^walmart/i], ['Target', /^target$/i], ['Costco', /^costco/i], ['Sam’s Club', /^sam'?’?s club/i],
+  ['The Home Depot', /home depot/i], ['Lowe’s', /^lowe'?’?s/i], ['Best Buy', /^best buy/i],
+];
+const BIG_BOX = /walmart|target|costco|sam'?’?s club|home depot|lowe'?’?s|best buy/i;
+async function places(lat, lng) {
+  const far = 16093, near = 8047; // 10 and 5 miles, in meters
+  const brandRe = 'Walmart|Target|Costco|Sam.s Club|Home Depot|Lowe.s|Best Buy';
+  const q = `[out:json][timeout:25];(
+nwr["brand"~"${brandRe}",i](around:${far},${lat},${lng});
+nwr["name"~"^(${brandRe})",i]["shop"](around:${far},${lat},${lng});
+nwr["shop"="supermarket"](around:${near},${lat},${lng});
+nwr["amenity"="hospital"](around:${far},${lat},${lng});
+nwr["amenity"~"^(university|college)$"](around:${far},${lat},${lng});
+nwr["shop"="mall"](around:${far},${lat},${lng});
+);out center tags 600;`;
+  const r = await timed(OVERPASS() + '/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 28000).catch(() => null);
+  const j = r && r.ok ? await r.json().catch(() => null) : null;
+  if (!j || !Array.isArray(j.elements)) return null;
+  const items = j.elements.map((e) => {
+    const t = e.tags || {};
+    const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
+    if (la == null || lo == null) return null;
+    const name = t.brand || t.name || '';
+    if (!name) return null;
+    const addr = [t['addr:housenumber'] && t['addr:street'] ? t['addr:housenumber'] + ' ' + t['addr:street'] : t['addr:street'] || '', t['addr:city'] || ''].filter(Boolean).join(', ');
+    return { name: t.name || name, brand: t.brand || '', shop: t.shop || '', amenity: t.amenity || '', lat: la, lng: lo, mi: Math.round(miles(lat, lng, la, lo) * 10) / 10, addr };
+  }).filter(Boolean).sort((a, b) => a.mi - b.mi);
+  const pick = (f, n) => { const seen = new Set(), out = []; for (const x of items) { if (!f(x)) continue; const k = x.name.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break; } return out; };
+  const retail = [];
+  for (const [label, re] of BRANDS) {
+    const hit = items.find((x) => re.test(x.brand || x.name) && (x.shop || x.brand));
+    if (hit) retail.push({ ...hit, name: label });
+  }
+  retail.sort((a, b) => a.mi - b.mi);
+  const clean = (x) => ({ name: x.name, mi: x.mi, lat: x.lat, lng: x.lng, addr: x.addr });
+  return {
+    retail: retail.map(clean),
+    grocery: pick((x) => x.shop === 'supermarket' && !BIG_BOX.test(x.brand || x.name), 5).map(clean),
+    health: pick((x) => x.amenity === 'hospital', 3).map(clean),
+    education: pick((x) => x.amenity === 'university' || x.amenity === 'college', 3).map(clean),
+    shopping: pick((x) => x.shop === 'mall', 2).map(clean),
+  };
+}
+
+export async function locationSnapshot(street, zip) {
+  const pt = await geocode(street, zip);
+  const [groups, near] = await Promise.all([blockGroups(pt.lat, pt.lng), places(pt.lat, pt.lng).catch(() => null)]);
+  if (!groups.length) throw new LocError('The Census map service didn’t answer. Please try again in a minute.', 502);
+  const { year, rows } = await acsFor(groups);
+  return {
+    property: { name: pt.matched ? titleCase(pt.matched.split(',')[0]) : street, address: pt.matched ? niceAddress(pt.matched) : street + ' ' + zip },
+    input: { street, zip },
+    point: { lat: pt.lat, lng: pt.lng },
+    acsYear: year,
+    rings: rings(groups, rows),
+    places: near,
+    asOf: new Date().toISOString().slice(0, 10),
+  };
+}
+
+const titleCase = (s) => String(s).toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw)\b/g, (m) => m.toUpperCase());
+// "4600 SILVER HILL RD, WASHINGTON, DC, 20233" → "4600 Silver Hill Rd, Washington, DC 20233"
+const niceAddress = (s) => { const p = String(s).split(',').map((x) => x.trim()); if (p.length >= 4) return titleCase(p[0]) + ', ' + titleCase(p[1]) + ', ' + p[2] + ' ' + p[3]; return titleCase(s); };

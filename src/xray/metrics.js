@@ -396,7 +396,7 @@ export function buildT12(d, basis = 't12') {
   return { kind: 't12', title: 'T12 X-Ray', name, address: p.address || null, uwLines: lines.map((l) => ({ name: l.name, kind: l.kind, section: l.section === 'income' ? 'income' : 'expense', total: l.total })), missing: t12Missing, trends, checks, notes, steps: nextSteps(checks, notes, 'Consider getting the current rent roll to compare units and in-place rents'), canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: normFlags(d.flags), excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
 }
 
-export const buildView = (type, data, opts) => (type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data, opts && opts.t12Basis));
+export const buildView = (type, data, opts) => (type === 'location' ? buildLocation(data) : type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data, opts && opts.t12Basis));
 
 // T12 vs. T3 vs. T1 side by side.
 export function compareBases(d) {
@@ -413,5 +413,63 @@ export function compareBases(d) {
       row('Expense ratio', (x) => (x.egi ? pct(x.opex / x.egi * 100) : '—')),
       row('NOI vs. 12 months', (x, i) => (i === 0 ? '—' : signed((x.noi / v[0].noi - 1) * 100) + '%')),
     ],
+  };
+}
+
+
+// ---- Location X-Ray: Census figures in 1, 3 and 5 mile rings, and what's nearby ----
+export const PLACE_GROUPS = [
+  ['retail', 'Major retailers'], ['grocery', 'Grocery'], ['health', 'Hospitals'], ['education', 'Colleges and universities'], ['shopping', 'Shopping centers'],
+];
+export function buildLocation(d) {
+  const p = d.property || {};
+  const R = d.rings || [];
+  const r3 = R.find((r) => r.mi === 3) || R[1] || {};
+  const yr = d.acsYear || 2024;
+  const vint = (yr - 4) + '–' + yr;
+  const n = (v) => (ok(v) ? int(v) : '—');
+  const m = (v) => (ok(v) ? usd(v) : '—');
+  const pc = (v) => (ok(v) ? pct(v, 1) : '—');
+  const by = (k, f) => R.map((r) => f(r[k]));
+  const kpis = [
+    { l: 'Population, 3 miles', v: n(r3.pop), sub: R.length === 3 ? n(R[0].pop) + ' in 1 mi · ' + n(R[2].pop) + ' in 5 mi' : '' },
+    { l: 'Households, 3 miles', v: n(r3.hh), sub: ok(r3.hhSize) ? r3.hhSize.toFixed(2) + ' people per household' : '' },
+    { l: 'Median household income', v: m(r3.medInc), sub: ok(r3.avgInc) ? 'average ' + m(r3.avgInc) + ', 3 miles' : '3 miles' },
+    { l: 'Renter households', v: pc(r3.renterPct), sub: ok(r3.renters) ? int(r3.renters) + ' renter households, 3 miles' : '3 miles' },
+    { l: 'Median gross rent', v: m(r3.medRent), sub: 'all renter households, 3 miles' },
+    { l: 'Median home value', v: m(r3.medVal), sub: 'owner-occupied, 3 miles' },
+    { l: 'Bachelor’s degree or higher', v: pc(r3.bachPct), sub: 'adults 25 and over, 3 miles' },
+    { l: 'Unemployment rate', v: pc(r3.unempPct), sub: 'civilian labor force, 3 miles' },
+  ];
+  const demo = {
+    head: ['Within', ...R.map((r) => r.mi + (r.mi === 1 ? ' mile' : ' miles'))],
+    rows: [
+      ['Population', ...by('pop', n)],
+      ['Households', ...by('hh', n)],
+      ['People per household', ...by('hhSize', (v) => (ok(v) ? v.toFixed(2) : '—'))],
+      ['Median household income', ...by('medInc', m)],
+      ['Average household income', ...by('avgInc', m)],
+      ['Renter-occupied homes', ...by('renterPct', pc)],
+      ['Renter households', ...by('renters', n)],
+      ['Median gross rent', ...by('medRent', m)],
+      ['Median home value', ...by('medVal', m)],
+      ['Housing vacancy', ...by('vacancyPct', pc)],
+      ['Median age', ...by('medAge', (v) => (ok(v) ? v.toFixed(1) : '—'))],
+      ['Bachelor’s degree or higher', ...by('bachPct', pc)],
+      ['Unemployment rate', ...by('unempPct', pc)],
+    ],
+  };
+  // Number every place once, nearest first within each group, for the map and the lists.
+  let k = 0;
+  const near = d.places ? PLACE_GROUPS.map(([key, label]) => ({ key, label, items: (d.places[key] || []).map((x) => ({ ...x, n: ++k })) })).filter((g) => g.items.length) : null;
+  const nearest = near && near.find((g) => g.key === 'retail');
+  const facts = [p.address, 'Census ACS ' + vint + ' 5-year estimates'].filter(Boolean).join(' · ');
+  const csv = [['Location snapshot', p.address || ''], ['Source', 'US Census Bureau, American Community Survey ' + vint + ' 5-year estimates; places from OpenStreetMap'], []]
+    .concat([demo.head], demo.rows)
+    .concat(near ? [[], ['Nearby', 'Name', 'Miles', 'Address']].concat(...near.map((g) => g.items.map((x) => [g.label, x.name, x.mi, x.addr || '']))) : [])
+    .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
+  return {
+    kind: 'location', title: 'Location X-Ray', name: p.name || p.address || 'Location', address: p.address || null, facts, kpis, demo, near, point: d.point, acsYear: yr, vint,
+    nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }

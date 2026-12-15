@@ -24,6 +24,7 @@ import { linkProps, navigate } from '../lib/router.js';
 import { takePending } from '../lib/pending.js';
 import { updateRecent } from '../xray/recent.js';
 import Gate from '../xray/Gate.jsx';
+import AddressForm from '../xray/AddressForm.jsx';
 import { accountState, refreshAccount } from '../lib/account.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
@@ -68,7 +69,29 @@ export default function XRay({ tool, sample }) {
     if (!f || !live.current) return;
     if (a && a.left > 0) { gateFile.current = null; run(f); } else setState({ step: 'gate', gate: 'upgrade', fileName: f.name });
   };
+  // Location X-Ray: an address instead of a file, no AI, back in seconds.
+  const runPlace = async (q) => {
+    trackUpload();
+    const label = q.street + ', ' + q.zip;
+    prepRef.current = null;
+    setState({ step: 'working', fileName: label, fileSize: 0, started: Date.now(), steps: tool.steps.slice(), docType: 'location', guessing: false, expect: 20 });
+    try {
+      const out = await runXray({ street: q.street, zip: q.zip }, null, 'location');
+      if (!live.current) return;
+      setShown(tool);
+      const v = buildView('location', out.data);
+      setState({ step: 'done', at: Date.now(), view: v, raw: { type: 'location', data: out.data } });
+      window.scrollTo(0, 0);
+      recentUrl.current = null;
+      makeShareUrl('location', out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); }).catch(() => {});
+    } catch (e) {
+      if (!live.current) return;
+      if (e && (e.code === 'signin' || e.code === 'upgrade')) { gateFile.current = q; setState({ step: 'gate', gate: e.code, fileName: label }); refreshAccount(); return; }
+      setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.', code: (e && e.code) || '' });
+    }
+  };
   const run = async (file) => {
+    if (file && file.street) { runPlace(file); return; }
     trackUpload();
     const t = tool || null;
     const steps = t ? t.steps.slice() : ['Working out what kind of document this is…', 'Reading the pages…', 'Finding the key numbers…', 'Checking the details and gaps…', 'Checking for red flags…', 'Writing your summary…'];
@@ -129,7 +152,13 @@ export default function XRay({ tool, sample }) {
   return (
     <main className="tool-main">
 
-      {state.step === 'upload' && !stray && <>
+      {state.step === 'upload' && !stray && tool && tool.input === 'address' && <>
+        <h1 className="page-title">{tool.name}</h1>
+        <p className="page-blurb">{tool.blurb}</p>
+        <AddressForm onSubmit={(q) => start({ ...q, name: q.street + ', ' + q.zip })} />
+        <a className="textlink" {...linkProps(tool.path + '?sample=1')} style={{ textDecoration: 'none' }}>See a sample location snapshot</a>
+      </>}
+      {state.step === 'upload' && !stray && !(tool && tool.input === 'address') && <>
         <h1 className="page-title">{tool ? tool.name : 'X-Ray a deal'}</h1>
         <p className="page-blurb">{tool ? tool.blurb : 'Upload an OM, rent roll or T12. We work out which it is and build the summary.'}</p>
         <div style={{ marginTop: 8 }}>
@@ -143,16 +172,16 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'working' && (
         <div className="work-wrap">
-          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} prep={state.prep} />
+          <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} prep={state.prep} expect={state.expect} />
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       )}
 
       {state.step === 'error' && (
         <section role="alert" style={{ marginTop: 24, padding: 24, border: '1px solid #F2C9C4', background: '#FEF6F5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h1 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--err)' }}>{state.code === 'limit' ? 'Daily limit reached' : 'We couldn’t X-Ray that file'}</h1>
+          <h1 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--err)' }}>{state.code === 'limit' ? 'Daily limit reached' : tool && tool.input === 'address' ? 'We couldn’t build that snapshot' : 'We couldn’t X-Ray that file'}</h1>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--text3)' }}>{state.msg}</p>
-          <div>{state.code === 'limit' ? <a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>Back to home</a> : <button type="button" className="btn btn-primary" onClick={again}>Try another file</button>}</div>
+          <div>{state.code === 'limit' ? <a className="btn btn-primary" style={{ textDecoration: 'none' }} {...linkProps('/')}>Back to home</a> : <button type="button" className="btn btn-primary" onClick={again}>{tool && tool.input === 'address' ? 'Try another address' : 'Try another file'}</button>}</div>
         </section>
       )}
 

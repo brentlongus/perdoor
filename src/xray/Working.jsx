@@ -6,22 +6,23 @@ const EXPECT = 90; // seconds a typical X-Ray takes
 
 // The "working" card: a page being scanned, steps that check off, and a progress bar.
 // Progress is an estimate that eases toward 95% and only completes when the result arrives.
-export default function Working({ fileName, fileSize, steps, started, docType, guessing, known, prep }) {
+export default function Working({ fileName, fileSize, steps, started, docType, guessing, known, prep, expect }) {
+  const EXP = expect || EXPECT;
   const doc = docType ? byType(docType) : null;
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
   const secs = Math.max(0, (now - started) / 1000);
-  const pct = Math.min(95, 100 * (1 - Math.exp(-secs / (EXPECT * 0.45))));
-  // Early steps tick off quickly, later ones take longer: step i finishes at EXPECT * 0.9 * (i/n)^2
+  const pct = Math.min(95, 100 * (1 - Math.exp(-secs / (EXP * 0.45))));
+  // Early steps tick off quickly, later ones take longer: step i finishes at EXP * 0.9 * (i/n)^2
   // (for eight steps: about 1s, 5s, 11s, 20s, 32s, 46s, 62s). The last step stays open until the result arrives.
   const n = steps.length;
   let done = 0;
-  while (done < n - 1 && secs >= EXPECT * 0.9 * Math.pow((done + 1) / n, 2)) done++;
+  while (done < n - 1 && secs >= EXP * 0.9 * Math.pow((done + 1) / n, 2)) done++;
   const active = Math.max(doc && !known ? 1 : 0, done);
   const size = fileSize ? (fileSize > 1048576 ? (fileSize / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(fileSize / 1024)) + ' KB') : '';
-  const left = Math.max(0, Math.round(EXPECT - secs));
+  const left = Math.max(0, Math.round(EXP - secs));
   return (
-    <section className="work" aria-live="polite" aria-label="Reading your file">
+    <section className="work" aria-live="polite" aria-label={doc && doc.input === 'address' ? 'Building your snapshot' : 'Reading your file'}>
       <div className="work-body">
         <svg className="work-tile" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1E3A8A" /><g fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round"><rect x="21" y="23" width="22" height="22" rx="4" /><path d="M21 34V54" /><path d="M43 12V34" /></g></svg>
         <span className="work-kicker">{doc ? (known ? 'Running' : 'Looks like') : 'Reading your document'}</span>
@@ -40,7 +41,7 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
         <div className="work-time">{prep ? <strong className="work-prep">{prep}</strong> : (
           <>
             <strong className="work-pct">{Math.round(pct)}%</strong>
-            <span>{secs < 3 ? 'Usually about 90 seconds. Keep this page open.' : left > 5 ? <>About <b>{left}s</b> to go</> : 'Almost there, long files take a little longer'}</span>
+            <span>{secs < 3 ? 'Usually about ' + EXP + ' seconds. Keep this page open.' : left > 5 ? <>About <b>{left}s</b> to go</> : 'Almost there, long files take a little longer'}</span>
           </>
         )}</div>
       </div>

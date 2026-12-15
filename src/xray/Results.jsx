@@ -5,6 +5,7 @@ import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
 import T12Underwrite, { t12UwDefaults, t12UwCsv, t12UwXlsx, t12UwCalc } from './T12Underwrite.jsx';
 import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid, ltvRows } from './LoanSize.jsx';
 import RentBars from './RentBars.jsx';
+import LocMap, { PLACE_COLORS } from './LocMap.jsx';
 import { useTip } from './ChartTip.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
@@ -194,7 +195,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   // Units: from the document, else what the person typed on the loading screen, else typed here.
   const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
-  const needUnits = !!givenRaw && !(docUnits > 0);
+  const needUnits = !!givenRaw && givenRaw.type !== 'location' && !(docUnits > 0);
   useEffect(() => { if (needUnits && onUnitsChange) onUnitsChange(unitsIn); /* eslint-disable-next-line */ }, [unitsIn, needUnits]);
   const raw = useMemo(() => (needUnits && Number(unitsIn) > 0 ? { ...givenRaw, data: { ...givenRaw.data, property: { ...(givenRaw.data.property || {}), units: Number(unitsIn) } } } : givenRaw), [givenRaw, needUnits, unitsIn]);
   const basis = opts.t12Basis || 't12';
@@ -288,7 +289,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
+      {onOpts && view.kind !== 'location' ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} busy={pdfBusy} />
       <button type="button" className="btn btn-ghost tool-btn" aria-label="Print" onClick={() => { trackEv('print'); window.print(); }}><Printer size={17} /><span className="tool-lab">Print</span></button>
       {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
@@ -382,6 +383,33 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </Section> : null}
         {opts.underwrite && uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setUwOpen(true)}><span><strong>Test your own underwriting</strong>Change rent, vacancy, expenses or cap rate and see what the deal is worth to you.</span><em>Open</em></button>) : null}
+      </>}
+
+      {view.kind === 'location' && <>
+        <Section title="Map" keep>
+          <LocMap point={view.point} groups={view.near} />
+          <div className="loc-legend">
+            <span><i style={{ background: '#0F172A' }} />Property</span>
+            {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
+            {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
+          </div>
+          <ChartSrc>Drawn to scale from the address. Places from OpenStreetMap; numbers match the list below.</ChartSrc>
+        </Section>
+        <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
+          <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
+        </Section>
+        {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas.">
+          <div className="loc-near">
+            {view.near.map((g) => (
+              <div key={g.key} className="loc-group">
+                <h3><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</h3>
+                <ol>{g.items.map((x) => (
+                  <li key={x.n}><b className="loc-n" style={{ background: PLACE_COLORS[g.key] }}>{x.n}</b><span className="loc-name">{x.name}{x.addr ? <small>{x.addr}</small> : null}</span><span className="loc-mi">{x.mi.toFixed(1)} mi</span></li>
+                ))}</ol>
+              </div>
+            ))}
+          </div>
+        </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
       </>}
 
       {view.kind === 'rent_roll' && <>

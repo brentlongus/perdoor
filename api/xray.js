@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
+import { locationSnapshot, LocError } from './_location.js';
 import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
@@ -39,6 +40,22 @@ export default async function handler(req, res) {
     acct = await accountFromReq(req).catch(() => null);
     if (!acct) return res.status(401).json({ error: 'Sign in with your email to run an X-Ray.', code: 'signin' });
     if (!askMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });
+  }
+  // Location X-Ray: street address and ZIP, no file and no AI.
+  if (mode === 'location') {
+    const t0l = Date.now();
+    const street = String(body.street || '').trim().slice(0, 120), zip = String(body.zip || '').replace(/[^0-9]/g, '').slice(0, 5);
+    if (street.length < 4 || zip.length !== 5) return fail(res, 400, 'Enter a street address and a 5-digit ZIP code.');
+    try {
+      const data = await locationSnapshot(street, zip);
+      await record({ mode: 'location', ok: true, type: 'location' }, null, t0l, { kind: 'address', size: 0 });
+      let account;
+      if (acct) { await consume(acct).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+      return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}) });
+    } catch (e) {
+      await record({ mode: 'location', ok: false, err: 'loc_' + ((e && e.status) || 'error') }, null, t0l, { kind: 'address', size: 0 });
+      return fail(res, e instanceof LocError ? e.status : 502, e instanceof LocError ? e.message : 'We couldn’t build that snapshot. Please try again.');
+    }
   }
   const fileName = String(name || 'file').slice(0, 200);
   const t0 = Date.now();
