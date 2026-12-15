@@ -80,7 +80,7 @@ export function About({ onClose }) {
   return (
     <Modal title="About perdoor" head={head} className="about" onClose={onClose}>
       <p className="about-lead">AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, share them with your team, get back to the deal.</p>
-      <div className="about-priv"><Lock size={16} color="#1E3A8A" /><p><strong>Private.</strong> Your file is read once, then deleted, and your reports stay in your browser unless you share them. No cookies or ad trackers. <a {...linkProps('/your-data')} onClick={onClose}>See exactly what happens to your file</a>.</p></div>
+      <div className="about-priv"><Lock size={16} color="#1E3A8A" /><p><strong>Private by design.</strong> Files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
       <div className="about-by">
         <span className="about-label">Made by</span>
         <div className="about-person"><div><strong>perdoor Ventures</strong><span>35+ years in multifamily finance, brokerage and investment</span></div></div>
