@@ -137,7 +137,7 @@ button { font: inherit; }
 /* Print */
 .print-only { display: none !important; }
 @media print {
-  @page { margin: 16mm; }
+  @page { margin: 16mm; @bottom-right { content: 'Page ' counter(page) ' of ' counter(pages); font-family: Inter, system-ui, sans-serif; font-size: 9pt; color: #6B7280; } }
   .no-print, .site-head, .site-foot { display: none !important; }
   .print-only { display: flex !important; }
   body * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
