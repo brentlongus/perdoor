@@ -268,6 +268,8 @@ function maps(pt) {
     site: img('satellite-streets-v12', pin, 17, 640, 400),
     area: img('satellite-streets-v12', pin, 14.2, 640, 400),
     rings: img('light-v11', '', +ringZoom.toFixed(3), RING_MAP.w, RING_MAP.h),
+    // The 1-mile close-up: same size, 5 times closer, so 1 mile = 190 px.
+    rings1: img('light-v11', '', +(ringZoom + Math.log2(Math.max(...RINGS))).toFixed(3), RING_MAP.w, RING_MAP.h),
   };
 }
 

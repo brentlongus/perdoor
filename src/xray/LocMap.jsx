@@ -11,8 +11,32 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
   for (const g of groups || []) for (const x of g.items) {
     const dx = (x.lng - point.lng) * 69.17 * cos, dy = (x.lat - point.lat) * 69.0;
     if (Math.hypot(dx, dy) > maxMi * 1.04) continue;
-    pts.push({ n: x.n, x: cx + dx * s, y: cy - dy * s, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name });
+    const px = cx + dx * s, py = cy - dy * s;
+    pts.push({ n: x.n, x: px, y: py, x0: px, y0: py, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name });
   }
+  // Spread dots that would overlap (and keep them off the property marker); a thin line points
+  // back to each one's true spot.
+  const MIN = 21;
+  for (let it = 0; it < 80; it++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const dc = Math.hypot(a.x - cx, a.y - cy);
+      if (dc < 24) { const k = (24 - dc) / (dc || 1); a.x += (a.x - cx || 1) * k; a.y += (a.y - cy || 0.5) * k; moved = true; }
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j];
+        let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d >= MIN) continue;
+        if (d < 0.01) { dx = Math.cos(i + j); dy = Math.sin(i + j); d = 1; }
+        const push = (MIN - d) / 2 + 0.2;
+        a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push;
+        moved = true;
+      }
+      a.x = Math.min(W - 12, Math.max(12, a.x)); a.y = Math.min(H - 12, Math.max(12, a.y));
+    }
+    if (!moved) break;
+  }
+  const bar = maxMi > 2 ? 1 : 0.25; // scale bar length in miles
   return (
     <div className="locmap" style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: '#F7F8FB', aspectRatio: W + ' / ' + H }}>
     {/* The street map sits under the drawing; both are 640×420, so the rings line up with it. */}
@@ -25,9 +49,14 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
       {rings.slice().reverse().map((mi, i) => (
         <g key={mi}>
           <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} />
-          <text x={cx} y={cy - mi * s - 6} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi} mi</text>
+          <text x={cx} y={cy - mi * s - 6} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi === 0.5 ? "½" : mi} mi</text>
         </g>
       ))}
+      {pts.map((p) => (Math.hypot(p.x - p.x0, p.y - p.y0) > 4 ? (
+        <g key={'l' + p.n}>
+          <line x1={p.x0} y1={p.y0} x2={p.x} y2={p.y} stroke={p.c} strokeWidth="1.2" strokeOpacity="0.7" />
+          <circle cx={p.x0} cy={p.y0} r="2.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1" />
+        </g>) : null))}
       {pts.map((p) => (
         <g key={p.n}>
           <title>{p.n}. {p.name}</title>
@@ -44,10 +73,10 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
         <text x="0" y="18" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0F172A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">N</text>
       </g>
       <g transform="translate(16, 24)" aria-hidden="true">
-        <line x1="0" y1="0" x2={s} y2="0" stroke="#0F172A" strokeWidth="2" />
+        <line x1="0" y1="0" x2={s * bar} y2="0" stroke="#0F172A" strokeWidth="2" />
         <line x1="0" y1="-4" x2="0" y2="4" stroke="#0F172A" strokeWidth="2" />
-        <line x1={s} y1="-4" x2={s} y2="4" stroke="#0F172A" strokeWidth="2" />
-        <text x={s + 8} y="4" fontSize="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">1 mile</text>
+        <line x1={s * bar} y1="-4" x2={s * bar} y2="4" stroke="#0F172A" strokeWidth="2" />
+        <text x={s * bar + 8} y="4" fontSize="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{bar === 1 ? '1 mile' : '¼ mile'}</text>
       </g>
     </svg>
     </div>

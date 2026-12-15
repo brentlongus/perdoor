@@ -402,8 +402,12 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
             {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
           </div>
-          <ChartSrc>Drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below.</ChartSrc>
+          <ChartSrc>Drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
         </Section>
+        {(view.near || []).some((g) => g.items.some((x) => x.mi <= 1)) ? <Section title="Within 1 mile" keep>
+          <LocMap point={view.point} groups={view.near} rings={[0.5, 1]} base={view.maps && view.maps.rings1} />
+          <ChartSrc>A closer look at the first mile, drawn to the same scale as the rings. Numbers match the list below.</ChartSrc>
+        </Section> : null}
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>
