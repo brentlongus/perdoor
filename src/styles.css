@@ -1371,3 +1371,7 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media print { .hero-photo { display: none; } }
 .hero-photo { opacity: .22; filter: grayscale(1) contrast(1.25) brightness(1.2); }
 @media (max-width: 760px) { .hero-photo { opacity: .14; } }
+.hero-photo { width: min(78vw, 1300px);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 20%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 30%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 20%, #000 75%, transparent 100%); }
+@media (max-width: 760px) { .hero-photo { width: 100vw; } }
