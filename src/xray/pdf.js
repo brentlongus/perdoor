@@ -1,3 +1,4 @@
+import { TAGLINE } from '../lib/disclaimer.js';
 // One-click PDF of a result: renders the page section to an image and splits it across Letter pages.
 export async function savePdf(el, fileName) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
@@ -5,6 +6,7 @@ export async function savePdf(el, fileName) {
     scale: 2, backgroundColor: '#FFFFFF', useCORS: true, logging: false, windowWidth: 1000,
     ignoreElements: (n) => n.classList && n.classList.contains('no-print'),
     onclone: (doc) => {
+      // The address and tagline go in each page's footer below, so the on-paper end block is left out.
       doc.querySelectorAll('.print-only').forEach((n) => { n.style.setProperty('display', n.classList.contains('print-foot') ? 'none' : 'flex', 'important'); });
       doc.querySelectorAll('.xr-reveal > *, .pop').forEach((n) => { n.style.animation = 'none'; });
       const clone = doc.querySelector('.xr-result');
@@ -36,6 +38,7 @@ export async function savePdf(el, fileName) {
     pdf.textWithLink('hello@perdoor.com', fx, fy, { url: 'mailto:hello@perdoor.com' });
     pdf.setTextColor(120);
     pdf.text('Page ' + (page + 1) + ' of ' + total, pageW - margin, fy, { align: 'right' });
+    if (page === total - 1) { pdf.setFontSize(9); pdf.setTextColor(15, 23, 42); pdf.text(TAGLINE, pageW / 2, fy, { align: 'center' }); }
     y += h; page += 1;
   }
   pdf.save(fileName);

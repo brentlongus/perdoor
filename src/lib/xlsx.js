@@ -1,4 +1,4 @@
-import { DISC_LEAD, DISC_LEGAL } from './disclaimer.js';
+import { DISC_LEAD, DISC_LEGAL, DISC_LINE, TAGLINE, TAGLINE_WEB } from './disclaimer.js';
 // Builds a formatted Excel workbook (.xlsx) from a report, in the browser, with live formulas.
 // Totals, per-door figures, ratios, loan sizing and value grids are Excel formulas tied to the
 // numbers above them, so changing an input (blue on yellow) updates the sheet.
@@ -102,7 +102,7 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
 
   let body = rows.slice();
   if (body.length && /summary$/i.test(String(body[0][0])) && body[0].length <= 2) body = body.slice(1);
-  body = body.filter((row) => !(row.length === 1 && /^(AI-read summary|Made with perdoor)/.test(String(row[0]))));
+  body = body.filter((row) => !(row.length === 1 && [DISC_LINE, TAGLINE, TAGLINE_WEB].includes(String(row[0]))));
 
   // A monthly T12 table gets a 12-month total row written right under it.
   const closeTable = () => {
@@ -416,7 +416,7 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
   ws.getCell(r, 1).alignment = { wrapText: true };
   ws.getRow(r).height = 28;
   r++;
-  ws.getCell(r, 1).value = url ? { text: 'Made with perdoor.com · open this report', hyperlink: url } : { text: 'Made with perdoor.com', hyperlink: 'https://perdoor.com' };
+  ws.getCell(r, 1).value = url ? { text: TAGLINE + ' · Open this report online', hyperlink: url } : { text: TAGLINE_WEB, hyperlink: 'https://perdoor.com' };
   ws.getCell(r, 1).font = font({ size: 9, color: { argb: NAVY }, underline: true });
 
   // OM: an "Executive summary" sheet with the deal in the OM's own terms.

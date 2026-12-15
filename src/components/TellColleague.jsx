@@ -5,10 +5,10 @@ import { useAccount } from '../lib/account.js';
 
 // "Tell a colleague": shares perdoor itself (never the report or the file).
 const SITE = 'https://perdoor.com';
-const MSG_FREE = 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. No login.';
+const MSG_FREE = 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Got an OM? Run it on perdoor.';
 export default function TellColleague() {
   const { paywall } = useAccount();
-  const MSG = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free.' : MSG_FREE;
+  const MSG = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free. Got an OM? Run it on perdoor.' : MSG_FREE;
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
   const copy = async () => {

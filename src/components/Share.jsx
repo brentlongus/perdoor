@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { shortenShareUrl } from '../xray/shareLink.js';
 import { ShareI, Close, Mail, Msg, Hash, InI, LinkI, Lock, Check } from './icons.jsx';
 
-export const SIG = 'Made with perdoor.com';
+import { TAGLINE_WEB } from '../lib/disclaimer.js';
+export const SIG = TAGLINE_WEB;
 
 // Share always opens perdoor's own panel: the link itself, then Copy link, Email, Text and LinkedIn.
 export default function Share({ title, text, url, note, align }) {
@@ -23,7 +24,7 @@ export default function Share({ title, text, url, note, align }) {
   const [fwd, setFwd] = useState(false);
   const base = short || url;
   const link = base ? base + (fwd ? '~f' : '') : base;
-  const body = text + '\n\n' + SIG + '\n' + (link || '');
+  const body = text + '\n' + (link || '') + '\n\n' + SIG;
   useEffect(() => {
     if (!open) return undefined;
     const away = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
