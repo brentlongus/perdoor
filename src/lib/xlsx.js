@@ -369,6 +369,14 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     calc('DSCR at this loan', `IF(${DS}=0,"",${NOI}/${DS})`, X2);
     calc('Debt yield at this loan', `IF(${LOAN}=0,"",${NOI}/${LOAN})`, PCT1);
     calc('Cash flow after debt service', `${NOI}-${DS}`, USD);
+    // Compare with the current loan balance (left blank if none was entered).
+    const CB = input('Current loan balance', L.cb ? Math.round(L.cb) : null, USD);
+    const vsRow = r;
+    calc('New loan less current balance', `IF(${CB}="","",${LOAN}-${CB})`, '$#,##0;[Red]-$#,##0', true);
+    ws.addConditionalFormatting({ ref: 'B' + vsRow, rules: [
+      { type: 'expression', formulae: [`AND(${CB}<>"",B${vsRow}>=0)`], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFE3F5E9' } } } },
+      { type: 'expression', formulae: [`AND(${CB}<>"",B${vsRow}<0)`], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFBE4E1' } } } },
+    ] });
     if (L.ltv && L.ltv.length) {
       r++;
       ws.getCell(r, 1).value = 'Loan to value';
@@ -405,6 +413,12 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
         lineBorder(r, L.grid.mins.length + 2);
         r++;
       }
+      // Shade the grid against the current loan balance: green covers it, red falls short.
+      const g0 = r - L.grid.spreads.length, g1 = r - 1, last = colL(L.grid.mins.length + 2);
+      ws.addConditionalFormatting({ ref: `C${g0}:${last}${g1}`, rules: [
+        { type: 'expression', formulae: [`AND(ISNUMBER(${CB}),${CB}>0,ISNUMBER(C${g0}),C${g0}>=${CB})`], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFE3F5E9' } } } },
+        { type: 'expression', formulae: [`AND(ISNUMBER(${CB}),${CB}>0,ISNUMBER(C${g0}),C${g0}<${CB})`], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFBE4E1' } } } },
+      ] });
     }
   }
 

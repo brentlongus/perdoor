@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ok, usd, pct, num } from '../lib/fmt.js';
+import { ok, usd, pct, num, withCommas } from '../lib/fmt.js';
+
+// Short money for grid cells: $1.25M, $310K.
+const mfmt = (n) => { if (!ok(n)) return '—'; const a = Math.abs(n); return (a >= 1e6 ? '$' + (a / 1e6).toFixed(2).replace(/0$/, '') + 'M' : '$' + Math.round(a / 1000).toLocaleString('en-US') + 'K'); };
+// The current loan balance, if entered: the new loan is compared with it (payoff before closing costs).
+export const balanceOf = (a) => { const v = num(a && a.cb); return v > 0 ? v : 0; };
 
 // Loan sizing on a T12: today's benchmark rate + a spread, then the largest loan that
 // passes both the DSCR test and the LTV test. The smaller of the two sets the loan.
@@ -63,7 +68,8 @@ export function loanCsv(x, a, basisLabel, rates) {
   const sens = [[], ['Loan amount sensitivity', ...g.mins.map((m) => g.by === 'dy' ? pct(m, 1) + ' debt yield' : m.toFixed(2) + 'x DSCR')], ...g.rows.map((r) => ['Spread ' + pct(r.s, 2) + ' / rate ' + pct(r.rate, 2), ...r.cells.map((c) => Math.round(c.loan || 0))])];
   return [['Loan sizing'], ['NOI used', usd(x.noi) + ' (' + basisLabel + ')'], ['10-yr Treasury', pct(x.base, 2)], ['Spread', pct(x.spread, 2)], ['Interest rate', pct(x.rate, 2)],
     ['Payment', a.io ? 'Interest only' : 'Amortizing, ' + num(a.yrs) + ' years'], ['Sized by', x.by === 'dy' ? 'Debt yield' : 'DSCR'], ['Min DSCR', num(a.d).toFixed(2) + 'x'], ['Min debt yield', pct(num(a.y), 1)],
-    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)], ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)], ...ltvCsv, ...sens];
+    ['Max loan by DSCR', usd(x.byDscr)], ['Max loan by debt yield', usd(x.byDy)], ['Max loan', usd(x.loan)],
+    ...(balanceOf(a) ? [['Current loan balance', usd(balanceOf(a))], [ok(x.loan) && x.loan >= balanceOf(a) ? 'Covers the current loan, left over' : 'Short of the current loan', usd(ok(x.loan) ? Math.abs(x.loan - balanceOf(a)) : null)]] : []), ['Loan per door', x.units ? usd(x.loan / x.units) : '—'], ['Annual debt service', usd(x.ds)], ['Debt yield', pct(x.dy, 1)], ['Cash flow after debt service', usd(x.cf)], ...ltvCsv, ...sens];
 }
 
 // Sensitivity: rows = spread (so the rate), columns = the sizing minimum around the chosen one.
@@ -148,6 +154,13 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
               : <label className="loan-in loan-small"><span className="uw-in"><em>min</em><input inputMode="decimal" aria-label="Minimum debt yield" value={a.y} onChange={(e) => set('y', clean(e.target.value))} /><em>%</em></span></label>}
           </div>
         </div>
+        <div className="loan-row">
+          <div className="loan-lab">Current loan balance<small>Optional. See how the new loan compares with today’s payoff.</small></div>
+          <div className="loan-ctl">
+            <label className="loan-in loan-bal"><span className="uw-in"><em>$</em><input inputMode="numeric" aria-label="Current loan balance" placeholder="e.g. 14,500,000" value={withCommas(a.cb || '')} onChange={(e) => set('cb', e.target.value.replace(/[^0-9.]/g, ''))} /></span></label>
+            {balanceOf(a) ? <button type="button" className="textlink" style={{ fontSize: 13 }} onClick={() => set('cb', '')}>Clear</button> : null}
+          </div>
+        </div>
       </div>
 
       {noi > 0 ? <>
@@ -156,6 +169,11 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
           <div><span>Per door</span>{units ? <strong>{ok(x.loan) ? usd(x.loan / units) : '—'}</strong>
             : onUnits ? <label className="loan-units"><small>Units aren’t in the file. Enter them:</small><span className="uw-in"><input inputMode="numeric" placeholder="e.g. 120" aria-label="Number of units" onChange={(e) => onUnits(e.target.value.replace(/[^0-9]/g, ''))} /><em>units</em></span></label>
             : <strong>—</strong>}</div>
+          {balanceOf(a) && ok(x.loan) ? (() => { const bal = balanceOf(a), diff = x.loan - bal, good = diff >= 0; return (
+            <div className={'loan-vs ' + (good ? 'good' : 'bad')}>
+              <i className="loan-vs-ic" aria-hidden="true">{good ? '✓' : '!'}</i>
+              <div className="loan-vs-t">{good ? <>Covers the current loan of {usd(bal)}, with <b>{usd(diff)}</b> left over</> : <>Falls <b>{usd(-diff)}</b> short of the current loan of {usd(bal)}</>}<small>{pct(x.loan / bal * 100, 0)} of the payoff, before closing costs</small></div>
+            </div>); })() : null}
           <p>{ok(x.ds) ? <>Payment {usd(x.ds / 12)} / month{x.io ? ', interest only' : ''} · DSCR {ok(x.dscrAt) ? x.dscrAt.toFixed(2) + 'x' : '—'} · Debt yield {pct(x.dy, 1)}</> : 'Enter the 10-year rate to size the loan.'}</p>
         </div>
         <div className="loan-ltv">
@@ -184,6 +202,7 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
             <div className="loan-grid-head">
               <h3>Loan amount sensitivity</h3>
               <span>Rows change the spread, so the rate. Columns change the {g.by === 'dy' ? 'minimum debt yield' : 'minimum DSCR'}.</span>
+              {balanceOf(a) ? <span className="loan-key"><i className="good" />Covers the current loan of {usd(balanceOf(a))}<i className="bad" />Falls short</span> : null}
             </div>
             <div className="capg-ctl no-print">
               <label><span>Spread from</span><span className="uw-in"><input inputMode="decimal" value={a.gf !== undefined && a.gf !== '' ? a.gf : Math.max(0, g.sp - 0.5).toFixed(2)} onChange={(e) => set('gf', clean(e.target.value))} /><em>%</em></span></label>
@@ -197,8 +216,8 @@ export default function LoanSize({ noi, units, basisLabel, value: a, onChange, o
                   {g.rows.map((r) => (
                     <tr key={r.s}>
                       <td>{pct(r.s, 2)}<small>{pct(r.rate, 2)}</small></td>
-                      {r.cells.map((c, k) => { const on = Math.abs(r.s - g.sp) < 1e-9 && Math.abs(g.mins[k] - g.mid) < 1e-9; return (
-                        <td key={k} className={on ? 'on' : ''}><strong>{usd(c.loan)}</strong><small>{g.by === 'dy' ? (ok(c.dscrAt) ? c.dscrAt.toFixed(2) + 'x DSCR' : '') : units && ok(c.loan) ? usd(c.loan / units) + ' / door' : ''}</small></td>); })}
+                      {r.cells.map((c, k) => { const on = Math.abs(r.s - g.sp) < 1e-9 && Math.abs(g.mins[k] - g.mid) < 1e-9; const bal = balanceOf(a); const vs = bal && ok(c.loan) ? c.loan - bal : null; return (
+                        <td key={k} className={(on ? 'on' : '') + (vs === null ? '' : vs >= 0 ? ' gd' : ' bd')}><strong>{usd(c.loan)}</strong><small>{vs !== null ? (vs >= 0 ? '+' : '−') + mfmt(vs) + (vs >= 0 ? ' over payoff' : ' short') : g.by === 'dy' ? (ok(c.dscrAt) ? c.dscrAt.toFixed(2) + 'x DSCR' : '') : units && ok(c.loan) ? usd(c.loan / units) + ' / door' : ''}</small></td>); })}
                     </tr>
                   ))}
                 </tbody>

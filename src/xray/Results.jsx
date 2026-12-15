@@ -277,7 +277,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         exec: view.kind === 'om' && opts.summary !== false ? view.exec : null,
         t12uw: capOn ? t12UwXlsx(raw.data, t12uw, capRange) : null,
         cap: repCapOn ? capGridRows(raw.data, capRange) : null,
-        loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, basisLabel: loanLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
+        loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, cb: Number(String(loan.cb || '').replace(/[^0-9.]/g, '')) || 0, basisLabel: loanLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
       };
       await downloadXlsx(view.csv, { extras, filename: 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.xlsx', title: view.title, name: view.name, facts: view.facts, prepared: preparedLine, url: sample ? '' : link });
     } catch (e) { downloadCsv(csvRows, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.csv'); }

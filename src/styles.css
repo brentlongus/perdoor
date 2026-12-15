@@ -1537,3 +1537,29 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .xr-topbar .xr-tools > :last-child { margin-left: 2px; }
 }
 @media (max-width: 380px) { .xr-topleft .xr-saved > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* Loan sizing vs the current loan balance */
+.loan-bal .uw-in { min-width: 190px; }
+.loan-bal input { width: 150px; text-align: right; }
+.loan-hero > .loan-vs { grid-column: 1 / -1; flex-direction: row; }
+.loan-vs { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; margin: 10px 20px 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.45; color: var(--ink2); background: #FFFFFF; border: 1px solid; }
+.loan-vs small { display: block; font-size: 12px; color: var(--muted); }
+.loan-vs.good { border-color: #BFE6CC; background: #F2FBF5; }
+.loan-vs.bad { border-color: #F3C9C4; background: #FDF4F3; }
+.loan-vs-t { flex: 1 1 auto; font-weight: 400; color: var(--ink2); }
+.loan-vs-ic { font-style: normal; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #FFFFFF; margin-top: 1px; }
+.loan-vs.good .loan-vs-ic { background: #15803D; }
+.loan-vs.bad .loan-vs-ic { background: #B42318; }
+.loan-vs b { font-weight: 700; }
+.loan-key { flex-basis: 100%; margin-top: 2px; display: flex; align-items: center; gap: 6px; font-size: 12px !important; color: var(--muted) !important; }
+.loan-key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.loan-key i.bad { margin-left: 10px; }
+.loan-key i.good { background: #DDF3E4; border: 1px solid #A7DDB8; }
+.loan-key i.bad { background: #FBE4E1; border: 1px solid #F0B4AC; }
+.loan-gt td.gd { background: #F2FBF5; }
+.loan-gt td.bd { background: #FDF4F3; }
+.loan-gt td.gd small { color: #15803D; font-weight: 600; }
+.loan-gt td.bd small { color: #B42318; font-weight: 600; }
+.loan-gt td.on.gd small { color: #15803D; }
+.loan-gt td.on.bd small { color: #B42318; }
+@media (max-width: 640px) { .loan-vs { margin: 8px 14px 0; } }
