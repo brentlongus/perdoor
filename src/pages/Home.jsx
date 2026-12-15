@@ -24,7 +24,7 @@ export default function Home({ onFeedback }) {
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const [recent, setRecent] = useState(listRecent);
   // One row per property: its most recently changed case, with a count when there are several.
-  const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1 }); else { had.n += 1; if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
+  const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
   const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
   return (
     <main>
@@ -50,7 +50,7 @@ export default function Home({ onFeedback }) {
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span></div>
             <div className="recent-list">
-              {groups.map(({ r, n }) => {
+              {groups.map(({ r, n, all }) => {
                 const to = openHref(r);
                 return (
                   <div key={r.id} className="recent-wrap">
@@ -59,6 +59,13 @@ export default function Home({ onFeedback }) {
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
                       <span className="recent-date">{r.updated ? <><em>Updated</em>{when(r.updated) + ', ' + clock(r.updated)}<small className="recent-orig">Run {when(r.when) + ', ' + clock(r.when)}</small></> : when(r.when)}</span>
                     </a>
+                    <div className="recent-peek" aria-hidden="true">
+                      <div className="rp-h"><strong>{r.name}</strong>{unitsOf(r) && !/units/.test(r.facts || '') ? <span> – {unitsOf(r)} units</span> : null}</div>
+                      {r.facts ? <div className="rp-f">{r.facts}</div> : null}
+                      {r.keys && r.keys.length ? <div className="rp-k">{r.keys.map(([l, v]) => <div key={l}><span>{l}</span><b>{v}</b></div>)}</div> : (r.detail ? <div className="rp-f">{r.detail}</div> : null)}
+                      {all.filter((x) => x.uw).length ? <div className="rp-uw">{all.filter((x) => x.uw).sort((a2, b2) => (a2.case ? 1 : 0) - (b2.case ? 1 : 0)).map((x) => <div key={x.id}><em>{x.case || (n > 1 ? 'Base' : 'Your underwriting')}</em>{x.uw}</div>)}</div> : null}
+                      <div className="rp-d">Run {when(r.when) + ', ' + clock(r.when)}{r.updated ? ' · Updated ' + when(r.updated) + ', ' + clock(r.updated) : ''}{n > 1 ? ' · ' + n + ' cases' : ''}</div>
+                    </div>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>

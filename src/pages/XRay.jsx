@@ -89,7 +89,7 @@ export default function XRay({ tool, sample }) {
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
-      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v) }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
+      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       setState({ step: 'error', msg: (e && e.message) || 'Something went wrong. Please try again.', code: (e && e.code) || '' });
