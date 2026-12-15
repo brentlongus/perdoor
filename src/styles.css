@@ -1357,3 +1357,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .recent .recent-wrap:last-child { border-radius: 0 0 10px 10px; }
   .recent .recent-wrap:hover { z-index: 5; }
 }
+.hero .lede { font-size: 15px; line-height: 1.55; max-width: 52ch; }
+@media (max-width: 640px) { .hero .lede { font-size: 14.5px; } }
