@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
 import MixPie from './MixPie.jsx';
+import CapGrid, { capGridRows, capCsv } from './CapGrid.jsx';
 import T12Underwrite, { t12UwDefaults, t12UwCsv, t12UwXlsx, t12UwCalc } from './T12Underwrite.jsx';
 import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid, ltvRows } from './LoanSize.jsx';
 import RentBars from './RentBars.jsx';
@@ -180,7 +181,10 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
   const [askSeen, setAskSeen] = useState(false);
-  const [capOpen, setCapOpen] = useState(!!(uwInit && uwInit.t12));
+  // T12: one switch between the statement as reported and your underwriting of it.
+  const [mode, setMode] = useState(uwInit && uwInit.t12 ? 'uw' : 'rep');
+  const capOpen = mode === 'uw';
+  const [repCapOpen, setRepCapOpen] = useState(false);
   const [t12uw, setT12uw] = useState(() => (uwInit && uwInit.t12 ? { ...t12UwDefaults(), ...uwInit.t12 } : t12UwDefaults()));
   const [capRange, setCapRange] = useState({ lo: 5, hi: 7, step: 0.25 });
   const [loanOpen, setLoanOpen] = useState(false);
@@ -221,8 +225,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit && !uwInit.t12 ? uwInit : {}) } : null));
   const showUw = !!(opts.underwrite && uw && uwOpen);
   const capOn = capOpen && raw && raw.type === 't12';
+  const repCapOn = !capOpen && repCapOpen && raw && raw.type === 't12';
   const shareUw = showUw ? uw : capOn ? { t12: t12uw } : undefined;
-  const optKey = JSON.stringify(opts) + JSON.stringify(shareUw || null);
+  const optKey = JSON.stringify(opts) + JSON.stringify(shareUw || null) + (repCapOn ? 'c' : '');
   useEffect(() => {
     let off = false;
     if (sample) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
@@ -233,10 +238,9 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
   // Loan sizing can run on your underwritten NOI once the T12 underwriting is open.
-  const [loanNoiPick, setLoanNoiPick] = useState('uw');
   const uwX = capOn ? t12UwCalc(raw.data, t12uw, capRange) : null;
   const uwNoi = uwX ? uwX.noi : null;
-  const useUw = capOn && loanNoiPick === 'uw' && Number.isFinite(uwNoi);
+  const useUw = capOn && Number.isFinite(uwNoi);
   const loanNoi = useUw ? uwNoi : rawView.noi;
   const loanLabel = useUw ? 'your underwriting' : rawView.basisLabel;
   // Keep the saved run in "Your X-Rays" in step: its link and a one-line note of your underwriting.
@@ -259,7 +263,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
   const stamp = (t) => (new Date(t).toDateString() === new Date().toDateString() ? 'today ' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ') + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const runNote = runAt && savedAt && Math.abs(savedAt - runAt) > 60000 ? ' · Run ' + stamp(runAt) : '';
   const savedNote = saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved to Your X-Rays · ' + savedWhen + runNote : '';
-  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(loanNoi, rawView.units, loan, loanRates), loan, loanLabel, loanRates)] : [], view.csv.slice(-3));
+  const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : repCapOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(loanNoi, rawView.units, loan, loanRates), loan, loanLabel, loanRates)] : [], view.csv.slice(-3));
   const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
   const saveXlsxNow = async () => {
@@ -271,6 +275,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         uw: showUw ? { r: Number(uw.r) || 0, v: Number(uw.v) || 0, o: Number(uw.o) || 0, e: Number(uw.e) || 0, c: Number(uw.c) || 0, units: (raw.data.property || {}).units } : null,
         exec: view.kind === 'om' && opts.summary !== false ? view.exec : null,
         t12uw: capOn ? t12UwXlsx(raw.data, t12uw, capRange) : null,
+        cap: repCapOn ? capGridRows(raw.data, capRange) : null,
         loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, basisLabel: loanLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
       };
       await downloadXlsx(view.csv, { extras, filename: 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.xlsx', title: view.title, name: view.name, facts: view.facts, prepared: preparedLine, url: sample ? '' : link });
@@ -302,13 +307,13 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
       </header>
       {view.facts || preparedLine || runAt ? <div className="xr-facts">
         {view.facts ? <span><FactsText text={view.facts} address={view.address} /></span> : null}
-        {cases && cases.list.length > 1 ? (
+        {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
             <em>Cases</em>
             {cases.list.map((c) => <a key={c.id} href={c.href} className={c.on ? 'on' : ''} aria-current={c.on ? 'true' : undefined} onClick={(e) => { e.preventDefault(); if (!c.on) window.location.assign(c.href); }}>{c.name}</a>)}
           </span>
         ) : null}
-        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
+        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
@@ -327,7 +332,14 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         </div>
       ) : null}
 
-      {view.kind === 't12' && onOpts ? (
+      {view.kind === 't12' && raw ? (
+        <div className="xr-mode no-print" role="tablist" aria-label="View">
+          {[['rep', 'As reported', 'The T12 as the file shows it'], ['uw', 'Your underwriting', 'Your adjustments, value and loan']].map(([k, l, sub]) => (
+            <button key={k} type="button" role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} onClick={() => { if (k === 'uw' && mode !== 'uw' && !Object.keys(t12uw.vals || {}).length && ['t12', 't3', 't1'].includes(basis)) setT12uw({ ...t12uw, start: basis }); setMode(k); }}><strong>{l}</strong><small>{sub}</small></button>
+          ))}
+        </div>
+      ) : null}
+      {view.kind === 't12' && onOpts && !capOpen ? (
         <div className="basis no-print" role="group" aria-label="Income basis">
           <span>Income basis</span>
           {[['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1'], ['cmp', 'Compare']].map(([k, l]) => (
@@ -336,28 +348,21 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           <em>{topBasis && view.canAnn ? <b className="basis-top-m">{({ t12: 'T12', t3: 'T3', t1: 'T1' })[topBasis] || ''} gives the highest NOI. </b> : null}{!view.canAnn ? 'The shorter periods need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'T3: last 3 months of income, annualized. Expenses use the full T12.' : basis === 't1' ? 'T1: last month of income, annualized. Expenses use the full T12.' : basis === 'cmp' ? 'T12, T3 and T1 side by side. Expenses always use the full T12.' : 'T12: income and expenses from the trailing 12 months.'}</em>
         </div>
       ) : null}
-      {cmp && view.canAnn ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
+      {cmp && view.canAnn && !capOpen ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
       {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
-      <Kpis kpis={view.kpis} />
-      {uwX ? (() => {
-        // Your underwriting, carried up to the summary so a changed number shows at the top too.
+      <Kpis kpis={uwX ? (() => {
         const mid = uwX.caps.length ? uwX.caps[Math.floor((uwX.caps.length - 1) / 2)] : null;
         const val = mid ? uwX.noi / (mid / 100) : null;
-        const lx = loanOpen && loanRates !== undefined ? loanCalc(loanNoi, rawView.units, loan, loanRates) : null;
-        const items = [
-          ['Your NOI', usd(uwX.noi), (uwX.noi0 ? signed((uwX.noi / uwX.noi0 - 1) * 100) + '% vs. reported' : '') + (uwX.units ? ' · ' + usd(uwX.noi / uwX.units) + ' per door' : '')],
-          [mid ? 'Your value at ' + pct(mid, 2) + ' cap' : 'Your value', val ? usd(val) : '—', val && uwX.units ? usd(val / uwX.units) + ' per door' : ''],
-          ['Your expense ratio', uwX.egi ? pct(uwX.opex / uwX.egi * 100) : '—', uwX.egi0 ? pct(uwX.opex0 / uwX.egi0 * 100) + ' reported' : ''],
+        const lx = loanOpen ? loanCalc(loanNoi, rawView.units, loan, loanRates) : null;
+        const k = [
+          { l: 'Your NOI', v: usd(uwX.noi), sub: (uwX.noi0 ? signed((uwX.noi / uwX.noi0 - 1) * 100) + '% vs. reported' : '') + (uwX.units ? ' · ' + usd(uwX.noi / uwX.units) + ' per door' : '') },
+          { l: mid ? 'Value at ' + pct(mid, 2) + ' cap' : 'Value', v: val ? usd(val) : '—', sub: val && uwX.units ? usd(val / uwX.units) + ' per door' : '' },
+          { l: 'Expense ratio', v: uwX.egi ? pct(uwX.opex / uwX.egi * 100) : '—', sub: uwX.egi0 ? pct(uwX.opex0 / uwX.egi0 * 100) + ' reported' : '' },
         ];
-        if (lx && Number.isFinite(lx.loan) && lx.loan > 0) items.push(['Loan amount', usd(lx.loan), (useUw ? 'on your NOI' : 'on reported NOI') + (rawView.units ? ' · ' + usd(lx.loan / rawView.units) + ' per door' : '')]);
-        return (
-          <div className="uw-sum" role="note" aria-label="Your underwriting">
-            <div className="uw-sum-h"><strong>Your underwriting</strong>{savedNote ? <span className={'uw-saved no-print' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite">{savedNote}</span> : null}<button type="button" className="textlink no-print" onClick={() => { const el = document.querySelector('.t12uw'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }}>Edit</button></div>
-            <div className="uw-sum-g" style={{ '--n': items.length }}>{items.map(([l, v, sub]) => <div key={l}><span>{l}</span><b>{v}</b>{sub ? <small>{sub}</small> : null}</div>)}</div>
-          </div>
-        );
-      })() : null}
+        if (lx && Number.isFinite(lx.loan) && lx.loan > 0) k.push({ l: 'Loan amount', v: usd(lx.loan), sub: rawView.units ? usd(lx.loan / rawView.units) + ' per door' : '' });
+        return k;
+      })() : view.kpis} />
       {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Numbers to double-check">
@@ -398,15 +403,15 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
       </>}
 
-      {view.kind === 't12' && <>
+      {view.kind === 't12' && !capOpen && <>
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
         {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote}>
           <NoiChart bars={view.bars} note={view.chartNote} />
           <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
         </Section> : null}
-        {raw ? (capOpen ? <T12Underwrite onCopy={onSaveCopy && !sample ? (name) => onSaveCopy(name, link, uwLineRef.current) : null} copyDefault={'Case ' + ((cases ? cases.list.length : 1) + 1)} copyBusy={!link} savedNote={savedNote} saving={saveState === 'saving'} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} onClose={() => setCapOpen(false)} />
-          : <button type="button" className="xr-expander no-print" onClick={() => setCapOpen(true)}><span><strong>Underwrite and value this T12</strong>Adjust any income or expense line, add reserves, and see the value across a range of cap rates.</span><em>Open</em></button>) : null}
-        {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} noiChoices={capOn && Number.isFinite(uwNoi) ? [{ k: 'rep', label: rawView.basisLabel === 'Trailing 12 months' ? 'Reported T12' : 'Reported', noi: rawView.noi }, { k: 'uw', label: 'Your underwriting', noi: uwNoi }] : null} noiPick={useUw ? 'uw' : 'rep'} onNoiPick={setLoanNoiPick} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
+        {raw ? (repCapOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setRepCapOpen(false)} />
+          : <button type="button" className="xr-expander no-print" onClick={() => setRepCapOpen(true)}><span><strong>Value at a range of cap rates</strong>The value grid on the reported NOI. To change lines, use Your underwriting.</span><em>Open</em></button>) : null}
+        {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
         {opts.charts && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
           <div className="trends">{view.trends.map((t) => <Spark key={t.name} t={t} />)}</div>
@@ -416,6 +421,11 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
           <NoteList notes={view.notes} />
         </Section> : null}
+      </>}
+      {view.kind === 't12' && capOpen && <>
+        {raw ? <T12Underwrite onCopy={onSaveCopy && !sample ? (name) => onSaveCopy(name, link, uwLineRef.current) : null} copyDefault={'Case ' + ((cases ? cases.list.length : 1) + 1)} copyBusy={!link} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} /> : null}
+        {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
+          : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
       </>}
 
       {view.steps && view.steps.length ? (

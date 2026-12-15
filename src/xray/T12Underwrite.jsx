@@ -112,7 +112,7 @@ export default function T12Underwrite({ onCopy, copyDefault, copyBusy, savedNote
   return (
     <section className="t12uw" aria-label="Your underwriting">
       <div className="t12uw-head">
-        <h2>Your underwriting</h2>
+        <h2>Line items</h2>
         {savedNote ? <span className={'uw-saved no-print' + (saving ? ' busy' : '')} aria-live="polite">{savedNote}</span> : null}
         <span className="no-print">
           {onCopy ? <button type="button" className="textlink" disabled={copyBusy} onClick={() => setCopying(copyDefault)}>Save as a copy</button> : null}
@@ -129,7 +129,7 @@ export default function T12Underwrite({ onCopy, copyDefault, copyBusy, savedNote
         </form>
       ) : null}
       {copied ? <p className="t12uw-copied no-print" role="status">Saved as <strong>{copied}</strong>. Changes now go to this copy. Switch cases at the top of the report.</p> : null}
-      <p className="t12uw-lead">Starts from the T12. Change any line, set reserves and an expense adjustment, and see what your NOI is worth across a range of cap rates. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
+      <p className="t12uw-lead">Starts from the T12. Change any line, set reserves and an expense adjustment; your NOI, value and loan at the top update as you go. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
       <div className="t12uw-ctl no-print">
         {canAnn ? (
           <label><span>Income starts from</span>
@@ -152,11 +152,6 @@ export default function T12Underwrite({ onCopy, copyDefault, copyBusy, savedNote
             {sub('Net operating income', x.noi0, x.noi, 'noi')}
           </tbody>
         </table>
-      </div>
-      <div className="uw-out">
-        <div><span>Your NOI</span><strong>{usd(x.noi)}</strong><small>{chg(x.noi, x.noi0) ? chg(x.noi, x.noi0) + ' vs. reported' : 'same as reported'}{x.units ? ' · ' + door(x.noi) + ' per door' : ''}</small></div>
-        <div><span>Expense ratio</span><strong>{x.egi ? pct(x.opex / x.egi * 100) : '—'}</strong><small>{x.egi0 ? pct(x.opex0 / x.egi0 * 100) + ' reported' : ''}</small></div>
-        <div><span>Value at {mid ? pct(mid, 2) : '—'} cap</span><strong>{mid ? usd(x.noi / (mid / 100)) : '—'}</strong><small>{mid && x.units ? usd(x.noi / (mid / 100) / x.units) + ' per door' : ''}</small></div>
       </div>
       <div className="capg-ctl no-print">
         <label><span>Cap rate from</span><span className="uw-in"><input inputMode="decimal" value={range.loS ?? range.lo} onChange={(e) => onRange({ ...range, loS: e.target.value, lo: numIn(e.target.value) || range.lo })} /><em>%</em></span></label>
