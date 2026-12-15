@@ -37,7 +37,7 @@ export const XRAYS = [
     formula: 'Each ring adds up the Census block groups whose center falls inside it\nAverage income = total household income ÷ households\nMedians are averages of block-group medians, weighted by households',
     explain: 'We place the address with the Census Bureau’s geocoder, then add up the latest American Community Survey 5-year estimates for the block groups within 1, 3 and 5 miles. Nearby retailers, grocery, hospitals and colleges come from OpenStreetMap. Figures are estimates for comparing locations, not exact counts.',
     who: 'Buyers, brokers and lenders use it to size up a submarket before a tour, check an OM’s demographics against the source, and see what’s nearby.',
-    rows: ['Population and households in 1, 3 and 5 miles', 'Median and average household income', 'Renter share, rents and home values', 'Nearest major retailers, grocery and hospitals'],
+    rows: ['Aerials and a map of what’s nearby', 'People, incomes, renters and jobs in 1, 3 and 5 miles', 'Rents, home values and the ZIP home market', 'Flood zone and the nearest retailers'],
     steps: ['Finding the address…', 'Mapping the 1, 3 and 5 mile rings…', 'Pulling Census figures for each ring…', 'Adding up people, incomes and renters…', 'Finding nearby retailers and anchors…', 'Building your snapshot…'],
   },
 ];

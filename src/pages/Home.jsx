@@ -98,7 +98,7 @@ export default function Home({ onFeedback }) {
                   <ToolGlyph type={t.type} />
                 </a>
                 <div className="pcard-body">
-                  <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
+                  <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}<li className="checks-more"><span aria-hidden="true">+</span>And more in the full report</li></ul>
                   {t.input === 'address'
                     ? <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>Enter an address</a><a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See a full sample<Arrow size={15} /></a></span>
                     : <a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See a full sample<Arrow size={15} /></a>}

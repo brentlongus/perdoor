@@ -1641,3 +1641,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .loc-ind-row b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .loc-ind-row em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .loc-ind-row { grid-template-columns: minmax(0, 1fr) 70px 40px; } .loc-ind-bar { display: none; } }
+
+.checks .checks-more { color: var(--muted2); font-size: 14px; }
+.checks .checks-more span { width: 18px; flex: 0 0 18px; text-align: center; font-weight: 700; color: var(--muted2); }

@@ -16,7 +16,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
   }
   // Spread dots that would overlap (and keep them off the property marker); a thin line points
   // back to each one's true spot.
-  const MIN = 21;
+  const MIN = 19;
   for (let it = 0; it < 80; it++) {
     let moved = false;
     for (let i = 0; i < pts.length; i++) {
@@ -49,7 +49,6 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
       {rings.slice().reverse().map((mi, i) => (
         <g key={mi}>
           <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} />
-          <text x={cx} y={cy - mi * s - 6} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi === 0.5 ? "½" : mi} mi</text>
         </g>
       ))}
       {pts.map((p) => (Math.hypot(p.x - p.x0, p.y - p.y0) > 4 ? (
@@ -60,10 +59,12 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base }) {
       {pts.map((p) => (
         <g key={p.n}>
           <title>{p.n}. {p.name}</title>
-          <circle cx={p.x} cy={p.y} r="9.5" fill={p.c} stroke="#FFFFFF" strokeWidth="1.6" />
-          <text x={p.x} y={p.y + 3.6} textAnchor="middle" fontSize="10" fontWeight="700" fill="#FFFFFF">{p.n}</text>
+          <circle cx={p.x} cy={p.y} r="8.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1.5" />
+          <text x={p.x} y={p.y + 3.3} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">{p.n}</text>
         </g>
       ))}
+      {/* Ring labels sit at the bottom of each ring, drawn last, so dots don't hide them. */}
+      {rings.map((mi) => <text key={'t' + mi} x={cx} y={cy + mi * s + 15} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi === 0.5 ? '½' : mi} mi</text>)}
       <g>
         <circle cx={cx} cy={cy} r="15" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
         <circle cx={cx} cy={cy} r="6" fill="#0F172A" />

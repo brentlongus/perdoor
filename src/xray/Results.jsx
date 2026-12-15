@@ -404,10 +404,6 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           </div>
           <ChartSrc>Drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
         </Section>
-        {(view.near || []).some((g) => g.items.some((x) => x.mi <= 1)) ? <Section title="Within 1 mile" keep>
-          <LocMap point={view.point} groups={view.near} rings={[0.5, 1]} base={view.maps && view.maps.rings1} />
-          <ChartSrc>A closer look at the first mile, drawn to the same scale as the rings. Numbers match the list below.</ChartSrc>
-        </Section> : null}
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>
@@ -443,9 +439,6 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
             ))}
           </div>
         </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
-        {view.counts && view.counts.length ? <Section title="Popular chains nearby" note="Locations counted by straight-line distance from the address, from OpenStreetMap.">
-          <Table label="Popular chains nearby" head={['Chain', 'Within 1 mile', 'Within 3 miles', 'Nearest']} firstWidth="1.4fr" rows={view.counts.map((c) => ({ cells: [c.name, String(c.n1), String(c.n3), c.nearest != null ? c.nearest.toFixed(1) + ' mi' : 'None within 10 mi'] }))} />
-        </Section> : null}
       </>}
 
       {view.kind === 'rent_roll' && <>

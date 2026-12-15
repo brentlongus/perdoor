@@ -149,8 +149,6 @@ const BRANDS = [
   ['The Home Depot', /home depot/i], ['Lowe’s', /^lowe'?’?s/i], ['Best Buy', /^best buy/i],
   ['Kohl’s', /^kohl'?’?s/i], ['Ross Dress for Less', /^ross( dress| stores)?\b/i], ['T.J. Maxx', /^t\.? ?j\.? ?maxx/i],
 ];
-// Chains counted within 1 and 3 miles (a quick read on traffic and spending), not drawn on the map.
-const COUNTED = [['Starbucks', /^starbucks/i], ['Chick-fil-A', /^chick-?fil-?a/i]];
 // Well-known grocery names rank first; names that look like offices are dropped.
 const GROCERY = /fry'?’?s|safeway|albertsons|kroger|ralphs|smith'?’?s|king soopers|publix|h-e-b|heb\b|whole foods|trader joe|sprouts|aldi|bashas|food city|winco|vons|pavilions|giant|stop & shop|wegmans|meijer|hy-vee|harris teeter|food lion|shoprite|market|grocery|foods?\b|supermarket/i;
 // Keep the closest names that look right (good), drop ones that look wrong (bad), then fill from the rest.
@@ -211,18 +209,9 @@ async function placesGeoapify(lat, lng, key) {
   // Warehouse clubs and big boxes can sit outside the categories above: look them up by name.
   const missing = BRANDS.filter(([, re]) => !items.some((x) => re.test(x.brand || x.name)));
   const nameOf = (label) => label.replace(/’/g, "'").replace(/^The /, '').replace(/ Dress for Less$/, '');
-  const [extra, counted] = await Promise.all([
-    Promise.all(missing.slice(0, 8).map(([label]) => call({ categories: 'commercial', name: nameOf(label), limit: '3' }))),
-    // Counts reach 3 miles (4,828 m); the nearest may be farther, so it's looked up within 10 miles.
-    Promise.all(COUNTED.map(([label]) => call({ categories: 'catering.cafe,catering.fast_food,catering.restaurant', name: label, limit: '100' }))),
-  ]);
+  const extra = await Promise.all(missing.slice(0, 8).map(([label]) => call({ categories: 'commercial', name: nameOf(label), limit: '3' })));
   for (const list of extra) for (const f of list || []) { const it = toItem(f); if (it) items.push({ ...it, shop: it.shop || 'retail' }); }
   const out = groupPlaces(lat, lng, items);
-  out.counts = COUNTED.map(([label, re], i) => {
-    const hits = (counted[i] || []).map(toItem).filter((x) => x && re.test(x.brand || x.name)).map((x) => miles(lat, lng, x.lat, x.lng));
-    if (!counted[i]) return null;
-    return { name: label, n1: hits.filter((d) => d <= 1).length, n3: hits.filter((d) => d <= 3).length, nearest: hits.length ? Math.round(Math.min(...hits) * 10) / 10 : null };
-  }).filter(Boolean);
   return out;
 }
 
@@ -269,8 +258,6 @@ function maps(pt) {
     site: img('satellite-streets-v12', pin, 17, 640, 400),
     area: img('satellite-streets-v12', pin, 14.2, 640, 400),
     rings: img('light-v11', '', +ringZoom.toFixed(3), RING_MAP.w, RING_MAP.h),
-    // The 1-mile close-up: same size, 5 times closer, so 1 mile = 190 px.
-    rings1: img('light-v11', '', +(ringZoom + Math.log2(Math.max(...RINGS))).toFixed(3), RING_MAP.w, RING_MAP.h),
   };
 }
 
