@@ -1369,3 +1369,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   mask-image: linear-gradient(to right, transparent 0%, #000 45%, #000 85%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 20%, #000 75%, transparent 100%); mask-composite: intersect; }
 @media (max-width: 760px) { .hero-photo { width: 100vw; opacity: .08; } }
 @media print { .hero-photo { display: none; } }
+.hero-photo { opacity: .22; filter: grayscale(1) contrast(1.25) brightness(1.2); }
+@media (max-width: 760px) { .hero-photo { opacity: .14; } }
