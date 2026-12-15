@@ -1563,3 +1563,23 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .loan-gt td.on.gd small { color: #15803D; }
 .loan-gt td.on.bd small { color: #B42318; }
 @media (max-width: 640px) { .loan-vs { margin: 8px 14px 0; } }
+
+/* Reports: more air between sections and inside lists (screen only, so printouts keep their page counts) */
+@media screen {
+  .xr-result { gap: 48px !important; }
+  .xr-sec { gap: 18px !important; }
+  .xr-result h2 { font-size: 13px !important; letter-spacing: .12em !important; }
+  .xr-sec > h2 { padding-bottom: 11px; }
+  .ex-two { gap: 48px 64px; }
+  .ex-ul { gap: 14px; }
+  .ex-ul li { line-height: 1.65; }
+  .ex-ul li::before { top: 10px; }
+  .ex-dl > div { padding: 12px 0; }
+  .ex-p { line-height: 1.7; }
+  .ex-lead { line-height: 1.7; }
+  .xr-result .capg-t td, .xr-result .capg-t th { padding-top: 12px; padding-bottom: 12px; }
+}
+@media screen and (max-width: 640px) {
+  .xr-result { gap: 36px !important; }
+  .ex-two { gap: 36px; }
+}
