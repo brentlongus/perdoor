@@ -1775,3 +1775,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .xr-result > .xr-head + .xr-facts, .xr-result > .xr-head + div + .xr-facts { margin-top: -20px; }
 .offer-two { align-items: start; }
 .sh-ways { grid-template-columns: repeat(2, 1fr); }
+.tools { padding-bottom: 0; } .tools.no-recent { padding-top: 0; } .tools.no-recent > .tools-band { border-top: none; }

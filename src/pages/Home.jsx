@@ -1,7 +1,7 @@
 import ToolGlyph from '../components/ToolGlyph.jsx';
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
-import { Lock, Check, Arrow, House, Gift, Chat, Close } from '../components/icons.jsx';
+import { Lock, Check, Arrow, Close } from '../components/icons.jsx';
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
@@ -63,19 +63,19 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">{paywall ? 'Get the snapshot.' : 'Get the snapshot. Free.'}</span></h1>
-            <p className="lede">Upload an OM, rent roll or T12 and get the numbers, the gaps and the questions to ask in about 90 seconds. Every X-Ray is saved in your browser and shares in one private link.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
+            <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
               <DropZone onFile={onFile} />
             </div>
-            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never stored or used to train AI. No cookies or trackers. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
         </div>
       </section>
 
       <HomeSponsor />
-      <section className="wrap tools" aria-label="Tools">
+      <section className={'wrap tools' + (recent.length ? '' : ' no-recent')} aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
@@ -118,11 +118,11 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2><p className="tools-sub">The same clean format every time, saved in one place to come back to, shared in one private link, and exported to Excel with live formulas. No digging through old AI chats.</p></div>
+          <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard">
-                <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span><span className="pcard-for">{{ om: 'From your offering memorandum', rrm: 'From your rent roll', tm: 'From your 12-month operating statement', loc: 'From a street address and ZIP' }[t.id]}</span></div>
+                <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span></div>
                 <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
                   <ToolGlyph type={t.type} />
                 </a>
@@ -138,11 +138,6 @@ export default function Home({ onFeedback }) {
         </section>
 
 
-        <div className="facts">
-          <div className="fact"><span className="ic"><House color="#8C95A8" /></span><div><strong>Built by an operator</strong><span className="t">35+ years in multifamily. It gives you what you need in a simple, clean format.</span></div></div>
-          {SPONSORS_ON ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>How it’s free</strong><span className="t">A few small, clearly labeled mentions from hand-picked, top-tier industry sponsors we vet ourselves. Sponsors never see your files or your numbers. <a className="ulink" href="mailto:hello@perdoor.com?subject=Sponsoring%20perdoor">Want to sponsor?</a></span></div></div> : paywall ? <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>3 free X-Rays</strong><span className="t">Sign in with just your email, no password or card. Then Pro from $19 a month, or $5 for a single X-Ray. <a className="ulink" {...linkProps('/pricing')}>See pricing</a></span></div></div> : <div className="fact"><span className="ic"><Gift color="#8C95A8" /></span><div><strong>Free to use</strong><span className="t">No fees, no paywall and no login. Run as many deals as you like.</span></div></div>}
-          <div className="fact"><span className="ic"><Chat color="#8C95A8" /></span><div><strong>Ideas or corrections?</strong><span className="t">A tool you wish we had, or a number that looks off. <button type="button" className="ulink" onClick={onFeedback}>Tell us</button></span></div></div>
-        </div>
       </section>
     </main>
   );

@@ -28,7 +28,7 @@ export function Header() {
   );
 }
 
-export function Footer({ onDisclaimer, onAbout, inner }) {
+export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
   const { paywall } = useAccount();
   const pitch = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free. Got an OM? Run it on perdoor.' : 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Got an OM? Run it on perdoor.';
   return (
@@ -36,7 +36,7 @@ export function Footer({ onDisclaimer, onAbout, inner }) {
       <div className="wrap site-foot-in">
         <span className="foot-mark"><Wordmark width={96} per="#9AA3B5" door="#1E3A8A" dotcom="#9AA3B5" label="perdoor.com" /></span>
         <span>© {new Date().getFullYear()} perdoor.com</span>
-        <span className="foot-links"><button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Your data</a><button type="button" onClick={onDisclaimer}>Disclaimer</button><a href={'mailto:?subject=' + encodeURIComponent(paywall ? 'A tool for multifamily deals' : 'A free tool for multifamily deals') + '&body=' + encodeURIComponent(pitch + '\n\nhttps://perdoor.com')}>Tell a colleague</a></span>
+        <span className="foot-links"><button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Your data</a><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}<a href={'mailto:?subject=' + encodeURIComponent(paywall ? 'A tool for multifamily deals' : 'A free tool for multifamily deals') + '&body=' + encodeURIComponent(pitch + '\n\nhttps://perdoor.com')}>Tell a colleague</a></span>
       </div>
     </footer>
   );
