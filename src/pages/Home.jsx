@@ -79,7 +79,7 @@ export default function Home({ onFeedback }) {
                   <div key={r.id} className={'recent-wrap' + (combining && picked.includes(r.id) ? ' picked' : '') + (combining && isCombined(r) ? ' off' : '')}>
                     <a className="recent-item" href={to} aria-disabled={combining && isCombined(r) ? 'true' : undefined} onClick={(e) => { e.preventDefault(); if (combining) { if (!isCombined(r)) pick(r.id); return; } window.location.assign(to); }}>
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
-                      <span className="recent-type">{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
+                      <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
                       <span className="recent-date">{r.updated ? <><em>Updated</em>{when(r.updated) + ', ' + clock(r.updated)}<small className="recent-orig">Run {when(r.when) + ', ' + clock(r.when)}</small></> : when(r.when)}</span>
                     </a>

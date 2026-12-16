@@ -2,7 +2,7 @@
 // so reopening one rebuilds the summary from the link. Nothing is stored on a server.
 // A property can have several underwriting cases (Base, Downside…): each case is its own entry,
 // grouped under the property on the home page. Starred properties are never pushed out;
-// up to 5 other properties are kept, each with all of its cases.
+// up to 5 other properties are kept, each with all of its cases. Combined sets are always kept.
 const KEY = 'perdoor.recent';
 const MAX = 5;
 export const groupOf = (x) => String(x.title || '') + '|' + String(x.name || '').trim().toLowerCase();
@@ -22,17 +22,28 @@ const dedupe = (list) => {
 const order = (list) => {
   const latest = new Map();
   list.forEach((x) => { const g = groupOf(x); latest.set(g, Math.max(latest.get(g) || 0, t(x))); });
-  return [...list].sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0) || latest.get(groupOf(b)) - latest.get(groupOf(a)) || t(b) - t(a));
+  // Combined sets sit at the top, then starred properties, then the rest by most recent.
+  const pin = (x) => (Array.isArray(x.parts) ? 2 : x.starred ? 1 : 0);
+  return [...list].sort((a, b) => pin(b) - pin(a) || latest.get(groupOf(b)) - latest.get(groupOf(a)) || t(b) - t(a));
 };
 export function listRecent() {
   try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? order(dedupe(a)) : []; } catch (e) { return []; }
 }
+// Combined sets are always kept, like starred ones, and don't count toward the 5.
+const kept = (x) => x.starred || Array.isArray(x.parts);
 const write = (list) => {
   const sorted = order(list);
   const keep = new Set();
-  sorted.forEach((x) => { if (!x.starred && !keep.has(groupOf(x)) && keep.size < MAX) keep.add(groupOf(x)); });
-  const out = sorted.filter((x) => x.starred || keep.has(groupOf(x)));
-  try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) { /* storage full or private mode */ }
+  sorted.forEach((x) => { if (!kept(x) && !keep.has(groupOf(x)) && keep.size < MAX) keep.add(groupOf(x)); });
+  let out = sorted.filter((x) => kept(x) || keep.has(groupOf(x)));
+  // If the browser's storage is full, let go of the oldest ordinary runs (never starred or combined) and try again.
+  for (;;) {
+    try { localStorage.setItem(KEY, JSON.stringify(out)); break; } catch (e) {
+      const i = out.map((x) => !kept(x)).lastIndexOf(true);
+      if (i < 0) break;
+      out = out.filter((_, j) => j !== i);
+    }
+  }
   return out;
 };
 const match = (x, k) => !!k && (x.id === k || x.url === k);

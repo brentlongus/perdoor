@@ -1704,3 +1704,5 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media print { .cmb-part { break-before: page; border-top: none; padding-top: 0; } }
 .xr-result h2.cmb-name { margin: 2px 0 4px; font-size: 22px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; text-transform: none; color: var(--ink2) !important; }
 .cmb-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* Combined sets: navy tag so they stand out at the top of Your X-Rays. */
+.recent .recent-item .recent-type.is-combined { background: var(--navy); color: #FFFFFF; }

@@ -69,7 +69,7 @@ export default function Combined({ search }) {
         <header className="cmb-head">
           <span className="xr-kind">Combined report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{entry.name}</h1>
-          <span className="cmb-sub">{entry.parts.length} reports · Combined {made}</span>
+          <span className="cmb-sub">{entry.parts.length} reports · Combined {made} · Saved in Your X-Rays</span>
         </header>
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
