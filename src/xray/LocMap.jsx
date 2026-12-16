@@ -1,3 +1,4 @@
+import { useTip } from './ChartTip.jsx';
 // A to-scale ring map: the property in the middle, 1, 3 and 5 mile rings, and numbered places.
 // Drawn as SVG (no map tiles), so it prints and saves to PDF cleanly.
 export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B42318', education: '#6D28D9', shopping: '#B45309' };
@@ -15,7 +16,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
     const dx = (x.lng - point.lng) * 69.17 * cos, dy = (x.lat - point.lat) * 69.0;
     if (drive ? Math.abs(dx * s) > W / 2 - 10 || Math.abs(dy * s) > H / 2 - 10 : Math.hypot(dx, dy) > maxMi * 1.04) continue;
     const px = cx + dx * s, py = cy - dy * s;
-    pts.push({ n: x.n, x: px, y: py, x0: px, y0: py, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name });
+    pts.push({ n: x.n, x: px, y: py, x0: px, y0: py, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name, kind: g.label, mi: x.mi, addr: x.addr });
   }
   // Spread dots that would overlap (and keep them off the property marker); a thin line points
   // back to each one's true spot.
@@ -52,8 +53,10 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
     }
     return best ? { min: a.min, ...best } : null;
   }).filter(Boolean) : [];
+  const { boxProps, tipFor, tipEl } = useTip();
   const bar = maxMi > 9 ? 2 : maxMi > 2 ? 1 : 0.25; // scale bar length in miles
   return (
+    <div {...boxProps}>
     <div className="locmap" style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: '#F7F8FB', aspectRatio: W + ' / ' + H }}>
     {/* The street map sits under the drawing; both are 640×420, so the rings line up with it. */}
     {base ? <img src={base} alt="" crossOrigin="anonymous" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
@@ -83,8 +86,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
           <circle cx={p.x0} cy={p.y0} r="2.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1" />
         </g>) : null))}
       {pts.map((p) => (
-        <g key={p.n}>
-          <title>{p.n}. {p.name}</title>
+        <g key={p.n} className="locmap-dot" {...tipFor(p.n + '. ' + p.name, [['Type', p.kind], Number.isFinite(p.mi) ? ['Distance', p.mi.toFixed(1) + ' mi'] : null, p.addr ? ['Address', p.addr] : null])} style={{ cursor: 'pointer' }}>
           <circle cx={p.x} cy={p.y} r="8.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1.5" />
           <text x={p.x} y={p.y + 3.3} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">{p.n}</text>
         </g>
@@ -107,6 +109,8 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
         <text x={s * bar + 8} y="4" fontSize="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{bar === 2 ? '2 miles' : bar === 1 ? '1 mile' : '¼ mile'}</text>
       </g>
     </svg>
+    </div>
+    {tipEl}
     </div>
   );
 }

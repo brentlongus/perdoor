@@ -1720,3 +1720,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @media (max-width: 900px) { .loc-aerials.three { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .loc-aerials.three { grid-template-columns: 1fr; } }
 @media print { .loc-aerials.three { grid-template-columns: 1fr 1fr 1fr; } }
+.locmap-dot circle { transition: r .12s; }
+.locmap-dot:hover circle { r: 10.5; }
+.chart-tip-r strong { text-align: right; }
