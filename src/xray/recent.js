@@ -22,8 +22,8 @@ const dedupe = (list) => {
 const order = (list) => {
   const latest = new Map();
   list.forEach((x) => { const g = groupOf(x); latest.set(g, Math.max(latest.get(g) || 0, t(x))); });
-  // Combined sets sit at the top, then starred properties, then the rest by most recent.
-  const pin = (x) => (Array.isArray(x.parts) ? 2 : x.starred ? 1 : 0);
+  // Starred first, then combined sets, then the rest by most recent.
+  const pin = (x) => (x.starred ? 2 : Array.isArray(x.parts) ? 1 : 0);
   return [...list].sort((a, b) => pin(b) - pin(a) || latest.get(groupOf(b)) - latest.get(groupOf(a)) || t(b) - t(a));
 };
 export function listRecent() {

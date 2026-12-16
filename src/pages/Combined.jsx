@@ -83,7 +83,7 @@ export default function Combined({ search }) {
   const pdf = async () => { setBusy(true); track('download_pdf'); try { await savePdf(artRef.current, 'perdoor-combined-' + slug(entry.name) + '.pdf'); } catch (e) { window.print(); } setBusy(false); };
   const made = new Date(entry.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   return (
-    <main className="tool-main wide">
+    <main className="tool-main">
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <PrintHeader title="Combined report" />
         <div className="xr-topbar no-print">

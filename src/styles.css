@@ -1723,3 +1723,31 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .locmap-dot circle { transition: r .12s; }
 .locmap-dot:hover circle { r: 10.5; }
 .chart-tip-r strong { text-align: right; }
+
+/* Report tables: compact rows, fit the page; sideways scroll only on narrow phones. */
+.xr-tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.xr-tbl-grid { display: grid; font-size: 14px; }
+.xr-tbl-grid > [role=row] > * { padding: 7px 12px; border-top: 1px solid var(--line); text-align: left; font-weight: 500; background: #FFFFFF; color: var(--ink2); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.xr-tbl-grid > [role=row] > [role=columnheader] { padding: 8px 12px; border-top: none; background: #F4F6FB; font-weight: 700; font-size: 12.5px; color: var(--text3); }
+.xr-tbl-grid > [role=row] > .r { text-align: right; }
+.xr-tbl-grid > [role=row] > .sub { font-weight: 700; background: #F9FAFC; }
+.xr-tbl-grid > [role=row] > .strong { font-weight: 800; background: var(--navy-soft); }
+.xr-tbl-grid.many { font-size: 13px; }
+.xr-tbl-grid.many > [role=row] > * { padding-left: 8px; padding-right: 8px; }
+@media (max-width: 760px) { .xr-tbl-grid { min-width: var(--mw); } }
+@media print {
+  .xr-tbl { overflow: visible; }
+  .xr-tbl-grid { min-width: 0 !important; font-size: 11.5px; }
+  .xr-tbl-grid > [role=row] > * { padding: 5px 8px; break-inside: avoid; }
+  .xr-tbl-grid > [role=row] > [role=columnheader] { font-size: 10.5px; padding: 6px 8px; }
+}
+
+/* One width for inner pages: header, page and footer line up at any window size. */
+.site-foot.inner .wrap { max-width: 920px; }
+.yd { max-width: 920px; }
+.pricing > .wrap { max-width: 920px; }
+/* Your X-Rays: one-line date, quiet Combine link. */
+.recent .recent-item .recent-date { text-align: right; min-width: 120px; }
+.recent .recent-item .recent-date em { display: inline; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--navy); }
+.recent-combine { padding: 0; border: none; border-radius: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+.recent-combine:hover { border: none; text-decoration: underline; }

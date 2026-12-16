@@ -56,7 +56,7 @@ export default function App() {
             <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Start a new X-Ray</a>.</p>
           </main>
         )}
-      <Footer onDisclaimer={() => setModal('disc')} onAbout={() => setModal('about')} />
+      <Footer inner={!isHome} onDisclaimer={() => setModal('disc')} onAbout={() => setModal('about')} />
       {modal === 'about' && <About onClose={() => setModal(null)} />}
       {modal === 'disc' && <Disclaimer onClose={() => setModal(null)} />}
       {modal === 'feedback' && <Feedback onClose={() => setModal(null)} />}

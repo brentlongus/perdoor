@@ -59,12 +59,14 @@ function Kpis({ kpis }) {
 
 function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
   const cols = `minmax(0, ${firstWidth}) ` + head.slice(1).map(() => (nowrapHead ? 'minmax(max-content, 1fr)' : 'minmax(0, 1fr)')).join(' ');
+  // Fits the page at normal widths and in print; only on a narrow phone does a wide table scroll sideways.
+  const narrowMin = head.length > 7 ? 760 : head.length > 4 ? 560 : 0;
   return (
-    <div tabIndex={0} role="region" aria-label={label || 'Table'} style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 8 }}>
-      <div role="table" style={{ display: 'grid', gridTemplateColumns: cols, minWidth: head.length > 7 ? 820 : head.length > 4 ? 620 : 420, fontSize: 14 }}>
-        <div role="row" style={{ display: 'contents' }}>{head.map((h, i) => <div key={'h' + i} role="columnheader" style={{ whiteSpace: nowrapHead ? 'nowrap' : undefined, padding: '10px 12px', background: '#F4F6FB', fontWeight: 700, fontSize: 13, color: 'var(--text3)', textAlign: i ? 'right' : 'left' }}>{h}</div>)}</div>
+    <div className="xr-tbl" tabIndex={0} role="region" aria-label={label || 'Table'}>
+      <div role="table" className={'xr-tbl-grid' + (head.length > 7 ? ' many' : '')} style={{ gridTemplateColumns: cols, '--mw': narrowMin + 'px' }}>
+        <div role="row" style={{ display: 'contents' }}>{head.map((h, i) => <div key={'h' + i} role="columnheader" className={i ? 'r' : ''} style={{ whiteSpace: nowrapHead ? 'nowrap' : undefined }}>{h}</div>)}</div>
         {rows.map((r, ri) => <div key={'r' + ri} role="row" style={{ display: 'contents' }}>{r.cells.map((c, i) => (
-          <div key={ri + '-' + i} role={i ? 'cell' : 'rowheader'} style={{ padding: '10px 12px', borderTop: '1px solid var(--line)', textAlign: i ? 'right' : 'left', fontWeight: r.strong ? 800 : r.sub ? 700 : 500, background: r.strong ? 'var(--navy-soft)' : r.sub ? '#F9FAFC' : '#FFFFFF', color: 'var(--ink2)', fontVariantNumeric: 'tabular-nums' }}>{c}</div>
+          <div key={ri + '-' + i} role={i ? 'cell' : 'rowheader'} className={(i ? 'r' : '') + (r.strong ? ' strong' : r.sub ? ' sub' : '')}>{c}</div>
         ))}</div>)}
       </div>
     </div>
@@ -220,7 +222,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
   const capOpen = mode === 'uw';
   const [repCapOpen, setRepCapOpen] = useState(false);
   const [t12uw, setT12uw] = useState(() => (uwInit && uwInit.t12 ? { ...t12UwDefaults(), ...uwInit.t12 } : t12UwDefaults()));
-  const [capRange, setCapRange] = useState({ lo: 5, hi: 7, step: 0.25 });
+  const [capRange, setCapRange] = useState({ lo: 5, hi: 7, step: 0.5 });
   const [loanOpen, setLoanOpen] = useState(false);
   const [loan, setLoan] = useState(loanDefaults);
   const [loanRates, setLoanRates] = useState(null);
