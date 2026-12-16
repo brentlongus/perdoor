@@ -12,10 +12,6 @@ export default function OptionsPanel({ value, onChange, title = 'Build your repo
         {sub ? <span>{sub}</span> : null}
       </div>
       {namesOnly ? null : <div className="opts-list">
-        <div className="opt opt-fixed">
-          <span className="opt-text"><span className="opt-l">Key numbers</span><span className="opt-h">Always included</span></span>
-          <span className="sw on fixed" aria-hidden="true"><span /></span>
-        </div>
         {OPTION_DEFS.filter((o) => !kind || !o.only || o.only.includes(kind)).map((o) => (
           <label key={o.key} className="opt">
             <span className="opt-text"><span className="opt-l">{o.label}</span><span className="opt-h">{(kind && o.kinds && o.kinds[kind]) || o.hint}</span></span>

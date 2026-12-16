@@ -97,18 +97,6 @@ function ExecSummary({ x, perDoor }) {
       {x.demo ? <Section title="Demographics" note={'As shown in the OM' + (x.demo.source ? ' (' + x.demo.source + ')' : '') + '.'}>
         <Table label="Demographics" nowrapHead head={x.demo.head} firstWidth="1.6fr" rows={x.demo.rows.map((r) => ({ cells: r }))} />
       </Section> : null}
-      {x.terms.length ? <Section title="Offering"><Rows rows={x.terms} /></Section> : null}
-      {x.contacts.length ? <Section title="Contacts" note="As listed in the OM.">
-        <ul className="ex-contacts">{x.contacts.map((c, i) => (
-          <li key={i}>
-            <strong>{c.name}</strong>
-            {c.title || c.firm || x.firm ? <span>{[c.title, c.firm || x.firm].filter(Boolean).join(', ')}</span> : null}
-            {c.phone ? <a href={'tel:' + c.phone.replace(/[^\d+]/g, '')}>{c.phone}</a> : null}
-            {c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : null}
-            {c.license ? <small>Lic. {c.license}</small> : null}
-          </li>
-        ))}</ul>
-      </Section> : null}
     </div>
   );
 }
@@ -213,6 +201,27 @@ function UnitsEdit({ value, onChange, first, note }) {
   return <span className="units-inline no-print">{sep}<button type="button" className="textlink" title={note} onClick={() => setEdit(true)}>{has ? 'Edit units' : 'Add units'}</button>{has ? null : <span className="units-note no-print"> for per-door figures</span>}</span>;
 }
 
+// OM: the offering terms and the broker contacts, together in one short block at the end.
+function OfferBlock({ x }) {
+  const Rows = ({ rows }) => <dl className="ex-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+  if (!x.terms.length && !x.contacts.length) return null;
+  return (
+    <Section title="Offering and contacts" note="As listed in the OM." keep>
+      <div className="ex-two offer-two">
+        {x.terms.length ? <Rows rows={x.terms} /> : null}
+        {x.contacts.length ? <ul className="ex-contacts">{x.contacts.map((c, i) => (
+          <li key={i}>
+            <strong>{c.name}</strong>
+            {c.title || c.firm || x.firm ? <span>{[c.title, c.firm || x.firm].filter(Boolean).join(', ')}</span> : null}
+            {c.phone ? <a href={'tel:' + c.phone.replace(/[^\d+]/g, '')}>{c.phone}</a> : null}
+            {c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : null}
+          </li>
+        ))}</ul> : null}
+      </div>
+    </Section>
+  );
+}
+
 function FactsText({ text, address }) {
   const i = address ? text.indexOf(address) : -1;
   if (i < 0) return text;
@@ -279,7 +288,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
   const [pdfBusy, setPdfBusy] = useState(false);
   const uwDef = rawView.kind === 'om' && raw ? uwDefaults(raw.data) : null;
   const [uw, setUw] = useState(() => (uwDef ? { ...uwDef, ...(uwInit && !uwInit.t12 ? uwInit : {}) } : null));
-  const showUw = !!(opts.underwrite && uw && uwOpen);
+  const showUw = !!(uw && uwOpen);
   const capOn = capOpen && raw && raw.type === 't12';
   const repCapOn = !capOpen && repCapOpen && raw && raw.type === 't12';
   const shareUw = showUw ? uw : capOn ? { t12: t12uw } : undefined;
@@ -344,8 +353,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
   const tools = (inSticky) => (
     <div className="xr-tools">
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
-      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} busy={pdfBusy} />
-      <button type="button" className="btn btn-ghost tool-btn" aria-label="Print" onClick={() => { trackEv('print'); window.print(); }}><Printer size={17} /><span className="tool-lab">Print</span></button>
+      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} busy={pdfBusy} />
       {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
   );
@@ -433,7 +441,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
           <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} />, r.pf, r.ac, r.gap], strong: r.total }))} />
           <NoteList notes={view.notes} />
         </Section> : null}
-        {opts.underwrite && uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
+        {uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setUwOpen(true)}><span><strong>Test your own underwriting</strong>Change rent, vacancy, expenses or cap rate and see what the deal is worth to you.</span><em>Open</em></button>) : null}
       </>}
 
@@ -485,8 +493,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
       </>}
 
       {view.kind === 'rent_roll' && <>
-        {opts.mixPie && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. Units by floor plan as shown in the rent roll; percentages calculated by perdoor.</ChartSrc></Section> : null}
-        {opts.charts && raw && (raw.data.floor_plans || []).some((f) => f.avg_in_place_rent > 0 || f.avg_market_rent > 0) ? <Section title="Average rent by floor plan" note="In-place is the average lease rent on occupied units; market is the average market rent on all units."><RentBars plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. In-place is the average lease rent on occupied units; market rent is as listed in the rent roll.</ChartSrc></Section> : null}
+        {opts.tables && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. Units by floor plan as shown in the rent roll; percentages calculated by perdoor.</ChartSrc></Section> : null}
         {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
         {opts.tables && view.trade ? <Section title="Recent leases, last 90 days" note="New leases and renewals that started in the 90 days before the as-of date, compared with the rent roll’s in-place and market rents.">
           {view.trade.lead ? <p className="ex-p" style={{ margin: '0 0 12px' }}>{view.trade.lead}</p> : null}
@@ -498,7 +505,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
             {view.aging.length ? <Section title="Balances by age"><dl className="ex-dl">{view.aging.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Section> : null}
           </div>
         ) : null}
-        {opts.charts && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
+        {opts.tables && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
           <ExpChart exp={view.exp} />
           <ChartSrc>{rrSrc(raw)}. Leases counted by the month they end.</ChartSrc>
         </Section> : null}
@@ -507,7 +514,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
 
       {view.kind === 't12' && !capOpen && <>
         {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
-        {opts.charts && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote} keep>
+        {opts.tables && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote} keep>
           <NoiChart bars={view.bars} note={view.chartNote} />
           <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
         </Section> : null}
@@ -515,7 +522,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
           : <button type="button" className="xr-expander no-print" onClick={() => setRepCapOpen(true)}><span><strong>Value at a range of cap rates</strong>The value grid on the reported NOI. To change lines, use Your underwriting.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
-        {opts.charts && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
+        {opts.tables && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
           <div className="trends">{view.trends.map((t) => <Spark key={t.name} t={t} />)}</div>
           <ChartSrc>{t12Src(raw)}. Monthly amounts for each line, as reported.</ChartSrc>
         </Section> : null}
@@ -530,6 +537,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
       </>}
 
+      {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
       {onAsk ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}

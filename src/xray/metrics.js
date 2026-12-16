@@ -40,8 +40,7 @@ export function buildOm(d) {
   const kpis = [];
   if (price) kpis.push({ l: 'Asking price', v: usd(price), sub: d.offers_due ? 'offers due ' + d.offers_due : 'as marketed', ...neutral });
   else kpis.push({ l: 'Asking price', v: 'Unpriced', sub: 'no price in the OM', ...neutral });
-  if (price && units) kpis.push({ l: 'Price per door', v: usd(price / units), sub: int(units) + ' units', ...neutral });
-  if (price && sf) kpis.push({ l: 'Price per SF', v: usd(price / sf, 2), sub: int(sf) + ' rentable SF', ...neutral });
+  if (price && units) kpis.push({ l: 'Price per door', v: usd(price / units), sub: int(units) + ' units' + (sf ? ' · ' + usd(price / sf, 2) + ' per SF' : ''), ...neutral });
   if (capPf) kpis.push({ l: 'Broker cap rate', v: pct(capPf, 2), sub: 'on pro forma NOI', ...neutral });
   if (capAc) kpis.push({ l: 'Cap rate on actuals', v: pct(capAc, 2), sub: 'on ' + (d.actual_basis || 'actual') + ' NOI', ...(capPf && capAc < capPf - 0.05 ? warn : neutral) });
   if (pfNoi && acNoi) kpis.push({ l: 'NOI gap', v: usd(pfNoi - acNoi), sub: signed((pfNoi / acNoi - 1) * 100) + '% pro forma vs. actual', ...(pfNoi > acNoi * 1.03 ? warn : neutral) });
@@ -52,12 +51,10 @@ export function buildOm(d) {
   const avgSf = wav('sf') || n((d.details || {}).avg_unit_sf) || (sf && units ? sf / units : null);
   const ipRent = wav('in_place_rent') || n(ac.avg_rent_monthly);
   const mkRent = wav('market_rent') || n(pf.avg_rent_monthly);
-  if (avgSf) kpis.push({ l: 'Avg unit size', v: int(avgSf) + ' SF', sub: sf ? int(sf) + ' rentable SF' : (units ? 'across ' + int(units) + ' units' : ''), ...neutral });
-  if (ipRent) kpis.push({ l: 'Avg in-place rent', v: usd(ipRent), sub: avgSf ? usd(ipRent / avgSf, 2) + ' / SF' : 'per month', ...neutral });
-  if (mkRent) kpis.push({ l: 'Avg market rent', v: usd(mkRent), sub: (ipRent && mkRent > ipRent ? signed((mkRent / ipRent - 1) * 100) + '% over in-place' : avgSf ? usd(mkRent / avgSf, 2) + ' / SF' : 'broker’s figure'), ...neutral });
+  if (ipRent) kpis.push({ l: 'Avg in-place rent', v: usd(ipRent), sub: mkRent ? 'market ' + usd(mkRent) + (mkRent > ipRent ? ', ' + signed((mkRent / ipRent - 1) * 100) + '%' : '') : avgSf ? usd(ipRent / avgSf, 2) + ' / SF' : 'per month', ...neutral });
+  else if (mkRent) kpis.push({ l: 'Avg market rent', v: usd(mkRent), sub: 'broker’s figure', ...neutral });
   if (ok(ac.occupancy_pct) && ac.occupancy_pct > 0) kpis.push({ l: 'Occupancy', v: pct(ac.occupancy_pct), sub: d.actual_basis || 'actual', ...neutral });
   if (!price && (acNoi || pfNoi)) kpis.push({ l: acNoi ? 'Actual NOI' : 'Pro forma NOI', v: usd(acNoi || pfNoi), sub: (units ? usd((acNoi || pfNoi) / units) + ' per door' : '') + (acNoi && pfNoi ? ' · pro forma ' + usd(pfNoi) : ''), ...neutral });
-  if (p.year_built || p.unit_mix) kpis.push({ l: 'Vintage', v: p.year_built ? String(p.year_built) : '—', sub: p.unit_mix || '', ...neutral });
   if (price && !pfNoi && acNoi && units) kpis.push({ l: 'Actual NOI per door', v: usd(acNoi / units), sub: d.actual_basis || 'actual', ...neutral });
 
   const spec = [

@@ -1771,3 +1771,6 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .units-note { color: var(--muted); }
 .ask-link { margin: 0; font-size: 14px; color: var(--muted); }
 .ask-link .textlink { font-size: 14px; font-weight: 600; }
+/* Report header: the facts line sits right under the property name. */
+.xr-result > .xr-head + .xr-facts, .xr-result > .xr-head + div + .xr-facts { margin-top: -20px; }
+.offer-two { align-items: start; }
