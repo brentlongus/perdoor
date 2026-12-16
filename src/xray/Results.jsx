@@ -431,10 +431,11 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
 
       {view.kind === 'location' && <>
         {view.maps && view.maps.site ? <Section title="Aerial" keep>
-          <div className={'loc-aerials' + (view.maps.area3 ? ' three' : '')}>
+          <div className={'loc-aerials' + (view.maps.area10 ? '' : view.maps.area3 ? ' three' : '')}>
             <figure><img src={view.maps.site} alt={'Aerial of ' + (view.address || 'the site')} crossOrigin="anonymous" loading="eager" /><figcaption>The site</figcaption></figure>
             <figure><img src={view.maps.area} alt="Aerial of the surrounding area" crossOrigin="anonymous" loading="eager" /><figcaption>About 1 mile around</figcaption></figure>
             {view.maps.area3 ? <figure><img src={view.maps.area3} alt="Aerial of about 3 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 3 miles around</figcaption></figure> : null}
+            {view.maps.area10 ? <figure><img src={view.maps.area10} alt="Aerial of about 10 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 10 miles around</figcaption></figure> : null}
           </div>
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
