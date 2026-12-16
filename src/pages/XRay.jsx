@@ -114,7 +114,7 @@ export default function XRay({ tool, sample }) {
       const p = (out.data && out.data.property) || {};
       // Fill gaps: units from per-unit columns, then units and address from an earlier X-Ray of the same property.
       let unitsNote = '';
-      if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; unitsNote = 'derived'; } }
+      if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; p.units_by = 'derived'; unitsNote = 'derived'; } }
       const mem = recallProp(p.name);
       if (!p.address && mem.address) p.address = mem.address;
       const memUnits = !(p.units > 0) && mem.units > 0 ? String(mem.units) : '';

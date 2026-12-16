@@ -215,11 +215,23 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
   const [loan, setLoan] = useState(loanDefaults);
   const [loanRates, setLoanRates] = useState(null);
   // Units: from the document, else what the person typed on the loading screen, else typed here.
-  const docUnits = givenRaw && givenRaw.data && givenRaw.data.property ? givenRaw.data.property.units : null;
-  const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : ''));
+  // units_by marks units that didn't come from the document itself: worked out from per-unit columns ('derived')
+  // or typed by you ('you'). Those can always be changed.
+  const gp = (givenRaw && givenRaw.data && givenRaw.data.property) || {};
+  // A saved run from before units_by existed: the units you typed were kept with the run, so they still count as yours.
+  const unitsBy = gp.units_by || (shared && dealUnits && Number(dealUnits) === Number(gp.units) ? 'you' : '');
+  const docUnits = unitsBy ? null : gp.units;
+  const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : unitsBy && gp.units > 0 ? String(gp.units) : ''));
   const needUnits = !!givenRaw && givenRaw.type !== 'location' && !(docUnits > 0);
   useEffect(() => { if (needUnits && onUnitsChange) onUnitsChange(unitsIn); /* eslint-disable-next-line */ }, [unitsIn, needUnits]);
-  const raw = useMemo(() => (needUnits && Number(unitsIn) > 0 ? { ...givenRaw, data: { ...givenRaw.data, property: { ...(givenRaw.data.property || {}), units: Number(unitsIn) } } } : givenRaw), [givenRaw, needUnits, unitsIn]);
+  const raw = useMemo(() => {
+    if (!needUnits) return givenRaw;
+    const n = Number(unitsIn);
+    const same = unitsBy === 'derived' && n === Number(gp.units);
+    const prop = { ...gp, units: n > 0 ? n : null, units_by: n > 0 ? (same ? 'derived' : 'you') : undefined };
+    return { ...givenRaw, data: { ...givenRaw.data, property: prop } };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [givenRaw, needUnits, unitsIn]);
   const basis = opts.t12Basis || 't12';
   const mainBasis = basis === 'cmp' ? 't12' : basis;
   const rawView = useMemo(() => (raw && (raw !== givenRaw || (raw.type === 't12' && mainBasis !== 't12')) ? buildView(raw.type, raw.data, { t12Basis: mainBasis }) : givenView), [raw, givenRaw, givenView, mainBasis]);
@@ -353,7 +365,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
         <div className="units-ask">
           <label htmlFor="units-in">Units</label>
           <input id="units-in" className="field" inputMode="numeric" placeholder="e.g. 120" value={unitsIn} maxLength={6} onChange={(e) => setUnitsIn(e.target.value.replace(/[^0-9]/g, ''))} aria-describedby="units-note" />
-          <span id="units-note">{Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property. Change it if needed.' : 'Entered by you. Used for every per-door figure.') : 'Not in the document. Add it to see per-door figures.'}</span>
+          <span id="units-note">{Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property. Change it if needed.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12. Change it if needed.' : 'Entered by you. Used for every per-door figure.') : 'Not in the document. Add it to see per-door figures.'}</span>
         </div>
       ) : null}
 
