@@ -5,7 +5,7 @@ import { Lock, Check, Arrow, House, Gift, Chat, Close } from '../components/icon
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending } from '../lib/pending.js';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount } from '../lib/account.js';
@@ -36,6 +36,12 @@ export default function Home({ onFeedback }) {
   const canCombine = groups.filter(({ r }) => !isCombined(r)).length >= 2;
   const pick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const stopCombining = () => { setCombining(false); setPicked([]); };
+  // Coming back with the browser's Back button can restore this page as it was left: refresh the list and leave Combine mode.
+  useEffect(() => {
+    const on = (e) => { if (e.persisted) { setRecent(listRecent()); setCombining(false); setPicked([]); } };
+    window.addEventListener('pageshow', on);
+    return () => window.removeEventListener('pageshow', on);
+  }, []);
   const SHORT = { 'OM X-Ray': 'OM', 'Rent Roll X-Ray': 'Rent Roll', 'T12 X-Ray': 'T12', 'Location X-Ray': 'Location' };
   const RANK = { 'OM X-Ray': 0, 'Rent Roll X-Ray': 1, 'T12 X-Ray': 2, 'Location X-Ray': 3 };
   const makeCombined = () => {
@@ -43,8 +49,10 @@ export default function Home({ onFeedback }) {
     if (chosen.length < 2) return;
     const lead = chosen.find((x) => x.title !== 'Location X-Ray') || chosen[0];
     const id = saveRecent({ title: 'Combined report', name: lead.name, url: '/combined', parts: chosen.map((x) => ({ url: x.url, title: x.title, name: x.name })), detail: chosen.map((x) => SHORT[x.title] || x.title).join(' · '), units: lead.units });
-    const to = openHref({ url: '/combined', id });
-    window.location.assign(to);
+    // Saved first, then opened in place: Back returns to a fresh home page with the combined set at the top.
+    setRecent(listRecent());
+    stopCombining();
+    navigate(openHref({ url: '/combined', id }));
   };
   return (
     <main>
