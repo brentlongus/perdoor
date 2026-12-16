@@ -333,7 +333,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {onOpts && view.kind !== 'location' ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
+      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} busy={pdfBusy} />
       <button type="button" className="btn btn-ghost tool-btn" aria-label="Print" onClick={() => { trackEv('print'); window.print(); }}><Printer size={17} /><span className="tool-lab">Print</span></button>
       {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
@@ -369,7 +369,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
-      {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} title="Customize report" sub="Turn sections on or off. The report, PDF and share link update right away." /> : null}
+      {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} namesOnly={view.kind === 'location'} title="Customize report" sub={view.kind === 'location' ? 'Add or clear who it’s prepared by and for. The report, PDF and share link update right away.' : 'Turn sections on or off. The report, PDF and share link update right away.'} /> : null}
 
       {needUnits ? (
         <div className="units-ask">

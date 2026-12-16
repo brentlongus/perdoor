@@ -2,7 +2,7 @@ import { OPTION_DEFS } from './options.js';
 import { STATES } from '../lib/states.js';
 
 // Toggles and two optional name fields for the report. Changes apply right away.
-export default function OptionsPanel({ value, onChange, title = 'Build your report', sub, deal, onDeal, kind }) {
+export default function OptionsPanel({ value, onChange, title = 'Build your report', sub, deal, onDeal, kind, namesOnly }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   const setD = (k, v) => onDeal({ ...deal, [k]: v });
   return (
@@ -11,7 +11,7 @@ export default function OptionsPanel({ value, onChange, title = 'Build your repo
         <strong>{title}</strong>
         {sub ? <span>{sub}</span> : null}
       </div>
-      <div className="opts-list">
+      {namesOnly ? null : <div className="opts-list">
         <div className="opt opt-fixed">
           <span className="opt-text"><span className="opt-l">Key numbers</span><span className="opt-h">Always included</span></span>
           <span className="sw on fixed" aria-hidden="true"><span /></span>
@@ -23,7 +23,7 @@ export default function OptionsPanel({ value, onChange, title = 'Build your repo
             <span className={'sw' + (value[o.key] ? ' on' : '')} aria-hidden="true"><span /></span>
           </label>
         ))}
-      </div>
+      </div>}
       {deal && onDeal ? (
         <div className="opts-sec">
           <div className="opts-sec-h"><strong>About this deal <span style={{ fontWeight: 400, color: 'var(--muted2)' }}>(optional)</span></strong><span>{deal.auto ? 'Filled in from your file. Change anything that’s off.' : 'Used to label your report. It stays in your browser.'}</span></div>
