@@ -62,7 +62,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            <h1>Drop in a deal.<br /><span className="sky">{paywall ? 'Get the snapshot.' : 'Get the snapshot. Free.'}</span></h1>
+            <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
             <p className="lede lede-cred">Built by a multifamily operator with 35+ years in the business.</p>
           </div>
