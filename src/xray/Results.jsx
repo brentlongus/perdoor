@@ -175,22 +175,20 @@ function applyOpts(view, o) {
 const locHref = (a) => { const zip = (String(a).match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || ''; const street = String(a).split(',')[0].trim(); return '/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip; };
 // The location map, with a Rings | Drive times switch when drive times are available.
 function LocView({ view }) {
-  const [mode, setMode] = useState('rings');
-  const dv = view.drive && mode === 'drive' ? view.drive : null;
+  // One map: the 1, 3 and 5 mile rings, with the drive-time areas shaded underneath (can be turned off).
+  const [shadeOn, setShadeOn] = useState(true);
+  const dv = view.drive && shadeOn ? view.drive : null;
   return (
     <>
-      {view.drive ? <div className="loc-switch no-print" role="radiogroup" aria-label="Map view">
-        <button type="button" role="radio" aria-checked={mode === 'rings'} className={mode === 'rings' ? 'on' : ''} onClick={() => setMode('rings')}>1, 3 and 5 miles</button>
-        <button type="button" role="radio" aria-checked={mode === 'drive'} className={mode === 'drive' ? 'on' : ''} onClick={() => setMode('drive')}>10, 15 and 20 minute drive</button>
-      </div> : null}
-      <LocMap point={view.point} groups={view.near} base={dv ? view.maps && view.maps.drive : view.maps && view.maps.rings} drive={dv ? { mi: dv.mi, areas: dv.areas } : null} />
+      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} shade={dv ? dv.areas : null} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
-        {dv ? dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min] }} />{a.min} min drive</span>) : null}
+        {dv ? dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.55 : a.min <= 15 ? 0.38 : 0.24 }} />{a.min} min drive</span>) : null}
         {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
+        {view.drive ? <button type="button" className="loc-shade no-print" aria-pressed={shadeOn} onClick={() => setShadeOn(!shadeOn)}>{shadeOn ? 'Hide drive times' : 'Show drive times'}</button> : null}
         {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
       </div>
-      <ChartSrc>{dv ? 'Drive-time areas from Geoapify (OpenStreetMap roads, no traffic)' : 'Drawn to scale from the address'}{(dv ? view.maps && view.maps.drive : view.maps && view.maps.rings) ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
+      <ChartSrc>Rings drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}.{dv ? ' Shading shows the areas reachable by car in 10, 15 and 20 minutes without traffic (Geoapify, OpenStreetMap roads); the larger areas run past the edge of the map.' : ''} Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
     </>
   );
 }
@@ -202,7 +200,7 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy }) {
+export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy }) {
   const [custom, setCustom] = useState(false);
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
@@ -320,14 +318,14 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
     </div>
   );
   return (
-    <article ref={artRef} className="xr-result" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <PrintHeader title={view.title} />
-      <div className="xr-topbar no-print"><span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>
+    <article ref={artRef} className={'xr-result' + (embedded ? ' xr-embedded' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      {embedded ? null : <PrintHeader title={view.title} />}
+      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span className="xr-kind">{view.title}{sample ? ' · Sample' : ''}</span>
-          <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>
+          {embedded ? <h2 className="cmb-name">{view.name}</h2> : <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>}
           {view.facts ? <span className="xr-facts-m"><FactsText text={view.facts} address={view.address} /></span> : null}
         </div>
       </header>
@@ -343,7 +341,7 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
-      {stuck ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
+      {stuck && !embedded ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}{saveState ? <em className={'xr-sticky-saved' + (saveState === 'saving' ? ' busy' : '')}>{saveState === 'saving' ? ' · Saving…' : ' · Saved'}</em> : null}</small>{view.name}</span>{tools(true)}</div>
       </div> : null}
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
@@ -506,23 +504,18 @@ export default function Results({ view: givenView, opts = DEFAULT_OPTIONS, onOpt
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
       </>}
 
-      {view.steps && view.steps.length ? (
-        <Section title="Next steps">
-          <ul className="xr-steps">{view.steps.map((t, i) => <li key={i}><span aria-hidden="true" />{typeof t === 'string' ? t : <>{t.text}<b className="step-ref" aria-label={'see note ' + t.ref}>{t.ref}</b></>}</li>)}</ul>
-        </Section>
-      ) : null}
       {onAsk ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <button type="button" className="xr-expander no-print" onClick={() => { setAskOpen(true); setAskSeen(true); }}><span><strong>Ask a question about this document</strong>Answers come only from your file.</span><em>Open</em></button> : null}
       </> : null}
 
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
+      {embedded ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
       <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)', breakInside: 'avoid' }}>{DISC_LEAD} {DISC_LEGAL}</p>
         <PrintFooter />
-      </div>
-      {sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? 'Shared with you by link. The original document was never stored.' : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
-      {sample ? null : <TellColleague />}
+      </div>}
+      {embedded || sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? 'Shared with you by link. The original document was never stored.' : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
+      {sample || embedded ? null : <TellColleague />}
 
     </article>
   );

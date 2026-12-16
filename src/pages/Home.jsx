@@ -10,7 +10,7 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount } from '../lib/account.js';
 import { AccountNav } from '../components/Chrome.jsx';
-import { listRecent, removeRecent, toggleStar, groupOf, openHref } from '../xray/recent.js';
+import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveRecent } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
@@ -29,6 +29,23 @@ export default function Home({ onFeedback }) {
   // One row per property: its most recently changed case, with a count when there are several.
   const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
   const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
+  // Combine: pick two or more saved X-Rays and put them in one report. The originals stay as they are.
+  const [combining, setCombining] = useState(false);
+  const [picked, setPicked] = useState([]);
+  const isCombined = (r) => Array.isArray(r.parts);
+  const canCombine = groups.filter(({ r }) => !isCombined(r)).length >= 2;
+  const pick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const stopCombining = () => { setCombining(false); setPicked([]); };
+  const SHORT = { 'OM X-Ray': 'OM', 'Rent Roll X-Ray': 'Rent Roll', 'T12 X-Ray': 'T12', 'Location X-Ray': 'Location' };
+  const RANK = { 'OM X-Ray': 0, 'Rent Roll X-Ray': 1, 'T12 X-Ray': 2, 'Location X-Ray': 3 };
+  const makeCombined = () => {
+    const chosen = recent.filter((x) => picked.includes(x.id)).sort((a, b) => (RANK[a.title] ?? 9) - (RANK[b.title] ?? 9));
+    if (chosen.length < 2) return;
+    const lead = chosen.find((x) => x.title !== 'Location X-Ray') || chosen[0];
+    const id = saveRecent({ title: 'Combined report', name: lead.name, url: '/combined', parts: chosen.map((x) => ({ url: x.url, title: x.title, name: x.name })), detail: chosen.map((x) => SHORT[x.title] || x.title).join(' · '), units: lead.units });
+    const to = openHref({ url: '/combined', id });
+    window.location.assign(to);
+  };
   return (
     <main>
       <section className="hero" aria-label="Upload a document">
@@ -53,28 +70,25 @@ export default function Home({ onFeedback }) {
       <section className="wrap tools" aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span></div>
-            <div className="recent-list">
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine</button> : null}</div>
+            {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
+            <div className={'recent-list' + (combining ? ' picking' : '')}>
               {groups.map(({ r, n, all }) => {
                 const to = openHref(r);
                 return (
-                  <div key={r.id} className="recent-wrap">
-                    <a className="recent-item" href={to} onClick={(e) => { e.preventDefault(); window.location.assign(to); }}>
-                      <span className="recent-type">{String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
+                  <div key={r.id} className={'recent-wrap' + (combining && picked.includes(r.id) ? ' picked' : '') + (combining && isCombined(r) ? ' off' : '')}>
+                    <a className="recent-item" href={to} aria-disabled={combining && isCombined(r) ? 'true' : undefined} onClick={(e) => { e.preventDefault(); if (combining) { if (!isCombined(r)) pick(r.id); return; } window.location.assign(to); }}>
+                      {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
+                      <span className="recent-type">{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
                       <span className="recent-date">{r.updated ? <><em>Updated</em>{when(r.updated) + ', ' + clock(r.updated)}<small className="recent-orig">Run {when(r.when) + ', ' + clock(r.when)}</small></> : when(r.when)}</span>
                     </a>
-                    <div className="recent-peek" aria-hidden="true">
-                      <div className="rp-h"><strong>{r.name}</strong>{unitsOf(r) && !/units/.test(r.facts || '') ? <span> – {unitsOf(r)} units</span> : null}</div>
-                      {r.facts ? <div className="rp-f">{r.facts}</div> : null}
-                      {r.keys && r.keys.length ? <div className="rp-k">{r.keys.map(([l, v]) => <div key={l}><span>{l}</span><b>{v}</b></div>)}</div> : (r.detail ? <div className="rp-f">{r.detail}</div> : null)}
-                      {all.filter((x) => x.uw).length ? <div className="rp-uw">{all.filter((x) => x.uw).sort((a2, b2) => (a2.case ? 1 : 0) - (b2.case ? 1 : 0)).map((x) => <div key={x.id}><em>{x.case || (n > 1 ? 'Base' : 'Your underwriting')}</em>{x.uw}</div>)}</div> : null}
-                      <div className="rp-d">Run {when(r.when) + ', ' + clock(r.when)}{r.updated ? ' · Updated ' + when(r.updated) + ', ' + clock(r.updated) : ''}{n > 1 ? ' · ' + n + ' cases' : ''}</div>
-                    </div>
+                    {combining ? null : <>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>
                     <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.id)}><Close size={13} /></button>
+                    </>}
                     {confirming === r.id ? (
                       <div className="recent-confirm" role="alertdialog" aria-label={'Remove ' + r.name + '?'} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>
                         <span>Remove <strong>{r.name}</strong>{n > 1 ? ' and its ' + n + ' cases' : ''}? This can’t be undone.</span>
@@ -86,6 +100,13 @@ export default function Home({ onFeedback }) {
                 );
               })}
             </div>
+            {combining ? (
+              <div className="recent-bar" role="toolbar" aria-label="Combine reports">
+                <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : picked.length + ' selected'}</span>
+                <button type="button" className="btn btn-primary" disabled={picked.length < 2} onClick={makeCombined}>Create combined report</button>
+                <button type="button" className="btn btn-ghost" onClick={stopCombining}>Cancel</button>
+              </div>
+            ) : null}
           </section>
         ) : null}
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>

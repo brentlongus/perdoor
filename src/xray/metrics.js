@@ -23,15 +23,6 @@ const near = (a, b, tol) => Math.abs(a - b) <= Math.max(tol * Math.abs(b), 1);
 const mixCount = (s) => { const m = String(s || '').match(/\b\d{1,4}\b(?=\s*[-x×]?\s*(?:units?\s*)?(?:studio|one|two|three|four|1|2|3|4|s\b|br|bd|bed|jr))/gi); return m ? sum(m.map(Number)) : 0; };
 
 
-// Next steps: up to five actions drawn from the notes and checks already on the page,
-// plus the next document worth getting. Nothing new is invented here.
-const nextSteps = (checks, notes, doc) => {
-  const out = [];
-  if (checks && checks.length) out.push('Review the ' + (checks.length === 1 ? 'figure' : checks.length + ' figures') + ' under “Figures to confirm”');
-  (notes || []).forEach((x, i) => { if (x.act && out.length < 4) out.push({ text: x.act, ref: i + 1 }); });
-  if (doc) out.push(doc);
-  return out.slice(0, 5);
-};
 
 // Flags arrive as plain strings (older links) or as { text, page }.
 const pageOf = (x) => (Number(x) > 0 && Number(x) < 5000 ? Math.round(Number(x)) : null);
@@ -169,7 +160,7 @@ export function buildOm(d) {
   };
   const hasExec = !!(grid || exec.summary || exec.highlights.length || exec.location.length || exec.plan || glance.length > 3);
   const missing = [!price && 'asking price', !acNoi && 'actual (T12) NOI', !pfNoi && 'broker pro forma NOI', !(Array.isArray(d.unit_mix) && d.unit_mix.length) && !p.unit_mix && 'unit mix', !(ok(ac.occupancy_pct) && ac.occupancy_pct > 0) && 'occupancy', !units && 'unit count'].filter(Boolean);
-  return { kind: 'om', title: 'OM X-Ray', name, address: p.address || null, missing, exec: hasExec ? exec : null, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, notes, steps: nextSteps(checks, notes, 'Consider getting the T12 and current rent roll to compare with the actuals'), compare, questions, csv, share: name + ' · ' + share };
+  return { kind: 'om', title: 'OM X-Ray', name, address: p.address || null, missing, exec: hasExec ? exec : null, facts: propLine(p, d.actual_basis ? 'actuals: ' + d.actual_basis : null), kpis, checks, notes, compare, questions, csv, share: name + ' · ' + share };
 }
 
 /* ---------------- Rent roll ---------------- */
@@ -285,7 +276,7 @@ export function buildRentRoll(d) {
   const expSum = sum((d.lease_expirations || []).map((e) => e && e.count));
   if (occ && expSum > occ * 1.02) checks.push(`Lease expirations add to ${int(expSum)}, more than the ${int(occ)} occupied units. There may be duplicate or future leases.`);
   const rrMissing = [!plans.some((f) => ok(f.avg_market_rent) && f.avg_market_rent > 0) && 'market rents', !plans.some((f) => ok(f.avg_in_place_rent) && f.avg_in_place_rent > 0) && 'in-place rents', !(d.lease_expirations || []).length && 'lease end dates', !ok(d.balances_owed_total) && 'balances owed', !asOf && 'as-of date'].filter(Boolean);
-  return { kind: 'rent_roll', title: 'Rent Roll X-Ray', name, address: p.address || null, missing: rrMissing, trade, status, aging, checks, mixNotes, steps: nextSteps(checks, mixNotes, 'Consider getting the T12 to see what these rents produce after expenses'), facts: [asOf ? 'as of ' + asOf : null, p.address].filter(Boolean).join(' · '), kpis, mix, mixTotal, mixHead: head, exp, expNote, flags: normFlags(d.flags), csv, share: name + ' · ' + share };
+  return { kind: 'rent_roll', title: 'Rent Roll X-Ray', name, address: p.address || null, missing: rrMissing, trade, status, aging, checks, mixNotes, facts: [asOf ? 'as of ' + asOf : null, p.address].filter(Boolean).join(' · '), kpis, mix, mixTotal, mixHead: head, exp, expNote, flags: normFlags(d.flags), csv, share: name + ' · ' + share };
 }
 
 /* ---------------- T12 ---------------- */
@@ -393,7 +384,7 @@ export function buildT12(d, basis = 't12') {
   const pu = unitsFromPerUnit(d);
   if (pu && units && !near(pu, units, 0.01)) checks.push(`The statement’s per-unit figures imply ${int(pu)} units, but ${int(units)} were used. Worth confirming the unit count.`);
   const t12Missing = [!t12Lines.some((l) => Array.isArray(l.monthly) && l.monthly.filter(ok).length >= 12) && 'monthly columns', !units && 'unit count', !t12Lines.some((l) => l.kind === 'taxes') && 'real estate taxes', !t12Lines.some((l) => l.kind === 'insurance') && 'insurance'].filter(Boolean);
-  return { kind: 't12', title: 'T12 X-Ray', name, address: p.address || null, uwLines: lines.map((l) => ({ name: l.name, kind: l.kind, section: l.section === 'income' ? 'income' : 'expense', total: l.total })), missing: t12Missing, trends, checks, notes, steps: nextSteps(checks, notes, 'Consider getting the current rent roll to compare units and in-place rents'), canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: normFlags(d.flags), excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
+  return { kind: 't12', title: 'T12 X-Ray', name, address: p.address || null, uwLines: lines.map((l) => ({ name: l.name, kind: l.kind, section: l.section === 'income' ? 'income' : 'expense', total: l.total })), missing: t12Missing, trends, checks, notes, canAnn, basisLabel, egi, opex, noi, units, facts: [nm ? basisLabel : null, d.period_label, units ? int(units) + ' units' : null, p.address].filter(Boolean).join(' · '), kpis, table, bars, chartNote: noiM.length ? 'Monthly NOI ranged from ' + kfmt(Math.min(...noiM)) + ' to ' + kfmt(Math.max(...noiM)) + '. The outlined bar is the lowest month.' : '', flags: normFlags(d.flags), excluded: d.excluded_below_line || '', csv, share: name + ' · ' + kpis.slice(0, 3).map((k) => k.l + ' ' + k.v).join(' · ') };
 }
 
 export const buildView = (type, data, opts) => (type === 'location' ? buildLocation(data) : type === 'om' ? buildOm(data) : type === 'rent_roll' ? buildRentRoll(data) : buildT12(data, opts && opts.t12Basis));

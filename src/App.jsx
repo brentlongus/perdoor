@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Header, Footer, About, Disclaimer, Feedback } from './components/Chrome.jsx';
 import YourData from './pages/YourData.jsx';
+import Faq from './pages/Faq.jsx';
+import Combined from './pages/Combined.jsx';
 import Home from './pages/Home.jsx';
 import XRay from './pages/XRay.jsx';
 import Shared from './pages/Shared.jsx';
@@ -18,7 +20,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Your data · perdoor' };
+const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Your data · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -41,6 +43,8 @@ export default function App() {
       {isHome ? <Home onFeedback={() => setModal('feedback')} />
         : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />
         : path === '/your-data' ? <YourData />
+        : path === '/faq' ? <Faq />
+        : path === '/combined' ? <Combined key={search.toString()} search={search} />
         : path === '/pricing' ? <Pricing />
         : path === '/account' ? <Account search={search} />
         : path === '/preview-checkout' ? <PreviewCheckout search={search} />

@@ -24,7 +24,7 @@ export default function Working({ fileName, fileSize, steps, started, docType, g
   return (
     <section className="work" aria-live="polite" aria-label={doc && doc.input === 'address' ? 'Building your snapshot' : 'Reading your file'}>
       <div className="work-body">
-        <svg className="work-tile" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1E3A8A" /><g fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round"><rect x="21" y="23" width="22" height="22" rx="4" /><path d="M21 34V54" /><path d="M43 12V34" /></g></svg>
+        <span className="work-tile" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1E3A8A" /><g fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round"><rect x="21" y="23" width="22" height="22" rx="4" /><path d="M21 34V54" /><path d="M43 12V34" /></g></svg><span className="scan" /></span>
         <span className="work-kicker">{doc ? (known ? 'Running' : 'Looks like') : 'Reading your document'}</span>
         <h1 className="work-title" key={doc ? doc.type : 'unknown'}>{doc ? doc.name : guessing ? 'Checking the document type…' : 'Working out the document type…'}</h1>
         {doc ? <span className="work-doc-type">{doc.docLong.charAt(0).toUpperCase() + doc.docLong.slice(1)}</span> : null}

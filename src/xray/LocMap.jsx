@@ -5,7 +5,7 @@ export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B
 export const DRIVE_COLORS = { 10: '#1E3A8A', 15: '#3B5BBF', 20: '#7C93D6' };
 
 // `drive` switches the map to drive-time areas: { mi: miles from center to the edge of the view, areas: [{ min, polys }] }.
-export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive }) {
+export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, shade }) {
   const W = 640, H = 420, cx = W / 2, cy = H / 2, R = 190;
   const maxMi = drive ? drive.mi : Math.max(...rings);
   const s = R / maxMi; // px per mile
@@ -39,6 +39,18 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive }
     }
     if (!moved) break;
   }
+  const toPath = (polys) => polys.map((ring) => ring.map(([x, y], i) => (i ? 'L' : 'M') + (cx + (x - point.lng) * 69.17 * cos * s).toFixed(1) + ' ' + (cy - (y - point.lat) * 69.0 * s).toFixed(1)).join(' ') + ' Z').join(' ');
+  // A "10 min" tag on the north edge of each drive area that shows inside the frame.
+  const tags = !drive && shade ? shade.map((a) => {
+    let best = null;
+    for (const ring of a.polys) for (const [x, y] of ring) {
+      const px = cx + (x - point.lng) * 69.17 * cos * s, py = cy - (y - point.lat) * 69.0 * s;
+      if (px < 90 || px > W - 70 || py < 50 || py > H - 16) continue;
+      if (Math.abs(px - cx) > 140) continue;
+      if (!best || py < best.y) best = { x: px, y: py };
+    }
+    return best ? { min: a.min, ...best } : null;
+  }).filter(Boolean) : [];
   const bar = maxMi > 9 ? 2 : maxMi > 2 ? 1 : 0.25; // scale bar length in miles
   return (
     <div className="locmap" style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: '#F7F8FB', aspectRatio: W + ' / ' + H }}>
@@ -54,9 +66,14 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive }
           d={a.polys.map((ring) => ring.map(([x, y], i) => (i ? 'L' : 'M') + (cx + (x - point.lng) * 69.17 * cos * s).toFixed(1) + ' ' + (cy - (y - point.lat) * 69.0 * s).toFixed(1)).join(' ') + ' Z').join(' ')}
           fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={a.min <= 10 ? 0.22 : a.min <= 15 ? 0.14 : 0.09} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth="1.6" strokeOpacity="0.85" />
       )) : null}
+      {/* Drive-time shading under the rings: darker the closer it is by car. Areas run past the frame. */}
+      {!drive && shade ? shade.slice().reverse().map((a) => (
+        <path key={'s' + a.min} fillRule="evenodd" d={toPath(a.polys)}
+          fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={a.min <= 10 ? 0.2 : a.min <= 15 ? 0.13 : 0.08} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth="1.2" strokeOpacity="0.55" />
+      )) : null}
       {drive ? null : rings.slice().reverse().map((mi, i) => (
         <g key={mi}>
-          <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} />
+          <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={shade ? 0 : base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} />
         </g>
       ))}
       {pts.map((p) => (Math.hypot(p.x - p.x0, p.y - p.y0) > 4 ? (
@@ -73,6 +90,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive }
       ))}
       {/* Ring labels sit at the bottom of each ring, drawn last, so dots don't hide them. */}
       {drive ? null : rings.map((mi) => <text key={'t' + mi} x={cx} y={cy + mi * s + 15} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{mi === 0.5 ? '½' : mi} mi</text>)}
+      {tags.map((t) => <text key={'g' + t.min} x={t.x} y={t.y - 5} textAnchor="middle" fontSize="11" fontWeight="700" fill={DRIVE_COLORS[t.min]} stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">{t.min} min</text>)}
       <g>
         <circle cx={cx} cy={cy} r="15" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
         <circle cx={cx} cy={cy} r="6" fill="#0F172A" />

@@ -45,7 +45,7 @@ export async function readShareHash(hash) {
   const bytes = unb64url(code.slice(1));
   const raw = code[0] === 'z' ? await pipe(bytes, new DecompressionStream('deflate-raw')) : bytes;
   const obj = JSON.parse(new TextDecoder().decode(raw));
-  if (!obj || !['om', 'rent_roll', 't12'].includes(obj.t) || !obj.d) throw new Error('bad');
+  if (!obj || !['om', 'rent_roll', 't12', 'location'].includes(obj.t) || !obj.d) throw new Error('bad');
   return obj;
 }
 

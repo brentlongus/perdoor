@@ -190,14 +190,6 @@ export default function XRay({ tool, sample }) {
         <Results view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} runAt={state.at} cases={caseInfo(recentUrl.current)} onSaveCopy={(name, url, uwLine) => { const cur = findRecent(recentUrl.current); if (!cur) return false; recentUrl.current = saveRecent({ ...cur, id: undefined, starred: cur.starred, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; }} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
       </>}
 
-      {head && state.step !== 'working' ? (
-        <section className="how no-print" aria-label="How it works">
-          <h2>How {head.name} works</h2>
-          <p className="formula">{head.formula}</p>
-          <p>{head.explain}</p>
-          <p><strong>Who uses it:</strong> {head.who}</p>
-        </section>
-      ) : null}
     </main>
   );
 }
