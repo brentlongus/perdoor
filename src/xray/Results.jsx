@@ -174,21 +174,31 @@ function applyOpts(view, o) {
 // "2401 W Peoria Ave, Phoenix, AZ 85029" → the Location X-Ray with street and ZIP filled in.
 const locHref = (a) => { const zip = (String(a).match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || ''; const street = String(a).split(',')[0].trim(); return '/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip; };
 // The location map, with a Rings | Drive times switch when drive times are available.
-function LocView({ view }) {
-  // One map: the 1, 3 and 5 mile rings, with the drive-time areas shaded underneath (can be turned off).
-  const [shadeOn, setShadeOn] = useState(true);
-  const dv = view.drive && shadeOn ? view.drive : null;
+// Two maps: the drive-time areas (shown before the drive-time numbers), and the rings with nearby places.
+function DriveMap({ view }) {
+  const dv = view.drive;
   return (
     <>
-      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} shade={dv ? dv.areas : null} />
+      <LocMap point={view.point} groups={null} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
-        {dv ? dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.55 : a.min <= 15 ? 0.38 : 0.24 }} />{a.min} min drive</span>) : null}
+        {dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.6 : a.min <= 15 ? 0.42 : 0.28 }} />{a.min} min drive</span>)}
+      </div>
+      <ChartSrc>Drive-time areas from Geoapify (OpenStreetMap roads, no traffic){view.maps && view.maps.drive ? ' over a base map © Mapbox, © OpenStreetMap' : ''}.</ChartSrc>
+    </>
+  );
+}
+
+function LocView({ view }) {
+  return (
+    <>
+      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} />
+      <div className="loc-legend">
+        <span><i style={{ background: '#0F172A' }} />Property</span>
         {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
-        {view.drive ? <button type="button" className="loc-shade no-print" aria-pressed={shadeOn} onClick={() => setShadeOn(!shadeOn)}>{shadeOn ? 'Hide drive times' : 'Show drive times'}</button> : null}
         {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
       </div>
-      <ChartSrc>Rings drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}.{dv ? ' Shading shows the areas reachable by car in 10, 15 and 20 minutes without traffic (Geoapify, OpenStreetMap roads); the larger areas run past the edge of the map.' : ''} Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
+      <ChartSrc>Rings of 1, 3 and 5 miles drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
     </>
   );
 }
@@ -421,18 +431,20 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
 
       {view.kind === 'location' && <>
         {view.maps && view.maps.site ? <Section title="Aerial" keep>
-          <div className="loc-aerials">
+          <div className={'loc-aerials' + (view.maps.area3 ? ' three' : '')}>
             <figure><img src={view.maps.site} alt={'Aerial of ' + (view.address || 'the site')} crossOrigin="anonymous" loading="eager" /><figcaption>The site</figcaption></figure>
             <figure><img src={view.maps.area} alt="Aerial of the surrounding area" crossOrigin="anonymous" loading="eager" /><figcaption>About 1 mile around</figcaption></figure>
+            {view.maps.area3 ? <figure><img src={view.maps.area3} alt="Aerial of about 3 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 3 miles around</figcaption></figure> : null}
           </div>
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
-        <Section title="Map" keep>
-          <LocView view={view} />
-        </Section>
         {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 20 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
+          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
           <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
+        <Section title="Map of what’s nearby" keep>
+          <LocView view={view} />
+        </Section>
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>

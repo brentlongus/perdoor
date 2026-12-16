@@ -1716,3 +1716,7 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); animation: cmbpulse 1.2s ease-in-out infinite; }
 @keyframes cmbpulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cmb-dot { animation: none; } }
+.loc-aerials.three { grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .loc-aerials.three { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .loc-aerials.three { grid-template-columns: 1fr; } }
+@media print { .loc-aerials.three { grid-template-columns: 1fr 1fr 1fr; } }

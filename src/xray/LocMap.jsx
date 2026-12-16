@@ -41,12 +41,13 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
   }
   const toPath = (polys) => polys.map((ring) => ring.map(([x, y], i) => (i ? 'L' : 'M') + (cx + (x - point.lng) * 69.17 * cos * s).toFixed(1) + ' ' + (cy - (y - point.lat) * 69.0 * s).toFixed(1)).join(' ') + ' Z').join(' ');
   // A "10 min" tag on the north edge of each drive area that shows inside the frame.
-  const tags = !drive && shade ? shade.map((a) => {
+  const tagAreas = drive ? drive.areas : shade;
+  const tags = tagAreas ? tagAreas.map((a) => {
     let best = null;
     for (const ring of a.polys) for (const [x, y] of ring) {
       const px = cx + (x - point.lng) * 69.17 * cos * s, py = cy - (y - point.lat) * 69.0 * s;
       if (px < 90 || px > W - 70 || py < 50 || py > H - 16) continue;
-      if (Math.abs(px - cx) > 140) continue;
+      if (Math.abs(px - cx) > (drive ? 200 : 140)) continue;
       if (!best || py < best.y) best = { x: px, y: py };
     }
     return best ? { min: a.min, ...best } : null;
