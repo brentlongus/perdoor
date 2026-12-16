@@ -19,7 +19,6 @@ import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer } from '../components/icons.jsx';
 import { track as trackEv } from '../lib/track.js';
 import { goBack, linkProps } from '../lib/router.js';
-import TellColleague from '../components/TellColleague.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
@@ -205,6 +204,15 @@ function LocView({ view }) {
   );
 }
 
+// Units, in the facts line: "120 units · edit", or "Add units" when the document has none.
+function UnitsEdit({ value, onChange, first, note }) {
+  const [edit, setEdit] = useState(false);
+  const has = Number(value) > 0;
+  const sep = first ? '' : ' · ';
+  if (edit) return <span className="units-inline">{sep}<input className="field" autoFocus inputMode="numeric" aria-label="Number of units" placeholder="120" value={value} maxLength={6} onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter') setEdit(false); }} /> units <button type="button" className="textlink no-print" onClick={() => setEdit(false)}>Done</button></span>;
+  return <span className="units-inline no-print">{sep}<button type="button" className="textlink" title={note} onClick={() => setEdit(true)}>{has ? 'Edit units' : 'Add units'}</button>{has ? null : <span className="units-note no-print"> for per-door figures</span>}</span>;
+}
+
 function FactsText({ text, address }) {
   const i = address ? text.indexOf(address) : -1;
   if (i < 0) return text;
@@ -354,7 +362,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
         </div>
       </header>
       {view.facts || preparedLine || runAt ? <div className="xr-facts">
-        {view.facts ? <span><FactsText text={view.facts} address={view.address} />{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
+        {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
         {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
             <em>Cases</em>
@@ -373,13 +381,6 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
 
       {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} namesOnly={view.kind === 'location'} title="Customize report" sub={view.kind === 'location' ? 'Add or clear who it’s prepared by and for. The report, PDF and share link update right away.' : 'Turn sections on or off. The report, PDF and share link update right away.'} /> : null}
 
-      {needUnits ? (
-        <div className="units-ask">
-          <label htmlFor="units-in">Units</label>
-          <input id="units-in" className="field" inputMode="numeric" placeholder="e.g. 120" value={unitsIn} maxLength={6} onChange={(e) => setUnitsIn(e.target.value.replace(/[^0-9]/g, ''))} aria-describedby="units-note" />
-          <span id="units-note">{Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property. Change it if needed.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12. Change it if needed.' : 'Entered by you. Used for every per-door figure.') : 'Not in the document. Add it to see per-door figures.'}</span>
-        </div>
-      ) : null}
 
       {view.kind === 't12' && raw ? (
         <div className="xr-mode no-print" role="tablist" aria-label="View">
@@ -388,15 +389,20 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
           ))}
         </div>
       ) : null}
-      {view.kind === 't12' && onOpts && !capOpen ? (
-        <div className="basis no-print" role="group" aria-label="Income basis">
-          <span>Income basis</span>
-          {[['t12', 'T12'], ['t3', 'T3'], ['t1', 'T1'], ['cmp', 'Compare']].map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={basis === k} className={basis === k ? 'on' : ''} disabled={k !== 't12' && !view.canAnn} onClick={() => onOpts({ ...opts, t12Basis: k })}>{l}{topBasis === k ? <i className="basis-top" title="This period gives the highest NOI">Highest NOI</i> : null}</button>
-          ))}
-          <em>{topBasis && view.canAnn ? <b className="basis-top-m">{({ t12: 'T12', t3: 'T3', t1: 'T1' })[topBasis] || ''} gives the highest NOI. </b> : null}{!view.canAnn ? 'The shorter periods need all 12 monthly columns, which this file doesn’t have.' : basis === 't3' ? 'T3: last 3 months of income, annualized. Expenses use the full T12.' : basis === 't1' ? 'T1: last month of income, annualized. Expenses use the full T12.' : basis === 'cmp' ? 'T12, T3 and T1 side by side. Expenses always use the full T12.' : 'T12: income and expenses from the trailing 12 months.'}</em>
-        </div>
-      ) : null}
+      {view.kind === 't12' && raw && view.canAnn && (capOpen || onOpts) ? (() => {
+        // One small "Based on" picker. In Your underwriting it sets where your line items start.
+        const cur = capOpen ? (t12uw.start || 't12') : basis;
+        const pick = (k) => { if (capOpen) setT12uw({ ...t12uw, start: k, vals: {} }); else onOpts({ ...opts, t12Basis: k }); };
+        const opt = [['t12', 'T12, trailing 12 months'], ['t3', 'T3, last 3 months annualized'], ['t1', 'T1, last month annualized']].concat(capOpen ? [] : [['cmp', 'Compare all three']]);
+        const tip = cur === 'cmp' ? 'Expenses always use the full 12 months.' : cur !== 't12' ? 'Income annualized; expenses use the full 12 months.' : '';
+        return (
+          <div className="basis-line no-print">
+            <label>Based on <select className="field" value={cur} onChange={(e) => pick(e.target.value)}>{opt.map(([k, l]) => <option key={k} value={k}>{l}{topBasis === k ? ' (highest NOI)' : ''}</option>)}</select></label>
+            {tip ? <span>{tip}</span> : null}
+            {capOpen && Object.keys(t12uw.vals || {}).length ? <span>Changing it starts your line items over.</span> : null}
+          </div>
+        );
+      })() : null}
       {cmp && view.canAnn && !capOpen ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
       {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
@@ -526,7 +532,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
 
       {onAsk ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
-        {!askOpen ? <button type="button" className="xr-expander no-print" onClick={() => { setAskOpen(true); setAskSeen(true); }}><span><strong>Ask a question about this document</strong>Answers come only from your file.</span><em>Open</em></button> : null}
+        {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}
       </> : null}
 
 
@@ -535,7 +541,6 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
         <PrintFooter />
       </div>}
       {embedded || sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? 'Shared with you by link. The original document was never stored.' : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
-      {sample || embedded ? null : <TellColleague />}
 
     </article>
   );

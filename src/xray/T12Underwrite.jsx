@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ok, usd, pct, signed, num, withCommas } from '../lib/fmt.js';
 import { buildT12 } from './metrics.js';
+import { RangeCtl } from './CapGrid.jsx';
 
 // "Your underwriting" for a T12: start from the T12 line items, change any of them (plus reserves),
 // and see the value of your NOI next to the reported NOI across a range of cap rates.
@@ -129,16 +130,7 @@ export default function T12Underwrite({ onCopy, copyDefault, copyBusy, savedNote
         </form>
       ) : null}
       {copied ? <p className="t12uw-copied no-print" role="status">Saved as <strong>{copied}</strong>. Changes now go to this copy. Switch cases at the top of the report.</p> : null}
-      <p className="t12uw-lead">Starts from the T12. Change any line, set reserves and an expense adjustment; your NOI, value and loan at the top update as you go. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
-      <div className="t12uw-ctl no-print">
-        {canAnn ? (
-          <label><span>Income starts from</span>
-            <span className="t12uw-seg" role="group" aria-label="Income starts from">
-              {START.map(([k, l]) => <button key={k} type="button" aria-pressed={(value.start || 't12') === k} className={(value.start || 't12') === k ? 'on' : ''} onClick={() => onChange({ ...value, start: k, vals: {} })}>{l}</button>)}
-            </span>
-          </label>
-        ) : null}
-      </div>
+      <p className="t12uw-lead">Starts from the income basis you picked above. Change any line, set reserves and an expense adjustment; your NOI, value and loan at the top update as you go. Loss to lease, vacancy, concessions and credit loss are set as a % of gross potential rent.</p>
       <div tabIndex={0} role="region" aria-label="Underwriting line items" className="t12uw-wrap">
         <table className="t12uw-t">
           <thead><tr><th>Line item</th><th>{x.startLabel === 'T12' ? 'T12' : x.startLabel + ' annualized'}</th><th>Yours</th><th>Per door</th><th>Change</th></tr></thead>
@@ -153,11 +145,7 @@ export default function T12Underwrite({ onCopy, copyDefault, copyBusy, savedNote
           </tbody>
         </table>
       </div>
-      <div className="capg-ctl no-print">
-        <label><span>Cap rate from</span><span className="uw-in"><input inputMode="decimal" value={range.loS ?? range.lo} onChange={(e) => onRange({ ...range, loS: e.target.value, lo: numIn(e.target.value) || range.lo })} /><em>%</em></span></label>
-        <label><span>To</span><span className="uw-in"><input inputMode="decimal" value={range.hiS ?? range.hi} onChange={(e) => onRange({ ...range, hiS: e.target.value, hi: numIn(e.target.value) || range.hi })} /><em>%</em></span></label>
-        <label><span>Step</span><select className="field" value={range.step} onChange={(e) => onRange({ ...range, step: numIn(e.target.value) })}>{[0.1, 0.125, 0.25, 0.5, 1].map((s) => <option key={s} value={s}>{s.toFixed(s < 0.25 && s !== 0.1 ? 3 : 2)}%</option>)}</select></label>
-      </div>
+      <RangeCtl range={range} onRange={onRange} num={numIn} />
       <div tabIndex={0} role="region" aria-label="Value at cap rate table" className="t12uw-wrap">
         <table className="capg-t">
           <thead><tr><th>Cap rate</th><th>At reported NOI<small>{usd(x.noi0)}</small></th><th className="yours">At your NOI<small>{usd(x.noi)}</small></th></tr></thead>

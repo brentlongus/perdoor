@@ -1751,3 +1751,23 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .recent .recent-item .recent-date em { display: inline; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--navy); }
 .recent-combine { padding: 0; border: none; border-radius: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--navy); }
 .recent-combine:hover { border: none; text-decoration: underline; }
+
+/* Answer first: settings sit behind a link. */
+.range-note { margin: 0; font-size: 13.5px; color: var(--muted); }
+.range-note .textlink, .loan-terms .textlink { font-size: 13.5px; }
+.capg-ctl .textlink { align-self: flex-end; padding-bottom: 10px; font-size: 13.5px; }
+.loan-terms { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font-size: 14px; color: var(--text3); }
+.loan-terms b { color: var(--ink2); }
+.loan-more { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--navy); background: #FFFFFF; }
+.loan-more:hover { border-color: var(--navy); }
+.loan-more:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.loan-more span { font-size: 18px; line-height: 1; }
+.basis-line { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.basis-line label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink2); font-size: 14px; }
+.basis-line select.field { width: auto; height: 36px; padding: 0 32px 0 12px; font-size: 14px; }
+.units-inline { white-space: nowrap; }
+.units-inline .textlink { font-size: inherit; }
+.units-inline input.field { width: 80px; height: 30px; padding: 0 8px; font-size: 14px; display: inline-block; margin: 0 4px; }
+.units-note { color: var(--muted); }
+.ask-link { margin: 0; font-size: 14px; color: var(--muted); }
+.ask-link .textlink { font-size: 14px; font-weight: 600; }
