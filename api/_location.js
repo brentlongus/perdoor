@@ -401,7 +401,7 @@ const viewReach = (pt, drives) => {
 
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
-  const [drives, near, fz] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null), flood(pt).catch(() => null)]);
+  const [drives, near] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null)]);
   const reach = farthest(pt, drives);
   const groups = await blockGroups(pt.lat, pt.lng, reach);
   if (!groups.length) throw new LocError('The Census map service didn’t answer. Please try again in a minute.', 502);
@@ -420,7 +420,6 @@ export async function locationSnapshot(street, zip) {
     places: near,
     maps: maps(pt, drive && drive.viewMi),
     drive,
-    flood: fz,
     jobs,
     market: await rdcZip(pt.zip || zip).catch(() => null),
     asOf: new Date().toISOString().slice(0, 10),

@@ -432,9 +432,8 @@ export function buildLocation(d) {
   ];
   const J = d.jobs && d.jobs.rings ? d.jobs.rings : null;
   const j3 = J && (J.find((r) => r.mi === 3) || J[1]);
-  const F = d.flood || null;
   kpis.push(j3 ? { l: 'Jobs, 3 miles', v: n(j3.jobs), sub: ok(r3.hh) && r3.hh ? (j3.jobs / r3.hh).toFixed(2) + ' jobs per household' : 'located in the ring' } : { l: 'Bachelor’s degree or higher', v: pc(r3.bachPct), sub: 'adults 25 and over, 3 miles' });
-  kpis.push(F && F.mapped === true ? { l: 'FEMA flood zone', v: 'Zone ' + F.zone, sub: F.sfha ? 'in a special flood hazard area' : 'not in a special flood hazard area' } : { l: 'Unemployment rate', v: pc(r3.unempPct), sub: 'civilian labor force, 3 miles' });
+  kpis.push({ l: 'Unemployment rate', v: pc(r3.unempPct), sub: 'civilian labor force, 3 miles' });
   // ZIP market (Realtor.com listing data): last 6 months, newest first.
   const M = d.market && d.market.months && d.market.months.length ? d.market : null;
   const frac = (v) => (ok(v) ? (Math.abs(v) <= 1.5 ? v * 100 : v) : null);
@@ -498,7 +497,6 @@ export function buildLocation(d) {
   const facts = [p.address, 'Census ACS ' + vint + ' 5-year estimates'].filter(Boolean).join(' · ');
   const csv = [['Location snapshot', p.address || ''], ['Source', 'US Census Bureau, American Community Survey ' + vint + ' 5-year estimates; places from OpenStreetMap'], []]
     .concat([demo.head], demo.rows)
-    .concat(F && F.mapped === true ? [[], ['FEMA flood zone', 'Zone ' + F.zone, F.sfha ? 'Special flood hazard area' : 'Not a special flood hazard area', F.panel ? 'FIRM panel ' + F.panel + (F.effective ? ', effective ' + F.effective : '') : '']] : [])
     .concat(jobs ? [[], ['Jobs (Census LEHD ' + jobs.year + ')', ...jobs.head.slice(1)], ...jobs.rows, [], ['Top industries, 3 miles', 'Jobs', 'Share']].concat(jobs.top.map((x) => [x.name, x.n, ok(x.share) ? x.share.toFixed(1) + '%' : ''])) : [])
     .concat(drive ? [[], drive.head, ...drive.rows] : [])
     .concat(market ? [[], ['Home market, ZIP ' + market.zip + ' (' + market.source + ')'], market.head, ...market.rows] : [])
@@ -506,7 +504,7 @@ export function buildLocation(d) {
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
     // A street-address title gets its ZIP: "4400 N Scottsdale Rd, 85251".
-    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, drive, jobs, market, flood: F, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, drive, jobs, market, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }

@@ -31,7 +31,7 @@ const flat = (x, depth = 0) => {
 };
 const digestOf = (parts) => parts.map((p) => {
   const v = p.view;
-  const pick = ['facts', 'kpis', 'exec', 'compare', 'checks', 'notes', 'mixTotal', 'trade', 'status', 'demo', 'drive', 'market', 'jobs', 'floodText', 'flood', 'near'];
+  const pick = ['facts', 'kpis', 'exec', 'compare', 'checks', 'notes', 'mixTotal', 'trade', 'status', 'demo', 'drive', 'market', 'jobs', 'near'];
   return ('### ' + v.title + ': ' + v.name + '\n' + pick.filter((k) => v[k]).map((k) => k + ': ' + flat(v[k])).join('\n')).slice(0, 6000);
 }).join('\n\n');
 

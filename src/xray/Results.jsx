@@ -449,13 +449,6 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>
-        {view.flood ? <Section title="Flood zone" note={'FEMA National Flood Hazard Layer, at the address point. Lenders and insurers make the final call from the official map.'}>
-          {view.flood.mapped ? <div className={'loc-flood ' + (view.flood.sfha ? 'bad' : 'good')}>
-            <strong>Zone {view.flood.zone}</strong>
-            <span>{view.flood.sfha ? 'In a special flood hazard area. Lenders usually require flood insurance here.' : 'Not in a special flood hazard area' + (view.flood.subtype ? ': ' + view.flood.subtype + '.' : '.')}{view.flood.bfe ? ' Base flood elevation ' + view.flood.bfe + ' ft.' : ''}{view.flood.panel ? ' FIRM panel ' + view.flood.panel + (view.flood.effective ? ', effective ' + new Date(view.flood.effective + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') + '.' : ''}</span>
-            {view.address ? <a className="textlink no-print" href={'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">FEMA flood map</a> : null}
-          </div> : <p className="ex-p">{view.flood.mapped === null ? 'FEMA’s flood map service didn’t answer just now. ' : 'FEMA has no digital flood map for this spot. '}{view.address ? <a className="textlink" href={'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Look it up on FEMA’s flood map</a> : null}</p>}
-        </Section> : null}
         {view.market ? <Section title={'Home market, ZIP ' + view.market.zip} note={<>Homes listed for sale in the ZIP code, by month. Source: <a className="textlink" href={view.market.link} target="_blank" rel="noopener noreferrer">{view.market.source}</a>. List prices, not closed sales.</>}>
           <p className="ex-p">{view.market.lead}</p>
           <Table label="Home market by month" head={view.market.head} firstWidth="1.1fr" nowrapHead rows={view.market.rows.map((r) => ({ cells: r }))} />
