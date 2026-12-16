@@ -3,7 +3,8 @@ import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
 import { readShareHash, readShortLink } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
-import { findRecent } from '../xray/recent.js';
+import { findRecent, updateRecent } from '../xray/recent.js';
+import { runXray } from '../xray/client.js';
 import { savePdf } from '../xray/pdf.js';
 import { goBack, linkProps } from '../lib/router.js';
 import { Back, Printer, Download } from '../components/icons.jsx';
@@ -17,6 +18,23 @@ import { track } from '../lib/track.js';
 const ORDER = { om: 0, rent_roll: 1, t12: 2, location: 3 };
 const SHORT = { om: 'OM', rent_roll: 'Rent Roll', t12: 'T12', location: 'Location' };
 
+// The figures and notes of one report as plain text, for the executive summary. Only what the report already shows.
+const flat = (x, depth = 0) => {
+  if (x == null || x === '' || depth > 4) return '';
+  if (typeof x === 'string' || typeof x === 'number') return String(x);
+  if (Array.isArray(x)) return x.map((y) => flat(y, depth + 1)).filter(Boolean).join('; ');
+  if (typeof x === 'object') {
+    if (x.l && x.v) return x.l + ': ' + x.v + (x.sub ? ' (' + flat(x.sub, depth + 1) + ')' : '');
+    return Object.entries(x).filter(([k]) => !/^(key|id|color|refs|w|m|months|polys|lat|lng|point)$/.test(k)).map(([k, v]) => { const t = flat(v, depth + 1); return t ? k + ': ' + t : ''; }).filter(Boolean).join(', ');
+  }
+  return '';
+};
+const digestOf = (parts) => parts.map((p) => {
+  const v = p.view;
+  const pick = ['facts', 'kpis', 'exec', 'compare', 'checks', 'notes', 'mixTotal', 'trade', 'status', 'demo', 'drive', 'market', 'jobs', 'floodText', 'flood', 'near'];
+  return ('### ' + v.title + ': ' + v.name + '\n' + pick.filter((k) => v[k]).map((k) => k + ': ' + flat(v[k])).join('\n')).slice(0, 6000);
+}).join('\n\n');
+
 async function openPart(url) {
   const u = new URL(url, window.location.origin);
   const sid = (u.pathname.match(/^\/r\/([A-Za-z0-9]{6,16})$/) || [])[1];
@@ -29,6 +47,14 @@ export default function Combined({ search }) {
   const [failed, setFailed] = useState(0);
   const [busy, setBusy] = useState(false);
   const artRef = useRef(null);
+  const [summary, setSummary] = useState(entry && entry.summary ? { text: entry.summary } : null);
+  // Written once when the combined report is first opened, then saved with it.
+  const writeSummary = (list) => {
+    setSummary({ busy: true });
+    runXray({ digest: digestOf(list) }, null, 'summary')
+      .then((o) => { if (o && o.summary) { setSummary({ text: o.summary }); updateRecent(entry.id, { summary: o.summary }); } else setSummary({ err: 'We couldn’t write the summary.' }); })
+      .catch((e) => setSummary({ err: (e && e.message) || 'We couldn’t write the summary.' }));
+  };
   useEffect(() => {
     if (!entry || !Array.isArray(entry.parts)) return;
     let off = false;
@@ -38,6 +64,7 @@ export default function Combined({ search }) {
         const ok = list.filter(Boolean).sort((a, b) => (ORDER[a.type] ?? 9) - (ORDER[b.type] ?? 9)).map((p, i) => ({ ...p, id: 'part-' + (i + 1), view: buildView(p.type, p.data) }));
         setFailed(list.length - ok.length);
         setParts(ok);
+        if (!entry.summary && ok.length) writeSummary(ok);
       });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,6 +113,13 @@ export default function Combined({ search }) {
               ))}
             </div>
           </section>
+          <section className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Executive summary</h2>
+            {summary && summary.text ? <SummaryText text={summary.text} />
+              : summary && summary.err ? <p className="cmb-sum-wait">{summary.err} <button type="button" className="textlink no-print" onClick={() => writeSummary(parts)}>Try again</button></p>
+              : <p className="cmb-sum-wait"><span className="cmb-dot" aria-hidden="true" />Reading the reports together and writing the summary…</p>}
+            {summary && summary.text ? <p className="cmb-sum-src">Written by AI from the figures in the reports below. Check it against them.</p> : null}
+          </section>
           {parts.map((p) => (
             <section key={p.id} id={p.id} className="cmb-part">
               <Results embedded view={p.view} raw={{ type: p.type, data: p.data }} uwInit={p.uw} opts={p.opts} />
@@ -99,5 +133,22 @@ export default function Combined({ search }) {
         </div>
       </article>
     </main>
+  );
+}
+
+function SummaryText({ text }) {
+  const lines = String(text).split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const out = [];
+  let list = null;
+  lines.forEach((l, i) => {
+    if (/^[-•*]\s+/.test(l)) { if (!list) { list = []; out.push(list); } list.push(l.replace(/^[-•*]\s+/, '')); return; }
+    list = null;
+    if (/^what stands out:?$/i.test(l)) out.push({ head: 'What stands out' });
+    else out.push({ p: l, i });
+  });
+  return (
+    <div className="cmb-sum-body">
+      {out.map((b, k) => (Array.isArray(b) ? <ul key={k}>{b.map((t, j) => <li key={j}>{t}</li>)}</ul> : b.head ? <h3 key={k}>{b.head}</h3> : <p key={k}>{b.p}</p>))}
+    </div>
   );
 }

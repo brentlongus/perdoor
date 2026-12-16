@@ -1706,3 +1706,13 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 /* Combined sets: navy tag so they stand out at the top of Your X-Rays. */
 .recent .recent-item .recent-type.is-combined { background: var(--navy); color: #FFFFFF; }
+.cmb-sum-body { display: flex; flex-direction: column; gap: 10px; max-width: 820px; }
+.cmb-sum-body p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--ink2); }
+.cmb-sum-body h3 { margin: 6px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.cmb-sum-body ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.cmb-sum-body li { font-size: 15.5px; line-height: 1.6; color: var(--ink2); }
+.cmb-sum-wait { margin: 0; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cmb-sum-src { margin: 0; font-size: 12.5px; color: var(--muted2); }
+.cmb-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); animation: cmbpulse 1.2s ease-in-out infinite; }
+@keyframes cmbpulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cmb-dot { animation: none; } }
