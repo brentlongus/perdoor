@@ -3,6 +3,7 @@ import { Header, Footer, About, Disclaimer, Feedback } from './components/Chrome
 import YourData from './pages/YourData.jsx';
 import Faq from './pages/Faq.jsx';
 import Combined from './pages/Combined.jsx';
+import DealRun from './pages/DealRun.jsx';
 import Home from './pages/Home.jsx';
 import XRay from './pages/XRay.jsx';
 import Shared from './pages/Shared.jsx';
@@ -20,7 +21,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Your data · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor' };
+const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Your data · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor', '/deal': 'Running your deal · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -44,6 +45,7 @@ export default function App() {
         : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />
         : path === '/your-data' ? <YourData />
         : path === '/faq' ? <Faq />
+        : path === '/deal' ? <DealRun />
         : path === '/combined' ? <Combined key={search.toString()} search={search} />
         : path === '/pricing' ? <Pricing />
         : path === '/account' ? <Account search={search} />

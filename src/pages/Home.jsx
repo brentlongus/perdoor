@@ -4,7 +4,7 @@ import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close } from '../components/icons.jsx';
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
-import { setPending } from '../lib/pending.js';
+import { setPending, setPendingDeal } from '../lib/pending.js';
 import { useEffect, useState } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
@@ -25,6 +25,7 @@ const when = (t) => {
 export default function Home({ onFeedback }) {
   const { paywall } = useAccount();
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
+  const onFiles = (fs) => { setPendingDeal(fs); navigate('/deal'); };
   const [recent, setRecent] = useState(listRecent);
   // One row per property: its most recently changed case, with a count when there are several.
   const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
@@ -68,7 +69,7 @@ export default function Home({ onFeedback }) {
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} />
+              <DropZone onFile={onFile} onFiles={onFiles} chip="OM, rent roll or T12 · one file or the whole deal" />
             </div>
             <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>

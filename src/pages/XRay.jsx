@@ -13,7 +13,7 @@ import { buildView, unitsFromPerUnit } from '../xray/metrics.js';
 import { recallProp, rememberProp } from '../xray/props.js';
 
 // One short line for the recent list: size and place, then the headline figure.
-const recentDetail = (v) => {
+export const recentDetail = (v) => {
   const facts = String(v.facts || '').split(' · ').filter((f) => /units|, [A-Z]{2}$/.test(f)).slice(0, 2);
   const k = (v.kpis || []).find((x) => x && x.v && x.v !== 'Unpriced' && x.v !== '—');
   return [...facts, k ? k.l + ' ' + k.v : ''].filter(Boolean).join(' · ').slice(0, 120);
