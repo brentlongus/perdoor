@@ -173,7 +173,7 @@ function Decide({ t, runs, days }) {
     ['X-Rays per day', runs ? (runs / days).toFixed(1) : '—', `${int(n('type:om'))} OM · ${int(n('type:rent_roll'))} rent roll · ${int(n('type:t12'))} T12`],
     ['Return visits', pct(n('ev:visit_return'), n('ev:visit')), `${int(n('ev:visit_return'))} of ${int(n('ev:visit'))} visits were from browsers seen before`],
     ['Repeat users', pct(n('ev:upload_repeat'), n('ev:upload')), `${int(n('ev:upload_repeat'))} of ${int(n('ev:upload'))} uploads came from browsers that ran one before`],
-    ['Shares per X-Ray', per(shares), `${int(shares)} shares (link, email, text, Slack, LinkedIn)`],
+    ['Shares per X-Ray', per(shares), `${int(shares)} shares (link, email, text)`],
     ['Downloads per X-Ray', per(dls), `${int(dls)} PDF, Excel or print`],
     ['Shared link → own X-Ray', pct(n('ev:upload_from_share'), n('ev:shared_open')), `${int(n('ev:upload_from_share'))} of ${int(n('ev:shared_open'))} people who opened a shared link then ran their own file`],
   ];
