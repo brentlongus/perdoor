@@ -1802,3 +1802,16 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .dr-ask strong, .dr-gate strong { color: var(--ink2); font-size: 15px; }
 .dr-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 @media (max-width: 640px) { .dr-row { grid-template-columns: 22px minmax(0, 1fr) auto; } .dr-type { grid-column: 2; } .dr-name { grid-column: 2; } .dr-row > :last-child:not(.dr-name) { grid-column: 3; grid-row: 1 / span 2; } }
+
+/* Footer: brand and year on the left, quiet links on the right, one row. */
+.site-foot-in { padding-top: 20px !important; padding-bottom: 20px !important; gap: 12px 32px !important; }
+.foot-brand { display: inline-flex; align-items: center; gap: 12px; }
+.foot-copy { font-size: 13px; color: var(--muted2); padding-left: 12px; border-left: 1px solid var(--line); line-height: 1; }
+.site-foot .foot-links { gap: 6px 20px !important; }
+.site-foot .foot-links button, .site-foot .foot-links a { min-height: 32px; font-size: 13.5px !important; }
+.site-foot .foot-links .foot-tell { color: var(--navy) !important; font-weight: 600; padding-left: 20px; border-left: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .site-foot-in { flex-direction: column; align-items: flex-start !important; }
+  .site-foot .foot-links { gap: 2px 18px !important; }
+  .site-foot .foot-links .foot-tell { padding-left: 0; border-left: none; }
+}
