@@ -1776,3 +1776,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .offer-two { align-items: start; }
 .sh-ways { grid-template-columns: repeat(2, 1fr); }
 .tools { padding-bottom: 0; } .tools.no-recent { padding-top: 0; } .tools.no-recent > .tools-band { border-top: none; }
+.lede-cred { margin-top: -6px !important; font-size: 14px !important; opacity: .75; }

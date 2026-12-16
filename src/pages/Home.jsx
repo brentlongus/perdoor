@@ -64,12 +64,13 @@ export default function Home({ onFeedback }) {
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">{paywall ? 'Get the snapshot.' : 'Get the snapshot. Free.'}</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
+            <p className="lede lede-cred">Built by a multifamily operator with 35+ years in the business.</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
               <DropZone onFile={onFile} />
             </div>
-            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
         </div>
       </section>
