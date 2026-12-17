@@ -11,6 +11,7 @@ import SponsorCard from '../components/SponsorCard.jsx';
 import { sponsorFor, loadSponsors } from '../lib/sponsors.js';
 import { dealFromAddress } from '../xray/client.js';
 import { byType } from '../lib/tools.js';
+import { CombinedView } from './Combined.jsx';
 
 const INTRO_MS = 3000;
 
@@ -36,7 +37,7 @@ export default function Shared() {
     let off = false;
     const sid = (window.location.pathname.match(/^\/r\/([A-Za-z0-9]{6,16})$/) || [])[1];
     (sid ? readShortLink(sid, window.location.hash) : readShareHash(window.location.hash))
-      .then((o) => { if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
+      .then((o) => { if (!off && o.t === 'combined') { setState({ step: 'combined', c: o }); return; } if (!off) setState({ step: 'done', view: buildView(o.t, o.d), raw: { type: o.t, data: o.d }, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } }); })
       .catch(() => { if (!off) setState({ step: 'error' }); });
     return () => { off = true; };
   }, []);
@@ -53,6 +54,10 @@ export default function Shared() {
   useEffect(() => { if (state.view) document.title = state.view.title + ' · ' + state.view.name + ' · perdoor'; }, [state.view]);
   // Result pages hide the header's New X-Ray button.
   useEffect(() => { const on = state.step === 'done'; document.body.toggleAttribute('data-result', on); return () => document.body.removeAttribute('data-result'); }, [state.step === 'done']);
+  if (state.step === 'combined') {
+    const c = state.c;
+    return <CombinedView name={c.n || 'Combined report'} when={c.w} count={c.p.length} parts={c.p.map((x) => ({ type: x.t, data: x.d, uw: x.a || null, opts: { ...DEFAULT_OPTIONS, ...(x.o || {}) } }))} summary={c.s} canShare={mine || allowsForward(window.location.hash)} mine={false} sharedNote={!mine} />;
+  }
   return (
     <main className="tool-main">
       {state.step === 'loading' && <p className="page-blurb" style={{ marginTop: 24 }}>Opening the summary…</p>}

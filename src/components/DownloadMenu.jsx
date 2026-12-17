@@ -22,7 +22,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, busy, compact }) 
       {open ? (
         <div role="menu" className="dl-menu">
           <button type="button" role="menuitem" onClick={() => { track('download_pdf'); pick(onPdf)(); }}><FileI size={17} /><span><strong>PDF report</strong><small>The full summary, ready to send</small></span></button>
-          <button type="button" role="menuitem" onClick={() => { track('download_xlsx'); pick(onXlsx)(); }}><Table size={17} /><span><strong>Excel spreadsheet</strong><small>Formatted .xlsx, opens in Excel or Sheets</small></span></button>
+          {onXlsx ? <button type="button" role="menuitem" onClick={() => { track('download_xlsx'); pick(onXlsx)(); }}><Table size={17} /><span><strong>Excel spreadsheet</strong><small>Formatted .xlsx, opens in Excel or Sheets</small></span></button> : null}
           <hr />
           {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong><small>Straight to your printer</small></span></button> : null}
         </div>

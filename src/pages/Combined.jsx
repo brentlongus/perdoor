@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
-import { readShareHash, readShortLink } from '../xray/shareLink.js';
+import { readShareHash, readShortLink, makeCombinedShareUrl } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS } from '../xray/options.js';
 import { findRecent, updateRecent } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
 import { savePdf } from '../xray/pdf.js';
 import { goBack, linkProps } from '../lib/router.js';
-import { Back, Printer, Download } from '../components/icons.jsx';
+import { Back } from '../components/icons.jsx';
+import DownloadMenu from '../components/DownloadMenu.jsx';
+import Share from '../components/Share.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
 import { slug } from '../lib/fmt.js';
@@ -41,37 +43,19 @@ async function openPart(url) {
   return sid ? readShortLink(sid, u.hash) : readShareHash(u.hash);
 }
 
+// A saved combined report (from Your X-Rays): open each part's link, then show them together.
 export default function Combined({ search }) {
   const entry = findRecent(search.get('e'));
   const [parts, setParts] = useState(null);
   const [failed, setFailed] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const artRef = useRef(null);
-  const [summary, setSummary] = useState(entry && entry.summary ? { text: entry.summary } : null);
-  // Written once when the combined report is first opened, then saved with it.
-  const writeSummary = (list) => {
-    setSummary({ busy: true });
-    runXray({ digest: digestOf(list) }, null, 'summary')
-      .then((o) => { if (o && o.summary) { setSummary({ text: o.summary }); updateRecent(entry.id, { summary: o.summary }); } else setSummary({ err: 'We couldn’t write the summary.' }); })
-      .catch((e) => setSummary({ err: (e && e.message) || 'We couldn’t write the summary.' }));
-  };
   useEffect(() => {
     if (!entry || !Array.isArray(entry.parts)) return;
     let off = false;
     Promise.all(entry.parts.map((p) => openPart(p.url).then((o) => ({ type: o.t, data: o.d, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } })).catch(() => null)))
-      .then((list) => {
-        if (off) return;
-        const ok = list.filter(Boolean).sort((a, b) => (ORDER[a.type] ?? 9) - (ORDER[b.type] ?? 9)).map((p, i) => ({ ...p, id: 'part-' + (i + 1), view: buildView(p.type, p.data) }));
-        setFailed(list.length - ok.length);
-        setParts(ok);
-        if (!entry.summary && ok.length) writeSummary(ok);
-      });
+      .then((list) => { if (off) return; setFailed(list.filter((x) => !x).length); setParts(list.filter(Boolean)); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { if (entry) document.title = 'Combined report · ' + entry.name + ' · perdoor'; }, [entry]);
-  useEffect(() => { document.body.toggleAttribute('data-result', true); return () => document.body.removeAttribute('data-result'); }, []);
-
   if (!entry || !Array.isArray(entry.parts)) {
     return (
       <main className="tool-main" style={{ paddingTop: 48 }}>
@@ -80,8 +64,36 @@ export default function Combined({ search }) {
       </main>
     );
   }
-  const pdf = async () => { setBusy(true); track('download_pdf'); try { await savePdf(artRef.current, 'perdoor-combined-' + slug(entry.name) + '.pdf'); } catch (e) { window.print(); } setBusy(false); };
-  const made = new Date(entry.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return <CombinedView name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} canWrite mine canShare />;
+}
+
+// The combined report itself, for your own saved set or a shared link.
+// parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
+export function CombinedView({ name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote }) {
+  const [busy, setBusy] = useState(false);
+  const artRef = useRef(null);
+  const parts = useMemo(() => (rawParts ? rawParts.slice().sort((a, b) => (ORDER[a.type] ?? 9) - (ORDER[b.type] ?? 9)).map((p, i) => ({ ...p, id: 'part-' + (i + 1), view: buildView(p.type, p.data) })) : null), [rawParts]);
+  const [summary, setSummary] = useState(summary0 ? { text: summary0 } : null);
+  // Written once when the combined report is first opened, then saved with it.
+  const writeSummary = (list) => {
+    setSummary({ busy: true });
+    runXray({ digest: digestOf(list) }, null, 'summary')
+      .then((o) => { if (o && o.summary) { setSummary({ text: o.summary }); if (onSummary) onSummary(o.summary); } else setSummary({ err: 'We couldn’t write the summary.' }); })
+      .catch((e) => setSummary({ err: (e && e.message) || 'We couldn’t write the summary.' }));
+  };
+  useEffect(() => { if (parts && parts.length && !summary && canWrite) writeSummary(parts); /* eslint-disable-next-line */ }, [parts]);
+  // The share link carries every report and the summary, encrypted like any perdoor share link.
+  const [link, setLink] = useState('');
+  useEffect(() => {
+    if (!canShare || !parts || !parts.length || (summary && summary.busy)) return;
+    let on = true;
+    makeCombinedShareUrl({ name, when, summary: summary && summary.text, parts }).then((u) => { if (on) setLink(u); }).catch(() => {});
+    return () => { on = false; };
+  }, [canShare, parts, summary, name, when]);
+  useEffect(() => { document.title = 'Combined report · ' + name + ' · perdoor'; }, [name]);
+  useEffect(() => { document.body.toggleAttribute('data-result', true); return () => document.body.removeAttribute('data-result'); }, []);
+  const pdf = async () => { setBusy(true); track('download_pdf'); try { await savePdf(artRef.current, 'perdoor-combined-' + slug(name) + '.pdf'); } catch (e) { window.print(); } setBusy(false); };
+  const made = new Date(when || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   return (
     <main className="tool-main">
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -89,14 +101,15 @@ export default function Combined({ search }) {
         <div className="xr-topbar no-print">
           <span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button></span>
           <div className="xr-tools">
-            <button type="button" className="btn btn-ghost tool-btn" onClick={pdf} disabled={busy || !parts}><Download size={17} /><span className="tool-lab">{busy ? 'Making PDF…' : 'Download PDF'}</span></button>
-            <button type="button" className="btn btn-ghost tool-btn" aria-label="Print" onClick={() => { track('print'); window.print(); }}><Printer size={17} /><span className="tool-lab">Print</span></button>
+            <DownloadMenu onPdf={pdf} onPrint={() => window.print()} busy={busy || !parts} />
+            {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
+        {sharedNote ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared combined report.</strong> Someone sent you this. The original files aren’t included.</div> : null}
         <header className="cmb-head">
           <span className="xr-kind">Combined report</span>
-          <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{entry.name}</h1>
-          <span className="cmb-sub">{entry.parts.length} reports · Combined {made} · Saved in Your X-Rays</span>
+          <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>
+          <span className="cmb-sub">{count || (parts ? parts.length : 0)} reports · Combined {made}{mine ? ' · Saved in Your X-Rays' : ''}</span>
         </header>
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
@@ -113,13 +126,13 @@ export default function Combined({ search }) {
               ))}
             </div>
           </section>
-          <section className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {summary || canWrite ? <section className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Executive summary</h2>
             {summary && summary.text ? <SummaryText text={summary.text} />
-              : summary && summary.err ? <p className="cmb-sum-wait">{summary.err} <button type="button" className="textlink no-print" onClick={() => writeSummary(parts)}>Try again</button></p>
+              : summary && summary.err ? <p className="cmb-sum-wait">{summary.err} {canWrite ? <button type="button" className="textlink no-print" onClick={() => writeSummary(parts)}>Try again</button> : null}</p>
               : <p className="cmb-sum-wait"><span className="cmb-dot" aria-hidden="true" />Reading the reports together and writing the summary…</p>}
             {summary && summary.text ? <p className="cmb-sum-src">Written by AI from the figures in the reports below. Check it against them.</p> : null}
-          </section>
+          </section> : null}
           {parts.map((p) => (
             <section key={p.id} id={p.id} className="cmb-part">
               <Results embedded view={p.view} raw={{ type: p.type, data: p.data }} uwInit={p.uw} opts={p.opts} />

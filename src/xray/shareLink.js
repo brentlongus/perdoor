@@ -37,6 +37,26 @@ export async function makeShareUrl(type, data, opts, uw) {
   return window.location.origin + '/r' + pv + '#' + code;
 }
 
+// A combined report: several X-Rays and the executive summary in one link.
+// parts: [{ type, data, opts, uw }]
+export async function makeCombinedShareUrl({ name, when, summary, parts }) {
+  const obj = { v: 1, t: 'combined', n: String(name || '').slice(0, 120), w: when || Date.now(), s: summary || undefined,
+    p: parts.map((x) => ({ t: x.type, d: slim(x.data), o: x.opts ? slim({ perDoor: x.opts.perDoor, tables: x.opts.tables, flags: x.opts.flags, summary: x.opts.summary, t12Basis: x.opts.t12Basis }) : undefined, a: x.uw || undefined })) };
+  const json = new TextEncoder().encode(JSON.stringify(obj));
+  let code;
+  if (typeof CompressionStream !== 'undefined') {
+    try { code = 'z' + b64url(await pipe(json, new CompressionStream('deflate-raw'))); } catch (e) { code = null; }
+  }
+  if (!code) code = 'j' + b64url(json);
+  const SHORT = { om: 'OM', rent_roll: 'Rent roll', t12: 'T12', location: 'Location' };
+  let pv = '';
+  try {
+    const k = parts.flatMap((x) => (buildView(x.type, x.data).kpis || []).slice(0, 1).map((y) => [y.l, y.v])).slice(0, 2);
+    pv = '?p=' + b64url(new TextEncoder().encode(JSON.stringify({ t: 'combined', n: obj.n.slice(0, 90), f: parts.map((x) => SHORT[x.type] || x.type).join(' · '), k })));
+  } catch (e) { pv = ''; }
+  return window.location.origin + '/r' + pv + '#' + code;
+}
+
 // A link ending in "~f" lets the person who receives it share it on.
 export const allowsForward = (hash) => /~f$/.test(String(hash || ''));
 export async function readShareHash(hash) {
@@ -45,6 +65,10 @@ export async function readShareHash(hash) {
   const bytes = unb64url(code.slice(1));
   const raw = code[0] === 'z' ? await pipe(bytes, new DecompressionStream('deflate-raw')) : bytes;
   const obj = JSON.parse(new TextDecoder().decode(raw));
+  if (obj && obj.t === 'combined') {
+    if (!Array.isArray(obj.p) || !obj.p.length || obj.p.some((x) => !x || !['om', 'rent_roll', 't12', 'location'].includes(x.t) || !x.d)) throw new Error('bad');
+    return obj;
+  }
   if (!obj || !['om', 'rent_roll', 't12', 'location'].includes(obj.t) || !obj.d) throw new Error('bad');
   return obj;
 }
