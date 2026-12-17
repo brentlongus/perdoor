@@ -1817,3 +1817,12 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 }
 .loc-group li { padding-left: 8px; padding-right: 8px; border-radius: 6px; transition: background-color .12s; cursor: default; }
 .cmb-prep { font-size: 14px; font-weight: 700; color: var(--ink2); margin-top: 2px; }
+/* Combined report contents */
+.cmb-toc ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--ink2); }
+.cmb-toc li::marker { color: var(--muted2); font-weight: 600; }
+.cmb-toc a { color: var(--ink2); text-decoration: none; }
+.cmb-toc a:hover { color: var(--navy); text-decoration: underline; }
+.cmb-toc li > a b { color: var(--navy); font-weight: 700; }
+.cmb-toc-subs { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+.cmb-toc-subs a { color: var(--text3); }
+.cmb-toc-subs i { font-style: normal; color: var(--muted2); }

@@ -98,6 +98,20 @@ export function CombinedView({ name, when, count, parts: rawParts, failed = 0, s
     return () => { on = false; };
   }, [canShare, parts, summary, name, when, prep]);
   useEffect(() => { document.title = 'Combined report · ' + name + ' · perdoor'; }, [name]);
+  // Table of contents, built from the sections each report actually shows.
+  const [toc, setToc] = useState([]);
+  useEffect(() => {
+    if (!parts) return undefined;
+    const t = setTimeout(() => {
+      setToc(parts.map((p) => {
+        const el = document.getElementById(p.id);
+        const subs = el ? [...el.querySelectorAll('.xr-sec > h2')].filter((h) => !h.closest('.no-print')).map((h, i) => { if (!h.id) h.id = p.id + '-s' + (i + 1); return { id: h.id, text: h.textContent.trim() }; }).filter((x) => x.text) : [];
+        return { id: p.id, title: p.view.title, name: p.view.name, subs };
+      }));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [parts]);
+  const jump = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' }); };
   useEffect(() => { document.body.toggleAttribute('data-result', true); return () => document.body.removeAttribute('data-result'); }, []);
   const pdf = async () => { setBusy(true); track('download_pdf'); try { await savePdf(artRef.current, 'perdoor-combined-' + slug(name) + '.pdf'); } catch (e) { window.print(); } setBusy(false); };
   const made = new Date(when || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -124,7 +138,20 @@ export function CombinedView({ name, when, count, parts: rawParts, failed = 0, s
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
-          <section className="xr-sec keep" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {toc.length ? <nav className="xr-sec keep cmb-toc" aria-label="Contents" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
+            <ol>
+              <li><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a></li>
+              {summary || canWrite ? <li><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a></li> : null}
+              {toc.map((t) => (
+                <li key={t.id}>
+                  <a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a>
+                  {t.subs.length ? <span className="cmb-toc-subs">{t.subs.map((x, i) => <span key={x.id}>{i ? <i aria-hidden="true"> · </i> : null}<a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a></span>)}</span> : null}
+                </li>
+              ))}
+            </ol>
+          </nav> : null}
+          <section id="cmb-glance" className="xr-sec keep" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>At a glance</h2>
             <div className="cmb-glance">
               {parts.map((p) => (
@@ -136,7 +163,7 @@ export function CombinedView({ name, when, count, parts: rawParts, failed = 0, s
               ))}
             </div>
           </section>
-          {summary || canWrite ? <section className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {summary || canWrite ? <section id="cmb-sum" className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Executive summary</h2>
             {summary && summary.text ? <SummaryText text={summary.text} />
               : summary && summary.err ? <p className="cmb-sum-wait">{summary.err} {canWrite ? <button type="button" className="textlink no-print" onClick={() => writeSummary(parts)}>Try again</button> : null}</p>
