@@ -1828,3 +1828,18 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-toc .toc-subs .toc-row { font-size: 13.5px; padding: 1px 0; }
 .cmb-toc .toc-subs .toc-row > a { color: var(--text3); }
 .cmb-toc .toc-pg { flex: 1 1 auto; min-width: 40px; height: 1em; text-align: right; }
+/* Add to this deal */
+.add-deal { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: #FFFFFF; }
+.add-deal-head { display: flex; justify-content: space-between; align-items: baseline; }
+.add-deal-head strong { font-size: 17px; color: var(--ink2); }
+.add-deal .drop.compact { min-height: 0; padding: 20px; gap: 8px; background: #FAFBFD; }
+.add-deal .drop.compact .title { font-size: 17px; color: var(--ink2); }
+.add-deal .drop.compact .dz-sub { font-size: 13.5px; text-align: center; }
+.add-deal .drop.compact .cta { padding: 9px 16px; font-size: 14px; }
+.add-deal-pick { display: flex; flex-direction: column; gap: 2px; }
+.add-deal-or { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.add-deal-row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); cursor: pointer; }
+.add-deal-row b { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); min-width: 70px; }
+.add-deal-go { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.add-deal-go .btn { padding: 9px 16px; font-size: 14px; }
+.add-deal-go .btn:disabled { opacity: .45; cursor: not-allowed; }

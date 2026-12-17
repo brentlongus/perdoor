@@ -7,6 +7,7 @@ import LoanSize, { loanDefaults, loanCalc, loanCsv, loanGrid, ltvRows } from './
 import RentBars from './RentBars.jsx';
 import LocMap, { PLACE_COLORS, DRIVE_COLORS } from './LocMap.jsx';
 import { useTip } from './ChartTip.jsx';
+import AddToDeal from './AddToDeal.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import OptionsPanel from './OptionsPanel.jsx';
@@ -246,9 +247,10 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy }) {
+export default function Results({ deal, embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy }) {
   const [custom, setCustom] = useState(false);
   const [hotN, setHotN] = useState(null);
+  const [adding, setAdding] = useState(false);
   const { tipFor: indTip, boxProps: indBox, tipEl: indEl } = useTip(); // the nearby place under the pointer, on the map or in the list
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
@@ -390,7 +392,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
         </div>
       </header>
       {view.facts || preparedLine || runAt ? <div className="xr-facts">
-        {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
+        {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}{deal && !embedded && !sample ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
             <em>Cases</em>
@@ -407,6 +409,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
       {sample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Sample result</strong> for a made-up property. Upload your own file to get yours.</div> : null}
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
+      {adding && deal ? <AddToDeal have={deal.have()} onDone={deal.onDone} onClose={() => setAdding(false)} /> : null}
       {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} namesOnly={view.kind === 'location'} title="Customize report" sub={view.kind === 'location' ? 'Add or clear who it’s prepared by and for. The report, PDF and share link update right away.' : 'Turn sections on or off. The report, PDF and share link update right away.'} /> : null}
 
 

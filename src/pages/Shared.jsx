@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { updateRecent, findRecentByHash, setRecentUnits, findRecent, saveRecent } from '../xray/recent.js';
-import { caseInfo } from './XRay.jsx';
+import { caseInfo, dealFor } from './XRay.jsx';
 import { track, trackSharedOpen } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
@@ -78,7 +78,7 @@ export default function Shared() {
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       ) : null}
-      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results cases={savedRun ? caseInfo(savedUrl.current) : null} onSaveCopy={savedRun ? (name, url, uwLine) => { const cur = findRecent(savedUrl.current); if (!cur) return false; savedUrl.current = saveRecent({ ...cur, id: undefined, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; } : undefined} savedAtInit={savedRun ? savedRun.updated || savedRun.when : null} runAt={savedRun ? savedRun.when : null} onRunUpdate={savedRun ? (url, uwLine) => { const ok = updateRecent(savedUrl.current, { url, uw: uwLine || undefined }); if (ok) savedUrl.current = url; return ok; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedUrl.current, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results deal={savedRun ? dealFor(() => savedUrl.current) : null} cases={savedRun ? caseInfo(savedUrl.current) : null} onSaveCopy={savedRun ? (name, url, uwLine) => { const cur = findRecent(savedUrl.current); if (!cur) return false; savedUrl.current = saveRecent({ ...cur, id: undefined, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; } : undefined} savedAtInit={savedRun ? savedRun.updated || savedRun.when : null} runAt={savedRun ? savedRun.when : null} onRunUpdate={savedRun ? (url, uwLine) => { const ok = updateRecent(savedUrl.current, { url, uw: uwLine || undefined }); if (ok) savedUrl.current = url; return ok; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedUrl.current, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} /></div>}
     </main>
   );
 }

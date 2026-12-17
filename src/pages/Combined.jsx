@@ -4,6 +4,7 @@ import { buildView } from '../xray/metrics.js';
 import { readShareHash, readShortLink, makeCombinedShareUrl } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS, loadOptions } from '../xray/options.js';
 import OptionsPanel from '../xray/OptionsPanel.jsx';
+import AddToDeal from '../xray/AddToDeal.jsx';
 import { Sliders } from '../components/icons.jsx';
 import { findRecent, updateRecent, staleParts } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
@@ -68,15 +69,16 @@ export default function Combined({ search }) {
   }
   const stale = staleParts(entry);
   const refresh = () => { updateRecent(entry.id, { parts: entry.parts.map((p, i) => { const st = stale.find((x) => x.i === i); return st ? { ...p, url: st.url, name: st.name } : p; }), summary: undefined }); window.location.reload(); };
-  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} canWrite mine canShare />;
+  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Rent Roll', 'T12', 'Location'].indexOf(a) - ['OM', 'Rent Roll', 'T12', 'Location'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} canWrite mine canShare />;
 }
 
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
-export function CombinedView({ stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared }) {
+export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared }) {
   // Prepared by / for: on the cover of the combined report only.
   const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '' });
   const [custom, setCustom] = useState(false);
+  const [adding, setAdding] = useState(false);
   const setPrepared = (v) => { setPrep(v); if (onPrepared) onPrepared(v); };
   const preparedLine = [prep.for ? 'Prepared for ' + prep.for : '', prep.by ? 'Prepared by ' + prep.by : ''].filter(Boolean).join(' · ');
   const [busy, setBusy] = useState(false);
@@ -124,6 +126,7 @@ export function CombinedView({ stale, name, when, count, parts: rawParts, failed
         <div className="xr-topbar no-print">
           <span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button></span>
           <div className="xr-tools">
+            {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={() => window.print()} busy={busy || !parts} />
             {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
@@ -137,6 +140,7 @@ export function CombinedView({ stale, name, when, count, parts: rawParts, failed
           <span className="cmb-sub">{count || (parts ? parts.length : 0)} reports · Combined {made}{mine ? ' · Saved in Your X-Rays' : ''}</span>
           {preparedLine ? <strong className="cmb-prep">{preparedLine}</strong> : null}
         </header>
+        {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
         {custom && onPrepared ? <OptionsPanel namesOnly value={{ preparedBy: prep.by, preparedFor: prep.for }} onChange={(v) => setPrepared({ by: v.preparedBy || '', for: v.preparedFor || '' })} title="Customize the cover" sub="Who it’s prepared by and for. Shown once, at the top of the combined report, not on each report inside it." /> : null}
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
