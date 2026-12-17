@@ -1865,3 +1865,16 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-order li button:hover:not(:disabled) { border-color: var(--navy); }
 .cmb-order li button:disabled { opacity: .3; cursor: default; }
 .cmb-order li button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+/* "Making your PDF": a quiet card at the bottom of the screen with the scanning pd tile. */
+.pdf-making { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 14px; padding: 14px 20px 17px 14px; background: #FFFFFF; border: 1px solid var(--line, #E5E7EB); border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,.14); overflow: hidden; animation: pdfin .25s ease-out both; white-space: nowrap; }
+.pdf-making-tile { position: relative; flex: none; width: 36px; height: 36px; border-radius: 8px; overflow: hidden; }
+.pdf-making-tile > span:first-child, .pdf-making-tile svg { display: block; width: 100%; height: 100%; }
+.pdf-making-tile .scan { background: linear-gradient(90deg, rgba(157,180,255,0) 0%, rgba(157,180,255,0.45) 50%, rgba(157,180,255,0) 100%); border-right: 2px solid rgba(201,214,255,0.95); animation: pdscan 2.2s ease-in-out infinite; }
+.pdf-making strong { display: block; font-size: 14px; font-weight: 650; color: var(--ink); }
+.pdf-making small { display: block; font-size: 12.5px; color: var(--muted, #64748B); margin-top: 1px; }
+.pdf-making-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #EEF2F7; }
+.pdf-making-bar i { display: block; width: 35%; height: 100%; background: var(--navy); animation: pdfbar 1.4s ease-in-out infinite; }
+@keyframes pdfbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
+@keyframes pdfin { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .pdf-making, .pdf-making-bar i, .pdf-making-tile .scan { animation: none; } .pdf-making-tile .scan { display: none; } }

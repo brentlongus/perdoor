@@ -119,3 +119,28 @@ export async function savePdf(el, fileName, how) {
   pdf.save(fileName);
   return null;
 }
+
+// The pd tile, used on the "Preparing your PDF" screens.
+export const PD_TILE = '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1E3A8A"/><g fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="23" width="22" height="22" rx="4"/><path d="M21 34V54"/><path d="M43 12V34"/></g></svg>';
+
+// Fills a just-opened tab with a clean "Preparing your PDF" screen while the PDF is made.
+export function pdfWaitPage(w) {
+  try {
+    w.document.open();
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Preparing your PDF… · perdoor</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+      + 'html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;background:#FFFFFF;color:#0F172A;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}'
+      + '.box{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}'
+      + '.tile{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(30,58,138,.18)}.tile svg{display:block}'
+      + '.scan{position:absolute;top:0;bottom:0;left:-30%;width:26%;background:linear-gradient(90deg,rgba(157,180,255,0),rgba(157,180,255,.45),rgba(157,180,255,0));border-right:2px solid rgba(201,214,255,.95);animation:s 2.2s ease-in-out infinite}'
+      + '@keyframes s{0%{left:-30%}55%{left:104%}100%{left:104%}}'
+      + 'h1{font-size:20px;font-weight:650;letter-spacing:-.01em;margin:22px 0 6px}p{margin:0;font-size:14px;color:#64748B}'
+      + '.bar{width:180px;height:3px;border-radius:3px;background:#E5E7EB;overflow:hidden;margin-top:20px}.bar i{display:block;width:40%;height:100%;background:#1E3A8A;border-radius:3px;animation:b 1.4s ease-in-out infinite}'
+      + '@keyframes b{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}'
+      + '.foot{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-size:12px;color:#94A3B8;letter-spacing:.02em}'
+      + '@media (prefers-reduced-motion:reduce){.scan,.bar i{animation:none}.scan{display:none}}'
+      + '</style></head><body><div class="box"><div class="tile">' + PD_TILE + '<span class="scan"></span></div>'
+      + '<h1>Preparing your PDF</h1><p>It opens here in a few seconds, ready to print.</p><div class="bar"><i></i></div></div>'
+      + '<div class="foot">perdoor.com</div></body></html>');
+    w.document.close();
+  } catch (e) { /* ignore */ }
+}

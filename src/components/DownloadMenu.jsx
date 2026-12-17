@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, Chevron, FileI, Table, Printer } from './icons.jsx';
 import { track } from '../lib/track.js';
+import { PD_TILE } from '../xray/pdf.js';
 
 // One Download button with a short menu: PDF report, Spreadsheet (CSV), Print.
-export default function DownloadMenu({ onPdf, onXlsx, onPrint, printNote, busy, compact }) {
+export default function DownloadMenu({ onPdf, onXlsx, onPrint, printNote, busy, making, compact }) {
+  const showMaking = making === undefined ? busy : making;
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -27,6 +30,13 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, printNote, busy, 
           {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong><small>{printNote || 'Straight to your printer'}</small></span></button> : null}
         </div>
       ) : null}
+      {showMaking ? createPortal((
+        <div className="pdf-making no-print" role="status" aria-live="polite">
+          <span className="pdf-making-tile" aria-hidden="true"><span dangerouslySetInnerHTML={{ __html: PD_TILE }} /><span className="scan" /></span>
+          <span><strong>Making your PDF</strong><small>This takes a few seconds.</small></span>
+          <span className="pdf-making-bar" aria-hidden="true"><i /></span>
+        </div>
+      ), document.body) : null}
     </div>
   );
 }
