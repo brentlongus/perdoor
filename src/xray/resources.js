@@ -46,9 +46,13 @@ export function locationResources(view) {
   if (exact) prop.push({ label: 'Bird’s-eye view', sub: 'Bing Maps, angled aerial', href: 'https://www.bing.com/maps?cp=' + pt.lat.toFixed(6) + '~' + pt.lng.toFixed(6) + '&lvl=19&style=o' });
   // Zillow: homes for sale within about 3 miles (a map box 3 miles out each way), land and lots left out.
   if (exact) {
-    const dLat = 3 / 69.0, dLng = 3 / (69.17 * Math.cos(pt.lat * Math.PI / 180));
-    const q = { pagination: {}, isMapVisible: true, mapBounds: { north: +(pt.lat + dLat).toFixed(5), south: +(pt.lat - dLat).toFixed(5), east: +(pt.lng + dLng).toFixed(5), west: +(pt.lng - dLng).toFixed(5) }, mapZoom: 12, filterState: { sort: { value: 'globalrelevanceex' }, land: { value: false } }, isListVisible: true };
-    prop.push({ label: 'Homes for sale within 3 miles', sub: 'Zillow map search', href: 'https://www.zillow.com/homes/for_sale/?searchQueryState=' + enc(JSON.stringify(q)) });
+    const zillow = (mi, zoom) => {
+      const dLat = mi / 69.0, dLng = mi / (69.17 * Math.cos(pt.lat * Math.PI / 180));
+      const q = { pagination: {}, isMapVisible: true, mapBounds: { north: +(pt.lat + dLat).toFixed(5), south: +(pt.lat - dLat).toFixed(5), east: +(pt.lng + dLng).toFixed(5), west: +(pt.lng - dLng).toFixed(5) }, mapZoom: zoom, filterState: { sort: { value: 'globalrelevanceex' }, land: { value: false } }, isListVisible: true };
+      return 'https://www.zillow.com/homes/for_sale/?searchQueryState=' + enc(JSON.stringify(q));
+    };
+    prop.push({ label: 'Homes for sale within 1 mile', sub: 'Zillow map search', href: zillow(1, 14) });
+    prop.push({ label: 'Homes for sale within 3 miles', sub: 'Zillow map search', href: zillow(3, 12) });
   } else {
     prop.push({ label: 'Homes for sale nearby', sub: 'Zillow', href: 'https://www.zillow.com/homes/for_sale/' + enc((zip || addr).replace(/,/g, '').replace(/\s+/g, '-')) + '_rb/' });
   }
