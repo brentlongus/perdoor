@@ -21,7 +21,7 @@ export const recentDetail = (v) => {
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
-import { takePending } from '../lib/pending.js';
+import { takePending, setPendingDeal } from '../lib/pending.js';
 import { updateRecent } from '../xray/recent.js';
 import Gate from '../xray/Gate.jsx';
 import AddressForm from '../xray/AddressForm.jsx';
@@ -47,6 +47,15 @@ export default function XRay({ tool, sample }) {
   const setOpts = (o) => { setOptsRaw(o); saveOptions(o); };
   const [deal, setDeal] = useState({ city: '', state: '', units: '' });
   const prepRef = useRef(null);
+  // The file being read right now, so more files dropped meanwhile can join it as one deal.
+  const jobRef = useRef(null);
+  const addToDeal = (more) => {
+    const cur = jobRef.current;
+    const extra = (Array.isArray(more) ? more : [more]).filter(Boolean).slice(0, 3);
+    if (!cur || !extra.length) return;
+    setPendingDeal({ files: [cur.file, ...extra], adopt: { 0: cur.job } });
+    navigate('/deal');
+  };
   const timers = useRef([]);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; timers.current.forEach(clearInterval); }; }, []);
@@ -108,7 +117,9 @@ export default function XRay({ tool, sample }) {
       }
       // Fill "About this deal" from the file, never over what the person typed.
       if (live.current) setDeal((d) => ({ city: d.city || hints.city || '', state: d.state || hints.state || '', units: d.units || hints.units || '', auto: !!(hints.city || hints.units) }));
-      const out = await runXray(prepared, t ? t.type : null);
+      const job = runXray(prepared, t ? t.type : null);
+      jobRef.current = { file, job };
+      const out = await job;
       if (!live.current) return;
       if (out.data && !out.data.property) out.data.property = {};
       const p = (out.data && out.data.property) || {};
@@ -173,6 +184,11 @@ export default function XRay({ tool, sample }) {
       {state.step === 'working' && (
         <div className="work-wrap">
           <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} prep={state.prep} expect={state.expect} />
+          {state.docType !== 'location' && !(tool && tool.input === 'address') ? (
+            <div className="add-more">
+              <DropZone compact onFile={addToDeal} onFiles={addToDeal} title="More files for this deal?" chip="Drop the OM, rent roll or T12 here. They run alongside this one and open together as one report." />
+            </div>
+          ) : null}
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       )}

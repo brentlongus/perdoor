@@ -28,7 +28,9 @@ const placeOf = (addr) => {
 };
 
 export default function DealRun() {
-  const [files] = useState(() => takePendingDeal() || []);
+  const [pend] = useState(() => { const d = takePendingDeal(); return Array.isArray(d) ? { files: d, adopt: {} } : d || { files: [], adopt: {} }; });
+  const files = pend.files;
+  const adopt = pend.adopt || {};
   const [rows, setRows] = useState(() => files.map((f, i) => ({ i, name: f.name, size: f.size, status: 'wait' })));
   const [addLoc, setAddLoc] = useState(true);
   const [loc, setLoc] = useState(null); // { status, place, ... }
@@ -70,8 +72,10 @@ export default function DealRun() {
     const f = files[i];
     patch(i, { status: 'run', err: '', started: Date.now() });
     try {
-      const prepared = await prepareFile(f, () => {});
-      const out = await runXray(prepared, null);
+      // A file that was already running when more were added: wait for that run instead of starting again.
+      const job = adopt[i];
+      delete adopt[i];
+      const out = job ? await job : await runXray(await prepareFile(f, () => {}), null);
       if (out.data && !out.data.property) out.data.property = {};
       const p = (out.data && out.data.property) || {};
       if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; p.units_by = 'derived'; } }
@@ -98,7 +102,8 @@ export default function DealRun() {
       let s = accountState();
       if (!s.loaded) s = await refreshAccount();
       if (!live.current) return;
-      if (s.paywall && (!s.account || s.account.left < files.length)) { setGate(s.account ? 'upgrade' : 'signin'); return; }
+      const need = files.length - Object.keys(adopt).length;
+      if (s.paywall && (!s.account || s.account.left < need)) { setGate(s.account ? 'upgrade' : 'signin'); return; }
       trackUpload();
       files.forEach((_, i) => runOne(i));
     })();

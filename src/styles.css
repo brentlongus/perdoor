@@ -1830,3 +1830,8 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-stale .btn { padding: 8px 16px; font-size: 14px; }
 /* Reports inside a combined report read as finished: no controls. */
 .xr-embedded .xr-mode, .xr-embedded .basis-line, .xr-embedded .units-inline, .xr-embedded .xr-expander, .xr-embedded .ask-link, .xr-embedded .xr-cases, .xr-embedded .xr-locl { display: none !important; }
+/* While one file runs: add the rest of the deal. */
+.add-more .drop.compact { min-height: 0; padding: 22px 20px; gap: 8px; border-style: dashed; background: #FAFBFD; }
+.add-more .drop.compact .title { font-size: 17px; color: var(--ink2); }
+.add-more .drop.compact .dz-sub { max-width: 440px; text-align: center; font-size: 13.5px; }
+.add-more .drop.compact .cta { padding: 9px 16px; font-size: 14px; }
