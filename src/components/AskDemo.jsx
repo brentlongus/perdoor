@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 // The home page's sample Ask conversation. It plays once when scrolled into view.
 const Cite = ({ children }) => <span className="ad-cite">{children}</span>;
 const TURNS = [
-  { q: 'Do the OM’s rents match the rent roll?', a: <><p>Not quite. The OM shows an average in-place rent of $1,649<Cite>OM · p. 12</Cite>. The rent roll averages $1,612 across 114 occupied units, about $37 lower<Cite>Rent Roll</Cite>.</p><ul><li>1-bed: $1,410 in the rent roll vs $1,450 in the OM</li><li>2-bed: $1,780 vs $1,820</li></ul></>, added: true },
-  { q: 'Any one-time items in the T12?', a: <p>Yes. Repairs and maintenance jumped to $30,000 in July, about 5x a typical month<Cite>T12 · line 8</Cite>. Worth asking whether it should be normalized.</p> },
+  { q: 'Do the OM’s rents match the rent roll?', a: <><p>Not quite. The OM shows an average in-place rent of $1,649 <Cite>OM · p. 12</Cite>. The rent roll averages $1,612 across 114 occupied units, about $37 lower <Cite>Rent Roll</Cite>.</p><ul><li>1-bed: $1,410 in the rent roll vs $1,450 in the OM</li><li>2-bed: $1,780 vs $1,820</li></ul></>, added: true },
+  { q: 'Any one-time items in the T12?', a: <p>Yes. Repairs and maintenance jumped to $30,000 in July, about 5x a typical month <Cite>T12 · line 8</Cite>.</p> },
 ];
 
 export default function AskDemo() {

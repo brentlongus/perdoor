@@ -7,7 +7,7 @@ function withRefs(str) {
   REF.lastIndex = 0;
   while ((m = REF.exec(str))) {
     if (m[1].length > 60) continue;
-    out.push(str.slice(last, m.index));
+    out.push(str.slice(last, m.index) + ' ');
     out.push(<span key={k++} className="ad-cite">{m[1].replace(/\bpage\s+/i, 'p. ').replace(/\bpages\s+/i, 'pp. ')}</span>);
     last = m.index + m[0].length;
   }
