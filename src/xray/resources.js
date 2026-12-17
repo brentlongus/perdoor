@@ -44,7 +44,14 @@ export function locationResources(view) {
     ? { label: '3D view', sub: 'Google Earth', href: 'https://earth.google.com/web/@' + pt.lat.toFixed(6) + ',' + pt.lng.toFixed(6) + ',0a,450d,35y,0h,55t,0r' }
     : { label: '3D view', sub: 'Google Earth', href: 'https://earth.google.com/web/search/' + enc(addr) });
   if (exact) prop.push({ label: 'Bird’s-eye view', sub: 'Bing Maps, angled aerial', href: 'https://www.bing.com/maps?cp=' + pt.lat.toFixed(6) + '~' + pt.lng.toFixed(6) + '&lvl=19&style=o' });
-  prop.push({ label: 'Listings and history', sub: 'Zillow', href: 'https://www.zillow.com/homes/' + enc(addr.replace(/,/g, '').replace(/\s+/g, '-')) + '_rb/' });
+  // Zillow: homes for sale within about 3 miles (a map box 3 miles out each way), land and lots left out.
+  if (exact) {
+    const dLat = 3 / 69.0, dLng = 3 / (69.17 * Math.cos(pt.lat * Math.PI / 180));
+    const q = { pagination: {}, isMapVisible: true, mapBounds: { north: +(pt.lat + dLat).toFixed(5), south: +(pt.lat - dLat).toFixed(5), east: +(pt.lng + dLng).toFixed(5), west: +(pt.lng - dLng).toFixed(5) }, mapZoom: 12, filterState: { sort: { value: 'globalrelevanceex' }, land: { value: false } }, isListVisible: true };
+    prop.push({ label: 'Homes for sale within 3 miles', sub: 'Zillow map search', href: 'https://www.zillow.com/homes/for_sale/?searchQueryState=' + enc(JSON.stringify(q)) });
+  } else {
+    prop.push({ label: 'Homes for sale nearby', sub: 'Zillow', href: 'https://www.zillow.com/homes/for_sale/' + enc((zip || addr).replace(/,/g, '').replace(/\s+/g, '-')) + '_rb/' });
+  }
   groups.push({ title: 'The property', items: prop });
 
   // County records and ownership: owner, parcel and value live on the county assessor's record.
