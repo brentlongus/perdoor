@@ -2057,3 +2057,5 @@ body.chat-open { overflow: hidden; }
 .ad-wait { position: absolute; top: 0; left: 0; }
 .ask-band { margin-top: 40px; }
 @media (max-width: 860px) { .ask-band { margin-top: 8px; } }
+.ask-band { align-items: start; } .ask-band-copy { padding-top: 2px; }
+.ask-band-copy { padding-top: 18px; }
