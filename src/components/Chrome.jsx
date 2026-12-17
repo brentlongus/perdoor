@@ -20,7 +20,7 @@ export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#9AA3B5" door="#1E3A8A" /></a>
+        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#4B5563" door="#1E3A8A" /></a>
         <span className="spacer" />
         <AccountNav />
       </div>
@@ -35,7 +35,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
     <footer className={'site-foot no-print' + (inner ? ' inner' : '')}>
       <div className="wrap site-foot-in">
         <span className="foot-brand">
-          <span className="foot-mark"><Wordmark width={92} per="#9AA3B5" door="#1E3A8A" dotcom="#9AA3B5" label="perdoor.com" /></span>
+          <span className="foot-mark"><Wordmark width={92} per="#4B5563" door="#1E3A8A" dotcom="#4B5563" label="perdoor.com" /></span>
           <span className="foot-copy">© {new Date().getFullYear()}</span>
         </span>
         <nav className="foot-links" aria-label="Site">

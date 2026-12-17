@@ -94,7 +94,7 @@ function signInHtml(url, code) {
   return `<!doctype html><html><body style="margin:0;background:#F7F8FA;font-family:Inter,Segoe UI,Arial,sans-serif;color:#0F172A">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border:1px solid #E4E8F0;border-radius:12px">
-<tr><td style="padding:32px 32px 8px;font-size:20px;font-weight:700;letter-spacing:-0.02em"><span style="color:#9AA3B5">per</span><span style="color:#1E3A8A">door</span></td></tr>
+<tr><td style="padding:32px 32px 8px;font-size:20px;font-weight:700;letter-spacing:-0.02em"><span style="color:#4B5563">per</span><span style="color:#1E3A8A">door</span></td></tr>
 <tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.55;color:#1F2937">Click below to sign in to perdoor. If you started an X-Ray, it carries on in the tab you left open.</td></tr>
 <tr><td style="padding:24px 32px"><a href="${esc(url)}" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px">Sign in to perdoor</a></td></tr>
 <tr><td style="padding:0 32px 8px;font-size:14px;color:#55554F">Or enter this code:</td></tr>
