@@ -74,7 +74,7 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
-            <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
+            <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds. Then ask it anything.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
             <p className="lede lede-cred">Built by a multifamily operator with 35+ years in the business.</p>
           </div>
           <div className="drop-col">
@@ -147,6 +147,27 @@ export default function Home({ onFeedback }) {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+        <section className="ask-band" aria-labelledby="ask-band-h">
+          <div className="ask-band-copy">
+            <p className="sec-label" style={{ margin: 0 }}>Ask</p>
+            <h2 id="ask-band-h" className="h2-big">Then ask the deal <span className="accent">anything</span></h2>
+            <p className="ask-band-lede">Every report comes with a chat that reads your OM, rent roll and T12 together.</p>
+            <ul className="checks">
+              <li><Check size={18} color="#1E3A8A" />Answers only from your documents, with page references</li>
+              <li><Check size={18} color="#1E3A8A" />Add the answers you want to keep to your report</li>
+              <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
+            </ul>
+          </div>
+          <div className="ask-demo" aria-label="Example conversation">
+            <div className="ask-demo-top"><span>Ask</span><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
+            <div className="ask-demo-body">
+              <div className="chat-q">Do the OM’s rents match the rent roll?</div>
+              <div className="chat-a"><p>Not quite. The OM shows an average in-place rent of $1,649 (page 12). The rent roll averages $1,612 across 114 occupied units, about $37 lower.</p><ul><li>1-bed: $1,410 in the rent roll vs $1,450 in the OM</li><li>2-bed: $1,780 vs $1,820</li></ul></div>
+              <div className="chat-q">Any one-time items in the T12?</div>
+              <div className="chat-a"><p>Yes. Repairs and maintenance jumped to $30,000 in July, about 5x a typical month (T12, line 8).</p></div>
+            </div>
           </div>
         </section>
 
