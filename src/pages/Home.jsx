@@ -74,7 +74,7 @@ export default function Home({ onFeedback }) {
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} onFiles={onFiles} title="Drop your deal file or files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
+              <DropZone onFile={onFile} onFiles={onFiles} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
             <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
