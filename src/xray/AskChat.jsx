@@ -67,51 +67,58 @@ export default function AskChat({ id, shared, onClose }) {
   };
   const clear = () => { setTurns([]); saveChat(key, []); };
 
+  const src = ctx ? (ctx.files.length > 1 ? 'these documents' : ctx.files.length ? 'this document' : 'the report') : 'the documents';
   return (
     <div className="chat-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside ref={boxRef} className="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h">
         <header className="chat-head">
-          <div className="chat-title">
-            <h2 id="chat-h">Ask</h2>
-            <span>{entry ? entry.name : ''}{entry && entry.title ? <em> · {String(entry.title).replace(/ X-Ray$/, '')}</em> : null}</span>
-          </div>
-          <button type="button" className="chat-x" aria-label="Close" onClick={close}><Close size={16} /></button>
-        </header>
-        <div className="chat-reads">
-          {ctxErr ? <span className="err">{ctxErr}</span> : !ctx ? <span>Opening the documents…</span> : <>
-            <span className="chat-reads-lab">Reads</span>
-            <span className="chat-chips">
-              {ctx.files.map((f) => { const n = shortName(f, entry && entry.name); return <span key={f} className="chat-chip" title={f}><b>{extOf(f)}</b><span>{n}</span></span>; })}
-              <span className="chat-chip rep" title="The perdoor report"><FileI size={12} /><span>Report</span></span>
+          <div className="chat-top">
+            <span className="chat-kick">Ask</span>
+            <span className="chat-acts">
+              {turns.length && !busy ? <button type="button" className="chat-new" onClick={clear}>New chat</button> : null}
+              <button type="button" className="chat-x" aria-label="Close" onClick={close}><Close size={15} /></button>
             </span>
-          </>}
-          {ctx && ctx.shared ? <small>The sender didn’t attach the original files, so answers come from the report alone.</small> : null}
-          {ctx && ctx.missing ? <small>The original file isn’t kept for reports run before this feature, so answers come from the report alone.</small> : null}
-        </div>
+          </div>
+          <h2 id="chat-h">{entry ? entry.name : 'This report'}</h2>
+          <div className="chat-src">
+            {ctxErr ? <span className="err">{ctxErr}</span> : !ctx ? <span className="chat-opening">Opening the documents…</span> : <>
+              {ctx.files.map((f) => <span key={f} className="chat-chip" title={f}><b>{extOf(f)}</b><span>{shortName(f, entry && entry.name)}</span></span>)}
+              <span className="chat-chip rep" title="The perdoor report"><FileI size={12} /><span>Report</span></span>
+            </>}
+          </div>
+          {ctx && ctx.shared ? <p className="chat-miss">The sender didn’t attach the original files, so answers come from the report alone.</p> : null}
+          {ctx && ctx.missing ? <p className="chat-miss">The original file wasn’t kept for this older report, so answers come from the report alone.</p> : null}
+        </header>
         <div ref={listRef} className="chat-list" aria-live="polite">
           {turns.length ? turns.map((t, i) => (
             <div key={i} className="chat-turn">
               <div className="chat-q">{t.q}</div>
-              {t.a == null ? <div className="chat-a wait"><span className="chat-dots" aria-label="Reading"><i /><i /><i /></span>{i === 0 ? 'Reading the documents…' : 'Thinking…'}</div>
-                : <div className={'chat-a' + (t.err ? ' err' : '')}><Answer text={t.a} />{!shared && !t.err ? (added(t) ? <span className="chat-add done">✓ Added to report</span> : <button type="button" className="chat-add" onClick={() => { addNote(key, t); track('ask_note'); }}>+ Add to report</button>) : null}</div>}
+              {t.a == null ? <div className="chat-a wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{i === 0 ? 'Reading the documents…' : 'Thinking…'}</div>
+                : <div className={'chat-a' + (t.err ? ' err' : '')}>
+                  <Answer text={t.a} />
+                  {!shared && !t.err ? (added(t) ? <span className="chat-add done">Added to report</span>
+                    : <button type="button" className="chat-add" onClick={() => { addNote(key, t); track('ask_note'); }}>+ Add to report</button>) : null}
+                </div>}
             </div>
           )) : (
             <div className="chat-empty">
-              <p>Ask anything about this deal. Answers come only from {ctx && ctx.files.length > 1 ? 'these documents' : ctx && ctx.files.length ? 'this document' : 'the report'}.</p>
-              <div className="chat-ideas">{ideasFor(ctx).map((t) => <button key={t} type="button" disabled={!ctx || busy} onClick={() => send(t)}>{t}</button>)}</div>
+              <p>Ask anything about this deal.</p>
+              <ul className="chat-ideas">{ideasFor(ctx).map((t) => <li key={t}><button type="button" disabled={!ctx || busy} onClick={() => send(t)}><span>{t}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button></li>)}</ul>
             </div>
           )}
         </div>
-        <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <label className="sr" htmlFor="chat-q">Your question</label>
-          <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={ctx ? 'Ask a question' : 'Opening…'} disabled={!ctx}
-            onChange={(e) => { setQ(e.target.value); e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
-          <button type="submit" className="chat-send" aria-label="Send" disabled={!ctx || busy || q.trim().length < 2}>
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-        </form>
-        <footer className="chat-foot"><span>Check key figures against the source.</span>{turns.length && !busy ? <button type="button" className="textlink" onClick={clear}>Clear conversation</button> : null}</footer>
+        <div className="chat-bottom">
+          <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+            <label className="sr" htmlFor="chat-q">Your question</label>
+            <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={ctx ? 'Ask a question…' : 'Opening…'} disabled={!ctx}
+              onChange={(e) => { setQ(e.target.value); e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
+            <button type="submit" className="chat-send" aria-label="Send" disabled={!ctx || busy || q.trim().length < 2}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </form>
+          <p className="chat-note">Answers come only from {src}. Check key figures.</p>
+        </div>
       </aside>
     </div>
   );
