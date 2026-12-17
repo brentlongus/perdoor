@@ -187,7 +187,7 @@ function DriveMap({ view }) {
   const dv = view.drive;
   return (
     <>
-      <LocMap point={view.point} groups={null} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} areaInfo={infoBy(dv, dv.areas.map((a) => a.min), INFO_ROWS)} />
+      <LocMap point={view.point} groups={(view.near || []).filter((g) => g.key === 'employers')} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} areaInfo={infoBy(dv, dv.areas.map((a) => a.min), INFO_ROWS)} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
         {dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.6 : a.min <= 15 ? 0.42 : 0.28 }} />{a.min} min drive</span>)}
@@ -491,7 +491,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           {view.maps.metro ? <figure className="loc-metro"><img src={view.maps.metro} alt="Aerial of the metro area" crossOrigin="anonymous" loading="eager" /><figcaption>The metro area, about 100 miles across</figcaption></figure> : null}
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
-        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 20 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
+        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 30 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
           {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
           <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
@@ -514,7 +514,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
             ))}
           </div> : null}
         </Section> : null}
-        {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas.">
+        {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
           <div className="loc-near">
             {view.near.map((g) => (
               <div key={g.key} className="loc-group">

@@ -51,7 +51,7 @@ export async function geocode(street, zip) {
 
 // 2. Block groups within the largest ring
 async function blockGroups(lat, lng, radiusMi) {
-  const radius = Math.max(Math.max(...RINGS), Math.min(radiusMi || 0, 15));
+  const radius = Math.max(Math.max(...RINGS), Math.min(radiusMi || 0, 32));
   const out = [];
   for (const svc of ['tigerWMS_ACS2024', 'tigerWMS_ACS2023', 'tigerWMS_Current']) {
     let offset = 0, ok = false;
@@ -214,6 +214,14 @@ async function placesGeoapify(lat, lng, key) {
   const nameOf = (label) => label.replace(/’/g, "'").replace(/^The /, '').replace(/ Dress for Less$/, '');
   const extra = await Promise.all(missing.slice(0, 8).map(([label]) => call({ categories: 'commercial', name: nameOf(label), limit: '3' })));
   for (const list of extra) for (const f of list || []) { const it = toItem(f); if (it) items.push({ ...it, shop: it.shop || 'retail' }); }
+  // Major employer sites: airports, factories and large government offices, up to about 25 miles out.
+  const emp = await call({ categories: 'airport.international,airport.military,production.factory,office.government', limit: '300' }, 40234);
+  for (const f of emp || []) {
+    const it = toItem(f); if (!it) continue;
+    const cats = (f.properties && f.properties.categories) || [];
+    const kind = cats.includes('airport.military') ? 'military' : cats.some((c) => c.startsWith('airport')) ? 'airport' : cats.includes('production.factory') ? 'factory' : 'government';
+    items.push({ ...it, shop: '', amenity: '', employer: kind });
+  }
   const out = groupPlaces(lat, lng, items);
   return out;
 }
@@ -241,6 +249,13 @@ function groupPlaces(lat, lng, raw) {
     health: prefer(pick((x) => x.amenity === 'hospital', 12), /hospital|medical center|medical centre|health(care)? (center|campus)|clinic/i, /senior|memorial center|behavioral|rehab|hospice|care home|assisted/i, 3).map(clean),
     education: prefer(pick((x) => x.amenity === 'university' || x.amenity === 'college', 12), /university|college|campus|institute|school of/i, /laboratory|lab\b|research|office|center for/i, 3).map(clean),
     shopping: pick((x) => x.shop === 'mall', 2).map(clean),
+    // Named employer sites (job centers are added later from Census job counts).
+    sites: [
+      ...pick((x) => x.employer === 'airport' && /airport|international|sky harbor|field/i.test(x.name), 2),
+      ...pick((x) => x.employer === 'military', 2),
+      ...pick((x) => x.employer === 'factory' && !/brewery|winery|bakery|distill|craft|studio|shop/i.test(x.name), 3),
+      ...pick((x) => x.employer === 'government' && /\b(city hall|county|courthouse|federal|capitol|state of|department of|administration|campus|center)\b/i.test(x.name) && !/\bpost office\b|\bdmv\b|motor vehicle/i.test(x.name), 3),
+    ].map((x) => ({ ...clean(x), kind: x.employer })),
   };
 }
 
@@ -350,12 +365,25 @@ async function jobsFor(groups, drives) {
   };
   const rings = RINGS.map((mi) => ({ mi, ...area((g) => g.d <= mi) }));
   const drive = (drives || []).map((dv) => ({ min: dv.min, jobs: area((g) => inPolys(g.lng, g.lat, dv.polys)).jobs }));
-  return { year: yr, rings, drive };
+  // Job centers: the block groups with the most jobs inside the largest drive area (or 10 miles),
+  // at least 1.5 miles apart, each with its largest industry.
+  const outer = drives && drives.length ? drives[drives.length - 1] : null;
+  const cand = groups.filter((g) => (outer ? inPolys(g.lng, g.lat, outer.polys) : g.d <= 10))
+    .map((g) => ({ g, v: (data[g.state + g.county] || {})[g.geoid] })).filter((x) => x.v && x.v[0] >= 1500)
+    .sort((a, b) => b.v[0] - a.v[0]);
+  const centers = [];
+  for (const c of cand) {
+    if (centers.some((k) => miles(k.lat, k.lng, c.g.lat, c.g.lng) < 1.5)) continue;
+    let top = 0; for (let k = 1; k < SECTORS.length; k++) if (c.v[2 + k] > c.v[2 + top]) top = k;
+    centers.push({ lat: c.g.lat, lng: c.g.lng, jobs: c.v[0], sector: SECTORS[top], mi: Math.round(c.g.d * 10) / 10 });
+    if (centers.length >= 6) break;
+  }
+  return { year: yr, rings, drive, centers };
 }
 
-// 7. Drive-time areas (Geoapify isolines): what's reachable by car in 10, 15 and 20 minutes.
+// 7. Drive-time areas (Geoapify isolines): what's reachable by car in 10, 15 and 30 minutes.
 //    One request for all three; Geoapify charges only the largest range.
-export const DRIVE_MIN = [10, 15, 20];
+export const DRIVE_MIN = [10, 15, 30];
 async function driveTimes(pt) {
   const key = env('GEOAPIFY_API_KEY') || env('GEOAPIF_API_KEY');
   if (!key) return null;
@@ -398,7 +426,7 @@ const viewReach = (pt, drives) => {
   const last = drives && drives[drives.length - 1];
   if (!last) return 0;
   const d = last.polys.flat().map(([x, y]) => miles(pt.lat, pt.lng, y, x)).sort((a, b) => a - b);
-  return Math.min(15, Math.max(3, d[Math.floor(d.length * 0.9)] * 1.12));
+  return Math.min(32, Math.max(3, d[Math.floor(d.length * 0.9)] * 1.12));
 };
 
 // 8. For the Resources section: the county and tract at the point (Census geocoder), and the property's own
@@ -435,6 +463,22 @@ async function aboutPlace(pt) {
   return out;
 }
 
+// Major employers on the map: job centers (Census job counts), named after a hospital, college, airport or
+// other employer site within about a mile when there is one, then the named sites themselves.
+const SHORT_SECTOR = { 'Health care and social assistance': 'health care', 'Professional and technical services': 'professional services', 'Administrative and support services': 'support services', 'Transportation and warehousing': 'transportation and warehousing', 'Hotels and food service': 'hotels and restaurants', 'Management of companies': 'corporate offices', 'Public administration': 'government', 'Finance and insurance': 'finance and insurance' };
+function withEmployers(near, jobs) {
+  const named = [...(near.health || []), ...(near.education || []), ...(near.sites || [])];
+  const fmt = (n) => Math.round(n / 100) * 100;
+  const centers = ((jobs && jobs.centers) || []).map((c) => {
+    const by = named.filter((x) => miles(c.lat, c.lng, x.lat, x.lng) < 1).sort((a, b) => miles(c.lat, c.lng, a.lat, a.lng) - miles(c.lat, c.lng, b.lat, b.lng))[0];
+    return { name: by ? by.name + ' area' : 'Job center', mi: c.mi, lat: c.lat, lng: c.lng, addr: '≈ ' + fmt(c.jobs).toLocaleString('en-US') + ' jobs · mostly ' + (SHORT_SECTOR[c.sector] || c.sector).toLowerCase(), jobs: fmt(c.jobs) };
+  });
+  const KIND = { airport: 'Airport', military: 'Military base', factory: 'Plant', government: 'Government' };
+  const sites = (near.sites || []).filter((x) => !centers.some((c) => c.name === x.name + ' area')).map((x) => ({ ...x, addr: [KIND[x.kind], x.addr].filter(Boolean).join(' · ') }));
+  const { sites: _drop, ...rest } = near;
+  return { ...rest, employers: [...centers, ...sites.sort((a, b) => a.mi - b.mi)].slice(0, 10) };
+}
+
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
   const [drives, near, about] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null), aboutPlace(pt).catch(() => ({}))]);
@@ -443,7 +487,7 @@ export async function locationSnapshot(street, zip) {
   if (!groups.length) throw new LocError('The Census map service didn’t answer. Please try again in a minute.', 502);
   const [{ year, rows }, jobs] = await Promise.all([acsFor(groups), jobsFor(groups, drives).catch((e) => { console.warn('[lodes]', e && e.message); return null; })]);
   const drive = drives ? {
-    reachMi: Math.round(Math.min(reach, 15) * 10) / 10,
+    reachMi: Math.round(Math.min(reach, 32) * 10) / 10,
     viewMi: Math.round(viewReach(pt, drives) * 10) / 10,
     areas: drives.map((dv) => ({ min: dv.min, polys: dv.polys, ...sumArea(groups, rows, (g) => inPolys(g.lng, g.lat, dv.polys)), jobs: jobs && jobs.drive ? (jobs.drive.find((x) => x.min === dv.min) || {}).jobs ?? null : null })),
   } : null;
@@ -454,7 +498,7 @@ export async function locationSnapshot(street, zip) {
     place: { city: pt.city, state: pt.state, zip: pt.zip || zip, ...about },
     acsYear: year,
     rings: rings(groups, rows),
-    places: near,
+    places: near ? withEmployers(near, jobs) : near,
     maps: maps(pt, drive && drive.viewMi),
     drive,
     jobs,

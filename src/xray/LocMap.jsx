@@ -1,9 +1,9 @@
 import { useTip } from './ChartTip.jsx';
 // A to-scale ring map: the property in the middle, 1, 3 and 5 mile rings, and numbered places.
 // Drawn as SVG (no map tiles), so it prints and saves to PDF cleanly.
-export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B42318', education: '#6D28D9', shopping: '#B45309' };
+export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B42318', education: '#6D28D9', shopping: '#B45309', employers: '#BE185D' };
 
-export const DRIVE_COLORS = { 10: '#1E3A8A', 15: '#3B5BBF', 20: '#7C93D6' };
+export const DRIVE_COLORS = { 10: '#1E3A8A', 15: '#3B5BBF', 20: '#7C93D6', 30: '#7C93D6' };
 
 // `drive` switches the map to drive-time areas: { mi: miles from center to the edge of the view, areas: [{ min, polys }] }.
 export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, shade, hot, onHot, areaInfo, ringInfo }) {
@@ -60,7 +60,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
     <div className="locmap" style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: '#F7F8FB', aspectRatio: W + ' / ' + H }}>
     {/* The street map sits under the drawing; both are 640×420, so the rings line up with it. */}
     {base ? <img src={base} alt="" crossOrigin="anonymous" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={(drive ? 'Map of 10, 15 and 20 minute drive-time areas' : 'Map of 1, 3 and 5 mile rings') + ' with ' + pts.length + ' nearby places'} style={{ display: 'block', position: 'relative' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={(drive ? 'Map of 10, 15 and 30 minute drive-time areas' : 'Map of 1, 3 and 5 mile rings') + ' with ' + pts.length + ' nearby places'} style={{ display: 'block', position: 'relative' }}>
       <defs>
         <pattern id="lm-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#E7EAF1" strokeWidth="1" /></pattern>
       </defs>

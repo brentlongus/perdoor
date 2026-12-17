@@ -407,7 +407,7 @@ export function compareBases(d) {
 
 // ---- Location X-Ray: Census figures in 1, 3 and 5 mile rings, and what's nearby ----
 export const PLACE_GROUPS = [
-  ['retail', 'Major retailers'], ['grocery', 'Grocery'], ['health', 'Hospitals'], ['education', 'Colleges and universities'], ['shopping', 'Shopping centers'],
+  ['retail', 'Major retailers'], ['grocery', 'Grocery'], ['health', 'Hospitals'], ['education', 'Colleges and universities'], ['shopping', 'Shopping centers'], ['employers', 'Major employers'],
 ];
 export function buildLocation(d) {
   const p = d.property || {};
@@ -442,7 +442,7 @@ export function buildLocation(d) {
     head: ['Month', 'Median list price', 'Per sq ft', 'Active listings', 'Days on market', 'With a price cut'],
     rows: M.months.slice(0, 6).map((x) => [mon(x.month), m(x.price), ok(x.ppsf) ? '$' + Math.round(x.ppsf) : '—', ok(x.active) ? int(x.active) : '—', ok(x.dom) ? String(Math.round(x.dom)) : '—', ok(frac(x.cutShare)) ? frac(x.cutShare).toFixed(0) + '%' : '—']),
   } : null;
-  // Drive-time areas: the same figures as the rings, for what's reachable by car in 10, 15 and 20 minutes.
+  // Drive-time areas: the same figures as the rings, for what's reachable by car in 10, 15 and 30 minutes.
   const DV = d.drive && d.drive.areas && d.drive.areas.length ? d.drive : null;
   const drive = DV ? {
     areas: DV.areas.map((a) => ({ min: a.min, polys: a.polys })),
