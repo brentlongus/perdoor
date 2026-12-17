@@ -2045,3 +2045,15 @@ body.chat-open { overflow: hidden; }
 @media (max-width: 860px) { .ask-demo-body { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .ad-in { animation: none; } }
 @media print { .ad-cite { background: none; padding: 0; color: inherit; font-weight: 500; } .ad-cite::before { content: '('; } .ad-cite::after { content: ')'; } }
+/* Ask band: even spacing, no extra rule (the background change already separates it). */
+.ask-band { margin: 96px 0 104px; padding-top: 0; border-top: 0; align-items: center; }
+.ask-band .ask-demo-body { min-height: 0; }
+.ask-band .ad-turn + .ad-turn { margin-top: 18px; }
+.ask-band .ad-input { margin-top: 4px; }
+@media (max-width: 860px) { .ask-band { margin: 56px 0 64px; } }
+/* The demo keeps its final size while it plays, so nothing around it moves. */
+.ad-hide { visibility: hidden; }
+.ad-ans { position: relative; }
+.ad-wait { position: absolute; top: 0; left: 0; }
+.ask-band { margin-top: 40px; }
+@media (max-width: 860px) { .ask-band { margin-top: 8px; } }

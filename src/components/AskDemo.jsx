@@ -30,9 +30,11 @@ export default function AskDemo() {
       <div className="ask-demo-body">
         {TURNS.map((t, i) => (
           <div key={i} className="ad-turn">
-            {shown(i, 1) ? <div className="chat-q ad-in">{t.q}</div> : null}
-            {shown(i, 2) && !shown(i, 3) ? <div className="chat-a wait ad-in"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>Reading the documents…</div> : null}
-            {shown(i, 3) ? <div className="chat-a ad-in">{t.a}{t.added ? <span className="chat-add done">Added to report</span> : null}</div> : null}
+            <div className={'chat-q' + (shown(i, 1) ? ' ad-in' : ' ad-hide')}>{t.q}</div>
+            <div className="ad-ans">
+              {shown(i, 2) && !shown(i, 3) ? <div className="chat-a wait ad-in ad-wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>Reading the documents…</div> : null}
+              <div className={'chat-a' + (shown(i, 3) ? ' ad-in' : ' ad-hide')}>{t.a}{t.added ? <span className="chat-add done">Added to report</span> : null}</div>
+            </div>
           </div>
         ))}
       </div>
