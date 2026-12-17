@@ -44,7 +44,7 @@ export default function Home({ onFeedback }) {
     return () => window.removeEventListener('pageshow', on);
   }, []);
   const SHORT = { 'OM X-Ray': 'OM', 'Rent Roll X-Ray': 'Rent Roll', 'T12 X-Ray': 'T12', 'Location X-Ray': 'Location' };
-  const RANK = { 'OM X-Ray': 0, 'Rent Roll X-Ray': 1, 'T12 X-Ray': 2, 'Location X-Ray': 3 };
+  const RANK = { 'OM X-Ray': 0, 'Location X-Ray': 1, 'Rent Roll X-Ray': 2, 'T12 X-Ray': 3 };
   const [sure, setSure] = useState(false); // different properties: asked once
   const norm = (x) => String(x || '').toLowerCase().replace(/\b(apartments?|apts?|the|homes|residences|community|at)\b/g, '').replace(/[^a-z0-9]/g, '');
   const chosenNow = recent.filter((x) => picked.includes(x.id));

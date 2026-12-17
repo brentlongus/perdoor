@@ -1855,3 +1855,13 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-toc .toc-dots { background: none !important; height: auto !important; margin: 0 !important; align-self: baseline !important; overflow: hidden; white-space: nowrap; font-style: normal; color: #B8C0CE; letter-spacing: 1px; font-size: 13px; }
 .cmb-toc .toc-dots { flex: 1 1 0 !important; width: 0; min-width: 16px; } .cmb-toc .toc-row > a { flex: 0 1 auto; min-width: 0; }
 .cmb-disc { margin: -8px 0 0; padding: 10px 14px; border-left: 3px solid var(--navy); background: #F6F8FC; font-size: 14px; line-height: 1.55; color: var(--text3); }
+.cmb-order ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cmb-order li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); }
+.cmb-order li:first-child { border-top: none; }
+.cmb-order-n { width: 22px; color: var(--muted2); font-weight: 700; }
+.cmb-order li b { min-width: 80px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
+.cmb-order-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmb-order li button { all: unset; cursor: pointer; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; color: var(--navy); }
+.cmb-order li button:hover:not(:disabled) { border-color: var(--navy); }
+.cmb-order li button:disabled { opacity: .3; cursor: default; }
+.cmb-order li button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }

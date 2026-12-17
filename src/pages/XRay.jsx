@@ -34,7 +34,7 @@ export const dealFor = (getId) => ({
   have: () => { const e = findRecent(getId()); return e ? [{ id: e.id, url: e.url, title: e.title, name: e.name, units: e.units }] : []; },
   onDone: (more) => {
     const e = findRecent(getId());
-    const RANK = { 'OM X-Ray': 0, 'Rent Roll X-Ray': 1, 'T12 X-Ray': 2, 'Location X-Ray': 3 };
+    const RANK = { 'OM X-Ray': 0, 'Location X-Ray': 1, 'Rent Roll X-Ray': 2, 'T12 X-Ray': 3 };
     const SHORT = { 'OM X-Ray': 'OM', 'Rent Roll X-Ray': 'Rent Roll', 'T12 X-Ray': 'T12', 'Location X-Ray': 'Location' };
     const all = [...(e ? [e] : []), ...more].sort((a, b) => (RANK[a.title] ?? 9) - (RANK[b.title] ?? 9));
     const lead = all.find((x) => x.title !== 'Location X-Ray') || all[0];

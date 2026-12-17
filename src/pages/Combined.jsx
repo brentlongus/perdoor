@@ -22,7 +22,8 @@ import { track } from '../lib/track.js';
 // It keeps its own copy of each report, so the originals in Your X-Rays are never changed.
 // Dotted leader between a contents line and its page number (as text, so the PDF draws it too).
 const DOTS = ' .'.repeat(120);
-const ORDER = { om: 0, rent_roll: 1, t12: 2, location: 3 };
+// Default order tells the deal the way a memo does: the offering, where it is, what's in place, how it runs.
+const ORDER = { om: 0, location: 1, rent_roll: 2, t12: 3 };
 const SHORT = { om: 'OM', rent_roll: 'Rent Roll', t12: 'T12', location: 'Location' };
 
 // The figures and notes of one report as plain text, for the executive summary. Only what the report already shows.
@@ -71,21 +72,22 @@ export default function Combined({ search }) {
   }
   const stale = staleParts(entry);
   const refresh = () => { updateRecent(entry.id, { parts: entry.parts.map((p, i) => { const st = stale.find((x) => x.i === i); return st ? { ...p, url: st.url, name: st.name } : p; }), summary: undefined }); window.location.reload(); };
-  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Rent Roll', 'T12', 'Location'].indexOf(a) - ['OM', 'Rent Roll', 'T12', 'Location'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} canWrite mine canShare />;
+  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(a) - ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} canWrite mine canShare />;
 }
 
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared }) {
   // Prepared by / for: on the cover of the combined report only.
-  const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc) });
+  const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc), order: (prepared0 && Array.isArray(prepared0.order) && prepared0.order) || null });
   const [custom, setCustom] = useState(false);
   const [adding, setAdding] = useState(false);
   const setPrepared = (v) => { setPrep(v); if (onPrepared) onPrepared(v); };
   const preparedLine = [prep.for ? 'Prepared for ' + prep.for : '', prep.by ? 'Prepared by ' + prep.by : ''].filter(Boolean).join(' · ');
   const [busy, setBusy] = useState(false);
   const artRef = useRef(null);
-  const parts = useMemo(() => (rawParts ? rawParts.slice().sort((a, b) => (ORDER[a.type] ?? 9) - (ORDER[b.type] ?? 9)).map((p, i) => ({ ...p, id: 'part-' + (i + 1), view: buildView(p.type, p.data) })) : null), [rawParts]);
+  const rank = (t) => { const o = prep.order; const i = o ? o.indexOf(t) : -1; return i >= 0 ? i : 10 + (ORDER[t] ?? 9); };
+  const parts = useMemo(() => (rawParts ? rawParts.slice().sort((a, b) => rank(a.type) - rank(b.type)).map((p, i) => ({ ...p, id: 'part-' + (i + 1), view: buildView(p.type, p.data) })) : null), [rawParts, prep.order && prep.order.join()]);
   const [summary, setSummary] = useState(summary0 ? { text: summary0 } : null);
   // Written once when the combined report is first opened, then saved with it.
   const writeSummary = (list) => {
@@ -164,6 +166,24 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         </header>
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
         {custom && onPrepared ? <OptionsPanel namesOnly value={{ preparedBy: prep.by, preparedFor: prep.for }} onChange={(v) => setPrepared({ ...prep, by: v.preparedBy || '', for: v.preparedFor || '' })} extra={[{ key: 'disc', label: 'Starting-point note at the top', hint: 'The one-line reminder above the contents. The legal line at the end always stays.', value: !prep.noDisc, onChange: (on) => setPrepared({ ...prep, noDisc: !on }) }]} title="Customize the cover" sub="Shown once, at the top of the combined report, not on each report inside it." /> : null}
+        {custom && onPrepared && parts && parts.length > 1 ? (
+          <section className="opts cmb-order" aria-label="Order of reports">
+            <div className="opts-head"><strong>Order of reports</strong><span>Change the order the reports appear in, here, in the PDF and in the shared link.</span></div>
+            <ol>
+              {parts.map((p, i) => {
+                const move = (d) => { const types = parts.map((x) => x.type); const j = i + d; [types[i], types[j]] = [types[j], types[i]]; setPrepared({ ...prep, order: types }); };
+                return (
+                  <li key={p.id}>
+                    <span className="cmb-order-n">{i + 1}</span><b>{SHORT[p.type] || p.view.title}</b><span className="cmb-order-name">{p.view.name}</span>
+                    <button type="button" aria-label={'Move ' + (SHORT[p.type] || '') + ' up'} disabled={i === 0} onClick={() => move(-1)}>↑</button>
+                    <button type="button" aria-label={'Move ' + (SHORT[p.type] || '') + ' down'} disabled={i === parts.length - 1} onClick={() => move(1)}>↓</button>
+                  </li>
+                );
+              })}
+            </ol>
+            {prep.order ? <button type="button" className="textlink" onClick={() => setPrepared({ ...prep, order: null })}>Back to the standard order</button> : null}
+          </section>
+        ) : null}
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}

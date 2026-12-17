@@ -15,7 +15,7 @@ import { recentDetail } from './XRay.jsx';
 // Drop a whole deal: several files at once. Each runs as its own X-Ray (all at the same time),
 // is saved on its own, and then they open together as one combined report.
 const LABEL = { om: 'OM', rent_roll: 'Rent roll', t12: 'T12', location: 'Location' };
-const RANK = { 'OM X-Ray': 0, 'Rent Roll X-Ray': 1, 'T12 X-Ray': 2, 'Location X-Ray': 3 };
+const RANK = { 'OM X-Ray': 0, 'Location X-Ray': 1, 'Rent Roll X-Ray': 2, 'T12 X-Ray': 3 };
 const SHORT = { 'OM X-Ray': 'OM', 'Rent Roll X-Ray': 'Rent Roll', 'T12 X-Ray': 'T12', 'Location X-Ray': 'Location' };
 const EXPECT = 90;
 const norm = (s) => String(s || '').toLowerCase().replace(/\b(apartments?|apts?|the|homes|residences|community|at)\b/g, '').replace(/[^a-z0-9]/g, '');
