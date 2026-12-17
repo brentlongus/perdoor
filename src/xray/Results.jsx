@@ -109,18 +109,31 @@ const t12Src = (raw) => { const p = raw && raw.data && raw.data.period_label; re
 
 function Spark({ t }) {
   const W = 240, H = 56, P = 4;
+  const { tipFor, boxProps, tipEl } = useTip();
+  const [at, setAt] = useState(null);
   const lo = Math.min(...t.m), hi = Math.max(...t.m), span = hi - lo || 1;
   const pts = t.m.map((v, i) => [P + i * ((W - 2 * P) / (t.m.length - 1)), H - P - ((v - lo) / span) * (H - 2 * P)]);
   const peak = t.m.indexOf(hi);
+  const avg = t.m.reduce((a, b) => a + b, 0) / (t.m.length || 1);
+  const money = (v) => (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US');
   const ch = t.change;
+  const colW = (W - 2 * P) / Math.max(1, t.m.length - 1);
   return (
     <figure className="spark">
       <figcaption><strong>{t.name}</strong><span>{t.total} · {ch == null ? '' : Math.abs(ch) < 0.5 ? 'flat, last 3 vs. first 3 months' : (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(1) + '% last 3 vs. first 3 months'}</span></figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${t.name}, monthly, from ${'$' + Math.round(lo).toLocaleString('en-US')} to ${'$' + Math.round(hi).toLocaleString('en-US')}`}>
-        <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#2C4689" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
-        <circle cx={pts[peak][0]} cy={pts[peak][1]} r="3" fill="#2C4689" />
-      </svg>
-      <div className="spark-ax"><span>{t.months[0]}</span><span>high {'$' + Math.round(hi).toLocaleString('en-US')}{t.months[peak] ? ' in ' + t.months[peak] : ''}</span><span>{t.months[t.months.length - 1]}</span></div>
+      <div {...boxProps}>
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${t.name}, monthly, from ${money(lo)} to ${money(hi)}`}>
+          <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#2C4689" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
+          <circle cx={pts[peak][0]} cy={pts[peak][1]} r="3" fill="#2C4689" />
+          {at != null ? <><line x1={pts[at][0]} x2={pts[at][0]} y1={0} y2={H} stroke="#C5CBD6" strokeWidth="1" vectorEffect="non-scaling-stroke" /><circle cx={pts[at][0]} cy={pts[at][1]} r="3.5" fill="#FFFFFF" stroke="#2C4689" strokeWidth="1.75" vectorEffect="non-scaling-stroke" /></> : null}
+          {t.m.map((v, i) => {
+            const tp = tipFor((t.months[i] || 'Month ' + (i + 1)) + ' · ' + t.name, [['Amount', money(v)], avg ? ['vs. the monthly average', (v >= avg ? '+' : '−') + Math.abs((v / avg - 1) * 100).toFixed(0) + '%'] : null]);
+            return <rect key={i} x={Math.max(0, pts[i][0] - colW / 2)} y={0} width={colW} height={H} fill="transparent" {...tp} onPointerEnter={(e) => { tp.onPointerEnter(e); setAt(i); }} onPointerLeave={() => { tp.onPointerLeave(); setAt(null); }} />;
+          })}
+        </svg>
+        {tipEl}
+      </div>
+      <div className="spark-ax"><span>{t.months[0]}</span><span>high {money(hi)}{t.months[peak] ? ' in ' + t.months[peak] : ''}</span><span>{t.months[t.months.length - 1]}</span></div>
     </figure>
   );
 }
@@ -168,7 +181,7 @@ function DriveMap({ view }) {
   const dv = view.drive;
   return (
     <>
-      <LocMap point={view.point} groups={null} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} />
+      <LocMap point={view.point} groups={null} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} areaInfo={infoBy(dv, dv.areas.map((a) => a.min), INFO_ROWS)} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
         {dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.6 : a.min <= 15 ? 0.42 : 0.28 }} />{a.min} min drive</span>)}
@@ -178,10 +191,14 @@ function DriveMap({ view }) {
   );
 }
 
-function LocView({ view }) {
+// Hover data for the maps: the same rows as the tables, by ring or by drive time.
+const infoBy = (tbl, keys, pick) => { if (!tbl || !tbl.rows) return null; const o = {}; keys.forEach((k, i) => { o[k] = tbl.rows.filter((r) => pick.test(String(r[0]))).map((r) => [r[0], r[i + 1]]); }); return o; };
+const INFO_ROWS = /^(Population|Households|Median household income|Renter|Median gross rent|Jobs)/;
+
+function LocView({ view, hot, onHot }) {
   return (
     <>
-      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} />
+      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} hot={hot} onHot={onHot} ringInfo={infoBy(view.demo, [1, 3, 5], INFO_ROWS)} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
         {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
@@ -231,6 +248,8 @@ function FactsText({ text, address }) {
 
 export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy }) {
   const [custom, setCustom] = useState(false);
+  const [hotN, setHotN] = useState(null);
+  const { tipFor: indTip, boxProps: indBox, tipEl: indEl } = useTip(); // the nearby place under the pointer, on the map or in the list
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
   const [askSeen, setAskSeen] = useState(false);
@@ -460,7 +479,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
           <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
         <Section title="Map of what’s nearby" keep>
-          <LocView view={view} />
+          <LocView view={view} hot={hotN} onHot={setHotN} />
         </Section>
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
@@ -471,10 +490,10 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
         </Section> : null}
         {view.jobs ? <Section title="Jobs nearby" note={'US Census Bureau, LEHD Origin-Destination Employment Statistics ' + view.jobs.year + ': jobs located in the Census block groups whose center falls inside each ring.'}>
           <Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} />
-          {view.jobs.top.length ? <div className="loc-ind">
+          {view.jobs.top.length ? <div className="loc-ind" {...indBox}>{indEl}
             <h3>Largest industries within 3 miles</h3>
             {view.jobs.top.map((x) => (
-              <div key={x.name} className="loc-ind-row"><span>{x.name}</span><span className="loc-ind-bar"><i style={{ width: Math.max(2, (x.share || 0) / Math.max(...view.jobs.top.map((y) => y.share || 0)) * 100) + '%' }} /></span><b>{x.n.toLocaleString('en-US')}</b><em>{x.share != null ? x.share.toFixed(0) + '%' : ''}</em></div>
+              <div key={x.name} className="loc-ind-row" {...indTip(x.name, [['Jobs', x.n.toLocaleString('en-US')], x.share != null ? ['Share of jobs within 3 miles', x.share.toFixed(1) + '%'] : null])}><span>{x.name}</span><span className="loc-ind-bar"><i style={{ width: Math.max(2, (x.share || 0) / Math.max(...view.jobs.top.map((y) => y.share || 0)) * 100) + '%' }} /></span><b>{x.n.toLocaleString('en-US')}</b><em>{x.share != null ? x.share.toFixed(0) + '%' : ''}</em></div>
             ))}
           </div> : null}
         </Section> : null}
@@ -484,7 +503,7 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
               <div key={g.key} className="loc-group">
                 <h3><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</h3>
                 <ol>{g.items.map((x) => (
-                  <li key={x.n}><b className="loc-n" style={{ background: PLACE_COLORS[g.key] }}>{x.n}</b><span className="loc-name">{x.name}{x.addr ? <small>{x.addr}</small> : null}</span><span className="loc-mi">{x.mi.toFixed(1)} mi</span></li>
+                  <li key={x.n} className={hotN === x.n ? 'hot' : ''} style={hotN === x.n ? { background: PLACE_COLORS[g.key] + '26' } : undefined} onMouseEnter={() => setHotN(x.n)} onMouseLeave={() => setHotN(null)}><b className="loc-n" style={{ background: PLACE_COLORS[g.key] }}>{x.n}</b><span className="loc-name">{x.name}{x.addr ? <small>{x.addr}</small> : null}</span><span className="loc-mi">{x.mi.toFixed(1)} mi</span></li>
                 ))}</ol>
               </div>
             ))}

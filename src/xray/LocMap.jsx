@@ -6,7 +6,8 @@ export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B
 export const DRIVE_COLORS = { 10: '#1E3A8A', 15: '#3B5BBF', 20: '#7C93D6' };
 
 // `drive` switches the map to drive-time areas: { mi: miles from center to the edge of the view, areas: [{ min, polys }] }.
-export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, shade }) {
+export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, shade, hot, onHot, areaInfo, ringInfo }) {
+  const { boxProps, tipFor, tipEl } = useTip();
   const W = 640, H = 420, cx = W / 2, cy = H / 2, R = 190;
   const maxMi = drive ? drive.mi : Math.max(...rings);
   const s = R / maxMi; // px per mile
@@ -53,7 +54,6 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
     }
     return best ? { min: a.min, ...best } : null;
   }).filter(Boolean) : [];
-  const { boxProps, tipFor, tipEl } = useTip();
   const bar = maxMi > 9 ? 2 : maxMi > 2 ? 1 : 0.25; // scale bar length in miles
   return (
     <div {...boxProps}>
@@ -68,7 +68,8 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
       {drive ? drive.areas.slice().reverse().map((a) => (
         <path key={'d' + a.min} fillRule="evenodd"
           d={a.polys.map((ring) => ring.map(([x, y], i) => (i ? 'L' : 'M') + (cx + (x - point.lng) * 69.17 * cos * s).toFixed(1) + ' ' + (cy - (y - point.lat) * 69.0 * s).toFixed(1)).join(' ') + ' Z').join(' ')}
-          fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={a.min <= 10 ? 0.22 : a.min <= 15 ? 0.14 : 0.09} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth="1.6" strokeOpacity="0.85" />
+          fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={a.min <= 10 ? 0.22 : a.min <= 15 ? 0.14 : 0.09} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth="1.6" strokeOpacity="0.85"
+          {...(areaInfo && areaInfo[a.min] ? tipFor('Within a ' + a.min + ' minute drive', areaInfo[a.min]) : {})} />
       )) : null}
       {/* Drive-time shading under the rings: darker the closer it is by car. Areas run past the frame. */}
       {!drive && shade ? shade.slice().reverse().map((a) => (
@@ -77,7 +78,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
       )) : null}
       {drive ? null : rings.slice().reverse().map((mi, i) => (
         <g key={mi}>
-          <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={shade ? 0 : base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} />
+          <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={shade ? 0 : base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} {...(ringInfo && ringInfo[mi] ? tipFor('Within ' + mi + (mi === 1 ? ' mile' : ' miles'), ringInfo[mi]) : {})} />
         </g>
       ))}
       {pts.map((p) => (Math.hypot(p.x - p.x0, p.y - p.y0) > 4 ? (
@@ -86,8 +87,8 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
           <circle cx={p.x0} cy={p.y0} r="2.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1" />
         </g>) : null))}
       {pts.map((p) => (
-        <g key={p.n} className="locmap-dot" {...tipFor(p.n + '. ' + p.name, [['Type', p.kind], Number.isFinite(p.mi) ? ['Distance', p.mi.toFixed(1) + ' mi'] : null, p.addr ? ['Address', p.addr] : null])} style={{ cursor: 'pointer' }}>
-          <circle cx={p.x} cy={p.y} r="8.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1.5" />
+        <g key={p.n} className={'locmap-dot' + (hot === p.n ? ' hot' : '')} {...(() => { const t = tipFor(p.n + '. ' + p.name, [['Type', p.kind], Number.isFinite(p.mi) ? ['Distance', p.mi.toFixed(1) + ' mi'] : null, p.addr ? ['Address', p.addr] : null]); return { ...t, onPointerEnter: (e) => { t.onPointerEnter(e); if (onHot) onHot(p.n); }, onPointerLeave: () => { t.onPointerLeave(); if (onHot) onHot(null); } }; })()} style={{ cursor: 'pointer' }}>
+          <circle cx={p.x} cy={p.y} r={hot === p.n ? 11 : 8.6} fill={p.c} stroke={hot === p.n ? '#0F172A' : '#FFFFFF'} strokeWidth={hot === p.n ? 2 : 1.5} />
           <text x={p.x} y={p.y + 3.3} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">{p.n}</text>
         </g>
       ))}

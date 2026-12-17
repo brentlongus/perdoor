@@ -1815,3 +1815,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
   .site-foot .foot-links { gap: 2px 18px !important; }
   .site-foot .foot-links .foot-tell { padding-left: 0; border-left: none; }
 }
+.loc-group li { padding-left: 8px; padding-right: 8px; border-radius: 6px; transition: background-color .12s; cursor: default; }
