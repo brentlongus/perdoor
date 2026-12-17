@@ -167,6 +167,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
+          <p className="cmb-disc">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>
           {toc.length ? <nav className="xr-sec keep cmb-toc" aria-label="Contents" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
             {/* Each line has a page column: the PDF fills it in with the page that section lands on. */}

@@ -1854,3 +1854,4 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 .cmb-toc .toc-pg { flex: 0 0 28px !important; min-width: 28px !important; text-align: right; }
 .cmb-toc .toc-dots { background: none !important; height: auto !important; margin: 0 !important; align-self: baseline !important; overflow: hidden; white-space: nowrap; font-style: normal; color: #B8C0CE; letter-spacing: 1px; font-size: 13px; }
 .cmb-toc .toc-dots { flex: 1 1 0 !important; width: 0; min-width: 16px; } .cmb-toc .toc-row > a { flex: 0 1 auto; min-width: 0; }
+.cmb-disc { margin: -8px 0 0; padding: 10px 14px; border-left: 3px solid var(--navy); background: #F6F8FC; font-size: 14px; line-height: 1.55; color: var(--text3); }
