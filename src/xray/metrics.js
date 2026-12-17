@@ -501,7 +501,7 @@ export function buildLocation(d) {
     .concat([[], [DISC_LINE], [TAGLINE_WEB]]);
   return {
     // A street-address title gets its ZIP: "4400 N Scottsdale Rd, 85251".
-    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, facts, kpis, demo, drive, jobs, market, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
+    kind: 'location', title: 'Location X-Ray', name: (() => { const nm = p.name || p.address || 'Location'; const zip = (String(p.address || '').match(/\b(\d{5})\s*$/) || [])[1]; return zip && /^\d/.test(nm) && !nm.includes(zip) ? nm + ', ' + zip : nm; })(), address: p.address || null, place: d.place || null, facts, kpis, demo, drive, jobs, market, near, point: d.point, acsYear: yr, vint, maps: d.maps || null,
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }

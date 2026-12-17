@@ -24,6 +24,7 @@ import DownloadMenu from '../components/DownloadMenu.jsx';
 import Attachments from './Attachments.jsx';
 import AskChat from './AskChat.jsx';
 import AskNotes from './AskNotes.jsx';
+import { locationResources } from './resources.js';
 import { notesOf, onNotes, removeNote } from './recent.js';
 import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
@@ -524,6 +525,16 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
             ))}
           </div>
         </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
+        <Section title="Resources" note="Links about the property and the area, opening in a new tab. Owner names are on the county assessor’s record; perdoor doesn’t pull them automatically.">
+          <div className="res-grid">
+            {locationResources(view).map((g) => (
+              <div key={g.title} className="res-group">
+                <h3>{g.title}</h3>
+                <ul>{g.items.map((r) => <li key={r.label}><a href={r.href} target="_blank" rel="noopener noreferrer"><span className="res-l">{r.label}</span><span className="res-s">{r.sub}</span><svg className="res-ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </Section>
       </>}
 
       {view.kind === 'rent_roll' && <>

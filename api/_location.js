@@ -399,9 +399,43 @@ const viewReach = (pt, drives) => {
   return Math.min(15, Math.max(3, d[Math.floor(d.length * 0.9)] * 1.12));
 };
 
+// 8. For the Resources section: the county and tract at the point (Census geocoder), and the property's own
+//    name and website when map data lists one at the address (Geoapify). Both optional.
+async function aboutPlace(pt) {
+  const out = {};
+  const u = new URL(GEOCODER() + '/geocoder/geographies/coordinates');
+  for (const [k, v] of Object.entries({ x: pt.lng, y: pt.lat, benchmark: 'Public_AR_Current', vintage: 'Current_Current', layers: 'Counties,Census Tracts', format: 'json' })) u.searchParams.set(k, String(v));
+  const g = await timed(u.toString(), {}, 10000).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const geo = g && g.result && g.result.geographies;
+  if (geo) {
+    const c = (geo.Counties || [])[0], t = (geo['Census Tracts'] || [])[0];
+    if (c) { out.county = c.NAME || ''; out.countyFips = c.GEOID || ''; }
+    if (t) out.tract = t.GEOID || '';
+  }
+  const key = env('GEOAPIFY_API_KEY') || env('GEOAPIF_API_KEY');
+  if (key) {
+    const okUrl = (w) => { try { const x = new URL(/^https?:\/\//i.test(w) ? w : 'https://' + w); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.toString() : null; } catch (e) { return null; } };
+    const pick = (props) => {
+      if (!props) return null;
+      const raw = (props.datasource && props.datasource.raw) || {};
+      const site = okUrl(props.website || raw.website || raw['contact:website'] || '');
+      return site ? { site, name: props.name || raw.name || '' } : null;
+    };
+    const d = await timed(GEOAPIFY() + `/v2/place-details?lat=${pt.lat}&lon=${pt.lng}&features=details&apiKey=` + encodeURIComponent(key), {}, 8000).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    let hit = d && Array.isArray(d.features) ? d.features.map((f) => pick(f.properties)).find(Boolean) : null;
+    if (!hit) {
+      const q = GEOAPIFY() + `/v2/places?categories=building.residential,accommodation&filter=circle:${pt.lng},${pt.lat},90&bias=proximity:${pt.lng},${pt.lat}&limit=10&apiKey=` + encodeURIComponent(key);
+      const p = await timed(q, {}, 8000).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      hit = p && Array.isArray(p.features) ? p.features.map((f) => pick(f.properties)).find(Boolean) : null;
+    }
+    if (hit) { out.website = hit.site; if (hit.name) out.siteName = String(hit.name).slice(0, 80); }
+  }
+  return out;
+}
+
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
-  const [drives, near] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null)]);
+  const [drives, near, about] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null), aboutPlace(pt).catch(() => ({}))]);
   const reach = farthest(pt, drives);
   const groups = await blockGroups(pt.lat, pt.lng, reach);
   if (!groups.length) throw new LocError('The Census map service didn’t answer. Please try again in a minute.', 502);
@@ -415,6 +449,7 @@ export async function locationSnapshot(street, zip) {
     property: { name: pt.matched ? titleCase(pt.matched.split(',')[0]) : street, address: pt.matched ? niceAddress(pt.matched) : street + ' ' + zip },
     input: { street, zip },
     point: { lat: pt.lat, lng: pt.lng },
+    place: { city: pt.city, state: pt.state, zip: pt.zip || zip, ...about },
     acsYear: year,
     rings: rings(groups, rows),
     places: near,

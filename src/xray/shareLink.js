@@ -18,7 +18,8 @@ const unb64url = (str) => {
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 
 // Trim floats so links stay short.
-const slim = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== '' && x !== undefined).map(([k, x]) => [k, slim(x)])) : v);
+// Numbers keep 2 decimals, except a property's coordinates (point.lat / point.lng), which keep 6 so map links land on the building.
+const slim = (v, k) => (typeof v === 'number' ? ((k === 'lat' || k === 'lng') ? Math.round(v * 1e6) / 1e6 : Math.round(v * 100) / 100) : Array.isArray(v) ? v.map((x) => slim(x)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== '' && x !== undefined).map(([kk, x]) => [kk, slim(x, kk)])) : v);
 
 export async function makeShareUrl(type, data, opts, uw, notes) {
   const o = opts ? { summary: opts.summary, flags: opts.flags, tables: opts.tables, charts: opts.charts, perDoor: opts.perDoor, underwrite: opts.underwrite, mixPie: opts.mixPie, t12Basis: opts.t12Basis, preparedBy: opts.preparedBy || undefined, preparedFor: opts.preparedFor || undefined } : undefined;
