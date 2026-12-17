@@ -78,7 +78,7 @@ export default function Combined({ search }) {
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared }) {
   // Prepared by / for: on the cover of the combined report only.
-  const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '' });
+  const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc) });
   const [custom, setCustom] = useState(false);
   const [adding, setAdding] = useState(false);
   const setPrepared = (v) => { setPrep(v); if (onPrepared) onPrepared(v); };
@@ -163,11 +163,11 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
           {preparedLine ? <strong className="cmb-prep">{preparedLine}</strong> : null}
         </header>
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
-        {custom && onPrepared ? <OptionsPanel namesOnly value={{ preparedBy: prep.by, preparedFor: prep.for }} onChange={(v) => setPrepared({ by: v.preparedBy || '', for: v.preparedFor || '' })} title="Customize the cover" sub="Who it’s prepared by and for. Shown once, at the top of the combined report, not on each report inside it." /> : null}
+        {custom && onPrepared ? <OptionsPanel namesOnly value={{ preparedBy: prep.by, preparedFor: prep.for }} onChange={(v) => setPrepared({ ...prep, by: v.preparedBy || '', for: v.preparedFor || '' })} extra={[{ key: 'disc', label: 'Starting-point note at the top', hint: 'The one-line reminder above the contents. The legal line at the end always stays.', value: !prep.noDisc, onChange: (on) => setPrepared({ ...prep, noDisc: !on }) }]} title="Customize the cover" sub="Shown once, at the top of the combined report, not on each report inside it." /> : null}
 
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
-          <p className="cmb-disc">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>
+          {prep.noDisc ? null : <p className="cmb-disc">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}
           {toc.length ? <nav className="xr-sec keep cmb-toc" aria-label="Contents" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
             {/* Each line has a page column: the PDF fills it in with the page that section lands on. */}

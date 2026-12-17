@@ -2,7 +2,7 @@ import { OPTION_DEFS } from './options.js';
 import { STATES } from '../lib/states.js';
 
 // Toggles and two optional name fields for the report. Changes apply right away.
-export default function OptionsPanel({ value, onChange, title = 'Build your report', sub, deal, onDeal, kind, namesOnly }) {
+export default function OptionsPanel({ value, onChange, title = 'Build your report', sub, deal, onDeal, kind, namesOnly, extra }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   const setD = (k, v) => onDeal({ ...deal, [k]: v });
   return (
@@ -11,6 +11,13 @@ export default function OptionsPanel({ value, onChange, title = 'Build your repo
         <strong>{title}</strong>
         {sub ? <span>{sub}</span> : null}
       </div>
+      {extra && extra.length ? <div className="opts-list">{extra.map((o) => (
+        <label key={o.key} className="opt">
+          <span className="opt-text"><span className="opt-l">{o.label}</span><span className="opt-h">{o.hint}</span></span>
+          <input type="checkbox" role="switch" className="sr" checked={!!o.value} onChange={(e) => o.onChange(e.target.checked)} />
+          <span className={'sw' + (o.value ? ' on' : '')} aria-hidden="true"><span /></span>
+        </label>
+      ))}</div> : null}
       {namesOnly ? null : <div className="opts-list">
         {OPTION_DEFS.filter((o) => !kind || !o.only || o.only.includes(kind)).map((o) => (
           <label key={o.key} className="opt">

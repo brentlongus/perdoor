@@ -40,7 +40,7 @@ export async function makeShareUrl(type, data, opts, uw) {
 // A combined report: several X-Rays and the executive summary in one link.
 // parts: [{ type, data, opts, uw }]
 export async function makeCombinedShareUrl({ name, when, summary, parts, prepared }) {
-  const obj = { v: 1, t: 'combined', n: String(name || '').slice(0, 120), w: when || Date.now(), s: summary || undefined, pb: (prepared && prepared.by) || undefined, pf: (prepared && prepared.for) || undefined,
+  const obj = { v: 1, t: 'combined', n: String(name || '').slice(0, 120), w: when || Date.now(), s: summary || undefined, pb: (prepared && prepared.by) || undefined, pf: (prepared && prepared.for) || undefined, nd: (prepared && prepared.noDisc) ? 1 : undefined,
     p: parts.map((x) => ({ t: x.type, d: slim(x.data), o: x.opts ? slim({ perDoor: x.opts.perDoor, tables: x.opts.tables, flags: x.opts.flags, summary: x.opts.summary, t12Basis: x.opts.t12Basis }) : undefined, a: x.uw || undefined })) };
   const json = new TextEncoder().encode(JSON.stringify(obj));
   let code;
