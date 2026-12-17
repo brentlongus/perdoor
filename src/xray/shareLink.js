@@ -108,3 +108,10 @@ export async function readShortLink(id, hash) {
   const code = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64url(j.iv) }, key, unb64url(j.c)));
   return readShareHash(code);
 }
+
+// Open a saved report's link (short or long) and return what it carries: { t, d, o, a } or a combined set.
+export async function openLink(url) {
+  const u = new URL(url, window.location.origin);
+  const sid = (u.pathname.match(/^\/r\/([A-Za-z0-9]{6,16})$/) || [])[1];
+  return sid ? readShortLink(sid, u.hash) : readShareHash(u.hash);
+}

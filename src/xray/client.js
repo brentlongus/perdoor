@@ -41,7 +41,7 @@ async function pageText(page) {
   return [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, items]) => items.sort((a, b) => a.x - b.x).map((i) => i.s.trim()).join(' | ')).join('\n');
 }
 
-async function pdfToText(buf, maxPages = 150) {
+export async function pdfToText(buf, maxPages = 150) {
   const doc = await openPdf(buf);
   const pages = Math.min(doc.numPages, maxPages);
   let out = '';

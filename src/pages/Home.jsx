@@ -1,7 +1,10 @@
 import ToolGlyph from '../components/ToolGlyph.jsx';
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
-import { Lock, Check, Arrow, Close } from '../components/icons.jsx';
+import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
+import AskChat from '../xray/AskChat.jsx';
+import { loadChat } from '../xray/askChat.js';
+const hasChat = (id) => loadChat(id).length > 0;
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending, setPendingDeal } from '../lib/pending.js';
@@ -29,6 +32,8 @@ export default function Home({ onFeedback }) {
   const [recent, setRecent] = useState(listRecent);
   // One row per property: its most recently changed case, with a count when there are several.
   const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
+  const [chatId, setChatId] = useState(null);
+  const [, setChatTick] = useState(0);
   const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
   // Combine: pick two or more saved X-Rays and put them in one report. The originals stay as they are.
   const [combining, setCombining] = useState(false);
@@ -102,6 +107,7 @@ export default function Home({ onFeedback }) {
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>
+                    <button type="button" className={'recent-ask' + (hasChat(r.id) ? ' has' : '')} aria-label={'Ask about ' + r.name} title={hasChat(r.id) ? 'Ask · continue the conversation' : 'Ask about this report'} onClick={() => setChatId(r.id)}><Chat size={15} /></button>
                     <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.id)}><Close size={13} /></button>
                     </>}
                     {confirming === r.id ? (
@@ -146,6 +152,7 @@ export default function Home({ onFeedback }) {
 
 
       </section>
+      {chatId ? <AskChat id={chatId} onClose={() => { setChatId(null); setChatTick((n) => n + 1); }} /> : null}
     </main>
   );
 }

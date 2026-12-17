@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
-import { readShareHash, readShortLink, makeCombinedShareUrl } from '../xray/shareLink.js';
+import { makeCombinedShareUrl, openLink } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS, loadOptions } from '../xray/options.js';
 import OptionsPanel from '../xray/OptionsPanel.jsx';
 import AddToDeal from '../xray/AddToDeal.jsx';
-import { Sliders } from '../components/icons.jsx';
+import { Sliders, Chat } from '../components/icons.jsx';
 import { findRecent, updateRecent, staleParts } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
 import { savePdf, planPages, pdfWaitPage } from '../xray/pdf.js';
@@ -13,6 +13,7 @@ import { goBack, linkProps } from '../lib/router.js';
 import { Back } from '../components/icons.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import Attachments from '../xray/Attachments.jsx';
+import AskChat from '../xray/AskChat.jsx';
 import { getFiles } from '../xray/fileStore.js';
 import Share from '../components/Share.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
@@ -45,11 +46,7 @@ const digestOf = (parts) => parts.map((p) => {
   return ('### ' + v.title + ': ' + v.name + '\n' + pick.filter((k) => v[k]).map((k) => k + ': ' + flat(v[k])).join('\n')).slice(0, 6000);
 }).join('\n\n');
 
-async function openPart(url) {
-  const u = new URL(url, window.location.origin);
-  const sid = (u.pathname.match(/^\/r\/([A-Za-z0-9]{6,16})$/) || [])[1];
-  return sid ? readShortLink(sid, u.hash) : readShareHash(u.hash);
-}
+const openPart = openLink;
 
 // A saved combined report (from Your X-Rays): open each part's link, then show them together.
 export default function Combined({ search }) {
@@ -74,12 +71,13 @@ export default function Combined({ search }) {
   }
   const stale = staleParts(entry);
   const refresh = () => { updateRecent(entry.id, { parts: entry.parts.map((p, i) => { const st = stale.find((x) => x.i === i); return st ? { ...p, url: st.url, name: st.name } : p; }), summary: undefined }); window.location.reload(); };
-  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id, fk: x.fk || (findRecent(x.id) || {}).fk || undefined }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(a) - ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} getFiles={() => getFiles(entry.parts.map((x) => x.fk || (x.src && (findRecent(x.src) || {}).fk)))} canWrite mine canShare />;
+  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id, fk: x.fk || (findRecent(x.id) || {}).fk || undefined }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(a) - ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} getFiles={() => getFiles(entry.parts.map((x) => x.fk || (x.src && (findRecent(x.src) || {}).fk)))} chatId={entry.id} canWrite mine canShare />;
 }
 
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
-export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach }) {
+export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId }) {
+  const [chatOpen, setChatOpen] = useState(false);
   // Prepared by / for: on the cover of the combined report only.
   const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc), order: (prepared0 && Array.isArray(prepared0.order) && prepared0.order) || null });
   const [custom, setCustom] = useState(false);
@@ -152,6 +150,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         <div className="xr-topbar no-print">
           <span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button></span>
           <div className="xr-tools">
+            {chatId ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about these reports" onClick={() => setChatOpen(true)}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
@@ -230,6 +229,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
           ))}
         </>}
         {attach ? <Attachments att={attach} /> : null}
+        {chatOpen ? <AskChat id={chatId} onClose={() => setChatOpen(false)} /> : null}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
           <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)' }}>{DISC_LEAD} {DISC_LEGAL}</p>
