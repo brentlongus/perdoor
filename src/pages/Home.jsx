@@ -76,7 +76,6 @@ export default function Home({ onFeedback }) {
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds. Then ask it anything.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
-            <p className="lede lede-cred">Built by a multifamily operator with 35+ years in the business.</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
