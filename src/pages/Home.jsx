@@ -159,7 +159,6 @@ export default function Home({ onFeedback }) {
               <li><Check size={18} color="#1E3A8A" />Add the answers you want to keep to your report</li>
               <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
             </ul>
-            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => { const el = document.querySelector('.hero'); if (el) el.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { const b = document.querySelector('.hero .dz-btn, .hero button'); if (b && b.focus) b.focus({ preventScroll: true }); }, 500); }}>Try it on your deal</button></div>
           </div>
           <AskDemo />
         </section>
