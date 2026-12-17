@@ -20,6 +20,8 @@ import { track } from '../lib/track.js';
 
 // A combined report: several saved X-Rays of one deal on one page, with a short "at a glance" up top.
 // It keeps its own copy of each report, so the originals in Your X-Rays are never changed.
+// Dotted leader between a contents line and its page number (as text, so the PDF draws it too).
+const DOTS = ' .'.repeat(120);
 const ORDER = { om: 0, rent_roll: 1, t12: 2, location: 3 };
 const SHORT = { om: 'OM', rent_roll: 'Rent Roll', t12: 'T12', location: 'Location' };
 
@@ -169,12 +171,12 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
             {/* Each line has a page column: the PDF fills it in with the page that section lands on. */}
             <ol className="toc">
-              <li className="toc-row"><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a><span className="toc-pg" data-for="cmb-glance">{pages["cmb-glance"] || ""}</span></li>
-              {summary || canWrite ? <li className="toc-row"><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a><span className="toc-pg" data-for="cmb-sum">{pages["cmb-sum"] || ""}</span></li> : null}
+              <li className="toc-row"><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for="cmb-glance">{pages["cmb-glance"] || ""}</span></li>
+              {summary || canWrite ? <li className="toc-row"><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for="cmb-sum">{pages["cmb-sum"] || ""}</span></li> : null}
               {toc.map((t) => (
                 <li key={t.id} className="toc-part">
-                  <div className="toc-row"><a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a><span className="toc-pg" data-for={t.id}>{pages[t.id] || ""}</span></div>
-                  {t.subs.length ? <ol className="toc-subs">{t.subs.map((x) => <li key={x.id} className="toc-row"><a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a><span className="toc-pg" data-for={x.id}>{pages[x.id] || ""}</span></li>)}</ol> : null}
+                  <div className="toc-row"><a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for={t.id}>{pages[t.id] || ""}</span></div>
+                  {t.subs.length ? <ol className="toc-subs">{t.subs.map((x) => <li key={x.id} className="toc-row"><a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for={x.id}>{pages[x.id] || ""}</span></li>)}</ol> : null}
                 </li>
               ))}
             </ol>
