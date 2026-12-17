@@ -3,7 +3,7 @@ import { Download, Chevron, FileI, Table, Printer } from './icons.jsx';
 import { track } from '../lib/track.js';
 
 // One Download button with a short menu: PDF report, Spreadsheet (CSV), Print.
-export default function DownloadMenu({ onPdf, onXlsx, onPrint, busy, compact }) {
+export default function DownloadMenu({ onPdf, onXlsx, onPrint, printNote, busy, compact }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, busy, compact }) 
           <button type="button" role="menuitem" onClick={() => { track('download_pdf'); pick(onPdf)(); }}><FileI size={17} /><span><strong>PDF report</strong><small>The full summary, ready to send</small></span></button>
           {onXlsx ? <button type="button" role="menuitem" onClick={() => { track('download_xlsx'); pick(onXlsx)(); }}><Table size={17} /><span><strong>Excel spreadsheet</strong><small>Formatted .xlsx, opens in Excel or Sheets</small></span></button> : null}
           <hr />
-          {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong><small>Straight to your printer</small></span></button> : null}
+          {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong><small>{printNote || 'Straight to your printer'}</small></span></button> : null}
         </div>
       ) : null}
     </div>

@@ -8,7 +8,7 @@ import AddToDeal from '../xray/AddToDeal.jsx';
 import { Sliders } from '../components/icons.jsx';
 import { findRecent, updateRecent, staleParts } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
-import { savePdf } from '../xray/pdf.js';
+import { savePdf, planPages } from '../xray/pdf.js';
 import { goBack, linkProps } from '../lib/router.js';
 import { Back } from '../components/icons.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
@@ -115,8 +115,28 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
     }, 250);
     return () => clearTimeout(t);
   }, [parts]);
+  // Page numbers for the contents, worked out the same way as the PDF.
+  const [pages, setPages] = useState({});
+  useEffect(() => {
+    if (!toc.length || !artRef.current) return undefined;
+    let on = true;
+    const t = setTimeout(() => { planPages(artRef.current).then((m) => { if (on && m) setPages(m); }).catch(() => {}); }, 400);
+    return () => { on = false; clearTimeout(t); };
+  }, [toc, summary && summary.text]);
   const jump = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' }); };
   useEffect(() => { document.body.toggleAttribute('data-result', true); return () => document.body.removeAttribute('data-result'); }, []);
+  // Print the PDF itself, so the printed pages match the contents page numbers.
+  const printPdf = async () => {
+    // A tab opened right away (so it isn't blocked), then pointed at the PDF once it's made.
+    const w = window.open('', '_blank');
+    if (w) { try { w.document.title = 'Preparing your PDF…'; w.document.body.style.font = '16px system-ui, sans-serif'; w.document.body.textContent = 'Preparing your PDF…'; } catch (e) { /* ignore */ } }
+    setBusy(true); track('print');
+    try {
+      const url = await savePdf(artRef.current, 'perdoor-combined-' + slug(name) + '.pdf', { open: true });
+      if (w) w.location.href = url; else window.location.href = url;
+    } catch (e) { if (w) w.close(); window.print(); }
+    setBusy(false);
+  };
   const pdf = async () => { setBusy(true); track('download_pdf'); try { await savePdf(artRef.current, 'perdoor-combined-' + slug(name) + '.pdf'); } catch (e) { window.print(); } setBusy(false); };
   const made = new Date(when || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   return (
@@ -128,7 +148,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
           <div className="xr-tools">
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
-            <DownloadMenu onPdf={pdf} onPrint={() => window.print()} busy={busy || !parts} />
+            <DownloadMenu onPdf={pdf} onPrint={printPdf} printNote="Opens the PDF, ready to print" busy={busy || !parts} />
             {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
@@ -149,12 +169,12 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
             {/* Each line has a page column: the PDF fills it in with the page that section lands on. */}
             <ol className="toc">
-              <li className="toc-row"><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a><span className="toc-pg" data-for="cmb-glance" /></li>
-              {summary || canWrite ? <li className="toc-row"><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a><span className="toc-pg" data-for="cmb-sum" /></li> : null}
+              <li className="toc-row"><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a><span className="toc-pg" data-for="cmb-glance">{pages["cmb-glance"] || ""}</span></li>
+              {summary || canWrite ? <li className="toc-row"><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a><span className="toc-pg" data-for="cmb-sum">{pages["cmb-sum"] || ""}</span></li> : null}
               {toc.map((t) => (
                 <li key={t.id} className="toc-part">
-                  <div className="toc-row"><a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a><span className="toc-pg" data-for={t.id} /></div>
-                  {t.subs.length ? <ol className="toc-subs">{t.subs.map((x) => <li key={x.id} className="toc-row"><a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a><span className="toc-pg" data-for={x.id} /></li>)}</ol> : null}
+                  <div className="toc-row"><a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a><span className="toc-pg" data-for={t.id}>{pages[t.id] || ""}</span></div>
+                  {t.subs.length ? <ol className="toc-subs">{t.subs.map((x) => <li key={x.id} className="toc-row"><a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a><span className="toc-pg" data-for={x.id}>{pages[x.id] || ""}</span></li>)}</ol> : null}
                 </li>
               ))}
             </ol>
