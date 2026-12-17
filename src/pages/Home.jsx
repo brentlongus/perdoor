@@ -3,6 +3,7 @@ import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
+import AskDemo from '../components/AskDemo.jsx';
 import { loadChat } from '../xray/askChat.js';
 const chatCount = (id) => loadChat(id).length;
 import { XRAYS } from '../lib/tools.js';
@@ -159,16 +160,9 @@ export default function Home({ onFeedback }) {
               <li><Check size={18} color="#1E3A8A" />Add the answers you want to keep to your report</li>
               <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
             </ul>
+            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => { const el = document.querySelector('.hero'); if (el) el.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { const b = document.querySelector('.hero .dz-btn, .hero button'); if (b && b.focus) b.focus({ preventScroll: true }); }, 500); }}>Try it on your deal</button></div>
           </div>
-          <div className="ask-demo" aria-label="Example conversation">
-            <div className="ask-demo-top"><span>Ask</span><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
-            <div className="ask-demo-body">
-              <div className="chat-q">Do the OM’s rents match the rent roll?</div>
-              <div className="chat-a"><p>Not quite. The OM shows an average in-place rent of $1,649 (page 12). The rent roll averages $1,612 across 114 occupied units, about $37 lower.</p><ul><li>1-bed: $1,410 in the rent roll vs $1,450 in the OM</li><li>2-bed: $1,780 vs $1,820</li></ul></div>
-              <div className="chat-q">Any one-time items in the T12?</div>
-              <div className="chat-a"><p>Yes. Repairs and maintenance jumped to $30,000 in July, about 5x a typical month (T12, line 8).</p></div>
-            </div>
-          </div>
+          <AskDemo />
         </section>
 
 
