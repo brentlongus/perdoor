@@ -29,13 +29,15 @@ const order = (list) => {
 export function listRecent() {
   try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? order(dedupe(a)) : []; } catch (e) { return []; }
 }
-// Combined sets are always kept, like starred ones, and don't count toward the 5.
+// Combined sets don't count toward the 5; the 10 most recent are kept (starred ones always).
+const MAX_COMBINED = 10;
 const kept = (x) => x.starred || Array.isArray(x.parts);
 const write = (list) => {
   const sorted = order(list);
   const keep = new Set();
   sorted.forEach((x) => { if (!kept(x) && !keep.has(groupOf(x)) && keep.size < MAX) keep.add(groupOf(x)); });
-  let out = sorted.filter((x) => kept(x) || keep.has(groupOf(x)));
+  const combos = sorted.filter((x) => Array.isArray(x.parts) && !x.starred).sort((a, b) => (b.when || 0) - (a.when || 0)).slice(MAX_COMBINED);
+  let out = sorted.filter((x) => (kept(x) || keep.has(groupOf(x))) && !combos.includes(x));
   // If the browser's storage is full, let go of the oldest ordinary runs (never starred or combined) and try again.
   for (;;) {
     try { localStorage.setItem(KEY, JSON.stringify(out)); break; } catch (e) {
@@ -80,3 +82,23 @@ export const openHref = (x) => { try { const u = new URL(x.url, window.location.
 export function toggleStar(k) { const g = (findRecent(k) || {}); const on = !listRecent().some((x) => groupOf(x) === groupOf(g) && x.starred); return write(listRecent().map((x) => (groupOf(x) === groupOf(g) ? { ...x, starred: on } : x))); }
 export function removeRecent(k) { const gone = findRecent(k); return write(listRecent().filter((x) => !match(x, k) && !(gone && groupOf(x) === groupOf(gone)))); }
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+
+// Save a combined set without replacing an earlier one for the same property: a second set gets the date
+// in its name ("Sample Gardens · Dec 16"), a third on the same day a number.
+// parts: [{ id, url, title, name }] — the id and link of each original, to spot later changes.
+export function saveCombined({ name, parts, units, detail }) {
+  const taken = new Set(listRecent().filter((x) => Array.isArray(x.parts)).map((x) => String(x.name || '').trim().toLowerCase()));
+  let nm = String(name || 'Combined report');
+  if (taken.has(nm.toLowerCase())) {
+    const day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    nm = name + ' · ' + day;
+    for (let i = 2; taken.has(nm.toLowerCase()); i++) nm = name + ' · ' + day + ' (' + i + ')';
+  }
+  return saveRecent({ title: 'Combined report', name: nm, url: '/combined', parts: parts.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id || undefined })), detail, units });
+}
+// Originals that changed (or were updated) since the set was combined.
+export function staleParts(entry) {
+  if (!entry || !Array.isArray(entry.parts)) return [];
+  const all = listRecent();
+  return entry.parts.map((p, i) => { const cur = p.src ? all.find((x) => x.id === p.src) : null; return cur && cur.url !== p.url ? { i, url: cur.url, title: cur.title, name: cur.name } : null; }).filter(Boolean);
+}

@@ -10,7 +10,7 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount } from '../lib/account.js';
 import { AccountNav } from '../components/Chrome.jsx';
-import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveRecent } from '../xray/recent.js';
+import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
@@ -35,8 +35,8 @@ export default function Home({ onFeedback }) {
   const [picked, setPicked] = useState([]);
   const isCombined = (r) => Array.isArray(r.parts);
   const canCombine = groups.filter(({ r }) => !isCombined(r)).length >= 2;
-  const pick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const stopCombining = () => { setCombining(false); setPicked([]); };
+  const pick = (id) => { setSure(false); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
+  const stopCombining = () => { setCombining(false); setPicked([]); setSure(false); };
   // Coming back with the browser's Back button can restore this page as it was left: refresh the list and leave Combine mode.
   useEffect(() => {
     const on = (e) => { if (e.persisted) { setRecent(listRecent()); setCombining(false); setPicked([]); } };
@@ -45,11 +45,16 @@ export default function Home({ onFeedback }) {
   }, []);
   const SHORT = { 'OM X-Ray': 'OM', 'Rent Roll X-Ray': 'Rent Roll', 'T12 X-Ray': 'T12', 'Location X-Ray': 'Location' };
   const RANK = { 'OM X-Ray': 0, 'Rent Roll X-Ray': 1, 'T12 X-Ray': 2, 'Location X-Ray': 3 };
+  const [sure, setSure] = useState(false); // different properties: asked once
+  const norm = (x) => String(x || '').toLowerCase().replace(/\b(apartments?|apts?|the|homes|residences|community|at)\b/g, '').replace(/[^a-z0-9]/g, '');
+  const chosenNow = recent.filter((x) => picked.includes(x.id));
+  const mixed = [...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => norm(x.name)).filter(Boolean))].length > 1;
   const makeCombined = () => {
-    const chosen = recent.filter((x) => picked.includes(x.id)).sort((a, b) => (RANK[a.title] ?? 9) - (RANK[b.title] ?? 9));
+    const chosen = chosenNow.slice().sort((a, b) => (RANK[a.title] ?? 9) - (RANK[b.title] ?? 9));
     if (chosen.length < 2) return;
+    if (mixed && !sure) { setSure(true); return; }
     const lead = chosen.find((x) => x.title !== 'Location X-Ray') || chosen[0];
-    const id = saveRecent({ title: 'Combined report', name: lead.name, url: '/combined', parts: chosen.map((x) => ({ url: x.url, title: x.title, name: x.name })), detail: chosen.map((x) => SHORT[x.title] || x.title).join(' · '), units: lead.units });
+    const id = saveCombined({ name: lead.name, parts: chosen, detail: chosen.map((x) => SHORT[x.title] || x.title).join(' · '), units: lead.units });
     // Saved first, then opened in place: Back returns to a fresh home page with the combined set at the top.
     setRecent(listRecent());
     stopCombining();
@@ -69,7 +74,7 @@ export default function Home({ onFeedback }) {
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} onFiles={onFiles} chip="OM, rent roll or T12 · one file or the whole deal" />
+              <DropZone onFile={onFile} onFiles={onFiles} title="Drop your deal file or files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
             <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
@@ -112,8 +117,8 @@ export default function Home({ onFeedback }) {
             </div>
             {combining ? (
               <div className="recent-bar" role="toolbar" aria-label="Combine reports">
-                <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : picked.length + ' selected'}</span>
-                <button type="button" className="btn btn-primary" disabled={picked.length < 2} onClick={makeCombined}>Create combined report</button>
+                <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : sure && mixed ? <>These look like different properties: {[...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => x.name))].join(' and ')}.</> : picked.length + ' selected'}</span>
+                <button type="button" className="btn btn-primary" disabled={picked.length < 2} onClick={makeCombined}>{sure && mixed ? 'Combine anyway' : 'Create combined report'}</button>
                 <button type="button" className="btn btn-ghost" onClick={stopCombining}>Cancel</button>
               </div>
             ) : null}

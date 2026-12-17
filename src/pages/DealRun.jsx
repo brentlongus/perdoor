@@ -3,7 +3,7 @@ import { Check, Close } from '../components/icons.jsx';
 import { prepareFile, runXray } from '../xray/client.js';
 import { buildView, unitsFromPerUnit } from '../xray/metrics.js';
 import { makeShareUrl } from '../xray/shareLink.js';
-import { saveRecent, openHref } from '../xray/recent.js';
+import { saveRecent, saveCombined, openHref } from '../xray/recent.js';
 import { recallProp, rememberProp } from '../xray/props.js';
 import { loadOptions } from '../xray/options.js';
 import { takePendingDeal } from '../lib/pending.js';
@@ -116,7 +116,7 @@ export default function DealRun() {
     done.current = true;
     const chosen = parts.slice().sort((a, b) => (RANK[a.title] ?? 9) - (RANK[b.title] ?? 9));
     const lead = chosen.find((x) => x.title !== 'Location X-Ray') || chosen[0];
-    const id = saveRecent({ title: 'Combined report', name: lead.name, url: '/combined', parts: chosen.map((x) => ({ url: x.url, title: x.title, name: x.name })), detail: chosen.map((x) => SHORT[x.title] || x.title).join(' · '), units: lead.units });
+    const id = saveCombined({ name: lead.name, parts: chosen, detail: chosen.map((x) => SHORT[x.title] || x.title).join(' · '), units: lead.units });
     navigate(openHref({ url: '/combined', id }), { replace: true });
   };
 

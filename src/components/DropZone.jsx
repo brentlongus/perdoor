@@ -21,7 +21,7 @@ export default function DropZone({ onFile, onFiles, title = 'Drop your deal file
       <input ref={input} type="file" accept={ACCEPT} multiple={!!onFiles} onChange={(e) => pick(e.target.files)} />
       <strong className="title">{over ? 'Drop it here' : title}</strong>
       <span className="dz-sub">{chip === 'types' ? 'OM, rent roll or T12 · PDF, Excel or CSV' : chip}</span>
-      <span className="cta"><Upload size={17} color="#FFFFFF" w={2.2} />Choose a file</span>
+      <span className="cta"><Upload size={17} color="#FFFFFF" w={2.2} />{onFiles ? 'Choose files' : 'Choose a file'}</span>
     </label>
   );
 }
