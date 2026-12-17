@@ -488,6 +488,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
             {view.maps.area3 ? <figure><img src={view.maps.area3} alt="Aerial of about 3 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 3 miles around</figcaption></figure> : null}
             {view.maps.area10 ? <figure><img src={view.maps.area10} alt="Aerial of about 10 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 10 miles around</figcaption></figure> : null}
           </div>
+          {view.maps.metro ? <figure className="loc-metro"><img src={view.maps.metro} alt="Aerial of the metro area" crossOrigin="anonymous" loading="eager" /><figcaption>The metro area, about 100 miles across</figcaption></figure> : null}
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
         {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 20 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>

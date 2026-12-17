@@ -262,6 +262,8 @@ function maps(pt, driveMi) {
     area: img('satellite-streets-v12', pin, 14.2, 640, 400),
     area3: img('satellite-streets-v12', pin, 12.6, 640, 400),
     area10: img('satellite-streets-v12', pin, 10.9, 640, 400),
+    // The whole metro: a wide view about 100 miles across, with city names.
+    metro: img('satellite-streets-v12', pin, 10, 1280, 560),
     rings: img('light-v11', '', +ringZoom.toFixed(3), RING_MAP.w, RING_MAP.h),
     // The drive-time view: same size, scaled so the farthest drive-time point sits 190 px from the center.
     ...(driveMi > 0 ? { drive: img('light-v11', '', +Math.log2((78271.517 * Math.cos(pt.lat * Math.PI / 180)) / (driveMi * 1.04 * 1609.344 / RING_MAP.r)).toFixed(3), RING_MAP.w, RING_MAP.h), driveMi: +(driveMi * 1.04).toFixed(2) } : {}),
