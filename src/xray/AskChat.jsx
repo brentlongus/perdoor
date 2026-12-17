@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Close, FileI } from '../components/icons.jsx';
-import { chatContext, askChat, loadChat, saveChat, IDEAS } from './askChat.js';
+import { chatContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
 import { findRecent } from './recent.js';
 import { track } from '../lib/track.js';
+
+const extOf = (f) => ((String(f).match(/\.([a-z0-9]{2,5})$/i) || [])[1] || 'File').toUpperCase().replace('XLSM', 'XLSX');
+// "Boardwalk Village - Rent Roll - 12.03.2026 (1).xlsx" -> "Rent Roll · 12.03.2026"
+function shortName(f, prop) {
+  let n = String(f).replace(/\.[a-z0-9]{2,5}$/i, '').replace(/\s*\(\d+\)\s*$/, '').replace(/[_]+/g, ' ').trim();
+  const p = String(prop || '').replace(/ apartments?$/i, '').trim();
+  if (p && n.toLowerCase().startsWith(p.toLowerCase())) n = n.slice(p.length).replace(/^[\s\-–—_:·]+/, '');
+  n = n.replace(/\s+[-–—]\s+/g, ' · ').trim();
+  return n || String(f);
+}
 
 // A short answer into paragraphs and "- " lists.
 function Answer({ text }) {
@@ -64,7 +74,6 @@ export default function AskChat({ id, onClose }) {
   };
   const clear = () => { setTurns([]); saveChat(key, []); };
 
-  const reads = ctx ? (ctx.files.length ? ctx.files.join(', ') + ' and the report' : 'The report only') : '';
   return (
     <div className="chat-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside ref={boxRef} className="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h">
@@ -76,7 +85,13 @@ export default function AskChat({ id, onClose }) {
           <button type="button" className="chat-x" aria-label="Close" onClick={close}><Close size={16} /></button>
         </header>
         <div className="chat-reads">
-          {ctxErr ? <span className="err">{ctxErr}</span> : !ctx ? <span>Opening the documents…</span> : <><FileI size={14} /><span><strong>Reads:</strong> {reads}</span></>}
+          {ctxErr ? <span className="err">{ctxErr}</span> : !ctx ? <span>Opening the documents…</span> : <>
+            <span className="chat-reads-lab">Reads</span>
+            <span className="chat-chips">
+              {ctx.files.map((f) => { const n = shortName(f, entry && entry.name); return <span key={f} className="chat-chip" title={f}><b>{extOf(f)}</b><span>{n}</span></span>; })}
+              <span className="chat-chip rep" title="The perdoor report"><FileI size={12} /><span>Report</span></span>
+            </span>
+          </>}
           {ctx && ctx.missing ? <small>The original file isn’t kept for reports run before this feature, so answers come from the report alone.</small> : null}
         </div>
         <div ref={listRef} className="chat-list" aria-live="polite">
@@ -89,7 +104,7 @@ export default function AskChat({ id, onClose }) {
           )) : (
             <div className="chat-empty">
               <p>Ask anything about this deal. Answers come only from {ctx && ctx.files.length > 1 ? 'these documents' : ctx && ctx.files.length ? 'this document' : 'the report'}.</p>
-              <div className="chat-ideas">{(IDEAS[ctx ? ctx.kind : ''] || IDEAS.om).map((t) => <button key={t} type="button" disabled={!ctx || busy} onClick={() => send(t)}>{t}</button>)}</div>
+              <div className="chat-ideas">{ideasFor(ctx).map((t) => <button key={t} type="button" disabled={!ctx || busy} onClick={() => send(t)}>{t}</button>)}</div>
             </div>
           )}
         </div>

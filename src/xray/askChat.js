@@ -53,7 +53,8 @@ export function chatContext(id) {
       used += d.kind === 'pdf' ? d.data.length + (d.text || '').length : d.text.length;
       docs.push({ name: d.name || f.name, kind: d.kind, data: d.data, text: d.text });
     }
-    return { kind: combined ? 'combined' : typeOf(e.title), name: e.name, title: e.title, files: docs.map((d) => d.name), missing: kept.length < parts.filter((p) => typeOf(p.title) !== 'location').length, report, docs };
+    const types = opened.filter(Boolean).map(({ o }) => o.t);
+    return { types, kind: combined ? 'combined' : typeOf(e.title), name: e.name, title: e.title, files: docs.map((d) => d.name), missing: kept.length < parts.filter((p) => typeOf(p.title) !== 'location').length, report, docs };
   })();
   ctxCache.set(id, job);
   job.catch(() => ctxCache.delete(id));
@@ -85,3 +86,17 @@ export const IDEAS = {
   location: ['How does the median rent compare with incomes nearby?', 'What are the biggest employers within the drive time?', 'How fast has the population grown?'],
   combined: ['Do the OM’s rents match the rent roll?', 'How does the OM’s NOI compare with the T12?', 'What are the biggest risks across these documents?'],
 };
+
+// Suggested questions that fit the documents actually in this report.
+export function ideasFor(ctx) {
+  if (!ctx) return [];
+  if (ctx.kind !== 'combined') return IDEAS[ctx.kind] || IDEAS.om;
+  const has = (t) => ctx.types.includes(t);
+  const out = [];
+  if (has('om') && has('rent_roll')) out.push('Do the OM’s rents match the rent roll?');
+  if (has('om') && has('t12')) out.push('How does the OM’s NOI compare with the T12?');
+  if (has('rent_roll') && has('t12')) out.push('Does the rent roll support the rental income in the T12?');
+  if (has('location') && (has('rent_roll') || has('om'))) out.push('How do the rents compare with incomes in the area?');
+  out.push('What are the biggest risks across these documents?');
+  return out.slice(0, 3);
+}
