@@ -6,6 +6,8 @@ export async function savePdf(el, fileName) {
   // list items and lines of text. Measured in the clone, in canvas pixels (scale 2).
   const SCALE = 2;
   let blocks = [];
+  let tocs = [];
+  let breaks = []; // each report in a combined report starts on a new page // contents lines: where the page number goes, and where the section starts
   const KEEP = '.keep, .locmap, .loc-aerials, .xr-kpis, .loc-group li, [role=row] > *, li, p, h1, h2, h3, svg, img, .xr-checks, .ex-dl > div, .capg-t tr, .loan-hero';
   const canvas = await html2canvas(el, {
     scale: SCALE, backgroundColor: '#FFFFFF', useCORS: true, logging: false, windowWidth: 1000,
@@ -24,6 +26,12 @@ export async function savePdf(el, fileName) {
           const extra = n.tagName === 'H2' ? 90 : 0;
           return [(r.top - top) * SCALE, (r.bottom - top + extra) * SCALE];
         }).filter(([a, b]) => b > a);
+        breaks = [...clone.querySelectorAll('.cmb-part')].map((n) => (n.getBoundingClientRect().top - top) * SCALE);
+        tocs = [...clone.querySelectorAll('.toc-pg[data-for]')].map((n) => {
+          const t = doc.getElementById(n.getAttribute('data-for'));
+          const r = n.getBoundingClientRect(), row = n.parentElement.getBoundingClientRect();
+          return t ? { x: (r.right - clone.getBoundingClientRect().left) * SCALE, y: (r.bottom - top) * SCALE, y0: (row.top - top) * SCALE, y1: (row.bottom - top) * SCALE, rx: (row.left - clone.getBoundingClientRect().left) * SCALE, ty: (t.getBoundingClientRect().top - top) * SCALE, sub: !!n.closest('.toc-subs') } : null;
+        }).filter(Boolean);
       }
     },
   });
@@ -43,10 +51,13 @@ export async function savePdf(el, fileName) {
         end = Math.min(...hit.map(([a]) => a)) - 6;
       }
     }
+    const forced = breaks.filter((b) => b > y0 + 40 && b < end - 1);
+    if (forced.length) end = Math.min(...forced) - 2;
     cuts.push([y0, end]);
     y0 = end;
   }
   const total = cuts.length;
+  const pageAt = (y) => { const i = cuts.findIndex(([a, b]) => y >= a && y < b); return i < 0 ? total - 1 : i; };
   let page = 0;
   for (const [y, yEnd] of cuts) {
     const h = yEnd - y;
@@ -55,6 +66,14 @@ export async function savePdf(el, fileName) {
     part.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
     if (page) pdf.addPage();
     pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h / pxPerPt);
+    // Contents: the page each section starts on, and a link to it.
+    tocs.filter((t) => t.y > y && t.y <= yEnd).forEach((t) => {
+      const to = pageAt(t.ty + 1) + 1;
+      pdf.setFontSize(t.sub ? 9 : 10); pdf.setTextColor(t.sub ? 90 : 15, t.sub ? 98 : 23, t.sub ? 115 : 42);
+      const rowH = (t.y1 - t.y0) / pxPerPt;
+      pdf.text(String(to), margin + t.x / pxPerPt, margin + (t.y1 - y) / pxPerPt - rowH * 0.2, { align: 'right' });
+      pdf.link(margin + t.rx / pxPerPt, margin + (t.y0 - y) / pxPerPt, (t.x - t.rx) / pxPerPt, (t.y1 - t.y0) / pxPerPt, { pageNumber: to });
+    });
     pdf.setFontSize(8); pdf.setTextColor(120);
     // The web address and email at the foot of every page, both clickable.
     const fy = pageH - margin + 6;

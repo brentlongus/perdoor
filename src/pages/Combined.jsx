@@ -143,13 +143,14 @@ export function CombinedView({ stale, name, when, count, parts: rawParts, failed
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
           {toc.length ? <nav className="xr-sec keep cmb-toc" aria-label="Contents" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
-            <ol>
-              <li><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a></li>
-              {summary || canWrite ? <li><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a></li> : null}
+            {/* Each line has a page column: the PDF fills it in with the page that section lands on. */}
+            <ol className="toc">
+              <li className="toc-row"><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a><span className="toc-pg" data-for="cmb-glance" /></li>
+              {summary || canWrite ? <li className="toc-row"><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a><span className="toc-pg" data-for="cmb-sum" /></li> : null}
               {toc.map((t) => (
-                <li key={t.id}>
-                  <a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a>
-                  {t.subs.length ? <span className="cmb-toc-subs">{t.subs.map((x, i) => <span key={x.id}>{i ? <i aria-hidden="true"> · </i> : null}<a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a></span>)}</span> : null}
+                <li key={t.id} className="toc-part">
+                  <div className="toc-row"><a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a><span className="toc-pg" data-for={t.id} /></div>
+                  {t.subs.length ? <ol className="toc-subs">{t.subs.map((x) => <li key={x.id} className="toc-row"><a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a><span className="toc-pg" data-for={x.id} /></li>)}</ol> : null}
                 </li>
               ))}
             </ol>
