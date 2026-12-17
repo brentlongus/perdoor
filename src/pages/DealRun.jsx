@@ -3,6 +3,7 @@ import { Check, Close } from '../components/icons.jsx';
 import { prepareFile, runXray } from '../xray/client.js';
 import { buildView, unitsFromPerUnit } from '../xray/metrics.js';
 import { makeShareUrl } from '../xray/shareLink.js';
+import { newFileKey, putFile } from '../xray/fileStore.js';
 import { saveRecent, saveCombined, openHref } from '../xray/recent.js';
 import { recallProp, rememberProp } from '../xray/props.js';
 import { loadOptions } from '../xray/options.js';
@@ -49,11 +50,13 @@ export default function DealRun() {
   useEffect(() => { if (!files.length) navigate('/', { replace: true }); }, [files.length]);
 
   const patch = (i, p) => setRows((rs) => rs.map((r) => (r.i === i ? { ...r, ...p } : r)));
-  const save = (type, data) => {
+  const save = (type, data, file) => {
     const v = buildView(type, data);
+    const fk = file ? newFileKey() : undefined;
+    if (file) putFile(fk, file);
     return makeShareUrl(type, data, opts).then((url) => {
-      const id = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
-      return { id, url, name: v.name, title: v.title, units: (data.property || {}).units };
+      const id = saveRecent({ url, fk, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
+      return { id, url, fk, name: v.name, title: v.title, units: (data.property || {}).units };
     });
   };
 
@@ -82,7 +85,7 @@ export default function DealRun() {
       const mem = recallProp(p.name);
       if (!p.address && mem.address) p.address = mem.address;
       rememberProp(p.name, { units: p.units, address: p.address });
-      const s = await save(out.type, out.data);
+      const s = await save(out.type, out.data, f);
       if (!live.current) return;
       patch(i, { status: 'done', type: out.type, saved: s, address: p.address || '' });
       // The first document with a street address and ZIP starts the location snapshot.

@@ -1,3 +1,4 @@
+import { clearFiles } from '../xray/fileStore.js';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useState } from 'react';
 import { linkProps, goBack } from '../lib/router.js';
@@ -12,9 +13,10 @@ const STEPS = [
   ['The summary comes back to you', 'It is kept only in this browser, in your recent X-Rays, until you remove it or clear your data below.'],
 ];
 const ROWS = [
-  ['Your uploaded file', 'Not stored by perdoor', 'Read once to build your summary, then discarded'],
+  ['Your uploaded file', 'Not stored by perdoor', 'Read once to build your summary, then discarded. A copy stays in this browser with your saved report, so you can attach it when sharing if you choose'],
   ['Your report', 'Only in this browser', 'Saved in your recent X-Rays on this device; perdoor has no copy'],
   ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
+  ['Attached files', 'Encrypted, 30 days', 'Only if you switch on “Include the original files” when sharing. Scrambled in your browser with a key that stays in the link, so perdoor can’t read them. Deleted after 30 days, or right away if you switch it off'],
   ['Usage counts', 'Anonymous', 'Kind of document, city, state, unit count, time taken and AI cost. Nothing ties these to you'],
   ['Return visits', 'A yes/no marker in this browser', 'So perdoor can count first visits vs. return visits, and whether a run came from a shared link. Only the totals reach perdoor. Clear my data removes it'],
   ...(SPONSORS_ON ? [['Sponsors', 'Nothing', 'Sponsors see only anonymous view and click counts. Sponsor matching happens in your browser']] : []),
@@ -25,6 +27,7 @@ export default function YourData() {
   const [cleared, setCleared] = useState(false);
   const clear = () => {
     try { Object.keys(localStorage).filter((k) => k.startsWith('perdoor.')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* private mode */ }
+    clearFiles();
     track('data_cleared');
     setCleared(true);
   };
@@ -48,7 +51,7 @@ export default function YourData() {
       </section>
 
       <section className="xr-sec"><h2>Clear my data</h2>
-        <p className="ex-p">Removes your recent X-Rays and the unit counts and addresses perdoor remembered for your properties, from this browser. It can’t be undone. Shared links you already sent keep working.</p>
+        <p className="ex-p">Removes your recent X-Rays, the original files kept with them, and the unit counts and addresses perdoor remembered for your properties, from this browser. It can’t be undone. Shared links you already sent keep working.</p>
         <div style={{ marginTop: 14 }}>{cleared ? <p role="status" className="yd-done">Cleared. Nothing from perdoor is left in this browser.</p> : <button type="button" className="btn btn-primary" onClick={clear}>Clear my data</button>}</div>
       </section>
 

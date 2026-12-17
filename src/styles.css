@@ -1878,3 +1878,21 @@ th small, [role="columnheader"] small, .capg-t th small { color: #5B6472; }
 @keyframes pdfbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
 @keyframes pdfin { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .pdf-making, .pdf-making-bar i, .pdf-making-tile .scan { animation: none; } .pdf-making-tile .scan { display: none; } }
+
+/* Share: attaching the original files. */
+.sh-fwd span { min-width: 0; overflow-wrap: anywhere; }
+.sh-fwd.off { cursor: default; opacity: .7; }
+.sh-err { margin: 0; font-size: 12.5px; color: var(--err); }
+.sh-ways.wait { opacity: .45; pointer-events: none; }
+.sh-copy[disabled] { opacity: .5; cursor: default; }
+
+/* Attachments at the end of a shared report. */
+.att { display: flex; flex-direction: column; margin-top: 8px; }
+.att-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.att-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.att-ic { flex: none; width: 36px; height: 36px; border-radius: 8px; background: #EEF2FA; color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.att-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.att-name strong { font-size: 15px; font-weight: 600; color: var(--ink2); overflow-wrap: anywhere; }
+.att-name small { font-size: 13px; color: var(--muted2); margin-top: 1px; }
+.att-get { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 112px; justify-content: center; }
+.att-note, .att-gone { margin: 0; font-size: 13px; color: var(--muted2); }

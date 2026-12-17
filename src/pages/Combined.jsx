@@ -12,6 +12,8 @@ import { savePdf, planPages, pdfWaitPage } from '../xray/pdf.js';
 import { goBack, linkProps } from '../lib/router.js';
 import { Back } from '../components/icons.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
+import Attachments from '../xray/Attachments.jsx';
+import { getFiles } from '../xray/fileStore.js';
 import Share from '../components/Share.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
@@ -72,12 +74,12 @@ export default function Combined({ search }) {
   }
   const stale = staleParts(entry);
   const refresh = () => { updateRecent(entry.id, { parts: entry.parts.map((p, i) => { const st = stale.find((x) => x.i === i); return st ? { ...p, url: st.url, name: st.name } : p; }), summary: undefined }); window.location.reload(); };
-  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(a) - ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} canWrite mine canShare />;
+  return <CombinedView stale={stale.length ? { n: stale.length, names: stale.map((x) => x.title.replace(/ X-Ray$/, '')), onUpdate: refresh } : null} name={entry.name} when={entry.when} count={entry.parts.length} parts={parts} failed={failed} summary={entry.summary} onSummary={(t) => updateRecent(entry.id, { summary: t })} have={entry.parts.map((x) => ({ id: x.src, url: x.url, title: x.title, name: x.name }))} onAdd={(more) => { updateRecent(entry.id, { parts: [...entry.parts, ...more.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id, fk: x.fk || (findRecent(x.id) || {}).fk || undefined }))], summary: undefined, detail: [...entry.parts, ...more].map((x) => String(x.title || '').replace(/ X-Ray$/, '')).sort((a, b) => ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(a) - ['OM', 'Location', 'Rent Roll', 'T12'].indexOf(b)).join(' · ') }); window.location.reload(); }} prepared={entry.prepared || { by: loadOptions().preparedBy || '', for: '' }} onPrepared={(v) => updateRecent(entry.id, { prepared: v })} getFiles={() => getFiles(entry.parts.map((x) => x.fk || (x.src && (findRecent(x.src) || {}).fk)))} canWrite mine canShare />;
 }
 
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
-export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared }) {
+export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach }) {
   // Prepared by / for: on the cover of the combined report only.
   const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc), order: (prepared0 && Array.isArray(prepared0.order) && prepared0.order) || null });
   const [custom, setCustom] = useState(false);
@@ -153,7 +155,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
-            {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
+            {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
@@ -227,6 +229,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             </section>
           ))}
         </>}
+        {attach ? <Attachments att={attach} /> : null}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
           <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)' }}>{DISC_LEAD} {DISC_LEGAL}</p>

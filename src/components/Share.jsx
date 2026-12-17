@@ -1,13 +1,15 @@
 import { track } from '../lib/track.js';
 import { useEffect, useRef, useState } from 'react';
 import { shortenShareUrl } from '../xray/shareLink.js';
+import { uploadFiles, removeUpload, MAX_ATTACH } from '../xray/attach.js';
 import { ShareI, Close, Mail, Msg, LinkI, Lock, Check } from './icons.jsx';
 
 import { TAGLINE_WEB } from '../lib/disclaimer.js';
 export const SIG = TAGLINE_WEB;
+const mb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
 // Share always opens perdoor's own panel: the link itself, then Copy link, Email and Text.
-export default function Share({ title, text, url, note, align }) {
+export default function Share({ title, text, url, note, align, getFiles, carry }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const box = useRef(null);
@@ -21,8 +23,30 @@ export default function Share({ title, text, url, note, align }) {
   }, [open, url, short]);
   // Off by default: the people you send it to can view, print and download, but get no Share button.
   const [fwd, setFwd] = useState(false);
+  // The original files: off by default. On, they're encrypted and uploaded, and the link carries the key.
+  const [avail, setAvail] = useState(null); // [{ name, type, size, blob }]
+  const [att, setAtt] = useState(null); // { tag, id, w } once uploaded
+  const [attOn, setAttOn] = useState(false);
+  const [attPct, setAttPct] = useState(null); // upload progress, 0..1
+  const [attErr, setAttErr] = useState('');
+  useEffect(() => {
+    if (!open || !getFiles || avail) return undefined;
+    let on = true; Promise.resolve(getFiles()).then((fs) => { if (on) setAvail(fs || []); }).catch(() => { if (on) setAvail([]); });
+    return () => { on = false; };
+  }, [open, getFiles, avail]);
+  const attSize = (avail || []).reduce((n, f) => n + f.size, 0);
+  const toggleAtt = async (want) => {
+    setAttErr(''); setCopied(false);
+    if (!want) { setAttOn(false); const old = att; setAtt(null); setAttPct(null); removeUpload(old); return; }
+    setAttOn(true); setAttPct(0);
+    try {
+      const up = await uploadFiles(avail, (p) => setAttPct(p));
+      setAtt(up); setAttPct(null);
+    } catch (e) { setAttOn(false); setAttPct(null); setAttErr('The files couldn’t be attached. Try again in a moment.'); }
+  };
+  const attaching = attOn && !att;
   const base = short || url;
-  const link = base ? base + (fwd ? '~f' : '') : base;
+  const link = base ? base + (attOn && att ? att.tag : carry || '') + (fwd ? '~f' : '') : base;
   const body = text + '\n' + (link || '') + '\n\n' + SIG;
   useEffect(() => {
     if (!open) return undefined;
@@ -50,15 +74,20 @@ export default function Share({ title, text, url, note, align }) {
           </div>
           <div className="sh-link">
             <LinkI size={15} color="#8C95A8" />
-            <input id="share-url" aria-label="Share link" readOnly value={short ? link : 'Making a short link…'} onFocus={(e) => e.target.select()} />
-            <button type="button" className={'sh-copy' + (copied ? ' done' : '')} onClick={() => { track('share_copy'); copy(); }}>{copied ? <><Check size={14} />Copied</> : 'Copy link'}</button>
+            <input id="share-url" aria-label="Share link" readOnly value={attaching ? 'Attaching files… ' + Math.round((attPct || 0) * 100) + '%' : short ? link : 'Making a short link…'} onFocus={(e) => e.target.select()} />
+            <button type="button" disabled={attaching} className={'sh-copy' + (copied ? ' done' : '')} onClick={() => { track('share_copy'); copy(); }}>{copied ? <><Check size={14} />Copied</> : 'Copy link'}</button>
           </div>
-          <div className="sh-ways">
+          <div className={'sh-ways' + (attaching ? ' wait' : '')}>
             <a onClick={() => track('share_email')} href={`mailto:?subject=${enc(title)}&body=${enc(body)}`}><Mail size={17} /><span>Email</span></a>
             <a onClick={() => track('share_text')} href={`sms:?&body=${enc(body)}`}><Msg size={17} /><span>Text</span></a>
           </div>
           <label className="sh-fwd"><input type="checkbox" checked={fwd} onChange={(e) => { setFwd(e.target.checked); setCopied(false); }} /><span><strong>Allow forwarding</strong>Let the people you send this to share it with others.</span></label>
-          {note ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>{note}</span></p> : null}
+          {avail && avail.length ? (
+            <label className={'sh-fwd' + (attSize > MAX_ATTACH ? ' off' : '')}><input type="checkbox" checked={attOn} disabled={attaching || attSize > MAX_ATTACH} onChange={(e) => toggleAtt(e.target.checked)} /><span><strong>Include the original files</strong>{attSize > MAX_ATTACH ? 'Too large to attach (over 60 MB together).' : (avail.length === 1 ? avail[0].name : avail.length + ' files') + ' · ' + mb(attSize) + '. Downloadable from the shared page for 30 days.'}</span></label>
+          ) : null}
+          {attErr ? <p className="sh-err" role="alert">{attErr}</p> : null}
+          {attOn && att ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>The original files are attached and encrypted, so perdoor can’t read them. Anyone with this link can download them until they’re deleted in 30 days.</span></p>
+            : note ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>{note}</span></p> : null}
         </div>
       )}
     </div>

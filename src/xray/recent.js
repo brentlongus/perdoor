@@ -3,6 +3,7 @@
 // A property can have several underwriting cases (Base, Downside…): each case is its own entry,
 // grouped under the property on the home page. Starred properties are never pushed out;
 // up to 5 other properties are kept, each with all of its cases. Combined sets are always kept.
+import { pruneFiles } from './fileStore.js';
 const KEY = 'perdoor.recent';
 const MAX = 5;
 export const groupOf = (x) => String(x.title || '') + '|' + String(x.name || '').trim().toLowerCase();
@@ -46,6 +47,9 @@ const write = (list) => {
       out = out.filter((_, j) => j !== i);
     }
   }
+  // Let go of kept files that no saved report points to.
+  const fks = []; out.forEach((x) => { if (x.fk) fks.push(x.fk); (x.parts || []).forEach((p) => { if (p.fk) fks.push(p.fk); }); });
+  pruneFiles(fks);
   return out;
 };
 const match = (x, k) => !!k && (x.id === k || x.url === k);
@@ -94,7 +98,9 @@ export function saveCombined({ name, parts, units, detail }) {
     nm = name + ' · ' + day;
     for (let i = 2; taken.has(nm.toLowerCase()); i++) nm = name + ' · ' + day + ' (' + i + ')';
   }
-  return saveRecent({ title: 'Combined report', name: nm, url: '/combined', parts: parts.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id || undefined })), detail, units });
+  const all = listRecent();
+  const fkOf = (x) => x.fk || ((x.id && all.find((y) => y.id === x.id)) || {}).fk || undefined;
+  return saveRecent({ title: 'Combined report', name: nm, url: '/combined', parts: parts.map((x) => ({ url: x.url, title: x.title, name: x.name, src: x.id || undefined, fk: fkOf(x) })), detail, units });
 }
 // Originals that changed (or were updated) since the set was combined.
 export function staleParts(entry) {

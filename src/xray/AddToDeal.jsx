@@ -4,6 +4,7 @@ import { Check, Close } from '../components/icons.jsx';
 import { prepareFile, runXray } from './client.js';
 import { buildView, unitsFromPerUnit } from './metrics.js';
 import { makeShareUrl } from './shareLink.js';
+import { newFileKey, putFile } from './fileStore.js';
 import { saveRecent, listRecent } from './recent.js';
 import { recallProp, rememberProp } from './props.js';
 import { loadOptions } from './options.js';
@@ -37,11 +38,13 @@ export default function AddToDeal({ have, onDone, onClose }) {
   const baseName = (have.find((x) => x.title !== 'Location X-Ray') || have[0] || {}).name;
 
   const patch = (k, p) => setRows((rs) => rs.map((r) => (r.k === k ? { ...r, ...p } : r)));
-  const save = (type, data) => {
+  const save = (type, data, file) => {
     const v = buildView(type, data);
+    const fk = file ? newFileKey() : undefined;
+    if (file) putFile(fk, file);
     return makeShareUrl(type, data, opts).then((url) => {
-      const id = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
-      return { id, url, name: v.name, title: v.title, units: (data.property || {}).units };
+      const id = saveRecent({ url, fk, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
+      return { id, url, fk, name: v.name, title: v.title, units: (data.property || {}).units };
     });
   };
   const runPlace = async (place) => {
@@ -59,7 +62,7 @@ export default function AddToDeal({ have, onDone, onClose }) {
       const mem = recallProp(p.name);
       if (!p.address && mem.address) p.address = mem.address;
       rememberProp(p.name, { units: p.units, address: p.address });
-      const s = await save(out.type, out.data);
+      const s = await save(out.type, out.data, f);
       if (!live.current) return;
       patch(k, { status: 'done', saved: s, kind: LABEL[s.title] });
       const place = placeOf(p.address);

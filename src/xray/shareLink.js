@@ -60,7 +60,8 @@ export async function makeCombinedShareUrl({ name, when, summary, parts, prepare
 // A link ending in "~f" lets the person who receives it share it on.
 export const allowsForward = (hash) => /~f$/.test(String(hash || ''));
 export async function readShareHash(hash) {
-  const code = String(hash || '').replace(/^#/, '').replace(/~f$/, '');
+  // Anything after "~" (attachments, forwarding) isn't part of the summary.
+  const code = String(hash || '').replace(/^#/, '').split('~')[0];
   if (!code) throw new Error('empty');
   const bytes = unb64url(code.slice(1));
   const raw = code[0] === 'z' ? await pipe(bytes, new DecompressionStream('deflate-raw')) : bytes;
@@ -98,7 +99,7 @@ export function shortenShareUrl(longUrl) {
 
 // Open a short link: fetch the scrambled copy, unlock it with the key from the "#".
 export async function readShortLink(id, hash) {
-  const k = String(hash || '').replace(/^#/, '').replace(/~f$/, '');
+  const k = String(hash || '').replace(/^#/, '').split('~')[0];
   if (k[0] !== 'k') throw new Error('no key');
   const r = await fetch('/api/share?id=' + encodeURIComponent(id));
   if (!r.ok) throw new Error('missing');

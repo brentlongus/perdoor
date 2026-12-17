@@ -5,6 +5,7 @@ import Working from '../xray/Working.jsx';
 import SponsorCard from '../components/SponsorCard.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
+import { newFileKey, putFile, getFiles } from '../xray/fileStore.js';
 import { saveRecent, setRecentUnits, findRecent, listCases, openHref, saveCombined } from '../xray/recent.js';
 import { track, trackUpload } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
@@ -153,7 +154,8 @@ export default function XRay({ tool, sample }) {
       window.scrollTo(0, 0);
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
-      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
+      const fk = newFileKey(); putFile(fk, file);
+      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, fk, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       if (e && (e.code === 'signin' || e.code === 'upgrade')) { gateFile.current = file; setState({ step: 'gate', gate: e.code, fileName: file.name }); refreshAccount(); return; }
@@ -217,7 +219,7 @@ export default function XRay({ tool, sample }) {
 
       {state.step === 'done' && <>
         {state.note ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}>{state.note}</div> : null}
-        <Results deal={!state.sample ? dealFor(() => recentUrl.current) : null} view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} runAt={state.at} cases={caseInfo(recentUrl.current)} onSaveCopy={(name, url, uwLine) => { const cur = findRecent(recentUrl.current); if (!cur) return false; recentUrl.current = saveRecent({ ...cur, id: undefined, starred: cur.starred, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; }} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
+        <Results deal={!state.sample ? dealFor(() => recentUrl.current) : null} view={state.view} raw={state.raw} onAsk={!state.sample && prepRef.current ? (question) => runXray(prepRef.current, null, 'ask', question).then((o) => o.answer) : null} opts={opts} onOpts={setOpts} dealUnits={deal.units} unitsFrom={deal.unitsFrom} onUnitsChange={(u) => { pendingUnits.current = u; if (Number(u) > 0 && state.raw && state.raw.data && state.raw.data.property) rememberProp(state.raw.data.property.name, { units: u }); if (recentUrl.current) setRecentUnits(recentUrl.current, u); }} sample={state.sample} truncated={state.truncated} runAt={state.at} getFiles={() => getFiles([(findRecent(recentUrl.current) || {}).fk])} cases={caseInfo(recentUrl.current)} onSaveCopy={(name, url, uwLine) => { const cur = findRecent(recentUrl.current); if (!cur) return false; recentUrl.current = saveRecent({ ...cur, id: undefined, starred: cur.starred, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; }} onRunUpdate={(url, uwLine) => { const ok = updateRecent(recentUrl.current, { url, uw: uwLine || undefined }); if (ok) recentUrl.current = url; return ok; }} />
       </>}
 
     </main>
