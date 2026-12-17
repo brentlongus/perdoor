@@ -348,7 +348,8 @@ export default function Results({ embedded, view: givenView, opts = DEFAULT_OPTI
   const runNote = runAt && savedAt && Math.abs(savedAt - runAt) > 60000 ? ' · Run ' + stamp(runAt) : '';
   const savedNote = saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved to Your X-Rays · ' + savedWhen + runNote : '';
   const csvRows = view.csv.slice(0, -3).concat(showUw ? [[], ...uwCsv(raw.data, uw)] : [], capOn ? [[], ...t12UwCsv(raw.data, t12uw, capRange)] : repCapOn ? [[], ...capCsv(capGridRows(raw.data, capRange))] : [], loanOpen && rawView.kind === 't12' ? [[], ...loanCsv(loanCalc(loanNoi, rawView.units, loan, loanRates), loan, loanLabel, loanRates)] : [], view.csv.slice(-3));
-  const preparedLine = [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
+  // In a combined report the names go on the cover only, not on each report inside it.
+  const preparedLine = embedded ? '' : [opts.preparedFor ? 'Prepared for ' + opts.preparedFor : '', opts.preparedBy ? 'Prepared by ' + opts.preparedBy : ''].filter(Boolean).join(' · ');
   const savePdfNow = async () => { setPdfBusy(true); try { await savePdf(artRef.current, 'perdoor-' + slug(tool.name) + '-' + slug(view.name) + '.pdf'); } catch (e) { window.print(); } setPdfBusy(false); };
   const saveXlsxNow = async () => {
     try {

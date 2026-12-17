@@ -56,7 +56,7 @@ export default function Shared() {
   useEffect(() => { const on = state.step === 'done'; document.body.toggleAttribute('data-result', on); return () => document.body.removeAttribute('data-result'); }, [state.step === 'done']);
   if (state.step === 'combined') {
     const c = state.c;
-    return <CombinedView name={c.n || 'Combined report'} when={c.w} count={c.p.length} parts={c.p.map((x) => ({ type: x.t, data: x.d, uw: x.a || null, opts: { ...DEFAULT_OPTIONS, ...(x.o || {}) } }))} summary={c.s} canShare={mine || allowsForward(window.location.hash)} mine={false} sharedNote={!mine} />;
+    return <CombinedView name={c.n || 'Combined report'} when={c.w} count={c.p.length} parts={c.p.map((x) => ({ type: x.t, data: x.d, uw: x.a || null, opts: { ...DEFAULT_OPTIONS, ...(x.o || {}) } }))} summary={c.s} prepared={{ by: c.pb || '', for: c.pf || '' }} canShare={mine || allowsForward(window.location.hash)} mine={false} sharedNote={!mine} />;
   }
   return (
     <main className="tool-main">
