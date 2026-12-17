@@ -76,8 +76,8 @@ export async function readAttachments(att) {
   const key = await crypto.subtle.importKey('raw', unb64url(att.k), 'AES-GCM', false, ['decrypt']);
   return { files: JSON.parse(new TextDecoder().decode(await unseal(key, j.m))), exp: j.exp };
 }
-// Fetch, unlock and save one file.
-export async function downloadAttachment(att, f, onProgress) {
+// Fetch and unlock one file as a Blob.
+export async function fetchAttachment(att, f, onProgress) {
   const key = await crypto.subtle.importKey('raw', unb64url(att.k), 'AES-GCM', false, ['decrypt']);
   const parts = [];
   for (let j = 0; j < f.c; j++) {
@@ -86,7 +86,11 @@ export async function downloadAttachment(att, f, onProgress) {
     parts.push(await unseal(key, (await r.json()).c));
     if (onProgress) onProgress((j + 1) / f.c);
   }
-  const url = URL.createObjectURL(new Blob(parts, { type: f.t }));
+  return new Blob(parts, { type: f.t });
+}
+// Fetch, unlock and save one file.
+export async function downloadAttachment(att, f, onProgress) {
+  const url = URL.createObjectURL(await fetchAttachment(att, f, onProgress));
   const a = document.createElement('a'); a.href = url; a.download = f.n.replace(/[\\/:*?"<>|]+/g, '_'); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

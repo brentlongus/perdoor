@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Close, FileI } from '../components/icons.jsx';
-import { chatContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
-import { findRecent } from './recent.js';
+import { chatContext, sharedContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
+import { findRecent, addNote, notesOf, onNotes } from './recent.js';
+import { Answer } from './AskNotes.jsx';
 import { track } from '../lib/track.js';
 
 const extOf = (f) => ((String(f).match(/\.([a-z0-9]{2,5})$/i) || [])[1] || 'File').toUpperCase().replace('XLSM', 'XLSX');
@@ -14,36 +15,28 @@ function shortName(f, prop) {
   return n || String(f);
 }
 
-// A short answer into paragraphs and "- " lists.
-function Answer({ text }) {
-  const blocks = []; let list = null;
-  String(text).split('\n').forEach((ln) => {
-    const m = ln.match(/^\s*[-•*]\s+(.*)$/);
-    if (m) { if (!list) { list = []; blocks.push(list); } list.push(m[1]); return; }
-    list = null;
-    if (ln.trim()) blocks.push(ln.trim());
-  });
-  return <>{blocks.map((b, i) => (Array.isArray(b) ? <ul key={i}>{b.map((x, j) => <li key={j}>{x}</li>)}</ul> : <p key={i}>{b}</p>))}</>;
-}
-
 // "Ask": a chat panel about one saved report and its original files.
-export default function AskChat({ id, onClose }) {
-  const entry = findRecent(id);
-  const key = entry ? entry.id : id;
+export default function AskChat({ id, shared, onClose }) {
+  // shared: { key, name, title, obj, att } for someone who opened a shared link.
+  const entry = shared ? { name: shared.name, title: shared.title } : findRecent(id);
+  const key = shared ? shared.key : entry ? entry.id : id;
   const [ctx, setCtx] = useState(null);
   const [ctxErr, setCtxErr] = useState('');
   const [turns, setTurns] = useState(() => loadChat(key));
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [notes, setNotes] = useState(() => (shared ? [] : notesOf(key)));
+  useEffect(() => (shared ? undefined : onNotes(() => setNotes(notesOf(key)))), [key]);
+  const added = (t) => notes.some((n) => n.q === t.q && n.a === t.a);
   const listRef = useRef(null), inRef = useRef(null), boxRef = useRef(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
   const close = () => closeRef.current();
 
   useEffect(() => {
     let on = true;
-    chatContext(id).then((c) => { if (on) setCtx(c); }).catch((e) => { if (on) setCtxErr((e && e.message) || 'We couldn’t open this report.'); });
+    (shared ? sharedContext(shared.key, shared.obj, shared.att) : chatContext(id)).then((c) => { if (on) setCtx(c); }).catch((e) => { if (on) setCtxErr((e && e.message) || 'We couldn’t open this report.'); });
     return () => { on = false; };
-  }, [id]);
+  }, [key]);
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [turns]);
   useEffect(() => {
     const prev = document.activeElement;
@@ -92,6 +85,7 @@ export default function AskChat({ id, onClose }) {
               <span className="chat-chip rep" title="The perdoor report"><FileI size={12} /><span>Report</span></span>
             </span>
           </>}
+          {ctx && ctx.shared ? <small>The sender didn’t attach the original files, so answers come from the report alone.</small> : null}
           {ctx && ctx.missing ? <small>The original file isn’t kept for reports run before this feature, so answers come from the report alone.</small> : null}
         </div>
         <div ref={listRef} className="chat-list" aria-live="polite">
@@ -99,7 +93,7 @@ export default function AskChat({ id, onClose }) {
             <div key={i} className="chat-turn">
               <div className="chat-q">{t.q}</div>
               {t.a == null ? <div className="chat-a wait"><span className="chat-dots" aria-label="Reading"><i /><i /><i /></span>{i === 0 ? 'Reading the documents…' : 'Thinking…'}</div>
-                : <div className={'chat-a' + (t.err ? ' err' : '')}><Answer text={t.a} /></div>}
+                : <div className={'chat-a' + (t.err ? ' err' : '')}><Answer text={t.a} />{!shared && !t.err ? (added(t) ? <span className="chat-add done">✓ Added to report</span> : <button type="button" className="chat-add" onClick={() => { addNote(key, t); track('ask_note'); }}>+ Add to report</button>) : null}</div>}
             </div>
           )) : (
             <div className="chat-empty">

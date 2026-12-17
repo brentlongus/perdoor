@@ -9,7 +9,9 @@ export const SIG = TAGLINE_WEB;
 const mb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
 // Share always opens perdoor's own panel: the link itself, then Copy link, Email and Text.
-export default function Share({ title, text, url, note, align, getFiles, carry }) {
+export default function Share({ title, text, url, note, align, getFiles, carry, askable }) {
+  // Questions: people who open the link can ask about it (on unless switched off before sending).
+  const [askOn, setAskOn] = useState(true);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const box = useRef(null);
@@ -46,7 +48,7 @@ export default function Share({ title, text, url, note, align, getFiles, carry }
   };
   const attaching = attOn && !att;
   const base = short || url;
-  const link = base ? base + (attOn && att ? att.tag : carry || '') + (fwd ? '~f' : '') : base;
+  const link = base ? base + (attOn && att ? att.tag : carry || '') + (askable && askOn ? '~q' : '') + (fwd ? '~f' : '') : base;
   const body = text + '\n' + (link || '') + '\n\n' + SIG;
   useEffect(() => {
     if (!open) return undefined;
@@ -82,6 +84,7 @@ export default function Share({ title, text, url, note, align, getFiles, carry }
             <a onClick={() => track('share_text')} href={`sms:?&body=${enc(body)}`}><Msg size={17} /><span>Text</span></a>
           </div>
           <label className="sh-fwd"><input type="checkbox" checked={fwd} onChange={(e) => { setFwd(e.target.checked); setCopied(false); }} /><span><strong>Allow forwarding</strong>Let the people you send this to share it with others.</span></label>
+          {askable ? <label className="sh-fwd"><input type="checkbox" checked={askOn} onChange={(e) => { setAskOn(e.target.checked); setCopied(false); }} /><span><strong>Let them ask questions</strong>They can ask about this report{attOn && att ? ' and the attached files' : ''} with Ask.</span></label> : null}
           {avail && avail.length ? (
             <label className={'sh-fwd' + (attSize > MAX_ATTACH ? ' off' : '')}><input type="checkbox" checked={attOn} disabled={attaching || attSize > MAX_ATTACH} onChange={(e) => toggleAtt(e.target.checked)} /><span><strong>Include the original files</strong>{attSize > MAX_ATTACH ? 'Too large to attach (over 60 MB together).' : (avail.length === 1 ? avail[0].name : avail.length + ' files') + ' · ' + mb(attSize) + '. Downloadable from the shared page for 30 days.'}</span></label>
           ) : null}

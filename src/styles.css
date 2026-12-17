@@ -1972,3 +1972,26 @@ body.chat-open { overflow: hidden; }
 .chat-chip b { flex: none; height: 18px; padding: 0 5px; border-radius: 4px; background: #EEF2FA; color: var(--navy); font-size: 9.5px; font-weight: 700; letter-spacing: .04em; display: inline-flex; align-items: center; }
 .chat-chip.rep { padding-left: 8px; color: var(--muted2); }
 .chat-chip.rep svg { flex: none; color: var(--navy); }
+
+/* Notes from Ask, at the end of a report. */
+.ask-notes ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ask-notes > ol > li { padding: 14px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.ask-notes > ol > li:first-child { padding-top: 4px; }
+.an-a li { margin: 2px 0; padding: 0; border: 0; }
+.an-q { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.an-q strong { font-size: 15px; font-weight: 650; color: var(--ink2); line-height: 1.45; }
+.an-x { all: unset; cursor: pointer; flex: none; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--muted); opacity: .5; }
+.an-x:hover { opacity: 1; background: #FEF2F2; color: var(--err); }
+.an-a { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+.an-a p { margin: 0 0 6px; } .an-a p:last-child { margin: 0; }
+.an-a ul { margin: 0 0 6px; padding-left: 18px; }
+.an-src { margin: 10px 0 0; font-size: 12.5px; color: var(--muted2); }
+/* Ask: add an answer to the report. */
+.chat-add { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--navy); }
+.chat-add:hover { border-color: var(--navy); background: #F5F7FC; }
+.chat-add.done { cursor: default; color: var(--muted2); border-color: transparent; padding-left: 0; }
+
+/* Ask on a card: how many questions have been asked. */
+.recent .recent-ask.has { width: auto; min-width: 30px; padding: 0 7px 0 6px; gap: 4px; border-radius: 15px; background: #EEF2FA; color: var(--navy); }
+.recent .recent-ask.has:hover { background: #E1E8F7; }
+.ra-n { font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }

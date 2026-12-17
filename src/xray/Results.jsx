@@ -23,6 +23,8 @@ import { goBack, linkProps } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import Attachments from './Attachments.jsx';
 import AskChat from './AskChat.jsx';
+import AskNotes from './AskNotes.jsx';
+import { notesOf, onNotes, removeNote } from './recent.js';
 import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
@@ -249,9 +251,13 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ deal, embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor }) {
+export default function Results({ deal, embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor, sharedAsk, notes: givenNotes }) {
+  const [, setNotesTick] = useState(0);
+  useEffect(() => (chatFor ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatFor ? 1 : 0]);
+  const noteKey = chatFor ? chatFor() : null;
+  const notes = noteKey ? notesOf(noteKey) : givenNotes || [];
   const [chatId, setChatId] = useState(null);
-  const openChat = chatFor ? () => { const id = chatFor(); if (id) setChatId(id); } : null;
+  const openChat = sharedAsk ? () => setChatId('shared') : chatFor ? () => { const id = chatFor(); if (id) setChatId(id); } : null;
   const [custom, setCustom] = useState(false);
   const [hotN, setHotN] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -317,13 +323,13 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   const capOn = capOpen && raw && raw.type === 't12';
   const repCapOn = !capOpen && repCapOpen && raw && raw.type === 't12';
   const shareUw = showUw ? uw : capOn ? { t12: t12uw } : undefined;
-  const optKey = JSON.stringify(opts) + JSON.stringify(shareUw || null) + (repCapOn ? 'c' : '');
+  const optKey = JSON.stringify(opts) + JSON.stringify(shareUw || null) + (repCapOn ? 'c' : '') + JSON.stringify(notes);
   useEffect(() => {
     let off = false;
     if (sample) { setLink('https://perdoor.com' + tool.path + '?sample=1'); return undefined; }
     if (!raw) { setLink('https://perdoor.com' + tool.path); return undefined; }
     setLink(null);
-    makeShareUrl(raw.type, raw.data, opts, shareUw).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
+    makeShareUrl(raw.type, raw.data, opts, shareUw, notes).then((u) => { if (!off) setLink(u); }).catch(() => { if (!off) setLink('https://perdoor.com' + tool.path); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw, sample, optKey]);
@@ -381,7 +387,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       {openChat && !sample ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={openChat}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} busy={pdfBusy} />
-      {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
+      {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
   );
   return (
@@ -566,13 +572,14 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       </>}
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
-      {openChat && !sample && !embedded ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={openChat}>Ask a question about this report</button> <span>Answers come only from your documents.</span></p> : null}
-      {chatId ? <AskChat id={chatId} onClose={() => setChatId(null)} /> : null}
+      {openChat && !sample && !embedded ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={openChat}>Ask a question about this report</button> <span>Answers come only from the report and its documents.</span></p> : null}
+      {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} onClose={() => setChatId(null)} /> : null}
       {onAsk && !openChat ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}
       </> : null}
 
+      {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} />}
       {attach && !embedded ? <Attachments att={attach} /> : null}
 
       {embedded ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>

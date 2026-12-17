@@ -5,6 +5,7 @@ import { getFiles } from './fileStore.js';
 import { openLink } from './shareLink.js';
 import { prepareFile, pdfToText, XrayError } from './client.js';
 import { authHeader } from '../lib/account.js';
+import { readAttachments, fetchAttachment } from './attach.js';
 
 const CHATS = 'perdoor.chats';
 const MAX_CHATS = 40, MAX_TURNS = 40;
@@ -39,8 +40,18 @@ export function chatContext(id) {
     const report = opened.filter(Boolean).map(({ p, o }) => '## ' + (NAMES[o.t] || p.title || 'X-Ray') + ' X-Ray' + (p.name ? ' · ' + p.name : '') + '\n' + JSON.stringify(o.d)).join('\n\n').slice(0, 56000)
       + (combined && e.summary && e.summary.text ? '\n\n## Executive summary (written by AI from the reports)\n' + e.summary.text : '');
     const kept = await getFiles(parts.map((p) => p.fk || (p.src && (findRecent(p.src) || {}).fk)));
-    // Prepare each file the same way an X-Ray does; if they don't fit together, later PDFs go as text.
-    const docs = []; let used = report.length;
+    const docs = await prepDocs(kept, report.length);
+    const types = opened.filter(Boolean).map(({ o }) => o.t);
+    return { types, kind: combined ? 'combined' : typeOf(e.title), name: e.name, title: e.title, files: docs.map((d) => d.name), missing: kept.length < parts.filter((p) => typeOf(p.title) !== 'location').length, report, docs };
+  })();
+  ctxCache.set(id, job);
+  job.catch(() => ctxCache.delete(id));
+  return job;
+}
+
+// Prepare each file the same way an X-Ray does; if they don't fit together, later PDFs go as text.
+async function prepDocs(kept, used0) {
+    const docs = []; let used = used0;
     for (const f of kept) {
       const file = new File([f.blob], f.name, { type: f.type });
       let d = null;
@@ -53,11 +64,30 @@ export function chatContext(id) {
       used += d.kind === 'pdf' ? d.data.length + (d.text || '').length : d.text.length;
       docs.push({ name: d.name || f.name, kind: d.kind, data: d.data, text: d.text });
     }
-    const types = opened.filter(Boolean).map(({ o }) => o.t);
-    return { types, kind: combined ? 'combined' : typeOf(e.title), name: e.name, title: e.title, files: docs.map((d) => d.name), missing: kept.length < parts.filter((p) => typeOf(p.title) !== 'location').length, report, docs };
+    return docs;
+}
+
+// For someone who opened a shared link that allows questions: the report carried in the link, and the
+// original files if the sender attached them.
+export function sharedContext(key, obj, att) {
+  if (ctxCache.has(key)) return ctxCache.get(key);
+  const job = (async () => {
+    const combined = obj.t === 'combined';
+    const parts = combined ? obj.p : [obj];
+    const report = parts.map((p) => '## ' + (NAMES[p.t] || 'X-Ray') + ' X-Ray\n' + JSON.stringify(p.d)).join('\n\n').slice(0, 56000)
+      + (combined && obj.s && obj.s.text ? '\n\n## Executive summary (written by AI from the reports)\n' + obj.s.text : '');
+    let kept = [];
+    if (att) {
+      const list = await readAttachments(att).catch(() => null);
+      for (const f of (list && list.files) || []) {
+        try { kept.push({ name: f.n, type: f.t, size: f.s, blob: await fetchAttachment(att, f) }); } catch (e) { /* gone */ }
+      }
+    }
+    const docs = await prepDocs(kept, report.length);
+    return { types: parts.map((p) => p.t), kind: combined ? 'combined' : parts[0].t, files: docs.map((d) => d.name), missing: false, shared: !att, report, docs };
   })();
-  ctxCache.set(id, job);
-  job.catch(() => ctxCache.delete(id));
+  ctxCache.set(key, job);
+  job.catch(() => ctxCache.delete(key));
   return job;
 }
 

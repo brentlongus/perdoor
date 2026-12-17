@@ -4,7 +4,7 @@ import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import { loadChat } from '../xray/askChat.js';
-const hasChat = (id) => loadChat(id).length > 0;
+const chatCount = (id) => loadChat(id).length;
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending, setPendingDeal } from '../lib/pending.js';
@@ -107,7 +107,7 @@ export default function Home({ onFeedback }) {
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>
-                    <button type="button" className={'recent-ask' + (hasChat(r.id) ? ' has' : '')} aria-label={'Ask about ' + r.name} title={hasChat(r.id) ? 'Ask · continue the conversation' : 'Ask about this report'} onClick={() => setChatId(r.id)}><Chat size={15} /></button>
+                    {(() => { const n = chatCount(r.id); return <button type="button" className={'recent-ask' + (n ? ' has' : '')} aria-label={n ? n + (n === 1 ? ' question' : ' questions') + ' asked about ' + r.name + '. Open the conversation' : 'Ask about ' + r.name} title={n ? n + (n === 1 ? ' question' : ' questions') + ' asked · open the conversation' : 'Ask about this report'} onClick={() => setChatId(r.id)}><Chat size={15} />{n ? <span className="ra-n">{n > 9 ? '9+' : n}</span> : null}</button>; })()}
                     <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.id)}><Close size={13} /></button>
                     </>}
                     {confirming === r.id ? (

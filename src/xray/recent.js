@@ -108,3 +108,23 @@ export function staleParts(entry) {
   const all = listRecent();
   return entry.parts.map((p, i) => { const cur = p.src ? all.find((x) => x.id === p.src) : null; return cur && cur.url !== p.url ? { i, url: cur.url, title: cur.title, name: cur.name } : null; }).filter(Boolean);
 }
+
+// Notes from Ask: answers the person chose to add to a report. Shown at the end of the report,
+// printed, and carried in its share link.
+const NOTES_EVT = 'perdoor-notes';
+export const notesOf = (k) => ((k && findRecent(k)) || {}).notes || [];
+export function addNote(k, note) {
+  const cur = notesOf(k);
+  if (cur.some((n) => n.q === note.q && n.a === note.a)) return true;
+  const ok = updateRecent(k, { notes: [...cur, { q: String(note.q).slice(0, 500), a: String(note.a).slice(0, 2500), at: Date.now() }].slice(-20) });
+  if (ok) window.dispatchEvent(new Event(NOTES_EVT));
+  return ok;
+}
+export function removeNote(k, i) {
+  const cur = notesOf(k);
+  const ok = updateRecent(k, { notes: cur.filter((_, j) => j !== i) });
+  if (ok) window.dispatchEvent(new Event(NOTES_EVT));
+  return ok;
+}
+// Re-render when notes change anywhere on the page.
+export function onNotes(fn) { window.addEventListener(NOTES_EVT, fn); return () => window.removeEventListener(NOTES_EVT, fn); }
