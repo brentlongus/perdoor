@@ -2109,5 +2109,19 @@ body.chat-open { overflow: hidden; }
 /* Ask band now sits right under the hero / your X-Rays. */
 .chat-limit { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #F5F7FC; font-size: 13.5px; color: var(--ink2); text-align: center; }
 .hero-new { align-self: flex-start; width: max-content; max-width: 100%; box-sizing: border-box; }
-.tools .ask-band { margin: 72px 0 40px; }
-@media (max-width: 860px) { .tools .ask-band { margin: 44px 0 24px; } }
+.tools .ask-band { margin: 40px 0 104px; }
+@media (max-width: 860px) { .tools .ask-band { margin: 8px 0 64px; } }
+/* Ask band as a featured dark section (full width), like the hero. */
+.tools .ask-band { position: relative; margin: 56px 0 0; padding: 88px 0 96px; background: #0F1830; box-shadow: 0 0 0 100vmax #0F1830; clip-path: inset(0 -100vmax); color: #FFFFFF; }
+.ask-band .ask-band-kick { color: #9DB4FF !important; }
+.ask-band .h2-big { color: #FFFFFF; }
+.ask-band .h2-big .accent { color: #9DB4FF; }
+.ask-band-lede { color: #C7D0E2 !important; }
+.ask-band .checks li { color: #E3E8F2; }
+.ask-band .checks svg { color: #9DB4FF; stroke: #9DB4FF; }
+.ask-band .ask-band-go { background: #FFFFFF; color: var(--navy); border-color: #FFFFFF; }
+.ask-band .ask-band-go:hover { background: #E8EDF8; border-color: #E8EDF8; }
+.ask-band .ask-demo { border-color: transparent; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+@media (max-width: 860px) { .tools .ask-band { margin: 40px 0 0; padding: 56px 0 64px; } }
+.tools .ask-band { margin-top: -56px; }
+@media (max-width: 860px) { .tools .ask-band { margin-top: -56px; } }

@@ -134,20 +134,6 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
-        <section className="ask-band" aria-labelledby="ask-band-h">
-          <div className="ask-band-copy">
-            <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
-            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent">deal</span></h2>
-            <p className="ask-band-lede">Ask it anything. It reads your OM, rent roll and T12 together.</p>
-            <ul className="checks">
-              <li><Check size={18} color="#1E3A8A" />Answers straight from your documents, with page references</li>
-              <li><Check size={18} color="#1E3A8A" />Keep the best answers in your report</li>
-              <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
-            </ul>
-            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on the sample deal</button></div>
-          </div>
-          <AskDemo />
-        </section>
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2></div>
           <div className="prev-grid">
@@ -166,6 +152,20 @@ export default function Home({ onFeedback }) {
               </article>
             ))}
           </div>
+        </section>
+        <section className="ask-band" aria-labelledby="ask-band-h">
+          <div className="ask-band-copy">
+            <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
+            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent">deal</span></h2>
+            <p className="ask-band-lede">Ask it anything. It reads your OM, rent roll and T12 together.</p>
+            <ul className="checks">
+              <li><Check size={18} color="#9DB4FF" />Answers straight from your documents, with page references</li>
+              <li><Check size={18} color="#9DB4FF" />Keep the best answers in your report</li>
+              <li><Check size={18} color="#9DB4FF" />Share it and let others ask too</li>
+            </ul>
+            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on the sample deal</button></div>
+          </div>
+          <AskDemo />
         </section>
 
 
