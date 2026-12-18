@@ -11,7 +11,7 @@ const GENERAL = [
   ['How do I share a report?', 'Press Share for a private link. The report is scrambled in your browser before it leaves, so perdoor can’t read it. With Review together on, everyone with the link can comment and see each other’s questions live, also encrypted so perdoor can’t read them. You can also choose to attach the original files (kept 30 days).'],
   ['Can I combine reports for one deal?', 'Yes. On the home page, under Your X-Rays, press Combine, tick the reports you want and create one combined report. The originals stay as they are.'],
   ['Can I use it with my own Excel model?', 'Yes. The Excel download includes a Model inputs tab with the same rows on every deal (units, price, rents, every T12 line and more), each with a name like pd_noi. Link your model to it once and it works on every deal. Or use “Copy inputs for your model” under Download and paste into any spreadsheet.'],
-  ['Is this my underwriting?', 'No. An X-Ray is a starting point for your underwriting, not a replacement for it. Always confirm the figures against the source documents.'],
+  ['Is this my underwriting?', 'No. It doesn’t replace your underwriting; it supercharges it. You get the numbers, the flags and the questions in 90 seconds, and the Model inputs tab feeds your own model. Always confirm the figures against the source documents.'],
 ];
 
 export default function Faq() {
