@@ -30,6 +30,8 @@ import { locationResources } from './resources.js';
 import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent.js';
 import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
+import { modelInputs, inputsTsv } from './modelInputs.js';
+const copyText = async (str) => { try { await navigator.clipboard.writeText(str); } catch (e) { const ta = document.createElement('textarea'); ta.value = str; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove(); } };
 import { newRoom, roomTag } from './room.js';
 import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
@@ -417,6 +419,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       const extras = {
         uw: showUw ? { r: Number(uw.r) || 0, v: Number(uw.v) || 0, o: Number(uw.o) || 0, e: Number(uw.e) || 0, c: Number(uw.c) || 0, units: (raw.data.property || {}).units } : null,
         exec: view.kind === 'om' && opts.summary !== false ? view.exec : null,
+        model: raw && raw.data && view.kind !== 'location' ? modelInputs([{ type: raw.type, data: raw.data }]) : null,
         t12uw: capOn ? t12UwXlsx(raw.data, t12uw, capRange) : null,
         cap: repCapOn ? capGridRows(raw.data, capRange) : null,
         loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, cb: Number(String(loan.cb || '').replace(/[^0-9.]/g, '')) || 0, basisLabel: loanLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
@@ -432,7 +435,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
     <div className="xr-tools">
       {openChat && !sample ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
-      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} busy={pdfBusy} />
+      <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} onCopy={raw && raw.data && view.kind !== 'location' ? () => copyText(inputsTsv([{ type: raw.type, data: raw.data }])) : null} busy={pdfBusy} />
       {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
   );

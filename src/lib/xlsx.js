@@ -476,6 +476,8 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     // Open the workbook on the summary tab.
     wb.views = [{ x: 0, y: 0, width: 12000, height: 20000, firstSheet: 0, activeTab: wb.worksheets.findIndex((w) => w.name === 'Executive summary'), visibility: 'visible' }];
   }
+  // Model inputs: the same layout on every deal, with named cells (pd_units, pd_noi…), so your own model can link to it once.
+  if (extras.model) writeModelSheets(wb, extras.model);
   const buf = await wb.xlsx.writeBuffer();
   if (typeof document === 'undefined') return buf; // for tests
   const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -486,4 +488,43 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   return null;
+}
+
+const MODEL_FMT = { usd: '$#,##0;($#,##0)', usd2: '$#,##0.00;($#,##0.00)', pct: '0.00%;(0.00%)', int: '#,##0', text: '@' };
+function writeModelSheets(wb, m) {
+  const head = (ws, r, labels) => labels.forEach((t, i) => { const c = ws.getCell(r, i + 1); c.value = t; c.font = { bold: true, size: 10, color: { argb: 'FF6B7280' } }; c.border = { bottom: { style: 'thin', color: { argb: 'FFD9DEE8' } } }; c.alignment = { horizontal: i ? 'right' : 'left' }; });
+  const ws = wb.addWorksheet('Model inputs', { views: [{ showGridLines: false, state: 'frozen', ySplit: 4 }] });
+  ws.columns = [{ width: 18 }, { width: 32 }, { width: 20 }, { width: 24 }];
+  ws.getCell('A1').value = 'Model inputs'; ws.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FF0B1220' } };
+  ws.getCell('A2').value = 'The same rows on every deal. Link your model to column C, or to the names in column D (for example =pd_noi). Blank means not in the documents.';
+  ws.getCell('A2').font = { size: 10, color: { argb: 'FF6B7280' } };
+  head(ws, 4, ['Section', 'Item', 'Value', 'Name']);
+  m.rows.forEach(([sec, label, v, fmt, name], i) => {
+    const r = 5 + i;
+    ws.getCell(r, 1).value = sec; ws.getCell(r, 1).font = { size: 10, color: { argb: 'FF6B7280' } };
+    ws.getCell(r, 2).value = label;
+    const c = ws.getCell(r, 3);
+    if (v != null && v !== '') { c.value = v; c.numFmt = MODEL_FMT[fmt] || 'General'; }
+    c.alignment = { horizontal: fmt === 'text' ? 'left' : 'right' };
+    c.font = { color: { argb: 'FF1D4ED8' } };
+    ws.getCell(r, 4).value = name; ws.getCell(r, 4).font = { size: 9, color: { argb: 'FF9CA3AF' } };
+    try { wb.definedNames.add("'Model inputs'!$C$" + r, name); } catch (e) { /* ignore */ }
+    if (i && m.rows[i - 1][0] !== sec) ['A', 'B', 'C', 'D'].forEach((L) => { ws.getCell(L + r).border = { top: { style: 'thin', color: { argb: 'FFD9DEE8' } } }; });
+  });
+  if (m.plans && m.plans.length) {
+    const fp = wb.addWorksheet('Floor plans', { views: [{ showGridLines: false, state: 'frozen', ySplit: 1 }] });
+    fp.columns = [{ width: 22 }, { width: 10 }, { width: 11 }, { width: 11 }, { width: 16 }, { width: 16 }];
+    head(fp, 1, ['Floor plan', 'Units', 'Occupied', 'Avg SF', 'In-place rent', 'Market rent']);
+    m.plans.forEach((row, i) => row.forEach((v, k) => { const c = fp.getCell(2 + i, k + 1); if (v != null) c.value = v; if (k >= 4) c.numFmt = '$#,##0'; else if (k) c.numFmt = '#,##0'; }));
+  }
+  if (m.t12) {
+    const tm = wb.addWorksheet('T12 by month', { views: [{ showGridLines: false, state: 'frozen', xSplit: 1, ySplit: 1 }] });
+    tm.columns = [{ width: 28 }, ...m.t12.months.map(() => ({ width: 12 })), { width: 14 }];
+    head(tm, 1, ['Line', ...m.t12.months, 'Total']);
+    m.t12.rows.forEach((row, i) => row.forEach((v, k) => {
+      const c = tm.getCell(2 + i, k + 1); c.value = v;
+      if (k) c.numFmt = '$#,##0;($#,##0)';
+      if (/^(Effective gross income|Total operating expenses|Net operating income)$/.test(row[0])) c.font = { bold: true };
+    }));
+  }
 }

@@ -12,6 +12,8 @@ import { savePdf, planPages, pdfWaitPage } from '../xray/pdf.js';
 import { goBack, linkProps } from '../lib/router.js';
 import { Back } from '../components/icons.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
+import { modelInputs, inputsTsv } from '../xray/modelInputs.js';
+const copyText = async (str) => { try { await navigator.clipboard.writeText(str); } catch (e) { const ta = document.createElement('textarea'); ta.value = str; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove(); } };
 import Attachments from '../xray/Attachments.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import AskNotes from '../xray/AskNotes.jsx';
@@ -88,6 +90,14 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   const notes = chatId ? notesOf(chatId) : givenNotes || [];
   const notesKey = JSON.stringify(notes);
   const [chatOpen, setChatOpen] = useState(false);
+  // Excel: the deal's model inputs from every part (OM, rent roll, T12) in one workbook.
+  const xlsx = async () => {
+    const { downloadXlsx } = await import('../lib/xlsx.js');
+    const m = modelInputs(parts);
+    const fmt = (v, f) => (v == null ? '' : f === 'pct' ? (Math.round(v * 10000) / 100).toFixed(2) + '%' : f === 'usd' ? '$' + Math.round(v).toLocaleString('en-US') : f === 'int' ? Math.round(v).toLocaleString('en-US') : String(v));
+    const rows = [['Item', 'Value'], ...m.rows.filter((r) => r[2] != null && r[2] !== '').map((r) => [r[1], fmt(r[2], r[3])])];
+    await downloadXlsx(rows, { extras: { model: m }, filename: 'perdoor-combined-' + String(name || 'deal').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.xlsx', title: 'Combined report', name, facts: '' });
+  };
   // Prepared by / for: on the cover of the combined report only.
   const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc), order: (prepared0 && Array.isArray(prepared0.order) && prepared0.order) || null });
   const [custom, setCustom] = useState(false);
@@ -164,7 +174,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {chatId || sharedAsk ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about these reports" onClick={() => setChatOpen(true)}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
-            <DownloadMenu onPdf={pdf} onPrint={printPdf} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
+            <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
             {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>

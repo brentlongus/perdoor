@@ -2528,3 +2528,4 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 .look-hit { animation: lookHit 1.1s ease-out 2; border-radius: 8px; }
 @media (max-width: 600px) { .xr-card { padding: 16px 16px 14px; } .cl-list li { flex-direction: column; gap: 6px; } .cl-acts { margin-left: -8px; } .xr-flagpill { height: 26px; font-size: 12px; } }
 @media print { .xr-card { background: none; border: 0; padding: 0; } .cl-panel { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.pdf-making.copied { grid-template-columns: 1fr; }

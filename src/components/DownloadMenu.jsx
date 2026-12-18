@@ -5,7 +5,8 @@ import { track } from '../lib/track.js';
 import { PD_TILE } from '../xray/pdf.js';
 
 // One Download button with a short menu: PDF report, Spreadsheet (CSV), Print.
-export default function DownloadMenu({ onPdf, onXlsx, onPrint, printNote, busy, making, compact }) {
+export default function DownloadMenu({ onPdf, onXlsx, onPrint, onCopy, printNote, busy, making, compact }) {
+  const [copied, setCopied] = useState(false);
   const showMaking = making === undefined ? busy : making;
   const [open, setOpen] = useState(false);
   const box = useRef(null);
@@ -25,11 +26,13 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, printNote, busy, 
       {open ? (
         <div role="menu" className="dl-menu">
           <button type="button" role="menuitem" onClick={() => { track('download_pdf'); pick(onPdf)(); }}><FileI size={17} /><span><strong>PDF report</strong><small>The full summary, ready to send</small></span></button>
-          {onXlsx ? <button type="button" role="menuitem" onClick={() => { track('download_xlsx'); pick(onXlsx)(); }}><Table size={17} /><span><strong>Excel spreadsheet</strong><small>Formatted .xlsx, opens in Excel or Sheets</small></span></button> : null}
+          {onXlsx ? <button type="button" role="menuitem" onClick={() => { track('download_xlsx'); pick(onXlsx)(); }}><Table size={17} /><span><strong>Excel spreadsheet</strong><small>The report, plus model inputs your own model can link to</small></span></button> : null}
+          {onCopy ? <button type="button" role="menuitem" onClick={async () => { track('copy_inputs'); try { await onCopy(); setCopied(true); setTimeout(() => setCopied(false), 2600); } catch (e) { /* ignore */ } setOpen(false); }}><Table size={17} /><span><strong>Copy inputs for your model</strong><small>Key numbers, ready to paste into Excel</small></span></button> : null}
           <hr />
           {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong><small>{printNote || 'Straight to your printer'}</small></span></button> : null}
         </div>
       ) : null}
+      {copied ? createPortal(<div className="pdf-making copied no-print" role="status" aria-live="polite"><span><strong>Inputs copied</strong><small>Paste into Excel or Google Sheets.</small></span></div>, document.body) : null}
       {showMaking ? createPortal((
         <div className="pdf-making no-print" role="status" aria-live="polite">
           <span className="pdf-making-tile" aria-hidden="true"><span dangerouslySetInnerHTML={{ __html: PD_TILE }} /><span className="scan" /></span>
