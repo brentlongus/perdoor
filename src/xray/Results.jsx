@@ -28,7 +28,7 @@ import { IDEAS } from './askChat.js';
 import AskNotes from './AskNotes.jsx';
 import { locationResources } from './resources.js';
 import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent.js';
-import { lookItems } from './metrics.js';
+import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
 import { newRoom, roomTag } from './room.js';
 import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
@@ -57,7 +57,7 @@ function Kpis({ kpis }) {
   return (
     <div className="xr-kpis" style={{ display: 'grid', '--kc-d': d.c, '--kc-m': m.c, gap: 12 }}>
       {kpis.map((k, i) => (
-        <div key={k.l} className={[d.cell(i).nr ? 'nr-d' : '', d.cell(i).nb ? 'nb-d' : '', m.cell(i).nr ? 'nr-m' : '', m.cell(i).nb ? 'nb-m' : ''].join(' ')} style={{ '--ks-d': d.cell(i).span, '--ks-m': m.cell(i).span, padding: '14px 16px', borderRadius: 8, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
+        <div key={k.l} id={'kpi-' + lookSlug(k.l)} className={[d.cell(i).nr ? 'nr-d' : '', d.cell(i).nb ? 'nb-d' : '', m.cell(i).nr ? 'nr-m' : '', m.cell(i).nb ? 'nb-m' : ''].join(' ')} style={{ '--ks-d': d.cell(i).span, '--ks-m': m.cell(i).span, padding: '14px 16px', borderRadius: 8, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
           <span style={{ fontSize: 13, color: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>{k.l}{k.tone === 'warn' ? <Look size={20} title={k.why} /> : null}</span>
           <strong style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{k.v}</strong>
           {k.sub ? <span style={{ fontSize: 12, color: 'var(--muted2)', lineHeight: 1.4 }}>{k.sub}</span> : null}
@@ -154,7 +154,37 @@ function Noted({ name, refs, notes }) {
   // Glue the last word to the markers so a marker never wraps onto a line by itself.
   const str = String(name), cut = str.lastIndexOf(' ');
   const head = cut > 0 ? str.slice(0, cut + 1) : '', tail = cut > 0 ? str.slice(cut + 1) : str;
-  return <span className="mix-flagged"><Look size={17} title={refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || 'See note ' + n + ' below the table.').join(' ')} />{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="mix-refs">{refs.map((n) => <b key={n} aria-label={'see note ' + n}>{n}</b>)}</span></span></span>;
+  return <span className="mix-flagged" id={'row-' + lookSlug(name)}><Look size={17} title={refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || 'See note ' + n + ' below the table.').join(' ')} />{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="mix-refs">{refs.map((n) => <b key={n} aria-label={'see note ' + n}>{n}</b>)}</span></span></span>;
+}
+const FLAG_SVG = <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>;
+// Closer Look: every flag in the report in one place, near the top. Tap one to jump to its figure or line.
+function CloserLook({ items, onAsk }) {
+  const [all, setAll] = useState(false);
+  if (!items.length) return null;
+  const go = (to) => {
+    const el = to && document.getElementById(to);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('look-hit'); void el.offsetWidth; el.classList.add('look-hit');
+  };
+  const list = all ? items : items.slice(0, 6);
+  return (
+    <section id="closer-look" className="xr-sec cl-panel" aria-label="Closer Look">
+      <div className="cl-head"><span className="cl-ic">{FLAG_SVG}</span><h2>Closer Look</h2><span className="cl-n">{items.length} {items.length === 1 ? 'thing' : 'things'} to check</span></div>
+      <ol className="cl-list">
+        {list.map((x, i) => (
+          <li key={i}>
+            <span className="cl-txt">{x.t ? <b>{x.t}</b> : null}<span>{x.w}{x.p ? <span className="src-page">p. {x.p}</span> : null}</span></span>
+            <span className="cl-acts no-print">
+              {x.to ? <button type="button" className="cl-go" onClick={() => go(x.to)}>Show</button> : null}
+              {onAsk ? <button type="button" className="cl-go" onClick={() => onAsk('Tell me more about this: ' + (x.t ? x.t + ': ' : '') + x.w)}><Chat size={13} />Ask</button> : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {items.length > 6 ? <button type="button" className="textlink cl-more no-print" onClick={() => setAll(!all)}>{all ? 'Show fewer' : 'Show all ' + items.length}</button> : null}
+    </section>
+  );
 }
 function NoteList({ notes }) {
   return notes && notes.length ? <ol className="mix-notes">{notes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null;
@@ -411,12 +441,14 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       {embedded ? null : <PrintHeader title={view.title} />}
       {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
+      <div className={embedded ? 'xr-headwrap' : 'xr-card'}>
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span className="xr-kind">{view.title}{sample ? ' · Sample' : ''}</span>
           {embedded ? <h2 className="cmb-name">{view.name}</h2> : <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>}
           {view.facts ? <span className="xr-facts-m"><FactsText text={view.facts} address={view.address} /></span> : null}
         </div>
+        {!embedded && opts.flags && lookList.length && view.kind !== 'location' ? <a href="#closer-look" className="xr-flagpill no-print" onClick={(e) => { e.preventDefault(); const el = document.getElementById('closer-look'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{FLAG_SVG}{lookList.length} to check</a> : null}
       </header>
             {view.facts || preparedLine || runAt ? <div className="xr-facts">
         {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
@@ -431,6 +463,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       {askHere && IDEAS[view.kind] ? <div className="ask-chips no-print" role="group" aria-label="Ask about this report"><span className="ask-chips-lab"><Chat size={14} />Ask</span>{IDEAS[view.kind].map((t) => <button key={t} type="button" onClick={() => openChat(t)}>{t}</button>)}</div> : null}
+      </div>
       {stuck && !embedded ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}{saveState ? <em className={'xr-sticky-saved' + (saveState === 'saving' ? ' busy' : '')}>{saveState === 'saving' ? ' · Saving…' : ' · Saved'}</em> : null}</small>{view.name}</span>{tools(true)}</div>
       </div> : null}
@@ -477,6 +510,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         if (lx && Number.isFinite(lx.loan) && lx.loan > 0) k.push({ l: 'Loan amount', v: usd(lx.loan), sub: rawView.units ? usd(lx.loan / rawView.units) + ' per door' : '' });
         return k;
       })() : view.kpis} />
+      {opts.flags && view.kind !== 'location' ? <CloserLook items={lookList} onAsk={askHere} /> : null}
       {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Figures to confirm">
@@ -487,11 +521,11 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
 
       {view.kind === 'om' && <>
         {opts.summary !== false && view.exec ? <ExecSummary x={view.exec} perDoor={opts.perDoor !== false} /> : null}
-        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.pf, r.ac, r.gap], strong: r.total }))} />
           <NoteList notes={view.notes} />
         </Section> : null}
+        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
         {uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setUwOpen(true)}><span><strong>Test your own underwriting</strong>Change rent, vacancy, expenses or cap rate and see what the deal is worth to you.</span><em>Open</em></button>) : null}
       </>}
@@ -571,11 +605,13 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           <ExpChart exp={view.exp} />
           <ChartSrc>{rrSrc(raw)}. Leases counted by the month they end.</ChartSrc>
         </Section> : null}
-        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} onAsk={askHere} flag /></Section> : null}
       </>}
 
       {view.kind === 't12' && !capOpen && <>
-        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} onAsk={askHere} flag /></Section> : null}
+        {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
+          <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
+          <NoteList notes={view.notes} />
+        </Section> : null}
         {opts.tables && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote} keep>
           <NoiChart bars={view.bars} note={view.chartNote} />
           <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
@@ -587,10 +623,6 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         {opts.tables && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
           <div className="trends">{view.trends.map((t) => <Spark key={t.name} t={t} />)}</div>
           <ChartSrc>{t12Src(raw)}. Monthly amounts for each line, as reported.</ChartSrc>
-        </Section> : null}
-        {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
-          <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
-          <NoteList notes={view.notes} />
         </Section> : null}
       </>}
       {view.kind === 't12' && capOpen && <>

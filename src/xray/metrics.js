@@ -508,17 +508,22 @@ export function buildLocation(d) {
   };
 }
 
-// The Closer Look flags a report shows: unusual headline figures plus table rows with notes.
+// The Closer Look flags a report shows: unusual headline figures, table rows with notes, and what stands out.
+// "to" is the id of the tile or row on the page, so the Closer Look panel can jump to it.
+export const lookSlug = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export function lookItems(view) {
   if (!view) return [];
   const out = [];
-  (view.kpis || []).forEach((k) => { if (k && k.tone === 'warn') out.push({ t: k.l, w: k.why || '' }); });
+  (view.kpis || []).forEach((k) => { if (k && k.tone === 'warn') out.push({ t: k.l, w: k.why || '', to: 'kpi-' + lookSlug(k.l) }); });
   const rows = (list, notes, key) => (Array.isArray(list) ? list : []).forEach((r) => {
     if (!r || !r.refs || !r.refs.length) return;
-    out.push({ t: String(r[key] || ''), w: r.refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || '').filter(Boolean).join(' ') });
+    out.push({ t: String(r[key] || ''), w: r.refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || '').filter(Boolean).join(' '), to: 'row-' + lookSlug(r[key]) });
   });
-  (view.flags || []).forEach((f) => { if (f && f.text) out.push({ t: '', w: f.text }); });
   rows(view.table, view.notes, 'label'); rows(view.compare, view.notes, 'label'); rows(view.mix, view.mixNotes, 'name');
-  return out.map((x) => ({ t: x.t.slice(0, 60), w: x.w.slice(0, 220) }));
+  // A "what stands out" line about a row that's already flagged (same first word) isn't counted twice.
+  const first = (x) => String(x || '').toLowerCase().match(/[a-z]+/)?.[0] || '';
+  const flaggedRows = new Set(out.filter((x) => x.to && x.to.startsWith('row-')).map((x) => first(x.t)));
+  (view.flags || []).forEach((f) => { if (f && f.text && !flaggedRows.has(first(f.text))) out.push({ t: '', w: f.text, p: f.page || null }); });
+  return out.map((x) => ({ ...x, t: x.t.slice(0, 60), w: x.w.slice(0, 220) }));
 }
 export const lookCount = (view) => lookItems(view).length;
