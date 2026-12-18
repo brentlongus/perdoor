@@ -184,7 +184,7 @@ function CloserLook({ items, onAsk, counts, onComment }) {
             <span className="cl-acts no-print">
               {x.to ? <button type="button" className="cl-go" onClick={() => go(x.to)}>Show</button> : null}
               {onAsk ? <button type="button" className="cl-go" onClick={() => onAsk('Tell me more about this: ' + (x.t ? x.t + ': ' : '') + x.w)}><Chat size={13} />Ask</button> : null}
-              {onComment ? <button type="button" className={'cl-go' + (counts && counts[flagKey(x)] ? ' cl-has' : '')} onClick={() => onComment({ key: flagKey(x), label: x.t || x.w.slice(0, 60) })}>{counts && counts[flagKey(x)] ? counts[flagKey(x)] + (counts[flagKey(x)] === 1 ? ' comment' : ' comments') : '+ Comment'}</button> : null}
+              {onComment ? <button type="button" className={'cl-go' + (counts && counts[flagKey(x)] ? ' cl-has' : '')} onClick={() => onComment({ key: flagKey(x), label: x.t || x.w.slice(0, 60) })}>{counts && counts[flagKey(x)] ? 'Discuss · ' + counts[flagKey(x)] : 'Discuss'}</button> : null}
             </span>
           </li>
         ))}
@@ -313,6 +313,9 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   const [roomOpen, setRoomOpen] = useState(wide);
   roomOpenRef.current = roomOpen;
   const [roomFocus, setRoomFocus] = useState(null);
+  // Invite in the group chat opens this report's Share panel; on a shared link without it, the chat copies the page link.
+  const [inviteKey, setInviteKey] = useState(0);
+  const inviteFn = () => { if (shared && !mine && !canForward) return false; window.scrollTo({ top: 0, behavior: 'smooth' }); setInviteKey((k) => k + 1); return true; };
   const flagCounts = {}; roomFeed.items.forEach((x) => { if (x.on) flagCounts[x.on] = (flagCounts[x.on] || 0) + 1; });
   const openRoomOn = (f) => { if (f && f.jump) { const el = document.getElementById('closer-look'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } setRoomFocus(f && !f.jump ? f : f ? { key: f.key, label: f.label } : null); setRoomOpen(true); };
   useEffect(() => {
@@ -322,7 +325,11 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   }, [embedded, !!activeRoom, roomOpen]);
   const getRoom = noteKey && !sample && !(shared && !mine) ? async () => { const e = findRecent(noteKey); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(noteKey, { room: r }); setOwnRoom(r); return r; } : null;
   const openChat = sharedAsk ? (q) => { setFirstQ(typeof q === 'string' ? q : null); setChatId('shared'); } : chatFor ? (q) => { const id = chatFor(); if (id) { setFirstQ(typeof q === 'string' ? q : null); setChatId(id); } } : null;
-  const askHere = openChat && !sample && !embedded ? openChat : null;
+  const askSolo = openChat && !sample && !embedded ? openChat : null;
+  // With the group chat open, every Ask goes to Ask perdoor in the chat, so the answer is shared.
+  const inRoom = !embedded && !!activeRoom && roomOpen;
+  const [roomDraft, setRoomDraft] = useState(null);
+  const askHere = inRoom ? (q) => { setRoomDraft({ text: typeof q === 'string' ? q : '', k: Date.now() }); setRoomOpen(true); } : askSolo;
   const [custom, setCustom] = useState(false);
   const [hotN, setHotN] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -453,10 +460,10 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {openChat && !sample ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
+      {openChat && !sample && !inRoom ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} onCopy={raw && raw.data && view.kind !== 'location' ? () => copyText(inputsTsv([{ type: raw.type, data: raw.data }])) : null} busy={pdfBusy} />
-      {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
+      {shared && !mine && !canForward ? null : <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
   );
   return (
@@ -471,7 +478,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           {embedded ? <h2 className="cmb-name">{view.name}</h2> : <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>}
           {view.facts ? <span className="xr-facts-m"><FactsText text={view.facts} address={view.address} /></span> : null}
         </div>
-        {!embedded && !sample && (activeRoom || getRoom) ? <span className="xr-roomctl no-print">{activeRoom ? <>{roomHere.length ? <span className="xr-here">{roomHere.slice(0, 3).map((n) => <i key={n}>{String(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</i>)}<em>{roomHere.length} here now</em></span> : null}{!roomOpen ? <button type="button" className="xr-roombtn" onClick={() => setRoomOpen(true)}>Workroom</button> : null}</> : <button type="button" className="xr-roombtn ghost" title="Work solo, or open a workroom when colleagues join" onClick={async () => { try { await getRoom(); setRoomOpen(true); } catch (e) { /* ignore */ } }}>Open a workroom</button>}</span> : null}
+        {!embedded && !sample && (activeRoom || getRoom) ? <span className="xr-roomctl no-print">{activeRoom ? <>{roomHere.length ? <span className="xr-here">{roomHere.slice(0, 3).map((n) => <i key={n}>{String(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</i>)}<em>{roomHere.length} here</em></span> : null}{!roomOpen ? <button type="button" className="xr-roombtn" onClick={() => setRoomOpen(true)}>Group chat</button> : null}</> : null}</span> : null}
         {!embedded && opts.flags && lookList.length && view.kind !== 'location' ? <a href="#closer-look" className="xr-flagpill no-print" onClick={(e) => { e.preventDefault(); const el = document.getElementById('closer-look'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{FLAG_SVG}{lookList.length} to check</a> : null}
       </header>
             {view.facts || preparedLine || runAt ? <div className="xr-facts">
@@ -486,7 +493,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
-      {askHere && IDEAS[view.kind] ? <div className="ask-chips no-print" role="group" aria-label="Ask about this report"><span className="ask-chips-lab"><Chat size={14} />Ask</span>{IDEAS[view.kind].map((t) => <button key={t} type="button" onClick={() => openChat(t)}>{t}</button>)}</div> : null}
+      {askHere && IDEAS[view.kind] ? <div className="ask-chips no-print" role="group" aria-label="Ask about this report"><span className="ask-chips-lab"><Chat size={14} />Ask</span>{IDEAS[view.kind].map((t) => <button key={t} type="button" onClick={() => askHere(t)}>{t}</button>)}</div> : null}
       </div>
       {stuck && !embedded ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}{saveState ? <em className={'xr-sticky-saved' + (saveState === 'saving' ? ' busy' : '')}>{saveState === 'saving' ? ' · Saving…' : ' · Saved'}</em> : null}</small>{view.name}</span>{tools(true)}</div>
@@ -534,7 +541,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         if (lx && Number.isFinite(lx.loan) && lx.loan > 0) k.push({ l: 'Loan amount', v: usd(lx.loan), sub: rawView.units ? usd(lx.loan / rawView.units) + ' per door' : '' });
         return k;
       })() : view.kpis} />
-      {opts.flags && view.kind !== 'location' ? <CloserLook items={lookList} onAsk={askHere} counts={flagCounts} onComment={!embedded && activeRoom ? openRoomOn : null} /> : null}
+      {opts.flags && view.kind !== 'location' ? <CloserLook items={lookList} onAsk={!embedded && activeRoom ? null : askHere} counts={flagCounts} onComment={!embedded && activeRoom ? openRoomOn : null} /> : null}
       {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Figures to confirm">
@@ -657,16 +664,16 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
       {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} room={activeRoom} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
-      {askHere && !chatId ? <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button> : null}
+      {askSolo && !inRoom && !chatId ? <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button> : null}
       {onAsk && !openChat ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}
       </> : null}
 
       {embedded || !activeRoom ? null : <div className="rv-print"><Review room={activeRoom} feed={roomFeed} /></div>}
-      {!embedded && activeRoom && roomOpen ? <RoomPanel room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} focus={roomFocus} onFocus={openRoomOn} onClose={() => { setRoomOpen(false); setRoomFocus(null); }}
+      {!embedded && activeRoom && roomOpen ? <RoomPanel onInvite={inviteFn} draft={roomDraft} room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} focus={roomFocus} onFocus={openRoomOn} onClose={() => { setRoomOpen(false); setRoomFocus(null); }}
         getCtx={sharedAsk ? () => sharedContext(sharedAsk.key, sharedAsk.obj, sharedAsk.att) : noteKey ? () => chatContext(noteKey) : null} /> : null}
-      {!embedded && activeRoom && !roomOpen ? createPortal(<button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Workroom{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button>, document.body) : null}
+      {!embedded && activeRoom && !roomOpen ? createPortal(<button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Group chat{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button>, document.body) : null}
       {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} />}
       {attach && !embedded ? <Attachments att={attach} /> : null}
 

@@ -118,8 +118,8 @@ async function notifyOwner(req, rid) {
   const url = siteUrl(req) + '/';
   await sendEmail({
     to: owner.email,
-    subject: 'New activity in your perdoor workroom',
-    text: `Someone posted in a workroom you shared.\n\nOpen perdoor to see it: ${url}\nIt's on the report under Your X-Rays.\n\nTo stop these emails, turn off workroom emails on your account page.`,
-    html: `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:32px auto;color:#0F172A"><p style="font-size:20px;font-weight:700"><span style="color:#4B5563">per</span><span style="color:#1E3A8A">door</span></p><p style="font-size:16px;line-height:1.55">Someone posted in a workroom you shared.</p><p><a href="${url}" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px">Open perdoor</a></p><p style="font-size:14px;color:#55554F">It’s on the report under Your X-Rays. Workrooms are encrypted, so this email can’t show what was said.</p><p style="font-size:12.5px;color:#6B7280">To stop these emails, turn off workroom emails on your account page.</p></div>`,
+    subject: 'New messages in your perdoor group chat',
+    text: `Someone posted in a group chat you shared.\n\nOpen perdoor to see it: ${url}\nIt's on the report under Your X-Rays.\n\nTo stop these emails, turn off group chat emails on your account page.`,
+    html: `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:32px auto;color:#0F172A"><p style="font-size:20px;font-weight:700"><span style="color:#4B5563">per</span><span style="color:#1E3A8A">door</span></p><p style="font-size:16px;line-height:1.55">Someone posted in a group chat you shared.</p><p><a href="${url}" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px">Open perdoor</a></p><p style="font-size:14px;color:#55554F">It’s on the report under Your X-Rays. Workrooms are encrypted, so this email can’t show what was said.</p><p style="font-size:12.5px;color:#6B7280">To stop these emails, turn off group chat emails on your account page.</p></div>`,
   });
 }

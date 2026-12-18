@@ -6,11 +6,11 @@ import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
 import { roomCount, seenOf } from '../xray/room.js';
-// "3 new" on a report's card when its workroom has posts you haven't seen.
+// "3 new" on a report's card when its group chat has posts you haven't seen.
 function RoomNew({ room }) {
   const [n, setN] = useState(0);
   useEffect(() => { let on = true; roomCount(room).then((c) => { if (on && c != null) setN(Math.max(0, c - seenOf(room.id))); }).catch(() => {}); return () => { on = false; }; }, [room.id]);
-  return n ? <span className="recent-new" title={n + ' new in the workroom'}>{n} new</span> : null;
+  return n ? <span className="recent-new" title={n + ' new in the group chat'}>{n} new</span> : null;
 }
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
@@ -20,7 +20,7 @@ import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xra
 // The slim "also included" row under the Ask section.
 const FEATS = [
   { t: 'Drop a whole deal', d: 'The OM, rent roll and T12 combine into one report.', ic: <><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></> },
-  { t: 'Share a link', d: 'Attach the original files and let others ask too.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
+  { t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
   { t: 'Works with your model', d: 'Excel model inputs your own model links to, or copy and paste.', ic: <><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></> },
   { t: 'Location resources', d: 'Owner, tax and parcel links, Street View and listings.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
   { t: 'Works on your phone', d: 'Run, read and share a deal from anywhere.', ic: <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></> },
@@ -227,17 +227,16 @@ export default function Home({ onFeedback }) {
             </div>
           </div>
         </section>
-          <section className="room-band" aria-label="Work solo or with your team">
+          <section className="room-band" aria-label="Work solo, or bring in the team with a group chat">
           <div className="ix-share ix-room">
             <div className="ix-col">
               <h3 className="ix-h">Work solo. Or bring in the <span className="accent">team</span>.</h3>
             </div>
-            <div className="wr-window" aria-label="Example: a deal workroom">
-              <div className="ad-bar" aria-hidden="true"><span>perdoor · Deal workroom</span></div>
+            <div className="wr-window gcx" aria-label="Example: a report with its group chat">
+              <div className="ad-bar" aria-hidden="true"><span>perdoor · Group chat</span></div>
               <div className="wr-top" aria-hidden="true">
                 <strong>Sample Gardens Apartments</strong><span className="wr-sub">OM, Rent Roll, T12</span>
-                <span className="wr-avs"><i className="a1">BL</i><i className="a2">DL</i><i className="a3">MR</i></span><span className="wr-here">2 here now</span><b className="wr-inv">Invite</b>
-              </div>
+                              </div>
               <div className="wr-body" aria-hidden="true">
                 <div className="wr-main">
                   <div className="wr-card">
@@ -246,20 +245,20 @@ export default function Home({ onFeedback }) {
                   </div>
                   <div className="wr-card">
                     <span className="wr-kick">CLOSER LOOK</span>
-                    <div className="wr-flag"><span><b>Repairs &amp; maintenance.</b> July was $30,000, 5x a typical month.</span><em className="on">2 comments</em></div>
-                    <div className="wr-flag"><span><b>Real estate taxes.</b> A sale may trigger reassessment.</span><em>+ Comment</em></div>
-                    <div className="wr-flag"><span><b>Average rent.</b> Pro forma is 10.7% above actual.</span><em>+ Comment</em></div>
+                    <div className="wr-flag"><span><b>Repairs &amp; maintenance.</b> July was $30,000, 5x a typical month.</span><em className="on">Discuss · 2</em></div>
+                    <div className="wr-flag"><span><b>Real estate taxes.</b> A sale may trigger reassessment.</span><em>Discuss</em></div>
+                    <div className="wr-flag"><span><b>Average rent.</b> Pro forma is 10.7% above actual.</span><em>Discuss</em></div>
                   </div>
                 </div>
                 <div className="wr-side">
-                  <div className="wr-tabs"><b>Chat</b><span>Files · 5</span><span>People · 3</span></div>
+                  <div className="gcx-head"><b>Group chat</b><span className="wr-avs"><i className="a1">JD<u /></i><i className="a2">DL<u /></i><i className="a3">MR</i></span><b className="wr-inv">Invite</b></div>
                   <div className="wr-msgs">
                     <div className="wr-m"><i className="a2">DL</i><div><p><strong>Dana Lee</strong> 10:42</p><p>Can we confirm the renovation budget before Thursday’s call?</p></div></div>
-                    <div className="wr-m"><i className="a3">MR</i><div><p><strong>Marco Ruiz</strong> 10:47</p><p>@perdoor what’s NOI with July repairs backed out?</p></div></div>
+                    <div className="wr-m"><i className="a3">MR</i><div><p><strong>Marco Ruiz</strong> 10:47</p><p>What’s NOI with July repairs backed out?</p></div></div>
                     <div className="wr-m pd"><i className="pd">pd</i><div><p><strong>perdoor</strong> 10:47</p><p>$1,391,001, a 5.80% cap on the asking price. <span className="ad-cite">T12 · line 8</span></p></div></div>
-                    <div className="wr-m"><i className="clip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3" /></svg></i><div><p><strong>Dana Lee</strong> added a file</p><p className="wr-file">Lender term sheet.pdf</p></div></div>
+                    <div className="wr-m"><i className="a2">DL</i><div><p><strong>Dana Lee</strong> 10:52</p><p className="wr-file"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3" /></svg>Lender term sheet.pdf</p></div></div>
                   </div>
-                  <div className="wr-input"><span>Message the room, or @perdoor</span><b>Send</b></div>
+                  <div className="wr-input gcx-in"><span>Message the group…</span><div className="gcx-acts"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3" /></svg></i><em className="gcx-ask"><i className="pd">pd</i>Ask perdoor</em><b>Send</b></div></div>
                 </div>
               </div>
             </div>

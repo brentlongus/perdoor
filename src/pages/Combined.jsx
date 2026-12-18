@@ -86,6 +86,9 @@ export default function Combined({ search }) {
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
   const activeRoom = sharedRoom || ownRoom;
+  // Invite in the group chat opens the Share panel when there is one; otherwise the chat copies the page link.
+  const [inviteKey, setInviteKey] = useState(0);
+  const inviteFn = () => { if (!canShare) return false; window.scrollTo({ top: 0, behavior: 'smooth' }); setInviteKey((k) => k + 1); return true; };
   const roomOpenRef = useRef(true);
   const roomFeed = useRoom(activeRoom, roomOpenRef.current);
   const roomHere = useHere(activeRoom);
@@ -184,7 +187,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
-            {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
+            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
@@ -259,9 +262,9 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
           ))}
         </>}
         {activeRoom ? <div className="rv-print"><Review room={activeRoom} feed={roomFeed} /></div> : null}
-        {activeRoom && roomOpen ? <RoomPanel room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} onClose={() => setRoomOpen(false)}
+        {activeRoom && roomOpen ? <RoomPanel onInvite={inviteFn} room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} onClose={() => setRoomOpen(false)}
           getCtx={chatId ? () => chatContext(chatId) : sharedAsk ? () => sharedContext(sharedAsk.key, sharedAsk.obj, sharedAsk.att) : null} /> : null}
-        {activeRoom && !roomOpen ? <button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Workroom{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button> : null}
+        {activeRoom && !roomOpen ? <button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Group chat{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button> : null}
         <AskNotes notes={notes} onRemove={chatId ? (i) => removeNote(chatId, i) : null} />
         {attach ? <Attachments att={attach} /> : null}
         {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}

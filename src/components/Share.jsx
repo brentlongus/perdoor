@@ -12,7 +12,7 @@ export const SIG = TAGLINE_WEB;
 const mb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
 // Share always opens perdoor's own panel: the link itself, then Copy link, Email and Text.
-export default function Share({ title, text, url, note, align, getFiles, carry, askable, getRoom, carryRoom }) {
+export default function Share({ title, text, url, note, align, getFiles, carry, askable, getRoom, carryRoom, openKey, onRoom }) {
   // Review together: everyone with the link can comment and see each other's questions, live. On by default.
   // With paid plans on: making a link needs a free account, and Review together and attached files are Pro.
   // Opening a shared link never needs an account.
@@ -28,6 +28,11 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
   const [askOn, setAskOn] = useState(true);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Invite from the group chat opens this panel.
+  useEffect(() => { if (openKey) setOpen(true); }, [openKey]);
+  // Sharing with Group chat on starts the chat: it opens once this panel closes.
+  const wasOpen = useRef(false);
+  useEffect(() => { if (open) wasOpen.current = true; else if (wasOpen.current) { wasOpen.current = false; if (room && revOn && onRoom) onRoom(); } }, [open]);
   const box = useRef(null);
   // A short link is made when the panel opens; the long link is the fallback.
   const [short, setShort] = useState(null);
@@ -110,7 +115,7 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
             <a onClick={() => track('share_text')} href={`sms:?&body=${enc(body)}`}><Msg size={17} /><span>Text</span></a>
           </div>
           <label className="sh-fwd"><input type="checkbox" checked={fwd} onChange={(e) => { setFwd(e.target.checked); setCopied(false); }} /><span><strong>Allow forwarding</strong>Let the people you send this to share it with others.</span></label>
-          {canReview ? <label className="sh-fwd"><input type="checkbox" checked={revOn} onChange={(e) => { setRevOn(e.target.checked); setCopied(false); }} /><span><strong>Review together</strong>{roomErr ? 'Live review isn’t available right now.' : 'Everyone with the link can comment and see each other’s questions, live.'}</span></label> : null}
+          {canReview ? <label className="sh-fwd"><input type="checkbox" checked={revOn} onChange={(e) => { setRevOn(e.target.checked); setCopied(false); }} /><span><strong>Group chat</strong>{roomErr ? 'The group chat isn’t available right now.' : 'Everyone with the link can join the chat and ask perdoor.'}</span></label> : null}
           {askable ? <label className="sh-fwd"><input type="checkbox" checked={askOn} onChange={(e) => { setAskOn(e.target.checked); setCopied(false); }} /><span><strong>Let them ask questions</strong>They can ask about this report{attOn && att ? ' and the attached files' : ''} with Ask.</span></label> : null}
           {avail && avail.length && pro ? (
             <label className={'sh-fwd' + (attSize > MAX_ATTACH ? ' off' : '')}><input type="checkbox" checked={attOn} disabled={attaching || attSize > MAX_ATTACH} onChange={(e) => toggleAtt(e.target.checked)} /><span><strong>Include the original files</strong>{attSize > MAX_ATTACH ? 'Too large to attach (over 60 MB together).' : (avail.length === 1 ? avail[0].name : avail.length + ' files') + ' · ' + mb(attSize) + '. Downloadable from the shared page for 30 days.'}</span></label>
@@ -118,7 +123,7 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
           {attErr ? <p className="sh-err" role="alert">{attErr}</p> : null}
           {attOn && att ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>The original files are attached and encrypted, so perdoor can’t read them. Anyone with this link can download them until they’re deleted in 30 days.</span></p>
             : note ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>{note}</span></p> : null}
-          {paywall && !pro && (getRoom || (avail && avail.length)) ? <p className="sh-pro"><span className="sh-pro-tag">Pro</span><span>Review together and attaching the original files come with Pro. <a href="/pricing" onClick={(e) => { e.preventDefault(); navigate('/pricing'); }}>See plans</a></span></p> : null}
+          {paywall && !pro && (getRoom || (avail && avail.length)) ? <p className="sh-pro"><span className="sh-pro-tag">Pro</span><span>The group chat and attaching the original files come with Pro. <a href="/pricing" onClick={(e) => { e.preventDefault(); navigate('/pricing'); }}>See plans</a></span></p> : null}
           </>}
         </div>
       )}

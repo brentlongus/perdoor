@@ -2688,3 +2688,38 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* More room between the hero and "Full reports in 90 seconds". */
 .tools-lead { padding-top: 32px; }
 @media (max-width: 760px) { .tools-lead { padding-top: 16px; } }
+/* Group chat: one thread, faces at the top, Invite, and Send / Ask perdoor under the message box. */
+.gc .room-head { gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line); }
+.gc .room-head strong { margin-right: auto; }
+.gc-faces { display: inline-flex; align-items: center; }
+.gc-faces .room-av { position: relative; flex: 0 0 26px; width: 26px; height: 26px; font-size: 10px; margin-left: -6px; box-shadow: 0 0 0 2px #FFFFFF; }
+.gc-faces .room-av:first-child { margin-left: 0; }
+.gc-faces em { font-style: normal; font-size: 12px; color: #6B7280; margin-left: 6px; }
+.gc-dot { position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 99px; background: #16A34A; box-shadow: 0 0 0 2px #FFFFFF; }
+.gc-invite { padding: 6px 14px !important; font-size: 13px; }
+.gc-copied { margin: 0; padding: 8px 16px; font-size: 13px; color: #166534; background: #F0FDF4; border-bottom: 1px solid #DCFCE7; }
+.gc-linked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.gc-linked p { margin: 0 4px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B7280; }
+.gc-box { border: 1px solid #D6DEF0; border-radius: 12px; padding: 8px 8px 8px 12px; background: #FFFFFF; }
+.gc-box:focus-within { border-color: #9DB0DA; }
+.gc-box textarea { display: block; width: 100%; font: inherit; font-size: 14px; border: 0; outline: none; resize: none; padding: 4px 0 8px; min-height: 22px; max-height: 120px; background: none; }
+.gc-acts { display: flex; align-items: center; gap: 6px; }
+.gc-sp { flex: 1; }
+.gc-ask { display: inline-flex !important; align-items: center; gap: 6px; padding: 6px 12px !important; font-size: 13px; }
+.gc-ask svg, .gc-ask img { flex: 0 0 auto; }
+.gc .room-on { font-size: 12px; }
+/* Home picture of the group chat. */
+.gcx-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.gcx-head > b:first-child { font-size: 14px; color: var(--ink2); margin-right: auto; }
+.gcx-head .wr-avs { margin-left: 0; }
+.gcx-head .wr-avs i { position: relative; width: 24px; height: 24px; flex-basis: 24px; font-size: 9.5px; }
+.gcx-head .wr-avs i u { position: absolute; right: -2px; bottom: -2px; width: 8px; height: 8px; border-radius: 99px; background: #16A34A; border: 2px solid #FFFFFF; }
+.gcx-head .wr-inv { padding: 5px 11px; font-size: 12.5px; }
+.gcx .wr-file { display: inline-flex; align-items: center; gap: 6px; }
+.gcx-in { flex-direction: column; align-items: stretch; gap: 10px; }
+.gcx-acts { display: flex; align-items: center; gap: 8px; }
+.gcx-acts > i { color: #6B7280; display: inline-flex; margin-right: auto; }
+.gcx-ask { font-style: normal; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--navy); border: 1px solid #C9D3EA; border-radius: 7px; padding: 4px 10px 4px 5px; }
+.gcx-ask i.pd { width: 18px; height: 18px; border-radius: 5px; background: #1E3A8A; color: #FFFFFF; font-size: 8.5px; font-weight: 800; font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
+.gc-invite { height: 32px; min-height: 0 !important; line-height: 1 !important; display: inline-flex !important; align-items: center; }
+.gcx-head .wr-avs i + i { margin-left: -4px; } .gcx-head .wr-avs i { font-size: 9px; letter-spacing: -.02em; }
