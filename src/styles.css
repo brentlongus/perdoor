@@ -2667,3 +2667,6 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .room-band .wr-window { box-shadow: 0 1px 2px rgba(15, 24, 48, .04), 0 20px 50px rgba(15, 24, 48, .10); border: 1px solid var(--line); }
 @media (max-width: 860px) { .tools .room-band { padding: 56px 0 64px; } .room-band .ix-h { font-size: 25px; } }
 .tools .ask-band.ix + .room-band { margin-top: -56px; }
+/* Interactive features: the two windows end on the same line. */
+.ix-grid > .ix-col > .ask-demo, .ix-grid > .ix-col > :last-child { flex: 1 1 auto; }
+.ix .ask-demo-body { flex: 1 1 auto; min-height: 0; overflow: hidden; justify-content: flex-end; }

@@ -225,7 +225,6 @@ export default function Home({ onFeedback }) {
                   </div>
                 </div>
               </div>
-              <div><a className="btn btn-primary ask-band-go" {...linkProps('/om-xray?sample=1')}>See it on a sample report</a></div>
             </div>
           </div>
         </section>
