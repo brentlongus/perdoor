@@ -87,12 +87,12 @@ export default function Home({ onFeedback }) {
   };
   return (
     <main>
-      <section className={'hero' + (returning ? ' hero-compact' : '')} aria-label="Upload a document">
+      <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
-        <div className="wrap hero-nav"><AccountNav dark /></div>
+        <div className="wrap hero-nav"><AccountNav dark={!returning} /></div>
         <div className="wrap hero-in">
           <div className="hero-copy">
-            <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
+            <div className="hero-mark"><Wordmark width="100%" per={returning ? '#4B5563' : '#8E8A83'} door={returning ? '#1E3A8A' : '#FFFFFF'} label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             {returning ? <h1 className="hero-back">Drop in your next deal.</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
@@ -100,7 +100,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
-            <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
         </div>
       </section>
