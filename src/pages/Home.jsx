@@ -113,7 +113,7 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             {returning ? null : <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Get the snapshot.&nbsp;Fast.</h1>}
-            {returning ? null : <p className="lede">perdoor turns an OM, rent roll or T12 into a written deal report in 90 seconds, with the numbers per door, Closer Look flags on anything unusual, and a chat that answers questions straight from your documents. <strong className="lede-strong">It doesn’t replace your underwriting. It supercharges it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
+            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. In 90 seconds you get a written deal report with the numbers, flags on anything unusual, and a chat that answers from your documents. <strong className="lede-strong">It doesn’t replace your underwriting. It supercharges it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
             <div className="drop-card">
