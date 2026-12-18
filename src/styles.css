@@ -2673,3 +2673,6 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* Slightly lighter navy for the hero and the Interactive features band. */
 .hero:not(.hero-light) { background: #1A2748 !important; }
 .tools .ask-band { background: #1A2748; box-shadow: 0 0 0 100vmax #1A2748; }
+/* Tall enough for the whole demo conversation, so nothing scrolls out of view. */
+@media (min-width: 961px) { .ix .ask-demo, .ix .fd-window { height: 575px; } }
+.ix .ask-demo-body { justify-content: flex-start; }
