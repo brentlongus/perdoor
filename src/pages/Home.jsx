@@ -95,10 +95,10 @@ export default function Home({ onFeedback }) {
     <main>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
-        <div className="wrap hero-nav"><AccountNav dark={!returning} /></div>
+        <div className="wrap hero-nav">{returning ? <span className="hero-logo"><Wordmark width={104} per="#4B5563" door="#1E3A8A" label="perdoor" /></span> : null}<AccountNav dark={!returning} /></div>
         <div className="wrap hero-in">
           <div className="hero-copy">
-            <div className="hero-mark"><Wordmark width="100%" per={returning ? '#4B5563' : '#8E8A83'} door={returning ? '#1E3A8A' : '#FFFFFF'} label="perdoor" /><span className="scan" aria-hidden="true" /></div>
+            {returning ? null : <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot.&nbsp;Fast.</span></h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
@@ -176,28 +176,55 @@ export default function Home({ onFeedback }) {
             ))}
           </div>
         </section>
-        <section className="ask-band" aria-labelledby="ask-band-h">
+        <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
-          <div className="ask-band-copy">
-            <h2 id="ask-band-h" className="h2-big">Then chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h2>
-            <p className="ask-band-lede">Ask it anything. Get answers in seconds.</p>
-            <ul className="checks">
-              <li><Check size={18} color="#9DB4FF" />Answers straight from your documents, with page references</li>
-              <li><Check size={18} color="#9DB4FF" />Keep the best answers in your report</li>
-              <li><Check size={18} color="#9DB4FF" />Share it and let others ask too</li>
-            </ul>
-            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
-            <figure className="look-demo" aria-label="Example: a figure flagged for a closer look">
-              <span className="look-demo-tip" aria-hidden="true"><strong>Closer look</strong>The cap rate on actual NOI is below the broker’s cap rate, so the price leans on the pro forma.</span>
-              <span className="look-demo-tile" aria-hidden="true">
-                <span className="look-demo-l">Cap rate on actuals<span className="look-ic look-demo-ic"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></span></span>
-                <strong>5.70%</strong>
-                <span className="look-demo-s">on T12 ending Oct 2026 NOI</span>
-              </span>
-              <figcaption><b>Closer Look</b> flags anything unusual in the&nbsp;numbers.</figcaption>
-            </figure>
+          <div className="ix-head">
+            <h2 id="ask-band-h" className="h2-big">Interactive features</h2>
+            <p className="ask-band-lede">Every report comes with two ways to dig in.</p>
           </div>
-          <AskDemo />
+          <div className="ix-grid">
+            <div className="ix-col">
+              <h3 className="ix-h">Chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h3>
+              <p className="ix-p">Ask it anything. Get answers in seconds.</p>
+              <ul className="checks">
+                <li><Check size={18} color="#9DB4FF" />Answers straight from your documents, with page references</li>
+                <li><Check size={18} color="#9DB4FF" />Keep the best answers in your report</li>
+                <li><Check size={18} color="#9DB4FF" />Share it and let others ask too</li>
+              </ul>
+              <AskDemo />
+              <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
+            </div>
+            <div className="ix-col">
+              <h3 className="ix-h">Closer Look <span className="accent ix-amber">flags</span></h3>
+              <p className="ix-p">Spots anything unusual, so you know where to dig.</p>
+              <ul className="checks">
+                <li><Check size={18} color="#9DB4FF" />Unusual figures and lines flagged in every report</li>
+                <li><Check size={18} color="#9DB4FF" />Hover or tap a flag to see why</li>
+                <li><Check size={18} color="#9DB4FF" />Each saved report shows how many it has</li>
+              </ul>
+              <div className="fd-window" aria-label="Example: a report with Closer Look flags">
+                <div className="ad-bar" aria-hidden="true"><span>perdoor · OM X-Ray</span></div>
+                <div className="fd-body" aria-hidden="true">
+                  <div className="fd-name"><strong>Sample Gardens Apartments</strong><span className="fd-badge"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>4</span></div>
+                  <div className="fd-kpis">
+                    <div className="fd-k"><span>Broker cap rate</span><b>6.25%</b></div>
+                    <div className="fd-k on"><span>Cap rate on actuals<i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i></span><b>5.70%</b>
+                    </div>
+                    <div className="fd-k on"><span>NOI gap<i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i></span><b>$132,699</b></div>
+                    <div className="fd-k"><span>Occupancy</span><b>93.3%</b></div>
+                  </div>
+                  <div className="fd-rows">
+                    <div className="fd-r"><span>Item</span><span>Pro forma</span><span>Actual</span></div>
+                    <div className="fd-r on"><span><i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i>Average rent</span><span>$1,825</span><span>$1,648</span></div>
+                    <div className="fd-r on fd-tipped"><span><i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i>Real estate taxes</span><span>$260,000</span><span>$260,000</span>
+                      <div className="fd-tip"><strong>Closer look</strong>Pro forma taxes are flat to actual. A sale often triggers a reassessment, so taxes can rise after closing.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div><a className="btn btn-primary ask-band-go" {...linkProps('/om-xray?sample=1')}>See it on a sample report</a></div>
+            </div>
+          </div>
         </section>
         <section className="feat-strip" aria-label="Also included">
           {FEATS.map((f) => (
