@@ -2306,3 +2306,5 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 .hero-light .priv strong { color: var(--ink2) !important; }
 .hero-light .priv-link { color: var(--navy) !important; }
 .hero.hero-light .drop-card .drop::before { border-color: #CBD3E3 !important; inset: 8px; } .hero.hero-light .drop-card .drop:hover::before { border-color: #8FA3D6 !important; background: #F8FAFD !important; }
+@media (min-width: 761px) { .recent-head .recent-combine { margin-right: 52px; } }
+.tools-compact .recent-head .recent-combine { color: #6B7280; font-weight: 500; font-size: 13px; } .tools-compact .recent-head .recent-combine:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
