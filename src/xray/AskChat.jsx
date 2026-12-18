@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Close, FileI } from '../components/icons.jsx';
+import { useRoom, postRoom, myName, setMyName } from './room.js';
 import { chatContext, sharedContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
 import { findRecent, addNote, notesOf, onNotes } from './recent.js';
 import { Answer } from './AskNotes.jsx';
@@ -17,7 +18,11 @@ function shortName(f, prop) {
 }
 
 // "Ask": a chat panel about one saved report and its original files.
-export default function AskChat({ id, shared, onClose, initial }) {
+export default function AskChat({ id, shared, onClose, initial, room }) {
+  // Review together: questions and answers from everyone with the link, live.
+  const { items: roomItems } = useRoom(room || null);
+  const [who, setWho] = useState(myName);
+  const [askName] = useState(() => !myName());
   // shared: { key, name, title, obj, att } for someone who opened a shared link.
   const entry = shared ? { name: shared.name, title: shared.title } : findRecent(id);
   const key = shared ? shared.key : entry ? entry.id : id;
@@ -43,7 +48,7 @@ export default function AskChat({ id, shared, onClose, initial }) {
     (shared ? sharedContext(shared.key, shared.obj, shared.att) : chatContext(id)).then((c) => { if (on) setCtx(c); }).catch((e) => { if (on) setCtxErr((e && e.message) || 'We couldn’t open this report.'); });
     return () => { on = false; };
   }, [key]);
-  useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [turns]);
+  useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [turns, roomItems.length]);
   // Opened from a question in the report: ask it as soon as the documents are ready.
   const firstRef = useRef(initial);
   useEffect(() => { if (ctx && firstRef.current) { const t = firstRef.current; firstRef.current = null; send(t); } }, [ctx]);
@@ -73,10 +78,19 @@ export default function AskChat({ id, shared, onClose, initial }) {
       done = [...before, { q: question, a: (e && e.message) || 'We couldn’t answer that. Please try again.', err: true }];
     }
     setTurns(done); saveChat(key, done.filter((x) => !x.err)); setBusy(false);
+    const last = done[done.length - 1];
+    if (room && last && !last.err && last.a) { last.mine = true; postRoom(room, { t: 'qa', by: myName() || 'Someone', q: last.q, a: last.a }).catch(() => {}); }
     setTimeout(() => inRef.current && inRef.current.focus(), 30);
   };
   const clear = () => { setTurns([]); saveChat(key, []); };
 
+  // Your own turns, plus questions others asked in the shared review (newest last).
+  const shown = (() => {
+    if (!room || !roomItems.length) return turns;
+    const mineSet = new Set(turns.map((t) => t.q + '\u0001' + t.a));
+    const theirs = roomItems.filter((x) => x.t === 'qa' && !mineSet.has(x.q + '\u0001' + x.a)).map((x) => ({ q: x.q, a: x.a, at: x.at, by: x.by, theirs: true }));
+    return [...turns, ...theirs].sort((a1, b1) => (a1.at || 9e15) - (b1.at || 9e15));
+  })();
   const src = ctx ? (ctx.files.length > 1 ? 'these documents' : ctx.files.length ? 'this document' : 'the report') : 'the documents';
   return (
     <div className="chat-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -99,18 +113,20 @@ export default function AskChat({ id, shared, onClose, initial }) {
           </div>
           {ctx && ctx.shared && !(shared && shared.sample) ? <p className="chat-miss">The sender didn’t attach the original files, so answers come from the report alone.</p> : null}
           {shared && shared.sample ? <p className="chat-miss">A sample deal: answers come from its OM, rent roll, T12 and location reports. {sampleLeft ? sampleLeft + (sampleLeft === 1 ? ' question' : ' questions') + ' left to try.' : ''}</p> : null}
+          {room ? <p className="chat-miss chat-live">Shared chat: everyone with the link sees these questions and answers.</p> : null}
           {ctx && ctx.missing ? <p className="chat-miss">The original file wasn’t kept for this older report, so answers come from the report alone.</p> : null}
         </header>
         <div ref={listRef} className="chat-list" aria-live="polite">
-          {turns.length ? turns.map((t, i) => (
-            <div key={i} className="chat-turn">
+          {shown.length ? shown.map((t, i) => (
+            <div key={i} className={'chat-turn' + (t.by ? ' theirs' : '')}>
+              {t.by ? <p className="chat-by">{t.by} asked</p> : null}
               <div className="chat-q">{t.q}</div>
               <div className="chat-arow">
                 <PdAvatar />
                 {t.a == null ? <div className="chat-a wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{i === 0 ? 'Reading the documents…' : 'Thinking…'}</div>
                   : <div className={'chat-a' + (t.err ? ' err' : '')}>
                     <Answer text={t.a} />
-                    {!shared && !t.err ? (added(t) ? <span className="chat-add done">Added to report</span>
+                    {!shared && !t.err && !t.theirs ? (added(t) ? <span className="chat-add done">Added to report</span>
                       : <button type="button" className="chat-add" onClick={() => { addNote(key, t); track('ask_note'); }}>+ Add to report</button>) : null}
                   </div>}
               </div>
@@ -124,6 +140,7 @@ export default function AskChat({ id, shared, onClose, initial }) {
         </div>
         <div className="chat-bottom">
           {outOfSample && !busy ? <p className="chat-limit">That’s the sample. Drop in your own deal to keep asking. <button type="button" className="textlink" onClick={() => { close(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50); }}>Upload a deal</button></p> : null}
+          {room && askName ? <input className="chat-who" value={who} onChange={(e) => { setWho(e.target.value); setMyName(e.target.value); }} placeholder="Your name, so others see who asked" aria-label="Your name" maxLength={40} /> : null}
           <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <label className="sr" htmlFor="chat-q">Your question</label>
             <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={outOfSample ? 'No sample questions left' : ctx ? 'Ask a question…' : 'Opening…'} disabled={!ctx || outOfSample}

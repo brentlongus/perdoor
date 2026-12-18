@@ -2,6 +2,7 @@ import { track } from '../lib/track.js';
 import { useEffect, useRef, useState } from 'react';
 import { shortenShareUrl } from '../xray/shareLink.js';
 import { uploadFiles, removeUpload, MAX_ATTACH } from '../xray/attach.js';
+import { roomTag } from '../xray/room.js';
 import { ShareI, Close, Mail, Msg, LinkI, Lock, Check } from './icons.jsx';
 
 import { TAGLINE_WEB } from '../lib/disclaimer.js';
@@ -9,7 +10,12 @@ export const SIG = TAGLINE_WEB;
 const mb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
 // Share always opens perdoor's own panel: the link itself, then Copy link, Email and Text.
-export default function Share({ title, text, url, note, align, getFiles, carry, askable }) {
+export default function Share({ title, text, url, note, align, getFiles, carry, askable, getRoom, carryRoom }) {
+  // Review together: everyone with the link can comment and see each other's questions, live. On by default.
+  const canReview = !!(getRoom || carryRoom);
+  const [revOn, setRevOn] = useState(true);
+  const [room, setRoom] = useState(null);
+  const [roomErr, setRoomErr] = useState(false);
   // Questions: people who open the link can ask about it (on unless switched off before sending).
   const [askOn, setAskOn] = useState(true);
   const [open, setOpen] = useState(false);
@@ -36,6 +42,11 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
     let on = true; Promise.resolve(getFiles()).then((fs) => { if (on) setAvail(fs || []); }).catch(() => { if (on) setAvail([]); });
     return () => { on = false; };
   }, [open, getFiles, avail]);
+  useEffect(() => {
+    if (!open || !getRoom || !revOn || room) return undefined;
+    let on = true; Promise.resolve(getRoom()).then((r) => { if (on) setRoom(r); }).catch(() => { if (on) { setRoomErr(true); setRevOn(false); } });
+    return () => { on = false; };
+  }, [open, getRoom, revOn, room]);
   const attSize = (avail || []).reduce((n, f) => n + f.size, 0);
   const toggleAtt = async (want) => {
     setAttErr(''); setCopied(false);
@@ -48,7 +59,8 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
   };
   const attaching = attOn && !att;
   const base = short || url;
-  const link = base ? base + (attOn && att ? att.tag : carry || '') + (askable && askOn ? '~q' : '') + (fwd ? '~f' : '') : base;
+  const roomPart = canReview && revOn ? (room ? roomTag(room) : carryRoom || '') : '';
+  const link = base ? base + (attOn && att ? att.tag : carry || '') + roomPart + (askable && askOn ? '~q' : '') + (fwd ? '~f' : '') : base;
   const body = text + '\n' + (link || '') + '\n\n' + SIG;
   useEffect(() => {
     if (!open) return undefined;
@@ -77,13 +89,14 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
           <div className="sh-link">
             <LinkI size={15} color="#8C95A8" />
             <input id="share-url" aria-label="Share link" readOnly value={attaching ? 'Attaching files… ' + Math.round((attPct || 0) * 100) + '%' : short ? link : 'Making a short link…'} onFocus={(e) => e.target.select()} />
-            <button type="button" disabled={attaching} className={'sh-copy' + (copied ? ' done' : '')} onClick={() => { track('share_copy'); copy(); }}>{copied ? <><Check size={14} />Copied</> : 'Copy link'}</button>
+            <button type="button" disabled={attaching || (getRoom && revOn && !room)} className={'sh-copy' + (copied ? ' done' : '')} onClick={() => { track('share_copy'); copy(); }}>{copied ? <><Check size={14} />Copied</> : 'Copy link'}</button>
           </div>
-          <div className={'sh-ways' + (attaching ? ' wait' : '')}>
+          <div className={'sh-ways' + (attaching || (getRoom && revOn && !room) ? ' wait' : '')}>
             <a onClick={() => track('share_email')} href={`mailto:?subject=${enc(title)}&body=${enc(body)}`}><Mail size={17} /><span>Email</span></a>
             <a onClick={() => track('share_text')} href={`sms:?&body=${enc(body)}`}><Msg size={17} /><span>Text</span></a>
           </div>
           <label className="sh-fwd"><input type="checkbox" checked={fwd} onChange={(e) => { setFwd(e.target.checked); setCopied(false); }} /><span><strong>Allow forwarding</strong>Let the people you send this to share it with others.</span></label>
+          {canReview ? <label className="sh-fwd"><input type="checkbox" checked={revOn} onChange={(e) => { setRevOn(e.target.checked); setCopied(false); }} /><span><strong>Review together</strong>{roomErr ? 'Live review isn’t available right now.' : 'Everyone with the link can comment and see each other’s questions, live.'}</span></label> : null}
           {askable ? <label className="sh-fwd"><input type="checkbox" checked={askOn} onChange={(e) => { setAskOn(e.target.checked); setCopied(false); }} /><span><strong>Let them ask questions</strong>They can ask about this report{attOn && att ? ' and the attached files' : ''} with Ask.</span></label> : null}
           {avail && avail.length ? (
             <label className={'sh-fwd' + (attSize > MAX_ATTACH ? ' off' : '')}><input type="checkbox" checked={attOn} disabled={attaching || attSize > MAX_ATTACH} onChange={(e) => toggleAtt(e.target.checked)} /><span><strong>Include the original files</strong>{attSize > MAX_ATTACH ? 'Too large to attach (over 60 MB together).' : (avail.length === 1 ? avail[0].name : avail.length + ' files') + ' · ' + mb(attSize) + '. Downloadable from the shared page for 30 days.'}</span></label>

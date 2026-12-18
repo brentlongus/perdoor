@@ -14,6 +14,18 @@ const B64 = /^[A-Za-z0-9_-]+$/;
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   if (!hasStore()) { res.statusCode = 503; return res.end('{"error":"unavailable"}'); }
+  // Review rooms: live comments and a shared chat for a shared report. Every entry is encrypted in the
+  // browser with a key that stays in the link after "#" ("~r<id>.<key>"), so perdoor stores only scrambled text.
+  const RID = /^[A-Za-z0-9]{10,20}$/;
+  if (req.method === 'GET' && req.query && req.query.room !== undefined) {
+    const rid = String(req.query.room || '');
+    if (!RID.test(rid)) { res.statusCode = 400; return res.end('{"error":"bad id"}'); }
+    const from = Math.max(0, Math.min(5000, Number(req.query.from) || 0));
+    res.setHeader('Cache-Control', 'no-store');
+    const out = await redis([['EXISTS', 'room:' + rid], ['LRANGE', 'room:' + rid + ':e', String(from), '-1']]);
+    if (!out || !out[0]) { res.statusCode = 404; return res.end('{"error":"gone"}'); }
+    return res.end(JSON.stringify({ items: out[1] || [], from }));
+  }
   if (req.method === 'GET') {
     const id = String((req.query && req.query.id) || '');
     if (!/^[A-Za-z0-9]{6,16}$/.test(id)) { res.statusCode = 400; return res.end('{"error":"bad id"}'); }
@@ -26,6 +38,28 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('{"error":"method"}'); }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
+  const ipr = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  if (body && body.op === 'room') {
+    const rl = await redis([['INCR', 'rl:room:' + ipr], ['EXPIRE', 'rl:room:' + ipr, 3600, 'NX']]);
+    if (rl && rl[0] > 60) { res.statusCode = 429; return res.end('{"error":"slow down"}'); }
+    for (let tries = 0; tries < 3; tries++) {
+      const rid = Array.from(randomBytes(14), (b) => ABC[b % ABC.length]).join('');
+      const out = await redis([['SET', 'room:' + rid, String(Date.now()), 'NX', 'EX', TTL]]);
+      if (out && out[0] === 'OK') return res.end(JSON.stringify({ id: rid }));
+    }
+    res.statusCode = 502; return res.end('{"error":"store failed"}');
+  }
+  if (body && body.op === 'post') {
+    const rid = String(body.id || '');
+    if (!/^[A-Za-z0-9]{10,20}$/.test(rid) || typeof body.c !== 'string' || !B64.test(body.c) || body.c.length > 40000) { res.statusCode = 400; return res.end('{"error":"bad body"}'); }
+    const rl = await redis([['INCR', 'rl:rpost:' + ipr], ['EXPIRE', 'rl:rpost:' + ipr, 3600, 'NX']]);
+    if (rl && rl[0] > 300) { res.statusCode = 429; return res.end('{"error":"slow down"}'); }
+    const ex = await redis([['EXISTS', 'room:' + rid], ['LLEN', 'room:' + rid + ':e']]);
+    if (!ex || !ex[0]) { res.statusCode = 404; return res.end('{"error":"gone"}'); }
+    if (ex[1] >= 2000) { res.statusCode = 409; return res.end('{"error":"full"}'); }
+    const out = await redis([['RPUSH', 'room:' + rid + ':e', body.c], ['EXPIRE', 'room:' + rid + ':e', TTL], ['EXPIRE', 'room:' + rid, TTL]]);
+    return res.end(JSON.stringify({ n: out ? out[0] : 0 }));
+  }
   const { c, iv, p } = body || {};
   if (typeof c !== 'string' || !B64.test(c) || c.length > 400000 || typeof iv !== 'string' || !B64.test(iv) || iv.length > 32) { res.statusCode = 400; return res.end('{"error":"bad body"}'); }
   const pv = typeof p === 'string' && p.length < 2000 && B64.test(p) && readPreview(p) ? p : '';

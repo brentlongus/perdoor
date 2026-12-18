@@ -1,0 +1,98 @@
+// Live review: a "room" for a shared report where everyone with the link can comment and see each other's
+// questions. Every entry is encrypted here (AES-GCM) with a key that travels only in the link after "#"
+// as "~r<id>.<key>", so perdoor stores only scrambled text. Rooms are polled every few seconds while open.
+import { useEffect, useRef, useState } from 'react';
+
+const b64url = (bytes) => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const unb64url = (str) => {
+  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+};
+const keyOf = (k) => crypto.subtle.importKey('raw', unb64url(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(k, obj) {
+  const key = await keyOf(k);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return b64url(out);
+}
+async function unseal(k, str) {
+  try {
+    const key = await keyOf(k);
+    const b = unb64url(str);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch (e) { return null; }
+}
+
+// The "~r<id>.<key>" part of a link's "#", if any.
+export function roomOf(hash) {
+  const m = String(hash || '').match(/~r([A-Za-z0-9]{10,20})\.([A-Za-z0-9_-]{16,64})/);
+  return m ? { id: m[1], k: m[2] } : null;
+}
+export const roomTag = (room) => (room ? '~r' + room.id + '.' + room.k : '');
+
+export async function newRoom() {
+  const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'room' }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) throw new Error('room');
+  return { id: j.id, k: b64url(crypto.getRandomValues(new Uint8Array(32))) };
+}
+
+export async function postRoom(room, entry) {
+  const c = await seal(room.k, { ...entry, at: Date.now() });
+  const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'post', id: room.id, c }) });
+  if (!r.ok) throw new Error(r.status === 409 ? 'This review is full.' : 'That didn’t send. Try again.');
+  window.dispatchEvent(new Event('perdoor:room'));
+}
+
+async function readRoom(room, from) {
+  const r = await fetch('/api/share?room=' + encodeURIComponent(room.id) + '&from=' + from, { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status === 404 ? 'gone' : 'read');
+  const j = await r.json();
+  const items = await Promise.all((j.items || []).map((c) => unseal(room.k, c)));
+  return { items, next: from + (j.items || []).length };
+}
+
+// Your name for comments, kept in this browser.
+export const myName = () => { try { return localStorage.getItem('perdoor.name') || ''; } catch (e) { return ''; } };
+export const setMyName = (n) => { try { localStorage.setItem('perdoor.name', String(n).trim().slice(0, 40)); } catch (e) { /* ignore */ } };
+
+// Live entries of a room: [{ t: 'c' | 'qa', by, text?, q?, a?, at }]. Polls every 5 seconds while the page is visible.
+export function useRoom(room) {
+  const [items, setItems] = useState([]);
+  const [state, setState] = useState(room ? 'loading' : 'off');
+  const next = useRef(0);
+  const rid = room ? room.id : '';
+  useEffect(() => {
+    if (!room) { setState('off'); return undefined; }
+    let on = true, timer = null;
+    next.current = 0; setItems([]); setState('loading');
+    const tick = async () => {
+      if (!on) return;
+      if (!document.hidden) {
+        try {
+          const { items: got, next: n } = await readRoom(room, next.current);
+          if (!on) return;
+          next.current = n;
+          const ok = got.filter((x) => x && (x.t === 'c' || x.t === 'qa'));
+          if (ok.length) setItems((prev) => [...prev, ...ok]);
+          setState('live');
+        } catch (e) { if (on) setState(e.message === 'gone' ? 'gone' : 'error'); }
+      }
+      timer = setTimeout(tick, 5000);
+    };
+    const now = () => { clearTimeout(timer); tick(); };
+    tick();
+    window.addEventListener('perdoor:room', now);
+    return () => { on = false; clearTimeout(timer); window.removeEventListener('perdoor:room', now); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rid]);
+  return { items, state };
+}

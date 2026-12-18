@@ -15,6 +15,8 @@ import DownloadMenu from '../components/DownloadMenu.jsx';
 import Attachments from '../xray/Attachments.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import AskNotes from '../xray/AskNotes.jsx';
+import Review from '../xray/Review.jsx';
+import { newRoom, roomTag } from '../xray/room.js';
 import { getFiles } from '../xray/fileStore.js';
 import Share from '../components/Share.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
@@ -77,7 +79,10 @@ export default function Combined({ search }) {
 
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
-export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes }) {
+export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
+  const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
+  const activeRoom = sharedRoom || ownRoom;
+  const getRoom = chatId && mine !== false ? async () => { const e = findRecent(chatId); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(chatId, { room: r }); setOwnRoom(r); return r; } : null;
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatId ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatId]);
   const notes = chatId ? notesOf(chatId) : givenNotes || [];
@@ -160,7 +165,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
-            {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
+            {canShare ? <Share align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
@@ -234,9 +239,10 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             </section>
           ))}
         </>}
+        {activeRoom ? <Review room={activeRoom} onOpenChat={chatId || sharedAsk ? () => setChatOpen(true) : null} /> : null}
         <AskNotes notes={notes} onRemove={chatId ? (i) => removeNote(chatId, i) : null} />
         {attach ? <Attachments att={attach} /> : null}
-        {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} onClose={() => setChatOpen(false)} /> : null}
+        {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
           <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)' }}>{DISC_LEAD} {DISC_LEGAL}</p>

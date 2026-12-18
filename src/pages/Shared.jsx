@@ -13,6 +13,7 @@ import { dealFromAddress } from '../xray/client.js';
 import { byType } from '../lib/tools.js';
 import { CombinedView } from './Combined.jsx';
 import { attachOf } from '../xray/attach.js';
+import { roomOf } from '../xray/room.js';
 import { getFiles } from '../xray/fileStore.js';
 
 const INTRO_MS = 3000;
@@ -64,7 +65,7 @@ export default function Shared() {
   useEffect(() => { const on = state.step === 'done'; document.body.toggleAttribute('data-result', on); return () => document.body.removeAttribute('data-result'); }, [state.step === 'done']);
   if (state.step === 'combined') {
     const c = state.c;
-    return <CombinedView name={c.n || 'Combined report'} when={c.w} count={c.p.length} parts={c.p.map((x) => ({ type: x.t, data: x.d, uw: x.a || null, opts: { ...DEFAULT_OPTIONS, ...(x.o || {}) } }))} summary={c.s} prepared={{ by: c.pb || '', for: c.pf || '', noDisc: !!c.nd, order: Array.isArray(c.or) ? c.or : null }} canShare={mine || allowsForward(window.location.hash)} mine={false} sharedNote={!mine} attach={attachOf(window.location.hash)} sharedAsk={mine ? null : askFor(c, c.n || 'Combined report', 'Combined report')} notes={Array.isArray(c.nt) ? c.nt : null} />;
+    return <CombinedView name={c.n || 'Combined report'} when={c.w} count={c.p.length} parts={c.p.map((x) => ({ type: x.t, data: x.d, uw: x.a || null, opts: { ...DEFAULT_OPTIONS, ...(x.o || {}) } }))} summary={c.s} prepared={{ by: c.pb || '', for: c.pf || '', noDisc: !!c.nd, order: Array.isArray(c.or) ? c.or : null }} canShare={mine || allowsForward(window.location.hash)} mine={false} sharedNote={!mine} attach={attachOf(window.location.hash)} sharedAsk={mine ? null : askFor(c, c.n || 'Combined report', 'Combined report')} room={mine ? null : roomOf(window.location.hash)} notes={Array.isArray(c.nt) ? c.nt : null} />;
   }
   return (
     <main className="tool-main">
@@ -86,7 +87,7 @@ export default function Shared() {
           <SponsorCard slot="xrayWorking" deal={deal} />
         </div>
       ) : null}
-      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results deal={savedRun ? dealFor(() => savedUrl.current) : null} cases={savedRun ? caseInfo(savedUrl.current) : null} onSaveCopy={savedRun ? (name, url, uwLine) => { const cur = findRecent(savedUrl.current); if (!cur) return false; savedUrl.current = saveRecent({ ...cur, id: undefined, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; } : undefined} savedAtInit={savedRun ? savedRun.updated || savedRun.when : null} runAt={savedRun ? savedRun.when : null} onRunUpdate={savedRun ? (url, uwLine) => { const ok = updateRecent(savedUrl.current, { url, uw: uwLine || undefined }); if (ok) savedUrl.current = url; return ok; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedUrl.current, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} notes={state.notes} attach={mine ? null : attachOf(window.location.hash)} sharedAsk={mine ? null : askFor({ t: state.raw.type, d: state.raw.data }, state.view.name, state.view.title)} chatFor={savedRun ? () => savedUrl.current : null} getFiles={savedRun && savedRun.fk ? () => getFiles([findRecent(savedUrl.current) ? findRecent(savedUrl.current).fk : savedRun.fk]) : null} /></div>}
+      {state.step === 'done' && !intro && <div style={{ marginTop: 8 }} className="xr-in"><Results deal={savedRun ? dealFor(() => savedUrl.current) : null} cases={savedRun ? caseInfo(savedUrl.current) : null} onSaveCopy={savedRun ? (name, url, uwLine) => { const cur = findRecent(savedUrl.current); if (!cur) return false; savedUrl.current = saveRecent({ ...cur, id: undefined, case: name, url, uw: uwLine || undefined, when: Date.now(), updated: undefined }); setCasesTick((n) => n + 1); return true; } : undefined} savedAtInit={savedRun ? savedRun.updated || savedRun.when : null} runAt={savedRun ? savedRun.when : null} onRunUpdate={savedRun ? (url, uwLine) => { const ok = updateRecent(savedUrl.current, { url, uw: uwLine || undefined }); if (ok) savedUrl.current = url; return ok; } : undefined} view={state.view} raw={state.raw} uwInit={state.uw} dealUnits={savedRun && savedRun.units} onUnitsChange={savedRun ? (u) => setRecentUnits(savedUrl.current, u) : undefined} opts={optsOverride || state.opts} onOpts={setOptsOverride} shared mine={mine} canForward={allowsForward(window.location.hash)} notes={state.notes} attach={mine ? null : attachOf(window.location.hash)} sharedAsk={mine ? null : askFor({ t: state.raw.type, d: state.raw.data }, state.view.name, state.view.title)} room={mine ? null : roomOf(window.location.hash)} chatFor={savedRun ? () => savedUrl.current : null} getFiles={savedRun && savedRun.fk ? () => getFiles([findRecent(savedUrl.current) ? findRecent(savedUrl.current).fk : savedRun.fk]) : null} /></div>}
     </main>
   );
 }

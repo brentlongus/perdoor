@@ -186,7 +186,7 @@ export default function Home({ onFeedback }) {
           <div className="ask-photo" aria-hidden="true" />
           <div className="ix-head">
             <h2 id="ask-band-h" className="h2-big">Interactive features</h2>
-            <p className="ask-band-lede">Every report comes with two ways to dig in.</p>
+            <p className="ask-band-lede">Dig in, spot the issues and work the deal together.</p>
           </div>
           <div className="ix-grid">
             <div className="ix-col">
@@ -229,6 +229,27 @@ export default function Home({ onFeedback }) {
                 </div>
               </div>
               <div><a className="btn btn-primary ask-band-go" {...linkProps('/om-xray?sample=1')}>See it on a sample report</a></div>
+            </div>
+          </div>
+          <div className="ix-share">
+            <div className="ix-col">
+              <h3 className="ix-h">Share and review <span className="accent">together</span></h3>
+              <p className="ix-p">Send one private link. Your team, lender or partners work the deal with you, live.</p>
+              <ul className="checks">
+                <li><Check size={18} color="#9DB4FF" />Comments show up for everyone in seconds</li>
+                <li><Check size={18} color="#9DB4FF" />One shared chat: see each other’s questions and answers</li>
+                <li><Check size={18} color="#9DB4FF" />Attach the original files if you choose</li>
+                <li><Check size={18} color="#9DB4FF" />Encrypted in your browser, so perdoor can’t read it</li>
+              </ul>
+            </div>
+            <div className="sd-window" aria-label="Example: comments on a shared report">
+              <div className="ad-bar" aria-hidden="true"><span>perdoor · Shared with 3 people</span></div>
+              <div className="sd-body" aria-hidden="true">
+                <div className="sd-top"><strong>Comments</strong><span className="rv-live on">Live</span><span className="sd-asked">2 questions asked together</span></div>
+                <div className="sd-c"><span className="rv-av">DL</span><div><p className="rv-meta"><strong>Dana Lee</strong><span>2 min ago</span></p><p className="rv-text">Can we confirm the renovation budget before Thursday’s call?</p></div></div>
+                <div className="sd-c"><span className="rv-av">MR</span><div><p className="rv-meta"><strong>Marco Ruiz</strong><span>just now</span></p><p className="rv-text">Lender wants the T12 with the July repairs backed out. Running it now.</p></div></div>
+                <div className="sd-input"><span>Add a comment…</span><b>Post</b></div>
+              </div>
             </div>
           </div>
         </section>
