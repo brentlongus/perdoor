@@ -92,12 +92,12 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            {compact ? <h1 className="hero-back">{account && account.name ? 'Welcome back, ' + account.name.split(' ')[0] + '.' : 'Welcome back.'}<br /><span className="sky">Drop in your next deal.</span></h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
+            {compact ? <h1 className="hero-back">Drop in your next deal.</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
             {compact ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} onFiles={onFiles} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
+              <DropZone onFile={onFile} onFiles={onFiles} compact={compact} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
             <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
