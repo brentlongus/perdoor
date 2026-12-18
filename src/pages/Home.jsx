@@ -4,6 +4,8 @@ import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
+import { openLink } from '../xray/shareLink.js';
+import { buildView, lookItems } from '../xray/metrics.js';
 import AskDemo from '../components/AskDemo.jsx';
 import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xray/samples.js';
 // The live Ask on the home page's sample deal (answers from its reports; 3 questions per visitor).
@@ -27,7 +29,7 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount } from '../lib/account.js';
 import { AccountNav } from '../components/Chrome.jsx';
-import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT } from '../xray/recent.js';
+import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT, updateRecent } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
@@ -103,7 +105,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
-            <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
+            {returning ? null : <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
           </div>
         </div>
       </section>
@@ -123,7 +125,7 @@ export default function Home({ onFeedback }) {
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
                       <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
-                      <span className="recent-side"><span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} /> : null}</span><span className="rb-ask">{(() => { const q = chatCount(r.id); return combining ? <span className="rb-slot" /> : <span role="button" tabIndex={0} className={'recent-ask' + (q ? ' has' : '')} aria-label={q ? q + (q === 1 ? ' question' : ' questions') + ' asked about ' + r.name + '. Open the conversation' : 'Ask about ' + r.name} title={q ? q + (q === 1 ? ' question' : ' questions') + ' asked · open the conversation' : 'Ask about this report'} onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); setChatId(r.id); }} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); setChatId(r.id); } }}><Chat size={14} />{q ? <span className="ra-n">{q > 9 ? '9+' : q}</span> : null}</span>; })()}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
+                      <span className="recent-side"><span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{(() => { const q = chatCount(r.id); return combining ? <span className="rb-slot" /> : <span role="button" tabIndex={0} className={'recent-ask' + (q ? ' has' : '')} aria-label={q ? q + (q === 1 ? ' question' : ' questions') + ' asked about ' + r.name + '. Open the conversation' : 'Ask about ' + r.name} title={q ? q + (q === 1 ? ' question' : ' questions') + ' asked · open the conversation' : 'Ask about this report'} onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); setChatId(r.id); }} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); setChatId(r.id); } }}><Chat size={14} />{q ? <span className="ra-n">{q > 9 ? '9+' : q}</span> : null}</span>; })()}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
                     </a>
                     {combining ? null : <>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>

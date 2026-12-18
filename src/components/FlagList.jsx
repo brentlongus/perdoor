@@ -4,12 +4,16 @@ import { createPortal } from 'react-dom';
 const FLAG = <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>;
 
 // The flag-count badge on a Your X-Rays card. Hover (or tap) lists the Closer Look flags in that report.
-export default function FlagList({ count, items }) {
+export default function FlagList({ count, items, load }) {
   const ref = useRef(null);
   const [tip, setTip] = useState(null);
   const wasOpen = useRef(false);
-  const list = Array.isArray(items) ? items : [];
+  const [got, setGot] = useState(null);
+  const list = Array.isArray(items) && items.length ? items : got || [];
+  // Reports saved before the list was kept: work it out from the saved report the first time.
+  const fetchList = () => { if (list.length || !load || got) return; setGot([]); load().then((x) => setGot(Array.isArray(x) && x.length ? x : null)).catch(() => setGot(null)); };
   const show = () => {
+    fetchList();
     const r = ref.current && ref.current.getBoundingClientRect();
     if (!r) return;
     const w = Math.min(360, window.innerWidth - 24);
@@ -37,7 +41,7 @@ export default function FlagList({ count, items }) {
       {tip ? createPortal(
         <span role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, '--ax': tip.arrow + 'px' }}>
           <strong>Closer look · {count}</strong>
-          {list.length ? <ul>{list.slice(0, 8).map((x, i) => <li key={i}><b>{x.t}</b>{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Open the report to see them.</em>}
+          {list.length ? <ul>{list.slice(0, 8).map((x, i) => <li key={i}><b>{x.t}</b>{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
           {list.length > 8 ? <em>And {list.length - 8} more in the report.</em> : null}
         </span>, document.body) : null}
     </>
