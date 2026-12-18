@@ -4,6 +4,7 @@
 // numbers) is kept in plain text so iMessage, Slack and LinkedIn can show a card.
 import { redis, hasStore } from './_store.js';
 import { readPreview } from './_preview.js';
+import { accountFromReq, getAccount, sendEmail, siteUrl } from './_account.js';
 import { randomBytes } from 'node:crypto';
 
 const TTL = 60 * 60 * 24 * 730; // two years
@@ -30,6 +31,11 @@ export default async function handler(req, res) {
       if (stale.length) await redis([['HDEL', 'room:' + rid + ':here', ...stale]]);
       return res.end(JSON.stringify({ here: live }));
     }
+    if (req.query.count !== undefined) {
+      res.setHeader('Cache-Control', 'no-store');
+      const c = await redis([['LLEN', 'room:' + rid + ':e']]);
+      return res.end(JSON.stringify({ n: (c && c[0]) || 0 }));
+    }
     const from = Math.max(0, Math.min(5000, Number(req.query.from) || 0));
     res.setHeader('Cache-Control', 'no-store');
     const out = await redis([['EXISTS', 'room:' + rid], ['LRANGE', 'room:' + rid + ':e', String(from), '-1']]);
@@ -54,7 +60,9 @@ export default async function handler(req, res) {
     if (rl && rl[0] > 60) { res.statusCode = 429; return res.end('{"error":"slow down"}'); }
     for (let tries = 0; tries < 3; tries++) {
       const rid = Array.from(randomBytes(14), (b) => ABC[b % ABC.length]).join('');
-      const out = await redis([['SET', 'room:' + rid, String(Date.now()), 'NX', 'EX', TTL]]);
+      // The account that opened the room, if signed in, gets an email when others post (at most every 30 minutes).
+      const owner = await accountFromReq(req).catch(() => null);
+      const out = await redis([['SET', 'room:' + rid, JSON.stringify({ at: Date.now(), o: owner ? owner.id : '' }), 'NX', 'EX', TTL]]);
       if (out && out[0] === 'OK') return res.end(JSON.stringify({ id: rid }));
     }
     res.statusCode = 502; return res.end('{"error":"store failed"}');
@@ -76,6 +84,7 @@ export default async function handler(req, res) {
     if (!ex || !ex[0]) { res.statusCode = 404; return res.end('{"error":"gone"}'); }
     if (ex[1] >= 2000) { res.statusCode = 409; return res.end('{"error":"full"}'); }
     const out = await redis([['RPUSH', 'room:' + rid + ':e', body.c], ['EXPIRE', 'room:' + rid + ':e', TTL], ['EXPIRE', 'room:' + rid, TTL]]);
+    await notifyOwner(req, rid).catch(() => {});
     return res.end(JSON.stringify({ n: out ? out[0] : 0 }));
   }
   const { c, iv, p } = body || {};
@@ -92,4 +101,25 @@ export default async function handler(req, res) {
     if (!out) break;
   }
   res.statusCode = 502; return res.end('{"error":"store failed"}');
+}
+
+// One email to the room's owner when someone else posts, at most every 30 minutes per room. perdoor can't read
+// the room, so the email says only that there's new activity; the owner opens it from Your X-Rays.
+async function notifyOwner(req, rid) {
+  const r = await redis([['GET', 'room:' + rid]]);
+  let meta = null; try { meta = r && r[0] ? JSON.parse(r[0]) : null; } catch (e) { meta = null; }
+  if (!meta || !meta.o) return;
+  const poster = await accountFromReq(req).catch(() => null);
+  if (poster && poster.id === meta.o) return;
+  const owner = await getAccount(meta.o);
+  if (!owner || !owner.email || owner.notify === false || owner.pv) return;
+  const gate = await redis([['SET', 'room:' + rid + ':mailed', '1', 'NX', 'EX', 1800]]);
+  if (!gate || gate[0] !== 'OK') return;
+  const url = siteUrl(req) + '/';
+  await sendEmail({
+    to: owner.email,
+    subject: 'New activity in your perdoor workroom',
+    text: `Someone posted in a workroom you shared.\n\nOpen perdoor to see it: ${url}\nIt's on the report under Your X-Rays.\n\nTo stop these emails, turn off workroom emails on your account page.`,
+    html: `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:32px auto;color:#0F172A"><p style="font-size:20px;font-weight:700"><span style="color:#4B5563">per</span><span style="color:#1E3A8A">door</span></p><p style="font-size:16px;line-height:1.55">Someone posted in a workroom you shared.</p><p><a href="${url}" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px">Open perdoor</a></p><p style="font-size:14px;color:#55554F">It’s on the report under Your X-Rays. Workrooms are encrypted, so this email can’t show what was said.</p><p style="font-size:12.5px;color:#6B7280">To stop these emails, turn off workroom emails on your account page.</p></div>`,
+  });
 }

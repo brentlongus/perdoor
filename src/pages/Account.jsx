@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
 import { Check, Spinner } from '../components/icons.jsx';
-import { useAccount, refreshAccount, billing, signOut, setMarketing, setSync, getActivity, PRICES } from '../lib/account.js';
+import { useAccount, refreshAccount, billing, signOut, setMarketing, setSync, setPrefs, getActivity, PRICES } from '../lib/account.js';
 import { pullNow } from '../lib/sync.js';
 import { navigate, linkProps } from '../lib/router.js';
 
@@ -41,6 +41,9 @@ export default function Account({ search }) {
   const [syncErr, setSyncErr] = useState('');
   const email = account && account.email;
   useEffect(() => { if (email) getActivity().then(setActivity).catch(() => setActivity([])); }, [email, account && account.left]);
+  const [nameIn, setNameIn] = useState(null);
+  const [nameSaved, setNameSaved] = useState(false);
+  const saveName = async (e) => { e.preventDefault(); try { await setPrefs({ name: String(nameIn || '').trim() }); setNameSaved(true); setTimeout(() => setNameSaved(false), 2000); } catch (x) { /* ignore */ } };
   const toggleSync = async (want) => {
     setSyncErr('');
     if (!want && !window.confirm('Stop keeping your X-Rays in your account? The copy in your account is deleted. The X-Rays in this browser stay.')) return;
@@ -109,7 +112,15 @@ export default function Account({ search }) {
         {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
       </section>
 
+      <section className="acct-card" aria-label="Your name">
+        <form className="acct-name" onSubmit={saveName}>
+          <label htmlFor="acct-name"><strong>Your name</strong><span>Shown to others in workrooms.</span></label>
+          <div><input id="acct-name" value={nameIn == null ? a.name || '' : nameIn} onChange={(e) => setNameIn(e.target.value)} placeholder="First and last name" maxLength={40} /><button type="submit" className="btn btn-ghost" disabled={nameIn == null || nameIn.trim() === (a.name || '')}>{nameSaved ? 'Saved' : 'Save'}</button></div>
+        </form>
+      </section>
+
       <section className="acct-card" aria-label="Emails">
+        <label className="signin-check"><input type="checkbox" checked={a.notify !== false} onChange={(e) => setPrefs({ notify: e.target.checked }).catch(() => {})} /> Email me when someone posts in my workrooms</label>
         <label className="signin-check"><input type="checkbox" checked={!!a.mkt} onChange={(e) => setMarketing(e.target.checked).catch(() => {})} /> Send me occasional perdoor news</label>
       </section>
 

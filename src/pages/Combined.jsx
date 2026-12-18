@@ -86,10 +86,12 @@ export default function Combined({ search }) {
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
   const activeRoom = sharedRoom || ownRoom;
-  const roomFeed = useRoom(activeRoom);
+  const roomOpenRef = useRef(true);
+  const roomFeed = useRoom(activeRoom, roomOpenRef.current);
   const roomHere = useHere(activeRoom);
   const wide = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1200px)').matches : true;
   const [roomOpen, setRoomOpen] = useState(wide);
+  roomOpenRef.current = roomOpen;
   useEffect(() => { document.body.classList.toggle('room-docked', !!(activeRoom && roomOpen && wide)); return () => document.body.classList.remove('room-docked'); }, [!!activeRoom, roomOpen]);
   const getRoom = chatId && mine !== false ? async () => { const e = findRecent(chatId); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(chatId, { room: r }); setOwnRoom(r); return r; } : null;
   const [, setNotesTick] = useState(0);

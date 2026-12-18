@@ -5,6 +5,13 @@ import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
+import { roomCount, seenOf } from '../xray/room.js';
+// "3 new" on a report's card when its workroom has posts you haven't seen.
+function RoomNew({ room }) {
+  const [n, setN] = useState(0);
+  useEffect(() => { let on = true; roomCount(room).then((c) => { if (on && c != null) setN(Math.max(0, c - seenOf(room.id))); }).catch(() => {}); return () => { on = false; }; }, [room.id]);
+  return n ? <span className="recent-new" title={n + ' new in the workroom'}>{n} new</span> : null;
+}
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
 import AskDemo from '../components/AskDemo.jsx';
@@ -133,7 +140,7 @@ export default function Home({ onFeedback }) {
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
                       <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
-                      <span className="recent-side"><span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{combining ? <span className="rb-slot" /> : <AskBadge name={r.name} questions={loadChat(r.id).map((t) => t && t.q)} onOpen={() => setChatId(r.id)} />}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
+                      <span className="recent-side">{r.room && !combining ? <RoomNew room={r.room} /> : null}<span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{combining ? <span className="rb-slot" /> : <AskBadge name={r.name} questions={loadChat(r.id).map((t) => t && t.q)} onOpen={() => setChatId(r.id)} />}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
                     </a>
                     {combining ? null : <>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>

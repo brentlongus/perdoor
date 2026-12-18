@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { postRoom, myName, setMyName } from './room.js';
+import { postRoom, myName, setMyName, markSeen } from './room.js';
+import { useAccount, setPrefs } from '../lib/account.js';
 import { askChat } from './askChat.js';
 import { uploadFiles, readAttachments, downloadAttachment, attachOf, MAX_ATTACH } from './attach.js';
 import { Answer } from './AskNotes.jsx';
@@ -26,6 +27,10 @@ export default function RoomPanel({ room, feed, here, getCtx, attach, focus, onF
   const [pending, setPending] = useState(null);
   const [err, setErr] = useState('');
   const listRef = useRef(null), inRef = useRef(null), fileRef = useRef(null);
+  // Signed in with a name: use it. Signed in without one: the name typed here is saved to the account.
+  const { account } = useAccount();
+  useEffect(() => { if (account && account.name) { setName(account.name); setAskName(false); } }, [account && account.name]);
+  useEffect(() => { markSeen(room.id, items.length); }, [room.id, items.length]);
   useEffect(() => { if (focus) { setTab('chat'); setTimeout(() => inRef.current && inRef.current.focus(), 50); } }, [focus && focus.key]);
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, pending, tab]);
 
@@ -41,7 +46,7 @@ export default function RoomPanel({ room, feed, here, getCtx, attach, focus, onF
     return [...m.entries()].map(([n, c]) => ({ n, c, here: (here || []).includes(n) })).sort((a, b) => Number(b.here) - Number(a.here) || b.c - a.c);
   }, [items, here]);
 
-  const who = () => { const n = name.trim(); if (n) setMyName(n); return n; };
+  const who = () => { const n = name.trim(); if (n) { setMyName(n); if (account && !account.name) setPrefs({ name: n }).catch(() => {}); } return n; };
   const sent = () => setAskName(false);
   const send = async (e) => {
     if (e) e.preventDefault();

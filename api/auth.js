@@ -5,7 +5,7 @@
 // POST {action:'start', email, mkt}      → emails a sign-in link and code; returns { poll }
 // POST {action:'link', token}            → { session, account }
 // POST {action:'code', email, code}      → { session, account }
-// POST {action:'prefs', mkt?, sync?}     → { account }  (turning sync off deletes the reports kept in the account)
+// POST {action:'prefs', mkt?, sync?, name?, notify?}     → { account }  (turning sync off deletes the reports kept in the account)
 // POST {action:'activity'}               → { activity }
 // POST {action:'reports'}                → { reports: { list, gone, at } | null }   (only when sync is on)
 // POST {action:'reports', put:{list,gone}} → { ok }
@@ -89,6 +89,8 @@ export default async function handler(req, res) {
   if (b.action === 'prefs') {
     const f = {};
     if (typeof b.mkt === 'boolean') f.mkt = b.mkt ? '1' : '0';
+    if (typeof b.name === 'string') f.name = b.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+    if (typeof b.notify === 'boolean') f.notify = b.notify ? '1' : '0';
     if (typeof b.sync === 'boolean') { f.sync = b.sync ? '1' : '0'; if (!b.sync) await redis([['DEL', 'rpts:' + a.id]]); }
     await setFields(a.id, f);
     return res.status(200).json({ account: publicAccount(await getAccount(a.id)) });

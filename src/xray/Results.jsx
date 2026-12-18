@@ -305,11 +305,13 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   // Review together: the owner's room is kept with the saved report; people who open a shared link get it from the link.
   const [ownRoom, setOwnRoom] = useState(() => (noteKey ? (findRecent(noteKey) || {}).room || null : null));
   const activeRoom = sharedRoom || ownRoom;
+  const roomOpenRef = useRef(true);
   // The workroom: live feed and who's here, shared by the panel, the flags and the header.
-  const roomFeed = useRoom(embedded ? null : activeRoom);
+  const roomFeed = useRoom(embedded ? null : activeRoom, roomOpenRef.current);
   const roomHere = useHere(embedded ? null : activeRoom);
   const wide = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1200px)').matches : true;
   const [roomOpen, setRoomOpen] = useState(wide);
+  roomOpenRef.current = roomOpen;
   const [roomFocus, setRoomFocus] = useState(null);
   const flagCounts = {}; roomFeed.items.forEach((x) => { if (x.on) flagCounts[x.on] = (flagCounts[x.on] || 0) + 1; });
   const openRoomOn = (f) => { if (f && f.jump) { const el = document.getElementById('closer-look'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } setRoomFocus(f && !f.jump ? f : f ? { key: f.key, label: f.label } : null); setRoomOpen(true); };

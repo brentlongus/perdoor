@@ -2,6 +2,7 @@
 // questions. Every entry is encrypted here (AES-GCM) with a key that travels only in the link after "#"
 // as "~r<id>.<key>", so perdoor stores only scrambled text. Rooms are polled every few seconds while open.
 import { useEffect, useRef, useState } from 'react';
+import { accountState, authHeader } from '../lib/account.js';
 
 const b64url = (bytes) => {
   let s = '';
@@ -39,7 +40,7 @@ export function roomOf(hash) {
 export const roomTag = (room) => (room ? '~r' + room.id + '.' + room.k : '');
 
 export async function newRoom() {
-  const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'room' }) });
+  const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ op: 'room' }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.id) throw new Error('room');
   return { id: j.id, k: b64url(crypto.getRandomValues(new Uint8Array(32))) };
@@ -47,7 +48,7 @@ export async function newRoom() {
 
 export async function postRoom(room, entry) {
   const c = await seal(room.k, { ...entry, at: Date.now() });
-  const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'post', id: room.id, c }) });
+  const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ op: 'post', id: room.id, c }) });
   if (!r.ok) throw new Error(r.status === 409 ? 'This review is full.' : 'That didn’t send. Try again.');
   window.dispatchEvent(new Event('perdoor:room'));
 }
@@ -61,11 +62,13 @@ async function readRoom(room, from) {
 }
 
 // Your name for comments, kept in this browser.
-export const myName = () => { try { return localStorage.getItem('perdoor.name') || ''; } catch (e) { return ''; } };
+// Signed in with a name on the account? That's the name. Otherwise the one typed once in this browser.
+export const myName = () => { const a = accountState().account; if (a && a.name) return a.name; try { return localStorage.getItem('perdoor.name') || ''; } catch (e) { return ''; } };
 export const setMyName = (n) => { try { localStorage.setItem('perdoor.name', String(n).trim().slice(0, 40)); } catch (e) { /* ignore */ } };
 
 // Live entries of a room: [{ t: 'c' | 'qa', by, text?, q?, a?, at }]. Polls every 5 seconds while the page is visible.
-export function useRoom(room) {
+export function useRoom(room, fast) {
+  const fastRef = useRef(fast); fastRef.current = fast;
   const [items, setItems] = useState([]);
   const [state, setState] = useState(room ? 'loading' : 'off');
   const next = useRef(0);
@@ -86,7 +89,7 @@ export function useRoom(room) {
           setState('live');
         } catch (e) { if (on) setState(e.message === 'gone' ? 'gone' : 'error'); }
       }
-      timer = setTimeout(tick, 5000);
+      timer = setTimeout(tick, fastRef.current ? 3000 : 10000);
     };
     const now = () => { clearTimeout(timer); tick(); };
     tick();
@@ -122,11 +125,21 @@ export function useHere(room, name) {
           }
         } catch (e) { /* try again next beat */ }
       }
-      timer = setTimeout(beat, 20000);
+      timer = setTimeout(beat, 10000);
     };
     beat();
     return () => { on = false; clearTimeout(timer); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rid]);
   return here;
+}
+
+// What you've already seen in each room, so the home page can show "new" on a report's card.
+const SEEN = 'perdoor.roomSeen';
+export const seenOf = (id) => { try { return (JSON.parse(localStorage.getItem(SEEN) || '{}') || {})[id] || 0; } catch (e) { return 0; } };
+export const markSeen = (id, n) => { try { const m = JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; if ((m[id] || 0) !== n) { m[id] = n; localStorage.setItem(SEEN, JSON.stringify(m)); } } catch (e) { /* ignore */ } };
+export async function roomCount(room) {
+  const r = await fetch('/api/share?room=' + encodeURIComponent(room.id) + '&count=1', { cache: 'no-store' });
+  if (!r.ok) return null;
+  return (await r.json()).n || 0;
 }

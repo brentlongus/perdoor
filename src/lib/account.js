@@ -55,6 +55,7 @@ const signedIn = (j) => { put(j.session); set({ loaded: true, account: j.account
 export const startSignIn = (email, mkt) => post({ action: 'start', email, mkt });
 export const signInWithCode = (email, code) => post({ action: 'code', email, code }).then(signedIn);
 export const signInWithLink = (token) => post({ action: 'link', token }).then(signedIn);
+export const setPrefs = (prefs) => post({ action: 'prefs', ...prefs }).then((j) => { set({ account: j.account }); return j.account; });
 export const setSync = (sync) => post({ action: 'prefs', sync }).then((j) => { set({ account: j.account }); return j.account; });
 export const getActivity = () => post({ action: 'activity' }).then((j) => j.activity || []);
 export const getReports = () => post({ action: 'reports' }).then((j) => j.reports);
