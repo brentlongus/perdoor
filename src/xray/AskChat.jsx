@@ -28,6 +28,11 @@ export default function AskChat({ id, shared, onClose }) {
   const [notes, setNotes] = useState(() => (shared ? [] : notesOf(key)));
   useEffect(() => (shared ? undefined : onNotes(() => setNotes(notesOf(key)))), [key]);
   const added = (t) => notes.some((n) => n.q === t.q && n.a === t.a);
+  // The home page's sample deal: 3 questions per visitor.
+  const SAMPLE_MAX = 3;
+  const sampleUsed = () => { try { return Number(localStorage.getItem('perdoor.sampleAsk') || 0); } catch (e) { return 0; } };
+  const [sampleLeft, setSampleLeft] = useState(() => (shared && shared.sample ? Math.max(0, SAMPLE_MAX - sampleUsed()) : null));
+  const outOfSample = sampleLeft === 0;
   const listRef = useRef(null), inRef = useRef(null), boxRef = useRef(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
   const close = () => closeRef.current();
@@ -49,7 +54,8 @@ export default function AskChat({ id, shared, onClose }) {
 
   const send = async (text) => {
     const question = String(text || q).trim();
-    if (question.length < 2 || busy || !ctx) return;
+    if (question.length < 2 || busy || !ctx || outOfSample) return;
+    if (sampleLeft != null) { const n = sampleUsed() + 1; try { localStorage.setItem('perdoor.sampleAsk', String(n)); } catch (e) { /* ignore */ } setSampleLeft(Math.max(0, SAMPLE_MAX - n)); }
     setQ(''); setBusy(true);
     const before = turns;
     const next = [...before, { q: question, a: null }];
@@ -86,7 +92,8 @@ export default function AskChat({ id, shared, onClose }) {
               <span className="chat-chip rep" title="The perdoor report"><FileI size={12} /><span>Report</span></span>
             </>}
           </div>
-          {ctx && ctx.shared ? <p className="chat-miss">The sender didn’t attach the original files, so answers come from the report alone.</p> : null}
+          {ctx && ctx.shared && !(shared && shared.sample) ? <p className="chat-miss">The sender didn’t attach the original files, so answers come from the report alone.</p> : null}
+          {shared && shared.sample ? <p className="chat-miss">A sample deal: answers come from its OM, rent roll, T12 and location reports. {sampleLeft ? sampleLeft + (sampleLeft === 1 ? ' question' : ' questions') + ' left to try.' : ''}</p> : null}
           {ctx && ctx.missing ? <p className="chat-miss">The original file wasn’t kept for this older report, so answers come from the report alone.</p> : null}
         </header>
         <div ref={listRef} className="chat-list" aria-live="polite">
@@ -108,9 +115,10 @@ export default function AskChat({ id, shared, onClose }) {
           )}
         </div>
         <div className="chat-bottom">
+          {outOfSample && !busy ? <p className="chat-limit">That’s the sample. Drop in your own deal to keep asking. <button type="button" className="textlink" onClick={() => { close(); setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50); }}>Upload a deal</button></p> : null}
           <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <label className="sr" htmlFor="chat-q">Your question</label>
-            <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={ctx ? 'Ask a question…' : 'Opening…'} disabled={!ctx}
+            <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={outOfSample ? 'No sample questions left' : ctx ? 'Ask a question…' : 'Opening…'} disabled={!ctx || outOfSample}
               onChange={(e) => { setQ(e.target.value); e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
             <button type="submit" className="chat-send" aria-label="Send" disabled={!ctx || busy || q.trim().length < 2}>

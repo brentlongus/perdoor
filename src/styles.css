@@ -2100,3 +2100,14 @@ body.chat-open { overflow: hidden; }
 .ad-replay { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; margin: -3px -8px -3px 0; border-radius: 7px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); animation: adin .3s ease-out both; }
 .ad-replay:hover { background: #F1F4F9; color: var(--navy); }
 .ad-replay:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+/* Home: the "New" pill in the hero. */
+.hero-new { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 5px 12px 5px 5px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); color: #E6EBF5; font-size: 14px; font-weight: 500; transition: background-color .15s, border-color .15s; }
+.hero-new b { padding: 3px 9px; border-radius: 999px; background: #FFFFFF; color: var(--navy); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.hero-new svg { transition: transform .15s; }
+.hero-new:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.3); } .hero-new:hover svg { transform: translateX(2px); }
+.hero-new:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+/* Ask band now sits right under the hero / your X-Rays. */
+.chat-limit { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #F5F7FC; font-size: 13.5px; color: var(--ink2); text-align: center; }
+.hero-new { align-self: flex-start; width: max-content; max-width: 100%; box-sizing: border-box; }
+.tools .ask-band { margin: 72px 0 40px; }
+@media (max-width: 860px) { .tools .ask-band { margin: 44px 0 24px; } }

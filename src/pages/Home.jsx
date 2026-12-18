@@ -4,6 +4,9 @@ import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import AskDemo from '../components/AskDemo.jsx';
+import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xray/samples.js';
+// The live Ask on the home page's sample deal (answers from its reports; 3 questions per visitor).
+const SAMPLE_ASK = { key: 'sample:deal', sample: true, name: 'Sample Gardens Apartments', title: 'Sample deal', att: null, obj: { t: 'combined', p: [{ t: 'om', d: SAMPLE_OM }, { t: 'rent_roll', d: SAMPLE_RENT_ROLL }, { t: 't12', d: SAMPLE_T12 }, { t: 'location', d: SAMPLE_LOCATION }] } };
 import { loadChat } from '../xray/askChat.js';
 const chatCount = (id) => loadChat(id).length;
 import { XRAYS } from '../lib/tools.js';
@@ -74,6 +77,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
+            <button type="button" className="hero-new" onClick={() => { const el = document.getElementById('ask-band-h'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}><b>New</b><span>Chat with your deal</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
             <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds. Then ask it anything.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
           </div>
@@ -130,6 +134,20 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
+        <section className="ask-band" aria-labelledby="ask-band-h">
+          <div className="ask-band-copy">
+            <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
+            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent">deal</span></h2>
+            <p className="ask-band-lede">Ask it anything. It reads your OM, rent roll and T12 together.</p>
+            <ul className="checks">
+              <li><Check size={18} color="#1E3A8A" />Answers straight from your documents, with page references</li>
+              <li><Check size={18} color="#1E3A8A" />Keep the best answers in your report</li>
+              <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
+            </ul>
+            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on the sample deal</button></div>
+          </div>
+          <AskDemo />
+        </section>
         <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2></div>
           <div className="prev-grid">
@@ -149,23 +167,10 @@ export default function Home({ onFeedback }) {
             ))}
           </div>
         </section>
-        <section className="ask-band" aria-labelledby="ask-band-h">
-          <div className="ask-band-copy">
-            <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
-            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent">deal</span></h2>
-            <p className="ask-band-lede">Ask it anything. It reads your OM, rent roll and T12 together.</p>
-            <ul className="checks">
-              <li><Check size={18} color="#1E3A8A" />Answers straight from your documents, with page references</li>
-              <li><Check size={18} color="#1E3A8A" />Keep the best answers in your report</li>
-              <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
-            </ul>
-          </div>
-          <AskDemo />
-        </section>
 
 
       </section>
-      {chatId ? <AskChat id={chatId} onClose={() => { setChatId(null); setChatTick((n) => n + 1); }} /> : null}
+      {chatId === 'sample' ? <AskChat shared={SAMPLE_ASK} onClose={() => setChatId(null)} /> : chatId ? <AskChat id={chatId} onClose={() => { setChatId(null); setChatTick((n) => n + 1); }} /> : null}
     </main>
   );
 }
