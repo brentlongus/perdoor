@@ -2529,3 +2529,19 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 @media (max-width: 600px) { .xr-card { padding: 16px 16px 14px; } .cl-list li { flex-direction: column; gap: 6px; } .cl-acts { margin-left: -8px; } .xr-flagpill { height: 26px; font-size: 12px; } }
 @media print { .xr-card { background: none; border: 0; padding: 0; } .cl-panel { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .pdf-making.copied { grid-template-columns: 1fr; }
+/* Interactive features, simpler: blue accents throughout, no hover lift. */
+.ix .ix-col { gap: 10px; }
+.ix .ix-p { margin-bottom: 10px; }
+.ix .fd-window:hover, .ix .sd-window:hover, .ix .ask-demo:hover { transform: none; }
+.ix .fd-badge, .ix .fd-f { background: #EEF2FB; color: #1E3A8A; box-shadow: inset 0 0 0 1px #D6DEF0; }
+.ix .fd-k.on, .ix .fd-r.on { background: #F5F7FD; }
+.ix .fd-tip strong { color: #9DB4FF; }
+.ix .ix-share { align-items: start; }
+/* Drop box on the new-visitor hero: lifted a little off the navy. */
+.hero:not(.hero-light) .drop-card { background: #1C2A50 !important; border: 1px solid #3A4E8C !important; box-shadow: 0 0 0 1px rgba(157, 180, 255, .12), 0 24px 60px rgba(0, 0, 0, .45), 0 0 50px rgba(120, 150, 255, .12) !important; }
+.hero:not(.hero-light) .drop-card .drop::before { border-color: #5A71B5 !important; }
+.hero:not(.hero-light) .drop-card .drop:hover::before { border-color: #9DB4FF !important; background: rgba(157, 180, 255, .06) !important; }
+/* Tool cards: "See a sample" on a light gray line under each graphic. */
+.pcard-prev { display: flex !important; flex-direction: column; text-decoration: none; }
+.pcard-sample { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #E5E7EB; font-size: 13px; font-weight: 600; color: #6B7280; }
+.pcard-prev:hover .pcard-sample { color: var(--navy); }

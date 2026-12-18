@@ -165,18 +165,19 @@ export default function Home({ onFeedback }) {
         {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p></div><p className="recent-empty">Your reports will show here after you run one. They’re saved in this browser.</p></section> : null}
         {returning ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
-        <section className="tools-band" aria-label="Back to you in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Back to you in <span className="accent">90 seconds</span></h2><p className="tools-sub">Full written reports, ready to download, print or share.</p></div>
+        <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2><p className="tools-sub">Ready to download, print or share.</p></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard">
                 <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span></div>
                 <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
                   <ToolGlyph type={t.type} />
+                  <span className="pcard-sample">See a sample <Arrow size={13} /></span>
                 </a>
                 <div className="pcard-body">
                   <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
-                  <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>{t.input === 'address' ? 'Enter an address' : { '/om-xray': 'Drop an OM', '/rent-roll-xray': 'Drop a rent roll', '/t12-xray': 'Drop a T12' }[t.path] || 'Start'}</a><a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See the full sample<Arrow size={15} /></a></span>
+                  <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>{t.input === 'address' ? 'Enter an address' : { '/om-xray': 'Drop an OM', '/rent-roll-xray': 'Drop a rent roll', '/t12-xray': 'Drop a T12' }[t.path] || 'Start'}</a></span>
                 </div>
               </article>
             ))}
@@ -190,24 +191,14 @@ export default function Home({ onFeedback }) {
           </div>
           <div className="ix-grid">
             <div className="ix-col">
-              <h3 className="ix-h">Chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h3>
+              <h3 className="ix-h">Chat with your <span className="accent">deal</span></h3>
               <p className="ix-p">Ask it anything. Get answers in seconds.</p>
-              <ul className="checks">
-                <li><Check size={18} color="#9DB4FF" />Answers straight from your documents, with page references</li>
-                <li><Check size={18} color="#9DB4FF" />Keep the best answers in your report</li>
-                <li><Check size={18} color="#9DB4FF" />Share it and let others ask too</li>
-              </ul>
               <AskDemo />
               <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
             </div>
             <div className="ix-col">
-              <h3 className="ix-h">Closer Look <span className="accent ix-amber">flags</span></h3>
+              <h3 className="ix-h">Closer Look <span className="accent">flags</span></h3>
               <p className="ix-p">Spots anything unusual, so you know where to dig.</p>
-              <ul className="checks">
-                <li><Check size={18} color="#9DB4FF" />Unusual figures and lines flagged in every report</li>
-                <li><Check size={18} color="#9DB4FF" />Hover or tap a flag to see why</li>
-                <li><Check size={18} color="#9DB4FF" />Each saved report shows how many it has</li>
-              </ul>
               <div className="fd-window" aria-label="Example: a report with Closer Look flags">
                 <div className="ad-bar" aria-hidden="true"><span>perdoor · OM X-Ray</span></div>
                 <div className="fd-body" aria-hidden="true">
@@ -235,12 +226,6 @@ export default function Home({ onFeedback }) {
             <div className="ix-col">
               <h3 className="ix-h">Share and review <span className="accent">together</span></h3>
               <p className="ix-p">Send one private link. Your team, lender or partners work the deal with you, live.</p>
-              <ul className="checks">
-                <li><Check size={18} color="#9DB4FF" />Comments show up for everyone in seconds</li>
-                <li><Check size={18} color="#9DB4FF" />One shared chat: see each other’s questions and answers</li>
-                <li><Check size={18} color="#9DB4FF" />Attach the original files if you choose</li>
-                <li><Check size={18} color="#9DB4FF" />Encrypted in your browser, so perdoor can’t read it</li>
-              </ul>
             </div>
             <div className="sd-window" aria-label="Example: comments on a shared report">
               <div className="ad-bar" aria-hidden="true"><span>perdoor · Shared with 3 people</span></div>
