@@ -17,7 +17,7 @@ import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
-import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
+import { Sliders, Back, Printer, Chat, Look } from '../components/icons.jsx';
 import { track as trackEv } from '../lib/track.js';
 import { goBack, linkProps } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
@@ -54,7 +54,7 @@ function Kpis({ kpis }) {
     <div className="xr-kpis" style={{ display: 'grid', '--kc-d': d.c, '--kc-m': m.c, gap: 12 }}>
       {kpis.map((k, i) => (
         <div key={k.l} className={[d.cell(i).nr ? 'nr-d' : '', d.cell(i).nb ? 'nb-d' : '', m.cell(i).nr ? 'nr-m' : '', m.cell(i).nb ? 'nb-m' : ''].join(' ')} style={{ '--ks-d': d.cell(i).span, '--ks-m': m.cell(i).span, padding: '14px 16px', borderRadius: 8, border: '1px solid ' + (k.tone === 'warn' ? 'var(--warn-line)' : 'var(--line)'), background: k.tone === 'warn' ? 'var(--warn-bg)' : '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 4, breakInside: 'avoid' }}>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{k.l}</span>
+          <span style={{ fontSize: 13, color: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>{k.l}{k.tone === 'warn' ? <Look size={20} title={k.why} /> : null}</span>
           <strong style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{k.v}</strong>
           {k.sub ? <span style={{ fontSize: 12, color: 'var(--muted2)', lineHeight: 1.4 }}>{k.sub}</span> : null}
         </div>
@@ -145,12 +145,12 @@ function Spark({ t }) {
   );
 }
 
-function Noted({ name, refs }) {
+function Noted({ name, refs, notes }) {
   if (!refs || !refs.length) return name;
   // Glue the last word to the markers so a marker never wraps onto a line by itself.
   const str = String(name), cut = str.lastIndexOf(' ');
   const head = cut > 0 ? str.slice(0, cut + 1) : '', tail = cut > 0 ? str.slice(cut + 1) : str;
-  return <span className="mix-flagged">{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="mix-refs">{refs.map((n) => <b key={n} aria-label={'see note ' + n}>{n}</b>)}</span></span></span>;
+  return <span className="mix-flagged"><Look size={17} title={refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || 'see note ' + n).join(' ')} />{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="mix-refs">{refs.map((n) => <b key={n} aria-label={'see note ' + n}>{n}</b>)}</span></span></span>;
 }
 function NoteList({ notes }) {
   return notes && notes.length ? <ol className="mix-notes">{notes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null;
@@ -478,7 +478,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         {opts.summary !== false && view.exec ? <ExecSummary x={view.exec} perDoor={opts.perDoor !== false} /> : null}
         {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
-          <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} />, r.pf, r.ac, r.gap], strong: r.total }))} />
+          <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.pf, r.ac, r.gap], strong: r.total }))} />
           <NoteList notes={view.notes} />
         </Section> : null}
         {uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
@@ -545,7 +545,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
 
       {view.kind === 'rent_roll' && <>
         {opts.tables && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. Units by floor plan as shown in the rent roll; percentages calculated by perdoor.</ChartSrc></Section> : null}
-        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
+        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} notes={view.mixNotes} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
         {opts.tables && view.trade ? <Section title="Recent leases, last 90 days" note="New leases and renewals that started in the 90 days before the as-of date, compared with the rent roll’s in-place and market rents.">
           {view.trade.lead ? <p className="ex-p" style={{ margin: '0 0 12px' }}>{view.trade.lead}</p> : null}
           <Table label="Recent leases" nowrapHead head={view.trade.head} rows={[...view.trade.rows.map((r) => ({ cells: r })), ...(view.trade.total ? [{ cells: view.trade.total, strong: true }] : [])]} />
@@ -578,7 +578,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           <ChartSrc>{t12Src(raw)}. Monthly amounts for each line, as reported.</ChartSrc>
         </Section> : null}
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
-          <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
+          <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
           <NoteList notes={view.notes} />
         </Section> : null}
       </>}

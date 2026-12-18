@@ -6,6 +6,8 @@ import { ok, usd, pct, signed, int, kfmt } from '../lib/fmt.js';
 const n = (x) => (ok(x) ? x : null);
 const sum = (arr) => arr.reduce((a, b) => a + (ok(b) ? b : 0), 0);
 const neutral = { tone: 'neutral' }, warn = { tone: 'warn' };
+// A figure worth a closer look: marked in the report with a small magnifying glass, with the reason on hover.
+const look = (cond, why) => (cond ? { tone: 'warn', why } : neutral);
 const propLine = (p, extra) => [p && p.units ? int(p.units) + ' units' : null, p && p.year_built ? 'built ' + p.year_built : null, p && p.address, extra].filter(Boolean).join(' · ');
 
 
@@ -42,8 +44,8 @@ export function buildOm(d) {
   else kpis.push({ l: 'Asking price', v: 'Unpriced', sub: 'no price in the OM', ...neutral });
   if (price && units) kpis.push({ l: 'Price per door', v: usd(price / units), sub: int(units) + ' units' + (sf ? ' · ' + usd(price / sf, 2) + ' per SF' : ''), ...neutral });
   if (capPf) kpis.push({ l: 'Broker cap rate', v: pct(capPf, 2), sub: 'on pro forma NOI', ...neutral });
-  if (capAc) kpis.push({ l: 'Cap rate on actuals', v: pct(capAc, 2), sub: 'on ' + (d.actual_basis || 'actual') + ' NOI', ...(capPf && capAc < capPf - 0.05 ? warn : neutral) });
-  if (pfNoi && acNoi) kpis.push({ l: 'NOI gap', v: usd(pfNoi - acNoi), sub: signed((pfNoi / acNoi - 1) * 100) + '% pro forma vs. actual', ...(pfNoi > acNoi * 1.03 ? warn : neutral) });
+  if (capAc) kpis.push({ l: 'Cap rate on actuals', v: pct(capAc, 2), sub: 'on ' + (d.actual_basis || 'actual') + ' NOI', ...look(capPf && capAc < capPf - 0.05, 'The cap rate on actual NOI is below the broker’s cap rate, so the price leans on the pro forma.') });
+  if (pfNoi && acNoi) kpis.push({ l: 'NOI gap', v: usd(pfNoi - acNoi), sub: signed((pfNoi / acNoi - 1) * 100) + '% pro forma vs. actual', ...look(pfNoi > acNoi * 1.03, 'Pro forma NOI is more than 3% above actual NOI. Check what has to go right to close the gap.') });
   if (capPf && acNoi) { const val = acNoi / (capPf / 100); kpis.push({ l: 'Value at broker’s cap', v: usd(val), sub: (units ? usd(val / units) + ' per door, ' : '') + 'on actual NOI', ...neutral }); }
   // Size and rents: from the OM's unit mix when it has one (weighted by units), else its summary figures.
   const mixRows = (Array.isArray(d.unit_mix) ? d.unit_mix : []).filter((r) => r && n(r.units) > 0);
@@ -186,14 +188,14 @@ export function buildRentRoll(d) {
 
   const kpis = [
     { l: 'Units', v: int(units), sub: int(units - occ) + ' vacant' },
-    { l: 'Physical occupancy', v: units ? pct(occ / units * 100) : '—', sub: int(occ) + ' occupied' },
+    { l: 'Physical occupancy', v: units ? pct(occ / units * 100) : '—', sub: int(occ) + ' occupied', ...look(units && occ / units < 0.9, 'Occupancy is below 90%.') },
   ];
   if (occIn) kpis.push({ l: 'Avg in-place rent', v: usd(inPlaceTotal / occIn), sub: occSf ? usd(occInSf / occSf, 2) + ' / SF' : 'occupied units' });
   if (mktUnits) kpis.push({ l: 'Avg market rent', v: usd(marketAll / mktUnits), sub: sfAll && withMkt.every((f) => ok(f.avg_sf)) ? usd(marketAll / sfAll, 2) + ' / SF' : 'all units' });
-  if (ltlBase) kpis.push({ l: 'Loss to lease', v: pct(ltl / ltlBase * 100), sub: usd(ltl) + ' / month' });
+  if (ltlBase) kpis.push({ l: 'Loss to lease', v: pct(ltl / ltlBase * 100), sub: usd(ltl) + ' / month', ...look(ltl / ltlBase > 0.1, 'In-place rents are more than 10% below market: upside, or market rents that may be too high.') });
   if (occIn) kpis.push({ l: 'In-place rent', v: usd(inPlaceTotal), sub: usd(inPlaceTotal * 12) + ' / year' });
   if (sfUnits) kpis.push({ l: 'Avg unit size', v: int(sfAll / sfUnits) + ' SF', sub: int(sfAll) + ' SF total' });
-  if (ok(d.balances_owed_total)) kpis.push({ l: 'Balances owed', v: usd(d.balances_owed_total), sub: ok(d.units_with_balance) ? 'across ' + int(d.units_with_balance) + ' units' : 'total' , tone: d.balances_owed_total > 0 ? 'warn' : 'neutral' });
+  if (ok(d.balances_owed_total)) kpis.push({ l: 'Balances owed', v: usd(d.balances_owed_total), sub: ok(d.units_with_balance) ? 'across ' + int(d.units_with_balance) + ' units' : 'total' , ...look(d.balances_owed_total > 0, 'Residents owe money. Check how much is old and likely uncollectable.') });
 
   // Unit mix flags: plain rules on the floor plan numbers, so each one traces to the table.
   const mixNotes = [];
@@ -308,13 +310,13 @@ export function buildT12(d, basis = 't12') {
     { l: nm === 3 ? 'NOI (T3)' : nm === 1 ? 'NOI (T1)' : 'NOI (T12)', v: usd(noi), sub: (units ? per(noi) + ' per door' : basisLabel.toLowerCase()) + (nm ? ' · ' + signed((noi / t12Noi - 1) * 100) + '% vs. 12 months' : '') },
     { l: 'Effective gross income', v: usd(egi), sub: units ? per(egi) + ' per door' : '' },
     { l: 'Operating expenses', v: usd(opex), sub: units ? per(opex) + ' per door' : '' },
-    { l: 'Expense ratio', v: egi ? pct(opex / egi * 100) : '—', sub: 'of EGI' },
+    { l: 'Expense ratio', v: egi ? pct(opex / egi * 100) : '—', sub: 'of EGI', ...look(egi && (opex / egi > 0.6 || opex / egi < 0.3), egi && opex / egi < 0.3 ? 'Expenses are under 30% of income, low for apartments. Some costs may be missing.' : 'Expenses are over 60% of income, high for apartments.') },
   ];
-  if (gpr) kpis.push({ l: 'Economic occupancy', v: pct((egi - other) / gpr * 100), sub: 'rent collected vs. GPR' });
+  if (gpr) kpis.push({ l: 'Economic occupancy', v: pct((egi - other) / gpr * 100), sub: 'rent collected vs. GPR', ...look((egi - other) / gpr < 0.9, 'Less than 90% of potential rent was collected after vacancy, concessions and bad debt.') });
   const tax = sum(exp.filter((l) => l.kind === 'taxes').map((l) => l.total));
   if (tax) kpis.push({ l: 'Real estate taxes', v: usd(tax), sub: (units ? usd(tax / units) + ' per door · ' : '') + (egi ? pct(tax / egi * 100) + ' of EGI' : '') });
   if (egi) kpis.push({ l: 'NOI margin', v: pct(noi / egi * 100), sub: 'NOI ÷ EGI' });
-  if (ok(t3)) kpis.push({ l: 'T3 NOI, annualized', v: usd(t3), sub: signed((t3 / noi - 1) * 100) + '% NOI vs. 12 months', tone: Math.abs(t3 / noi - 1) > 0.05 ? 'warn' : 'neutral' });
+  if (ok(t3)) kpis.push({ l: 'T3 NOI, annualized', v: usd(t3), sub: signed((t3 / noi - 1) * 100) + '% NOI vs. 12 months', ...look(Math.abs(t3 / noi - 1) > 0.05, 'The last 3 months run more than 5% ' + (t3 > noi ? 'above' : 'below') + ' the 12-month NOI.') });
 
   const share = (x) => (egi ? pct(x / egi * 100) : '—');
   const table = []

@@ -29,3 +29,10 @@ export const Msg = (p) => <S {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-
 export const Hash = (p) => <S {...p}><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" /></S>;
 export const InI = (p) => <S {...p}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v6M8 7.5v.01M12 16v-3.5a2 2 0 0 1 4 0V16M12 10v6" /></S>;
 export const LinkI = (p) => <S {...p}><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></S>;
+
+// Take a closer look: amber magnifying glass.
+export const Look = ({ size = 16, title }) => (
+  <span className="look-ic" role="img" aria-label={title ? 'Take a closer look: ' + title : 'Take a closer look'} title={title ? 'Take a closer look: ' + title : 'Take a closer look'} style={{ width: size, height: size }}>
+    <svg viewBox="0 0 16 16" width={size * 0.62} height={size * 0.62} aria-hidden="true"><circle cx="6.6" cy="6.6" r="4.4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 10l3.6 3.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+  </span>
+);
