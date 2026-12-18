@@ -2376,3 +2376,4 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
   .recent-side .recent-date { min-width: 0; text-align: left; order: -1; margin-right: 2px; }
 }
 .recent .recent-look, .recent .recent-look svg { color: #B45309 !important; }
+.recent .recent-ask { opacity: .45; } .recent .recent-wrap:hover .recent-ask, .recent .recent-ask:focus-visible { opacity: .85; } .recent .recent-ask.has { opacity: 1; }
