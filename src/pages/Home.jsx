@@ -79,7 +79,7 @@ export default function Home({ onFeedback }) {
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
             <button type="button" className="hero-new" onClick={() => { const el = document.getElementById('ask-band-h'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}><b>New</b><span>Chat with your deal</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
-            <p className="lede">Upload an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask in about 90 seconds. Then ask it anything.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
+            <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. Then chat with it.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
           </div>
           <div className="drop-col">
             <div className="drop-card">
@@ -144,10 +144,10 @@ export default function Home({ onFeedback }) {
                   <ToolGlyph type={t.type} />
                 </a>
                 <div className="pcard-body">
-                  <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}<li className="checks-more"><span aria-hidden="true">+</span>And more in the full report</li></ul>
+                  <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
                   {t.input === 'address'
-                    ? <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>Enter an address</a><a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See a full sample<Arrow size={15} /></a></span>
-                    : <a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See a full sample<Arrow size={15} /></a>}
+                    ? <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>Enter an address</a><a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See the full sample<Arrow size={15} /></a></span>
+                    : <a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See the full sample<Arrow size={15} /></a>}
                 </div>
               </article>
             ))}
@@ -156,7 +156,7 @@ export default function Home({ onFeedback }) {
         <section className="ask-band" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
           <div className="ask-band-copy">
-            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h2>
+            <h2 id="ask-band-h" className="h2-big">Then chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h2>
             <p className="ask-band-lede">Ask it anything. Get answers in seconds.</p>
             <ul className="checks">
               <li><Check size={18} color="#9DB4FF" />Answers straight from your documents, with page references</li>
