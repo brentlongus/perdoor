@@ -2377,3 +2377,4 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 }
 .recent .recent-look, .recent .recent-look svg { color: #B45309 !important; }
 .recent .recent-ask { opacity: .45; } .recent .recent-wrap:hover .recent-ask, .recent .recent-ask:focus-visible { opacity: .85; } .recent .recent-ask.has { opacity: 1; }
+.hero-light .hero-mark { margin-bottom: 0 !important; max-width: 140px; }

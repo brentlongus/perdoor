@@ -96,7 +96,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per={returning ? '#4B5563' : '#8E8A83'} door={returning ? '#1E3A8A' : '#FFFFFF'} label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            {returning ? <h1 className="hero-back">Drop in your next deal.</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
+            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
