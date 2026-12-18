@@ -78,6 +78,7 @@ export default function AskChat({ id, shared, onClose }) {
   return (
     <div className="chat-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside ref={boxRef} className="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h">
+        <div className="chat-winbar" aria-hidden="true"><i /><i /><i /><span>perdoor · Ask</span></div>
         <header className="chat-head">
           <div className="chat-top">
             <span className="chat-kick">Ask</span>
