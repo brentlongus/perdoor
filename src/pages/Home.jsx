@@ -77,7 +77,6 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            <button type="button" className="hero-new" onClick={() => { const el = document.getElementById('ask-band-h'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}><b>New</b><span>Chat with your deal</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
             <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
             <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. Then chat with it.{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
           </div>
@@ -135,7 +134,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         <section className="tools-band" aria-label="Back to you in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Back to you in <span className="accent">90 seconds</span></h2></div>
+          <div className="tools-lead"><h2 className="h2-big">Back to you in <span className="accent">90 seconds</span></h2><p className="tools-sub">Full written reports, ready to download, print or share.</p></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard">

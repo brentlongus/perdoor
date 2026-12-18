@@ -2162,3 +2162,8 @@ body.chat-open { overflow: hidden; }
 .ask-band .ask-demo { box-shadow: 0 0 0 1px rgba(157,180,255,.28), 0 0 60px rgba(130,160,255,.30), 0 28px 80px rgba(110,140,255,.28); }
 .ask-band .ask-demo:hover { box-shadow: 0 0 0 1px rgba(157,180,255,.4), 0 0 80px rgba(130,160,255,.42), 0 38px 100px rgba(110,140,255,.38); }
 .ask-band .h2-big { font-size: clamp(34px, 3.4vw, 46px); }
+/* "Then chat with your deal" the same size and weight as "Back to you in 90 seconds". */
+.ask-band .h2-big { font-size: 30px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+@media (max-width: 760px) { .ask-band .h2-big { font-size: 25px; } }
+.ask-band .ask-band-lede { font-size: 20px !important; } @media (max-width: 760px) { .ask-band .ask-band-lede { font-size: 18px !important; } }
+.tools-sub { margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted, #64748B); } @media (max-width: 640px) { .tools-sub { font-size: 15.5px; } }
