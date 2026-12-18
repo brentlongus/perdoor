@@ -231,6 +231,7 @@ export default function Home({ onFeedback }) {
           <div className="ix-share ix-room">
             <div className="ix-col">
               <h3 className="ix-h">Work solo. Or bring in the <span className="accent">team</span>.</h3>
+              <p className="ix-p">Simple team work area that works like your cell phone text messaging.</p>
             </div>
             <div className="wr-window gcx" aria-label="Example: a report with its group chat">
               <div className="ad-bar" aria-hidden="true"><span>perdoor · Group chat</span></div>

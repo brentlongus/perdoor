@@ -2723,3 +2723,4 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .gcx-ask i.pd { width: 18px; height: 18px; border-radius: 5px; background: #1E3A8A; color: #FFFFFF; font-size: 8.5px; font-weight: 800; font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
 .gc-invite { height: 32px; min-height: 0 !important; line-height: 1 !important; display: inline-flex !important; align-items: center; }
 .gcx-head .wr-avs i + i { margin-left: -4px; } .gcx-head .wr-avs i { font-size: 9px; letter-spacing: -.02em; }
+.room-band .ix-h { margin-bottom: 4px; } .room-band .ix-col { gap: 6px; }
