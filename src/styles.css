@@ -2242,3 +2242,6 @@ body.chat-open { overflow: hidden; }
 .chat-winx:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
 .ad-x { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; color: var(--muted); }
 @media (min-width: 601px) { .chat-x-m { display: none; } .chat-top { right: 30px; } }
+/* Hero in the same deep navy as the Ask section. */
+.hero { background: #0F1830 !important; }
+.hero .drop-card { background: #17223F; border-color: #2A3A63; }
