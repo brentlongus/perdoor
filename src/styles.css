@@ -2453,3 +2453,10 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 .hero-light .hero-copy { display: none; }
 .hero-light .drop-col { max-width: none; width: 100%; }
 @media (max-width: 760px) { .hero-light .hero-nav { padding-top: 16px; } .hero-light .hero-in { padding-top: 14px !important; padding-bottom: 24px !important; } }
+/* Internal review switch on the home page. */
+.rv-bar { position: fixed; z-index: 120; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 99px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(15, 24, 48, .25), 0 0 0 1px rgba(15, 24, 48, .08); font-size: 13px; }
+.rv-bar > span { padding: 0 8px 0 10px; color: #6B7280; font-weight: 600; }
+.rv-bar button { font: inherit; border: 0; background: none; padding: 6px 12px; border-radius: 99px; color: #374151; cursor: pointer; }
+.rv-bar button.on { background: #0F1830; color: #FFFFFF; }
+.rv-bar a { padding: 6px 10px; color: #6B7280; text-decoration: none; }
+@media (max-width: 560px) { .rv-bar { top: auto; bottom: 12px; font-size: 12px; } .rv-bar > span { display: none; } .rv-bar button { padding: 6px 9px; } }

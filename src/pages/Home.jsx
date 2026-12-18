@@ -51,7 +51,12 @@ export default function Home({ onFeedback }) {
   const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
   // Returning users (signed in, or with reports in this browser) get a working start page:
   // a compact top with the drop box and their reports first. The pitch sections stay one click away.
-  const returning = !!account || recent.length > 0;
+  const autoReturning = !!account || recent.length > 0;
+  // Review switch (internal): /?review=on shows a "View as" bar on the home page in this browser, /?review=off hides it.
+  const [review] = useState(() => { try { const q = new URLSearchParams(window.location.search).get('review'); if (q === 'on') localStorage.setItem('perdoor.review', '1'); if (q === 'off') { localStorage.removeItem('perdoor.review'); localStorage.removeItem('perdoor.reviewAs'); } return localStorage.getItem('perdoor.review') === '1'; } catch (e) { return false; } });
+  const [viewAs, setViewAs] = useState(() => { try { return localStorage.getItem('perdoor.reviewAs') || ''; } catch (e) { return ''; } });
+  const pickView = (v) => { setViewAs(v); try { if (v) localStorage.setItem('perdoor.reviewAs', v); else localStorage.removeItem('perdoor.reviewAs'); } catch (e) { /* ignore */ } window.scrollTo(0, 0); };
+  const returning = review && viewAs ? viewAs === 'returning' : autoReturning;
   const [tour, setTour] = useState(false);
   const compact = returning && !tour;
   const hideTour = () => { setTour(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -93,6 +98,7 @@ export default function Home({ onFeedback }) {
   };
   return (
     <main>
+      {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         <div className="wrap hero-nav">{returning ? <span className="hero-logo"><Wordmark width={104} per="#4B5563" door="#1E3A8A" label="perdoor" /></span> : null}<AccountNav dark={!returning} /></div>
@@ -112,8 +118,8 @@ export default function Home({ onFeedback }) {
       </section>
 
       <HomeSponsor />
-      <section className={'wrap tools' + (recent.length ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
-        {recent.length ? (
+      <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
+        {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Kept in your account.' : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
