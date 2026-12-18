@@ -154,8 +154,8 @@ export default function Home({ onFeedback }) {
           </div>
         </section>
         <section className="ask-band" aria-labelledby="ask-band-h">
+          <div className="ask-photo" aria-hidden="true" />
           <div className="ask-band-copy">
-            <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
             <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h2>
             <p className="ask-band-lede">Ask it anything. Get answers in seconds.</p>
             <ul className="checks">

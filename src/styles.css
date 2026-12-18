@@ -2135,3 +2135,22 @@ body.chat-open { overflow: hidden; }
 .h2-big .accent svg.deal-sig { display: inline-block; } .h2-big .accent.deal-talk { gap: 0; align-items: baseline; }
 .deal-sig { width: .66em; height: .76em; margin-left: .16em; vertical-align: .18em; stroke-width: 3.4; }
 @keyframes dealsig { 0%, 100% { opacity: .35; } 30% { opacity: 1; } 60% { opacity: .35; } }
+/* Ask band: bigger heading and waves, no label above. */
+.ask-band .h2-big { font-size: clamp(36px, 4vw, 52px); letter-spacing: -.025em; }
+.ask-band .deal-sig { width: .7em; height: .8em; margin-left: .18em; vertical-align: .16em; stroke-width: 3.6; }
+@media (min-width: 861px) { .ask-band { grid-template-columns: minmax(0, 600px) minmax(0, 440px); } }
+/* Ask band: a screened photo of documents behind the sample chat. */
+.ask-band > *:not(.ask-photo) { position: relative; z-index: 1; }
+.ask-photo { position: absolute; z-index: 0; top: 0; bottom: 0; right: calc((100% - 100vw) / 2); width: min(70vw, 1200px); pointer-events: none;
+  background: url(/ask-docs.webp) center 45% / cover no-repeat; filter: grayscale(1) contrast(1.15) brightness(1.15); opacity: .2;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 80%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 40%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 80%, transparent 100%); mask-composite: intersect; }
+@media (max-width: 860px) { .ask-photo { width: 100vw; opacity: .12; } }
+@media print { .ask-photo { display: none; } }
+/* The photo covers the whole Ask band, fading out at the top and bottom. */
+.ask-photo { left: calc((100% - 100vw) / 2); right: auto; width: 100vw; opacity: .17; background-position: center 45%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%); -webkit-mask-composite: source-over; mask-composite: add; }
+@media (max-width: 860px) { .ask-photo { opacity: .12; } }
+/* "Ask it anything. Get answers in seconds." more prominent. */
+.ask-band .ask-band-lede { font-size: clamp(20px, 1.9vw, 25px) !important; font-weight: 500; color: #FFFFFF !important; letter-spacing: -.01em; line-height: 1.35; }
+@media (max-width: 860px) { .ask-band { grid-template-columns: minmax(0, 1fr); } }

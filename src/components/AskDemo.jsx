@@ -13,17 +13,22 @@ export default function AskDemo() {
   const still = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [step, setStep] = useState(still ? 99 : 0);
   const timers = useRef([]);
+  const visible = useRef(false);
+  // Plays the conversation, holds the finished chat for a few seconds, then starts over, for as long as
+  // it's on screen. Scrolling away pauses it; coming back starts it again.
   const play = () => {
     timers.current.forEach(clearTimeout);
     setStep(0);
     timers.current = [[1, 300], [2, 900], [3, 2300], [4, 3600], [5, 4200], [6, 5500]].map(([n, t]) => setTimeout(() => setStep(n), t));
+    timers.current.push(setTimeout(() => { if (visible.current && !document.hidden) play(); else timers.current = []; }, 11000));
   };
   useEffect(() => {
     if (still || !ref.current || typeof IntersectionObserver === 'undefined') { setStep(99); return undefined; }
     const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      play();
+      const on = es.some((e) => e.isIntersecting);
+      const was = visible.current;
+      visible.current = on;
+      if (on && !was && !timers.current.length) play();
     }, { threshold: 0.35 });
     io.observe(ref.current);
     return () => { io.disconnect(); timers.current.forEach(clearTimeout); };
@@ -32,7 +37,7 @@ export default function AskDemo() {
   const shown = (turn, part) => step >= turn * 3 + part; // part 1 question, 2 thinking, 3 answer
   return (
     <div ref={ref} className="ask-demo" aria-label="Example conversation">
-      <div className="ask-demo-top"><span>Ask{!still && step >= 6 ? <button type="button" className="ad-replay" onClick={play} aria-label="Replay the example"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>Replay</button> : null}</span><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
+      <div className="ask-demo-top"><span>Ask</span><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
       <div className="ask-demo-body">
         {TURNS.map((t, i) => (
           <div key={i} className="ad-turn">
