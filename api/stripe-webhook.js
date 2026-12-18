@@ -1,8 +1,8 @@
 // /api/stripe-webhook: Stripe tells perdoor when someone pays, changes plan or cancels.
 // Events to send (Stripe dashboard → Developers → Webhooks): checkout.session.completed,
-// customer.subscription.created, customer.subscription.updated, customer.subscription.deleted.
+// customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid.
 import { redis } from './_store.js';
-import { setFields, getAccount } from './_account.js';
+import { setFields, getAccount, logActivity } from './_account.js';
 import { stripe, verifySig, planOfLookup } from './_stripe.js';
 
 async function rawBody(req) {
@@ -28,12 +28,16 @@ async function applySub(id, sub) {
   const plan = planOfLookup(price && price.lookup_key) || (price && price.unit_amount >= 3900 ? 'plus' : 'pro');
   const live = ['active', 'trialing', 'past_due'].includes(sub.status);
   const end = (item && item.current_period_end) || sub.current_period_end || 0;
+  // X-Rays count per billing month from the day the plan started.
+  const anchor = (sub.billing_cycle_anchor || sub.start_date || 0) * 1000;
   const a = await getAccount(id);
   // A later, different subscription shouldn't be overwritten by an old one's cancel.
   if (!live && a && a.sub && a.sub !== sub.id) return;
   await setFields(id, live
-    ? { plan, sub: sub.id, status: sub.status, interval: (price && price.recurring && price.recurring.interval) || '', renews: end * 1000, cancelAt: sub.cancel_at_period_end || sub.cancel_at ? (sub.cancel_at || end) * 1000 : 0, ...(sub.customer ? { cust: sub.customer } : {}) }
-    : { plan: 'free', sub: '', status: sub.status, interval: '', renews: 0, cancelAt: 0 });
+    ? { plan, sub: sub.id, status: sub.status, interval: (price && price.recurring && price.recurring.interval) || '', renews: end * 1000, ...(anchor ? { anchor } : {}), cancelAt: sub.cancel_at_period_end || sub.cancel_at ? (sub.cancel_at || end) * 1000 : 0, ...(sub.customer ? { cust: sub.customer } : {}) }
+    : { plan: 'free', sub: '', status: sub.status, interval: '', renews: 0, cancelAt: 0, anchor: 0 });
+  if (a && live && a.plan !== plan) await logActivity(id, { ev: 'plan', plan, interval: (price && price.recurring && price.recurring.interval) || '' });
+  if (a && !live && a.plan !== 'free') await logActivity(id, { ev: 'ended', plan: a.plan });
 }
 
 export default async function handler(req, res) {
@@ -56,9 +60,12 @@ export default async function handler(req, res) {
       if (obj.mode === 'payment' && obj.payment_status === 'paid') {
         const n = obj.metadata && obj.metadata.item === 'single' ? 1 : 0;
         if (n) await redis([['HINCRBY', 'acct:' + id, 'credits', String(n)]]);
+        if (n) await logActivity(id, { ev: 'single', amount: obj.amount_total || null });
       } else if (obj.mode === 'subscription' && obj.subscription) {
         await applySub(id, await stripe('GET', 'subscriptions/' + obj.subscription));
       }
+    } else if (ev.type === 'invoice.paid' && obj.subscription && obj.amount_paid > 0) {
+      await logActivity(id, { ev: 'paid', amount: obj.amount_paid, reason: obj.billing_reason || '' });
     } else if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
       await applySub(id, obj);
     }

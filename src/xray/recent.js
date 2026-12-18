@@ -1,5 +1,6 @@
 // Recent X-Rays, kept in this browser only (localStorage). Each entry is a result link,
-// so reopening one rebuilds the summary from the link. Nothing is stored on a server.
+// so reopening one rebuilds the summary from the link. Nothing is stored on a server unless a signed-in
+// person turns on "Keep my X-Rays in my account" (src/lib/sync.js copies this list to their account).
 // A property can have several underwriting cases (Base, Downside…): each case is its own entry,
 // grouped under the property on the home page. Starred properties are never pushed out;
 // up to 5 other properties are kept, each with all of its cases. Combined sets are always kept.
@@ -50,8 +51,18 @@ const write = (list) => {
   // Let go of kept files that no saved report points to.
   const fks = []; out.forEach((x) => { if (x.fk) fks.push(x.fk); (x.parts || []).forEach((p) => { if (p.fk) fks.push(p.fk); }); });
   pruneFiles(fks);
+  changed();
   return out;
 };
+// Replace the whole list (used when merging in the copy kept in the account).
+export const replaceRecent = (list) => write(list);
+export const RECENT_EVT = 'perdoor:recent';
+const changed = () => { try { window.dispatchEvent(new Event(RECENT_EVT)); } catch (e) { /* ignore */ } };
+// Removed entries, remembered for a while so another device's copy doesn't bring them back.
+const GONE = 'perdoor.recentGone';
+export const listGone = () => { try { const a = JSON.parse(localStorage.getItem(GONE) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const addGone = (items) => { if (!items.length) return; const at = Date.now(); const next = [...listGone().filter((g) => at - g.at < 90 * 864e5), ...items.map((x) => ({ k: keyOf(x), at }))].slice(-200); try { localStorage.setItem(GONE, JSON.stringify(next)); } catch (e) { /* ignore */ } };
+export { keyOf };
 const match = (x, k) => !!k && (x.id === k || x.url === k);
 export function saveRecent(item) {
   const list = listRecent();
@@ -84,8 +95,8 @@ export const listCases = (title, name) => listRecent().filter((x) => groupOf(x) 
 // The link that reopens a saved entry as your own.
 export const openHref = (x) => { try { const u = new URL(x.url, window.location.origin); u.searchParams.set('mine', '1'); u.searchParams.set('e', x.id); return u.pathname + u.search + u.hash; } catch (e) { return x.url; } };
 export function toggleStar(k) { const g = (findRecent(k) || {}); const on = !listRecent().some((x) => groupOf(x) === groupOf(g) && x.starred); return write(listRecent().map((x) => (groupOf(x) === groupOf(g) ? { ...x, starred: on } : x))); }
-export function removeRecent(k) { const gone = findRecent(k); return write(listRecent().filter((x) => !match(x, k) && !(gone && groupOf(x) === groupOf(gone)))); }
-export function clearRecent() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+export function removeRecent(k) { const gone = findRecent(k); const all = listRecent(); addGone(all.filter((x) => match(x, k) || (gone && groupOf(x) === groupOf(gone)))); return write(all.filter((x) => !match(x, k) && !(gone && groupOf(x) === groupOf(gone)))); }
+export function clearRecent() { addGone(listRecent()); try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } changed(); }
 
 // Save a combined set without replacing an earlier one for the same property: a second set gets the date
 // in its name ("Sample Gardens · Dec 16"), a third on the same day a number.

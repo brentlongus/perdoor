@@ -135,7 +135,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only:
       const data = await locationSnapshot(street, zip);
       await record({ mode: 'location', ok: true, type: 'location' }, null, t0l, { kind: 'address', size: 0 });
       let account;
-      if (acct) { await consume(acct).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+      if (acct) { await consume(acct, 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
       return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}) });
     } catch (e) {
       await record({ mode: 'location', ok: false, err: 'loc_' + ((e && e.status) || 'error') }, null, t0l, { kind: 'address', size: 0 });
@@ -219,7 +219,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
     const place = placeOf(prop.address);
     await record({ mode: 'xray', ok: true, type, city: place.city || null, state: place.state || null, units: Number(prop.units) > 0 ? Math.round(Number(prop.units)) : null, truncated: msg.stop_reason === 'max_tokens' }, msg, t0, info);
     let account;
-    if (acct) { await consume(acct).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+    if (acct) { await consume(acct, type).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
     return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens', ...(account ? { account } : {}) });
   } catch (err) {
     const status = err && err.status;

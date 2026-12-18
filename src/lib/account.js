@@ -34,6 +34,7 @@ export function refreshAccount() {
   return inflight;
 }
 export const accountState = () => state;
+export const onAccount = (fn) => { subs.add(fn); return () => subs.delete(fn); };
 export function setAccount(account) { if (account) set({ account }); }
 
 export function useAccount() {
@@ -54,6 +55,10 @@ const signedIn = (j) => { put(j.session); set({ loaded: true, account: j.account
 export const startSignIn = (email, mkt) => post({ action: 'start', email, mkt });
 export const signInWithCode = (email, code) => post({ action: 'code', email, code }).then(signedIn);
 export const signInWithLink = (token) => post({ action: 'link', token }).then(signedIn);
+export const setSync = (sync) => post({ action: 'prefs', sync }).then((j) => { set({ account: j.account }); return j.account; });
+export const getActivity = () => post({ action: 'activity' }).then((j) => j.activity || []);
+export const getReports = () => post({ action: 'reports' }).then((j) => j.reports);
+export const putReports = (rep) => post({ action: 'reports', put: rep });
 export const setMarketing = (mkt) => post({ action: 'prefs', mkt }).then((j) => { set({ account: j.account }); return j.account; });
 export async function signOut() { await post({ action: 'signout' }).catch(() => {}); put(''); set({ account: null }); }
 

@@ -26,7 +26,7 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount } from '../lib/account.js';
 import { AccountNav } from '../components/Chrome.jsx';
-import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined } from '../xray/recent.js';
+import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
@@ -62,6 +62,8 @@ export default function Home({ onFeedback }) {
   const canCombine = groups.filter(({ r }) => !isCombined(r)).length >= 2;
   const pick = (id) => { setSure(false); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
   const stopCombining = () => { setCombining(false); setPicked([]); setSure(false); };
+  // Reports kept in the account can arrive a moment after the page opens.
+  useEffect(() => { const on = () => setRecent(listRecent()); window.addEventListener(RECENT_EVT, on); return () => window.removeEventListener(RECENT_EVT, on); }, []);
   // Coming back with the browser's Back button can restore this page as it was left: refresh the list and leave Combine mode.
   useEffect(() => {
     const on = (e) => { if (e.persisted) { setRecent(listRecent()); setCombining(false); setPicked([]); } };
@@ -109,7 +111,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}Saved in this browser.</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Kept in your account.' : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             <div className={'recent-list' + (combining ? ' picking' : '')}>
               {groups.map(({ r, n, all }) => {

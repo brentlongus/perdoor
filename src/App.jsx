@@ -12,6 +12,9 @@ import Account from './pages/Account.jsx';
 import SignIn from './pages/SignIn.jsx';
 import PreviewCheckout from './pages/PreviewCheckout.jsx';
 import { useAccount, stopPreview } from './lib/account.js';
+import { startSync } from './lib/sync.js';
+
+startSync();
 import { useLocation, linkProps } from './lib/router.js';
 import { byPath } from './lib/tools.js';
 import { sponsorPreview, loadSponsors } from './lib/sponsors.js';

@@ -10,11 +10,12 @@ const STEPS = [
   ['Your browser prepares the file', 'Large PDFs are compressed on your own device. Spreadsheets are turned into plain text there too.'],
   ['The AI reads it once', 'perdoor sends the file to Anthropic’s AI to read the numbers. perdoor does not save the file anywhere.'],
   ['perdoor does the math', 'The AI only pulls out the figures. Every calculation (cap rates, per-door figures, gaps) runs in your browser.'],
-  ['The summary comes back to you', 'It is kept only in this browser, in your recent X-Rays, until you remove it or clear your data below.'],
+  ['The summary comes back to you', 'It is kept in this browser, in your recent X-Rays, until you remove it or clear your data below. If you sign in and turn on “Keep my X-Rays in my account”, a copy is kept in your account too.'],
 ];
 const ROWS = [
   ['Your uploaded file', 'Not stored by perdoor', 'Read once to build your summary, then discarded. A copy stays in this browser with your saved report, so you can attach it when sharing if you choose'],
-  ['Your report', 'Only in this browser', 'Saved in your recent X-Rays on this device; perdoor has no copy'],
+  ['Your report', 'In this browser', 'Saved in your recent X-Rays on this device. perdoor has no copy unless you sign in and turn on “Keep my X-Rays in my account”, so they show on your other devices. Your original files are never kept there'],
+  ['Your account', 'Only if you sign in', 'Your email, your plan, how many X-Rays you’ve used and a short activity list: the type of report and the date, never the property or figures'],
   ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
   ['Attached files', 'Encrypted, 30 days', 'Only if you switch on “Include the original files” when sharing. Scrambled in your browser with a key that stays in the link, so perdoor can’t read them. Deleted after 30 days, or right away if you switch it off'],
   ['Usage counts', 'Anonymous', 'Kind of document, city, state, unit count, time taken and AI cost. Nothing ties these to you'],

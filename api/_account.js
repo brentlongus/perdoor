@@ -1,5 +1,6 @@
 // Accounts, plans and usage. Stored in the same Upstash Redis as the activity log.
-// An account is just an email, a plan and counters. No files, names or figures are ever stored.
+// An account is an email, a plan, counters and a short activity list (types and dates only). Saved reports are kept
+// in the account only if the person turns that on (see api/sync.js). Files are never stored.
 import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
 
@@ -33,17 +34,46 @@ export const rand = (n = 24) => crypto.randomBytes(n).toString('base64url');
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('base64url');
 const toObj = (a) => { const o = {}; if (Array.isArray(a)) for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; else if (a && typeof a === 'object') Object.assign(o, a); return o; };
 
+// Paid plans count X-Rays per billing month: from the day the plan started (the anchor) to the same day next month.
+// A start on the 31st falls back to the last day of shorter months. Without an anchor, the calendar month is used.
+const addMonths = (anchor, base, n) => {
+  const d = new Date(base); const y = d.getUTCFullYear(), m = d.getUTCMonth() + n;
+  const a = new Date(anchor); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return Date.UTC(y, m, Math.min(a.getUTCDate(), last), a.getUTCHours(), a.getUTCMinutes(), a.getUTCSeconds());
+};
+export function periodOf(anchor, now = Date.now()) {
+  if (!anchor || anchor > now) { const d = new Date(now); const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); return { start, next: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1), key: month(now) }; }
+  let start = addMonths(anchor, now, 0);
+  if (start > now) start = addMonths(anchor, now, -1);
+  const next = addMonths(anchor, start, 1);
+  return { start, next, key: 'p' + new Date(start).toISOString().slice(0, 10) };
+}
+
 export async function getAccount(id) {
   if (!id) return null;
-  const r = await redis([['HGETALL', 'acct:' + id], ['GET', 'use:' + id + ':' + month()]]);
-  if (!r) return null;
-  const a = toObj(r[0]);
+  const r0 = await redis([['HGETALL', 'acct:' + id]]);
+  if (!r0) return null;
+  const a = toObj(r0[0]);
   if (!a.email) return null;
+  const anchor = Number(a.anchor) || 0;
+  const per = periodOf(anchor);
+  const r = await redis([['GET', 'use:' + id + ':' + per.key]]);
   return {
     id, email: a.email, plan: PLANS[a.plan] ? a.plan : 'free', interval: a.interval || '', status: a.status || '',
     created: Number(a.created) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0,
-    usedMonth: Number(r[1]) || 0, pv: a.pv === '1', cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
+    usedMonth: Number(r && r[0]) || 0, period: per, anchor, pv: a.pv === '1', cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', sync: a.sync === '1', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
   };
+}
+
+// ---- Activity: a short list of what used or added X-Rays. Only the type, the date and where it came from: never names or figures. ----
+const HIST_MAX = 60;
+export async function logActivity(id, ev) {
+  if (!id) return;
+  await redis([['LPUSH', 'hist:' + id, JSON.stringify({ t: Date.now(), ...ev })], ['LTRIM', 'hist:' + id, '0', String(HIST_MAX - 1)]]).catch(() => {});
+}
+export async function activityOf(id) {
+  const r = await redis([['LRANGE', 'hist:' + id, '0', String(HIST_MAX - 1)]]);
+  return ((r && r[0]) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
 }
 
 // Make the account if it's new. Returns the id.
@@ -76,14 +106,15 @@ export function allowance(a) {
 }
 
 // Count one finished X-Ray against the account: the plan's allowance first, then a $5 credit.
-export async function consume(a) {
+export async function consume(a, kind) {
   const al = allowance(a);
   if (al.next === 'plan') {
     if (a.plan === 'free') await redis([['HINCRBY', 'acct:' + a.id, 'freeUsed', '1']]);
-    else { const k = 'use:' + a.id + ':' + month(); await redis([['INCR', k], ['EXPIRE', k, String(70 * 86400)]]); }
+    else { const k = 'use:' + a.id + ':' + periodOf(a.anchor).key; await redis([['INCR', k], ['EXPIRE', k, String(70 * 86400)]]); }
   } else if (al.next === 'credit') {
     await redis([['HINCRBY', 'acct:' + a.id, 'credits', '-1']]);
   }
+  if (al.next) await logActivity(a.id, { ev: 'xray', kind: String(kind || '').slice(0, 20), from: al.next === 'credit' ? 'credit' : a.plan === 'free' ? 'free' : 'plan' });
 }
 
 // ---- Sessions: a random token kept in the browser (localStorage, not a cookie), sent as a Bearer header ----
@@ -186,5 +217,5 @@ export async function sendEmail({ to, subject, html, text }) {
 export function publicAccount(a) {
   if (!a) return null;
   const al = allowance(a);
-  return { email: a.email, plan: a.plan, planName: PLANS[a.plan].name, interval: a.interval, status: a.status, left: al.left, planLeft: al.planLeft, credits: a.credits, freeUsed: a.freeUsed, usedMonth: a.usedMonth, monthly: PLANS[a.plan].monthly || 0, freeTotal: PLANS.free.total, mkt: a.mkt, billing: !!a.cust, renews: a.renews, cancelAt: a.cancelAt };
+  return { email: a.email, plan: a.plan, planName: PLANS[a.plan].name, interval: a.interval, status: a.status, left: al.left, planLeft: al.planLeft, credits: a.credits, freeUsed: a.freeUsed, usedMonth: a.usedMonth, monthly: PLANS[a.plan].monthly || 0, freeTotal: PLANS.free.total, mkt: a.mkt, sync: !!a.sync, billing: !!a.cust, renews: a.renews, cancelAt: a.cancelAt, resets: a.plan !== 'free' && a.period ? a.period.next : 0 };
 }

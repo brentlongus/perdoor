@@ -1,7 +1,7 @@
 // /api/billing: Stripe checkout and the billing portal. Needs a signed-in account.
 // POST {action:'checkout', item:'pro_month'|'pro_year'|'plus_month'|'plus_year'|'single', back?} → { url }
 // POST {action:'portal'} → { url }
-import { accountFromReq, setFields, siteUrl, isPreview } from './_account.js';
+import { accountFromReq, setFields, siteUrl, isPreview, logActivity, periodOf } from './_account.js';
 import { redis } from './_store.js';
 import { stripe, stripeReady, priceIds, CATALOG } from './_stripe.js';
 
@@ -77,12 +77,13 @@ async function preview(req, res, b) {
   if (b.action === 'preview-pay') {
     const c = CATALOG[b.item];
     if (!c) return res.status(400).json({ error: 'Pick a plan.' });
-    if (!c.plan) await redis([['HINCRBY', 'acct:' + a.id, 'credits', '1']]);
-    else await setFields(a.id, { plan: c.plan, interval: c.interval, status: 'active', sub: 'preview', renews: Date.now() + (c.interval === 'year' ? 365 : 30) * 864e5, cancelAt: 0, cust: 'preview' });
+    if (!c.plan) { await redis([['HINCRBY', 'acct:' + a.id, 'credits', '1']]); await logActivity(a.id, { ev: 'single', amount: 500 }); }
+    else { await setFields(a.id, { plan: c.plan, interval: c.interval, status: 'active', sub: 'preview', renews: c.interval === 'year' ? Date.now() + 365 * 864e5 : periodOf(Date.now()).next, anchor: Date.now(), cancelAt: 0, cust: 'preview' }); await logActivity(a.id, { ev: 'plan', plan: c.plan, interval: c.interval }); }
     return res.status(200).json({ ok: true, back });
   }
   if (b.action === 'preview-cancel') {
-    await setFields(a.id, { plan: 'free', interval: '', status: 'canceled', sub: '', renews: 0, cancelAt: 0 });
+    await setFields(a.id, { plan: 'free', interval: '', status: 'canceled', sub: '', renews: 0, cancelAt: 0, anchor: 0 });
+    if (a.plan !== 'free') await logActivity(a.id, { ev: 'ended', plan: a.plan });
     return res.status(200).json({ ok: true });
   }
   return res.status(400).json({ error: 'Unknown request.' });

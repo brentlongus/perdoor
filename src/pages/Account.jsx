@@ -1,11 +1,25 @@
 import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
 import { Check, Spinner } from '../components/icons.jsx';
-import { useAccount, refreshAccount, billing, signOut, setMarketing, PRICES } from '../lib/account.js';
+import { useAccount, refreshAccount, billing, signOut, setMarketing, setSync, getActivity, PRICES } from '../lib/account.js';
+import { pullNow } from '../lib/sync.js';
 import { navigate, linkProps } from '../lib/router.js';
 
 const fmtDate = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 const firstOfNext = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const shortDate = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const KIND = { om: 'OM X-Ray', rent_roll: 'Rent roll X-Ray', t12: 'T12 X-Ray', location: 'Location X-Ray' };
+const FROM = { free: 'free X-Ray', plan: 'monthly X-Ray', credit: 'single X-Ray you bought' };
+const money = (c) => (c ? '$' + (c / 100).toFixed(c % 100 ? 2 : 0) : '');
+const PLAN_NAMES = { pro: 'Pro', plus: 'Pro Plus' };
+function activityText(e) {
+  if (e.ev === 'xray') return [KIND[e.kind] || 'X-Ray', 'Used a ' + (FROM[e.from] || 'X-Ray')];
+  if (e.ev === 'single') return ['Bought one X-Ray', money(e.amount || 500)];
+  if (e.ev === 'plan') return ['Started ' + (PLAN_NAMES[e.plan] || 'a plan'), e.interval === 'year' ? 'Annual' : e.interval === 'month' ? 'Monthly' : ''];
+  if (e.ev === 'ended') return [(PLAN_NAMES[e.plan] || 'Plan') + ' ended', 'Back on Free'];
+  if (e.ev === 'paid') return [e.reason === 'subscription_cycle' ? 'Plan renewed' : 'Plan payment', money(e.amount)];
+  return ['Account change', ''];
+}
 
 export default function Account({ search }) {
   const { account, loaded } = useAccount();
@@ -21,6 +35,19 @@ export default function Account({ search }) {
     return () => window.clearInterval(id);
   }, [paid]);
 
+  const [activity, setActivity] = useState(null);
+  const [allAct, setAllAct] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncErr, setSyncErr] = useState('');
+  const email = account && account.email;
+  useEffect(() => { if (email) getActivity().then(setActivity).catch(() => setActivity([])); }, [email, account && account.left]);
+  const toggleSync = async (want) => {
+    setSyncErr('');
+    if (!want && !window.confirm('Stop keeping your X-Rays in your account? The copy in your account is deleted. The X-Rays in this browser stay.')) return;
+    setSyncBusy(true);
+    try { await setSync(want); if (want) await pullNow(); } catch (e) { setSyncErr(e.message); }
+    setSyncBusy(false);
+  };
   const go = async (what, item) => {
     setErr(''); setBusy(what + (item || ''));
     try { await billing(what, item, '/account'); } catch (e) { setErr(e.message); setBusy(''); }
@@ -33,7 +60,7 @@ export default function Account({ search }) {
   const isFree = a.plan === 'free';
   const usedLine = isFree
     ? `${Math.max(0, a.freeTotal - a.freeUsed)} of ${a.freeTotal} free X-Rays left`
-    : `${a.planLeft} of ${a.monthly} X-Rays left this month · resets ${firstOfNext()}`;
+    : `${a.planLeft} of ${a.monthly} X-Rays left this month · resets ${a.resets ? shortDate(a.resets) : firstOfNext()}`;
   const pct = isFree ? Math.min(1, a.freeUsed / a.freeTotal) : Math.min(1, a.usedMonth / Math.max(1, a.monthly));
 
   return (
@@ -61,9 +88,29 @@ export default function Account({ search }) {
         {err ? <p className="signin-err" role="alert">{err}</p> : null}
       </section>
 
+      <section className="acct-card" aria-label="Activity">
+        <p className="sec-label" style={{ margin: 0 }}>Activity</p>
+        {activity == null ? <p className="acct-line muted"><Spinner size={14} /> Loading…</p>
+          : !activity.length ? <p className="acct-line muted">Your X-Rays and purchases will show here.</p>
+          : <>
+            <ul className="acct-act">
+              {(allAct ? activity : activity.slice(0, 8)).map((e, i) => { const [what, how] = activityText(e); return <li key={i}><span className="acct-act-d">{shortDate(e.t)}</span><span className="acct-act-w">{what}</span><span className="acct-act-h">{how}</span></li>; })}
+            </ul>
+            {activity.length > 8 ? <button type="button" className="textlink acct-more" onClick={() => setAllAct(!allAct)}>{allAct ? 'Show less' : 'Show all ' + activity.length}</button> : null}
+          </>}
+        <p className="acct-line muted">Shows the type of report and the date, never the property or figures.{a.billing ? ' Receipts are under Billing and receipts.' : ''}</p>
+      </section>
+
+      <section className="acct-card" aria-label="Your X-Rays on other devices">
+        <label className="signin-check"><input type="checkbox" checked={!!a.sync} disabled={syncBusy} onChange={(e) => toggleSync(e.target.checked)} /> Keep my X-Rays in my account</label>
+        <p className="acct-line muted">{a.sync
+          ? 'Your X-Rays show on any device where you sign in. Your account keeps the reports, your underwriting and notes, but never your original files. Turn this off to delete that copy.'
+          : 'Off: your X-Rays stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes, but never your original files.'}</p>
+        {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
+      </section>
+
       <section className="acct-card" aria-label="Emails">
         <label className="signin-check"><input type="checkbox" checked={!!a.mkt} onChange={(e) => setMarketing(e.target.checked).catch(() => {})} /> Send me occasional perdoor news</label>
-        <p className="acct-line muted">Your X-Rays are saved in this browser, not in your account. Your file is never stored.</p>
       </section>
 
       <p><button type="button" className="ulink" onClick={async () => { await signOut(); navigate('/'); }}>Sign out</button></p>

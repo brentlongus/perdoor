@@ -5,11 +5,14 @@
 // POST {action:'start', email, mkt}      → emails a sign-in link and code; returns { poll }
 // POST {action:'link', token}            → { session, account }
 // POST {action:'code', email, code}      → { session, account }
-// POST {action:'prefs', mkt}             → { account }
+// POST {action:'prefs', mkt?, sync?}     → { account }  (turning sync off deletes the reports kept in the account)
+// POST {action:'activity'}               → { activity }
+// POST {action:'reports'}                → { reports: { list, gone, at } | null }   (only when sync is on)
+// POST {action:'reports', put:{list,gone}} → { ok }
 // POST {action:'signout'}
 import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
-import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS } from './_account.js';
+import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf } from './_account.js';
 
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
@@ -84,9 +87,27 @@ export default async function handler(req, res) {
   const a = await accountFromReq(req);
   if (!a) return res.status(401).json({ error: 'signin' });
   if (b.action === 'prefs') {
-    await setFields(a.id, { mkt: b.mkt ? '1' : '0' });
+    const f = {};
+    if (typeof b.mkt === 'boolean') f.mkt = b.mkt ? '1' : '0';
+    if (typeof b.sync === 'boolean') { f.sync = b.sync ? '1' : '0'; if (!b.sync) await redis([['DEL', 'rpts:' + a.id]]); }
+    await setFields(a.id, f);
     return res.status(200).json({ account: publicAccount(await getAccount(a.id)) });
   }
+  if (b.action === 'reports') {
+    if (!a.sync) return res.status(200).json({ reports: null });
+    if (b.put && typeof b.put === 'object') {
+      const list = Array.isArray(b.put.list) ? b.put.list.slice(0, 60) : [];
+      const gone = Array.isArray(b.put.gone) ? b.put.gone.slice(-200).map((g) => ({ k: String((g && g.k) || '').slice(0, 300), at: Number(g && g.at) || 0 })) : [];
+      const json = JSON.stringify({ list, gone, at: Date.now() });
+      if (json.length > 900000) return res.status(413).json({ error: 'Too much to keep in your account. Remove a few X-Rays and try again.' });
+      await redis([['SET', 'rpts:' + a.id, json]]);
+      return res.status(200).json({ ok: true });
+    }
+    const r = await redis([['GET', 'rpts:' + a.id]]);
+    let rep = null; try { rep = r && r[0] ? JSON.parse(r[0]) : null; } catch (e) { rep = null; }
+    return res.status(200).json({ reports: rep });
+  }
+  if (b.action === 'activity') return res.status(200).json({ activity: await activityOf(a.id) });
   return res.status(400).json({ error: 'Unknown request.' });
 }
 
