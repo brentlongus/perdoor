@@ -194,7 +194,6 @@ export default function Home({ onFeedback }) {
               <h3 className="ix-h">Chat with your <span className="accent">deal</span></h3>
               <p className="ix-p">Ask it anything. Get answers in seconds.</p>
               <AskDemo />
-              <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
             </div>
             <div className="ix-col">
               <h3 className="ix-h">Closer Look <span className="accent">flags</span></h3>
@@ -222,18 +221,40 @@ export default function Home({ onFeedback }) {
               <div><a className="btn btn-primary ask-band-go" {...linkProps('/om-xray?sample=1')}>See it on a sample report</a></div>
             </div>
           </div>
-          <div className="ix-share">
+          <div className="ix-share ix-room">
             <div className="ix-col">
-              <h3 className="ix-h">Share and review <span className="accent">together</span></h3>
-              <p className="ix-p">Send one private link. Your team, lender or partners work the deal with you, live.</p>
+              <h3 className="ix-h">Work solo. Or bring in the <span className="accent">team</span>.</h3>
+              <p className="ix-p">Every report works on its own. When colleagues, your lender or partners need in, sharing is built in: one link opens a workroom where you talk it through, ask perdoor and keep the files in one place, live.</p>
             </div>
-            <div className="sd-window" aria-label="Example: comments on a shared report">
-              <div className="ad-bar" aria-hidden="true"><span>perdoor · Shared with 3 people</span></div>
-              <div className="sd-body" aria-hidden="true">
-                <div className="sd-top"><strong>Comments</strong><span className="rv-live on">Live</span><span className="sd-asked">2 questions asked together</span></div>
-                <div className="sd-c"><span className="rv-av">DL</span><div><p className="rv-meta"><strong>Dana Lee</strong><span>2 min ago</span></p><p className="rv-text">Can we confirm the renovation budget before Thursday’s call?</p></div></div>
-                <div className="sd-c"><span className="rv-av">MR</span><div><p className="rv-meta"><strong>Marco Ruiz</strong><span>just now</span></p><p className="rv-text">Lender wants the T12 with the July repairs backed out. Running it now.</p></div></div>
-                <div className="sd-input"><span>Add a comment…</span><b>Post</b></div>
+            <div className="wr-window" aria-label="Example: a deal workroom">
+              <div className="ad-bar" aria-hidden="true"><span>perdoor · Deal workroom</span></div>
+              <div className="wr-top" aria-hidden="true">
+                <strong>Sample Gardens Apartments</strong><span className="wr-sub">OM, Rent Roll, T12</span>
+                <span className="wr-avs"><i className="a1">BL</i><i className="a2">DL</i><i className="a3">MR</i></span><span className="wr-here">2 here now</span><b className="wr-inv">Invite</b>
+              </div>
+              <div className="wr-body" aria-hidden="true">
+                <div className="wr-main">
+                  <div className="wr-card">
+                    <span className="wr-kick">COMBINED REPORT</span>
+                    <div className="wr-kpis"><div><span>Asking price</span><b>$24.0M</b></div><div><span>Per door</span><b>$200,000</b></div><div><span>T12 NOI</span><b>$1.37M</b></div></div>
+                  </div>
+                  <div className="wr-card">
+                    <span className="wr-kick">CLOSER LOOK</span>
+                    <div className="wr-flag"><span><b>Repairs &amp; maintenance.</b> July was $30,000, 5x a typical month.</span><em className="on">2 comments</em></div>
+                    <div className="wr-flag"><span><b>Real estate taxes.</b> A sale may trigger reassessment.</span><em>+ Comment</em></div>
+                    <div className="wr-flag"><span><b>Average rent.</b> Pro forma is 10.7% above actual.</span><em>+ Comment</em></div>
+                  </div>
+                </div>
+                <div className="wr-side">
+                  <div className="wr-tabs"><b>Chat</b><span>Files · 5</span><span>People · 3</span></div>
+                  <div className="wr-msgs">
+                    <div className="wr-m"><i className="a2">DL</i><div><p><strong>Dana Lee</strong> 10:42</p><p>Can we confirm the renovation budget before Thursday’s call?</p></div></div>
+                    <div className="wr-m"><i className="a3">MR</i><div><p><strong>Marco Ruiz</strong> 10:47</p><p>@perdoor what’s NOI with July repairs backed out?</p></div></div>
+                    <div className="wr-m pd"><i className="pd">pd</i><div><p><strong>perdoor</strong> 10:47</p><p>$1,391,001, a 5.80% cap on the asking price. <span className="ad-cite">T12 · line 8</span></p></div></div>
+                    <div className="wr-m"><i className="clip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3" /></svg></i><div><p><strong>Dana Lee</strong> added a file</p><p className="wr-file">Lender term sheet.pdf</p></div></div>
+                  </div>
+                  <div className="wr-input"><span>Message the room, or @perdoor</span><b>Send</b></div>
+                </div>
               </div>
             </div>
           </div>

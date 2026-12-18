@@ -11,8 +11,9 @@ const ago = (t) => {
 const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
 // Live comments on a shared report. Everyone with the link sees them within a few seconds.
-export default function Review({ room, onOpenChat }) {
-  const { items, state } = useRoom(room);
+export default function Review({ room, onOpenChat, feed }) {
+  const own = useRoom(feed ? null : room);
+  const { items, state } = feed || own;
   const [name, setName] = useState(myName);
   const [askName] = useState(() => !myName());
   const [text, setText] = useState('');

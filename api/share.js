@@ -20,6 +20,16 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && req.query && req.query.room !== undefined) {
     const rid = String(req.query.room || '');
     if (!RID.test(rid)) { res.statusCode = 400; return res.end('{"error":"bad id"}'); }
+    // Who's here now: encrypted names posted every 20 seconds by each open page, kept 45 seconds.
+    if (req.query.here !== undefined) {
+      res.setHeader('Cache-Control', 'no-store');
+      const out = await redis([['HGETALL', 'room:' + rid + ':here']]);
+      const flat = (out && out[0]) || [];
+      const now = Date.now(), live = [], stale = [];
+      for (let i = 0; i < flat.length; i += 2) { let o = null; try { o = JSON.parse(flat[i + 1]); } catch (e) { o = null; } if (o && now - o.at < 45000) live.push(o.c); else stale.push(flat[i]); }
+      if (stale.length) await redis([['HDEL', 'room:' + rid + ':here', ...stale]]);
+      return res.end(JSON.stringify({ here: live }));
+    }
     const from = Math.max(0, Math.min(5000, Number(req.query.from) || 0));
     res.setHeader('Cache-Control', 'no-store');
     const out = await redis([['EXISTS', 'room:' + rid], ['LRANGE', 'room:' + rid + ':e', String(from), '-1']]);
@@ -48,6 +58,14 @@ export default async function handler(req, res) {
       if (out && out[0] === 'OK') return res.end(JSON.stringify({ id: rid }));
     }
     res.statusCode = 502; return res.end('{"error":"store failed"}');
+  }
+  if (body && body.op === 'here') {
+    const rid = String(body.id || ''), cid = String(body.cid || '');
+    if (!/^[A-Za-z0-9]{10,20}$/.test(rid) || !/^[A-Za-z0-9]{8,24}$/.test(cid) || typeof body.c !== 'string' || !B64.test(body.c) || body.c.length > 600) { res.statusCode = 400; return res.end('{"error":"bad body"}'); }
+    const ex = await redis([['EXISTS', 'room:' + rid]]);
+    if (!ex || !ex[0]) { res.statusCode = 404; return res.end('{"error":"gone"}'); }
+    await redis([['HSET', 'room:' + rid + ':here', cid, JSON.stringify({ c: body.c, at: Date.now() })], ['EXPIRE', 'room:' + rid + ':here', 86400]]);
+    return res.end('{"ok":1}');
   }
   if (body && body.op === 'post') {
     const rid = String(body.id || '');

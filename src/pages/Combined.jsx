@@ -18,7 +18,9 @@ import Attachments from '../xray/Attachments.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import AskNotes from '../xray/AskNotes.jsx';
 import Review from '../xray/Review.jsx';
-import { newRoom, roomTag } from '../xray/room.js';
+import RoomPanel from '../xray/RoomPanel.jsx';
+import { chatContext, sharedContext } from '../xray/askChat.js';
+import { newRoom, roomTag, useRoom, useHere } from '../xray/room.js';
 import { getFiles } from '../xray/fileStore.js';
 import Share from '../components/Share.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
@@ -84,6 +86,11 @@ export default function Combined({ search }) {
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
   const activeRoom = sharedRoom || ownRoom;
+  const roomFeed = useRoom(activeRoom);
+  const roomHere = useHere(activeRoom);
+  const wide = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1200px)').matches : true;
+  const [roomOpen, setRoomOpen] = useState(wide);
+  useEffect(() => { document.body.classList.toggle('room-docked', !!(activeRoom && roomOpen && wide)); return () => document.body.classList.remove('room-docked'); }, [!!activeRoom, roomOpen]);
   const getRoom = chatId && mine !== false ? async () => { const e = findRecent(chatId); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(chatId, { room: r }); setOwnRoom(r); return r; } : null;
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatId ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatId]);
@@ -249,7 +256,10 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             </section>
           ))}
         </>}
-        {activeRoom ? <Review room={activeRoom} onOpenChat={chatId || sharedAsk ? () => setChatOpen(true) : null} /> : null}
+        {activeRoom ? <div className="rv-print"><Review room={activeRoom} feed={roomFeed} /></div> : null}
+        {activeRoom && roomOpen ? <RoomPanel room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} onClose={() => setRoomOpen(false)}
+          getCtx={chatId ? () => chatContext(chatId) : sharedAsk ? () => sharedContext(sharedAsk.key, sharedAsk.obj, sharedAsk.att) : null} /> : null}
+        {activeRoom && !roomOpen ? <button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Workroom{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button> : null}
         <AskNotes notes={notes} onRemove={chatId ? (i) => removeNote(chatId, i) : null} />
         {attach ? <Attachments att={attach} /> : null}
         {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}

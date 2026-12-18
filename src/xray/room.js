@@ -81,7 +81,7 @@ export function useRoom(room) {
           const { items: got, next: n } = await readRoom(room, next.current);
           if (!on) return;
           next.current = n;
-          const ok = got.filter((x) => x && (x.t === 'c' || x.t === 'qa'));
+          const ok = got.filter((x) => x && (x.t === 'c' || x.t === 'qa' || x.t === 'f'));
           if (ok.length) setItems((prev) => [...prev, ...ok]);
           setState('live');
         } catch (e) { if (on) setState(e.message === 'gone' ? 'gone' : 'error'); }
@@ -95,4 +95,38 @@ export function useRoom(room) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rid]);
   return { items, state };
+}
+
+// Who's here now: each open page posts its (encrypted) name every 20 seconds; names seen in the last 45 seconds count.
+const CID = (() => { try { let c = sessionStorage.getItem('perdoor.cid'); if (!c) { c = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('perdoor.cid', c); } return c; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 14); } })();
+export function useHere(room, name) {
+  const [here, setHere] = useState([]);
+  const rid = room ? room.id : '';
+  useEffect(() => {
+    if (!room) return undefined;
+    let on = true, timer = null;
+    const beat = async () => {
+      if (!on) return;
+      if (!document.hidden) {
+        try {
+          const who = myName() || name || '';
+          if (who) {
+            const c = await seal(room.k, { n: who });
+            await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'here', id: room.id, cid: CID, c }) });
+          }
+          const r = await fetch('/api/share?room=' + encodeURIComponent(room.id) + '&here=1', { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            const names = (await Promise.all((j.here || []).map((c) => unseal(room.k, c)))).filter((x) => x && x.n).map((x) => String(x.n).slice(0, 40));
+            if (on) setHere([...new Set(names)]);
+          }
+        } catch (e) { /* try again next beat */ }
+      }
+      timer = setTimeout(beat, 20000);
+    };
+    beat();
+    return () => { on = false; clearTimeout(timer); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rid]);
+  return here;
 }
