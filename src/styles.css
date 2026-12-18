@@ -2670,3 +2670,6 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* Interactive features: the two windows end on the same line. */
 .ix-grid > .ix-col > .ask-demo, .ix-grid > .ix-col > :last-child { flex: 1 1 auto; }
 .ix .ask-demo-body { flex: 1 1 auto; min-height: 0; overflow: hidden; justify-content: flex-end; }
+/* Slightly lighter navy for the hero and the Interactive features band. */
+.hero:not(.hero-light) { background: #1A2748 !important; }
+.tools .ask-band { background: #1A2748; box-shadow: 0 0 0 100vmax #1A2748; }
