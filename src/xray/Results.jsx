@@ -28,7 +28,7 @@ import { IDEAS } from './askChat.js';
 import AskNotes from './AskNotes.jsx';
 import { locationResources } from './resources.js';
 import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent.js';
-import { lookCount } from './metrics.js';
+import { lookItems } from './metrics.js';
 import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
@@ -313,8 +313,8 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   const tool = byType(rawView.kind);
   const view = applyOpts(rawView, opts);
   // Keep the number of Closer Look flags with the saved report, for the badge on its card.
-  const looks = lookCount(rawView);
-  useEffect(() => { if (!noteKey || sample || embedded) return; const e = findRecent(noteKey); if (e && e.looks !== looks) updateRecent(noteKey, { looks }); }, [noteKey, looks]);
+  const lookList = lookItems(rawView), lookSig = JSON.stringify(lookList);
+  useEffect(() => { if (!noteKey || sample || embedded) return; const e = findRecent(noteKey); if (e && (e.looks !== lookList.length || JSON.stringify(e.lookList || []) !== lookSig)) updateRecent(noteKey, { looks: lookList.length, lookList }); }, [noteKey, lookSig]);
   const [link, setLink] = useState(null);
   const artRef = useRef(null);
   const toolsRef = useRef(null);

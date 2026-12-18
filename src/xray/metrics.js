@@ -508,9 +508,16 @@ export function buildLocation(d) {
   };
 }
 
-// How many Closer Look flags a report shows: unusual headline figures plus table rows with notes.
-export function lookCount(view) {
-  if (!view) return 0;
-  const rows = (a) => (Array.isArray(a) ? a.filter((r) => r && r.refs && r.refs.length).length : 0);
-  return (view.kpis || []).filter((k) => k && k.tone === 'warn').length + rows(view.table) + rows(view.compare) + rows(view.mix);
+// The Closer Look flags a report shows: unusual headline figures plus table rows with notes.
+export function lookItems(view) {
+  if (!view) return [];
+  const out = [];
+  (view.kpis || []).forEach((k) => { if (k && k.tone === 'warn') out.push({ t: k.l, w: k.why || '' }); });
+  const rows = (list, notes, key) => (Array.isArray(list) ? list : []).forEach((r) => {
+    if (!r || !r.refs || !r.refs.length) return;
+    out.push({ t: String(r[key] || ''), w: r.refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || '').filter(Boolean).join(' ') });
+  });
+  rows(view.table, view.notes, 'label'); rows(view.compare, view.notes, 'label'); rows(view.mix, view.mixNotes, 'name');
+  return out.map((x) => ({ t: x.t.slice(0, 60), w: x.w.slice(0, 220) }));
 }
+export const lookCount = (view) => lookItems(view).length;
