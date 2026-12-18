@@ -6,6 +6,15 @@ import AskChat from '../xray/AskChat.jsx';
 import AskDemo from '../components/AskDemo.jsx';
 import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xray/samples.js';
 // The live Ask on the home page's sample deal (answers from its reports; 3 questions per visitor).
+// The slim "also included" row under the Ask section.
+const FEATS = [
+  { t: 'Drop a whole deal', d: 'The OM, rent roll and T12 combine into one report.', ic: <><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></> },
+  { t: 'Share a link', d: 'Attach the original files and let others ask too.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
+  { t: 'PDF or Excel', d: 'Download, print or send it as is.', ic: <><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></> },
+  { t: 'Location resources', d: 'Owner, tax and parcel links, Street View and listings.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
+  { t: 'Works on your phone', d: 'Run, read and share a deal from anywhere.', ic: <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></> },
+  { t: 'Private by design', d: 'Read once, then deleted. Never used to train AI.', ic: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></> },
+];
 const SAMPLE_ASK = { key: 'sample:deal', sample: true, name: 'Sample Gardens Apartments', title: 'Sample deal', att: null, obj: { t: 'combined', p: [{ t: 'om', d: SAMPLE_OM }, { t: 'rent_roll', d: SAMPLE_RENT_ROLL }, { t: 't12', d: SAMPLE_T12 }, { t: 'location', d: SAMPLE_LOCATION }] } };
 import { loadChat } from '../xray/askChat.js';
 const chatCount = (id) => loadChat(id).length;
@@ -165,6 +174,15 @@ export default function Home({ onFeedback }) {
             <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
           </div>
           <AskDemo />
+        </section>
+        <section className="feat-strip" aria-label="Also included">
+          {FEATS.map((f) => (
+            <div key={f.t} className="feat">
+              <span className="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{f.ic}</svg></span>
+              <strong>{f.t}</strong>
+              <span>{f.d}</span>
+            </div>
+          ))}
         </section>
 
 
