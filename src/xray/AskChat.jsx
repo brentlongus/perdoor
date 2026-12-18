@@ -17,7 +17,7 @@ function shortName(f, prop) {
 }
 
 // "Ask": a chat panel about one saved report and its original files.
-export default function AskChat({ id, shared, onClose }) {
+export default function AskChat({ id, shared, onClose, initial }) {
   // shared: { key, name, title, obj, att } for someone who opened a shared link.
   const entry = shared ? { name: shared.name, title: shared.title } : findRecent(id);
   const key = shared ? shared.key : entry ? entry.id : id;
@@ -44,6 +44,9 @@ export default function AskChat({ id, shared, onClose }) {
     return () => { on = false; };
   }, [key]);
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [turns]);
+  // Opened from a question in the report: ask it as soon as the documents are ready.
+  const firstRef = useRef(initial);
+  useEffect(() => { if (ctx && firstRef.current) { const t = firstRef.current; firstRef.current = null; send(t); } }, [ctx]);
   useEffect(() => {
     const prev = document.activeElement;
     const t = setTimeout(() => inRef.current && inRef.current.focus(), 60);

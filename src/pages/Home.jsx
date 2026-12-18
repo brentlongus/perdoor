@@ -50,6 +50,7 @@ export default function Home({ onFeedback }) {
   const returning = !!account || recent.length > 0;
   const [tour, setTour] = useState(false);
   const compact = returning && !tour;
+  const hideTour = () => { setTour(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const showTour = () => { setTour(true); setTimeout(() => { const el = document.querySelector('.tools-band'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
   const [chatId, setChatId] = useState(null);
   const [, setChatTick] = useState(0);
@@ -86,18 +87,18 @@ export default function Home({ onFeedback }) {
   };
   return (
     <main>
-      <section className={'hero' + (compact ? ' hero-compact' : '')} aria-label="Upload a document">
+      <section className={'hero' + (returning ? ' hero-compact' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         <div className="wrap hero-nav"><AccountNav dark /></div>
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            {compact ? <h1 className="hero-back">Drop in your next deal.</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
-            {compact ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
+            {returning ? <h1 className="hero-back">Drop in your next deal.</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
+            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} onFiles={onFiles} compact={compact} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
+              <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
             <p className="priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>
           </div>
@@ -105,7 +106,7 @@ export default function Home({ onFeedback }) {
       </section>
 
       <HomeSponsor />
-      <section className={'wrap tools' + (recent.length ? '' : ' no-recent') + (compact ? ' tools-compact' : '')} aria-label="Tools">
+      <section className={'wrap tools' + (recent.length ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}Saved in this browser.</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
@@ -149,7 +150,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p></div><p className="recent-empty">Your reports will show here after you run one. They’re saved in this browser.</p></section> : null}
-        {compact ? <div className="home-tour"><button type="button" className="textlink" onClick={showTour}>See what perdoor does <span aria-hidden="true">→</span></button></div> : null}
+        {returning ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Back to you in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="tools-lead"><h2 className="h2-big">Back to you in <span className="accent">90 seconds</span></h2><p className="tools-sub">Full written reports, ready to download, print or share.</p></div>
@@ -193,6 +194,7 @@ export default function Home({ onFeedback }) {
             </div>
           ))}
         </section>
+        {returning ? <div className="home-tour home-tour-end"><button type="button" className="btn btn-ghost" onClick={hideTour}><span aria-hidden="true">↑</span> Back to Your X-Rays</button></div> : null}
         </>}
 
 

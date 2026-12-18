@@ -23,6 +23,7 @@ import { goBack, linkProps } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import Attachments from './Attachments.jsx';
 import AskChat from './AskChat.jsx';
+import { IDEAS } from './askChat.js';
 import AskNotes from './AskNotes.jsx';
 import { locationResources } from './resources.js';
 import { notesOf, onNotes, removeNote } from './recent.js';
@@ -155,7 +156,7 @@ function NoteList({ notes }) {
   return notes && notes.length ? <ol className="mix-notes">{notes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null;
 }
 
-function Flags({ items }) {
+function Flags({ items, onAsk, flag }) {
   if (!items.length) return null;
   return (
     <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
@@ -164,6 +165,7 @@ function Flags({ items }) {
           {f.tag ? <span style={{ flex: '0 0 86px', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
             : <span aria-hidden="true" style={{ flex: '0 0 8px', width: 8, height: 8, marginTop: 7, borderRadius: 99, background: 'var(--navy)' }} />}
           <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}{f.page ? <span className="src-page" title={'From page ' + f.page + ' of the document'}>p. {f.page}</span> : null}</span>
+          {onAsk && typeof f.text === 'string' ? <button type="button" className="flag-ask no-print" onClick={() => onAsk(flag ? 'Tell me more about this: ' + f.text : f.text)} aria-label={'Ask: ' + f.text}><Chat size={14} />Ask</button> : null}
         </li>
       ))}
     </ul>
@@ -258,7 +260,9 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   const noteKey = chatFor ? chatFor() : null;
   const notes = noteKey ? notesOf(noteKey) : givenNotes || [];
   const [chatId, setChatId] = useState(null);
-  const openChat = sharedAsk ? () => setChatId('shared') : chatFor ? () => { const id = chatFor(); if (id) setChatId(id); } : null;
+  const [firstQ, setFirstQ] = useState(null);
+  const openChat = sharedAsk ? (q) => { setFirstQ(typeof q === 'string' ? q : null); setChatId('shared'); } : chatFor ? (q) => { const id = chatFor(); if (id) { setFirstQ(typeof q === 'string' ? q : null); setChatId(id); } } : null;
+  const askHere = openChat && !sample && !embedded ? openChat : null;
   const [custom, setCustom] = useState(false);
   const [hotN, setHotN] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -385,7 +389,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {openChat && !sample ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={openChat}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
+      {openChat && !sample ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
       {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} busy={pdfBusy} />
       {shared && !mine && !canForward ? null : <Share align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
@@ -403,7 +407,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           {view.facts ? <span className="xr-facts-m"><FactsText text={view.facts} address={view.address} /></span> : null}
         </div>
       </header>
-      {view.facts || preparedLine || runAt ? <div className="xr-facts">
+            {view.facts || preparedLine || runAt ? <div className="xr-facts">
         {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}{deal && !embedded && !sample ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
@@ -415,6 +419,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
+      {askHere && IDEAS[view.kind] ? <div className="ask-chips no-print" role="group" aria-label="Ask about this report"><span className="ask-chips-lab"><Chat size={14} />Ask</span>{IDEAS[view.kind].map((t) => <button key={t} type="button" onClick={() => openChat(t)}>{t}</button>)}</div> : null}
       {stuck && !embedded ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}{saveState ? <em className={'xr-sticky-saved' + (saveState === 'saving' ? ' busy' : '')}>{saveState === 'saving' ? ' · Saving…' : ' · Saved'}</em> : null}</small>{view.name}</span>{tools(true)}</div>
       </div> : null}
@@ -471,7 +476,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
 
       {view.kind === 'om' && <>
         {opts.summary !== false && view.exec ? <ExecSummary x={view.exec} perDoor={opts.perDoor !== false} /> : null}
-        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} /></Section> : null}
+        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} />, r.pf, r.ac, r.gap], strong: r.total }))} />
           <NoteList notes={view.notes} />
@@ -555,11 +560,11 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           <ExpChart exp={view.exp} />
           <ChartSrc>{rrSrc(raw)}. Leases counted by the month they end.</ChartSrc>
         </Section> : null}
-        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
+        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} onAsk={askHere} flag /></Section> : null}
       </>}
 
       {view.kind === 't12' && !capOpen && <>
-        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} /></Section> : null}
+        {opts.flags && view.flags.length ? <Section title="What stands out"><Flags items={view.flags} onAsk={askHere} flag /></Section> : null}
         {opts.tables && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote} keep>
           <NoiChart bars={view.bars} note={view.chartNote} />
           <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
@@ -584,8 +589,9 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       </>}
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
-      {openChat && !sample && !embedded ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={openChat}>Ask a question about this report</button> <span>Answers come only from the report and its documents.</span></p> : null}
-      {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} onClose={() => setChatId(null)} /> : null}
+      {openChat && !sample && !embedded ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => openChat()}>Ask a question about this report</button> <span>Answers come only from the report and its documents.</span></p> : null}
+      {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
+      {askHere && !chatId ? <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button> : null}
       {onAsk && !openChat ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}
