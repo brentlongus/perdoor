@@ -2234,3 +2234,11 @@ body.chat-open { overflow: hidden; }
   .chat-top { position: absolute; top: 16px; right: 30px; height: auto; }
   .chat .chat-head h2 { margin-top: 0 !important; padding-right: 150px; }
 }
+/* Window bars: title centered, close at the right, no dots. */
+.chat-winbar, .ad-bar { position: relative; justify-content: center; }
+.chat-winbar span, .ad-bar span { flex: none; margin: 0; }
+.chat-winx { all: unset; cursor: pointer; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.chat-winx:hover { background: #E6EAF2; color: var(--ink2); }
+.chat-winx:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+.ad-x { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; color: var(--muted); }
+@media (min-width: 601px) { .chat-x-m { display: none; } .chat-top { right: 30px; } }

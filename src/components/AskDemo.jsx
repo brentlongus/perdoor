@@ -56,7 +56,7 @@ export default function AskDemo() {
   const typing = st.phase === 'typing' ? TURNS[st.turn].q.slice(0, st.typed) : '';
   return (
     <div ref={ref} className="ask-demo ad-window" aria-label="Example conversation">
-      <div className="ad-bar" aria-hidden="true"><i /><i /><i /><span>perdoor · Ask</span></div>
+      <div className="ad-bar" aria-hidden="true"><span>perdoor · Ask</span><b className="ad-x"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></b></div>
       <div className="ask-demo-top"><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
       <div className="ask-demo-body">
         {TURNS.map((t, i) => (

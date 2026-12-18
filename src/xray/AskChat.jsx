@@ -78,13 +78,13 @@ export default function AskChat({ id, shared, onClose }) {
   return (
     <div className="chat-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside ref={boxRef} className="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h">
-        <div className="chat-winbar" aria-hidden="true"><i /><i /><i /><span>perdoor · Ask</span></div>
+        <div className="chat-winbar"><span aria-hidden="true">perdoor · Ask</span><button type="button" className="chat-winx" aria-label="Close" onClick={close}><Close size={15} /></button></div>
         <header className="chat-head">
           <div className="chat-top">
             <span className="chat-kick">Ask</span>
             <span className="chat-acts">
               {turns.length && !busy ? <button type="button" className="chat-new" onClick={clear}>New chat</button> : null}
-              <button type="button" className="chat-x" aria-label="Close" onClick={close}><Close size={15} /></button>
+              <button type="button" className="chat-x chat-x-m" aria-label="Close" onClick={close}><Close size={15} /></button>
             </span>
           </div>
           <h2 id="chat-h">{entry ? entry.name : 'This report'}</h2>
