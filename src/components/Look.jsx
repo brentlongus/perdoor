@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-// Take a closer look: an amber magnifying glass. Hover (or tap on a phone) shows why, right away.
+// Closer Look: an amber flag. Hover (or tap on a phone) shows why, right away.
 export default function Look({ size = 16, title }) {
   const ref = useRef(null);
   const [tip, setTip] = useState(null);
@@ -28,11 +28,11 @@ export default function Look({ size = 16, title }) {
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') show(); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') hide(); }}
         onPointerDown={(e) => { wasOpen.current = e.pointerType !== 'mouse' && !!tip; }} onKeyUp={(e) => { if (e.key === 'Tab') show(); }} onBlur={hide}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (wasOpen.current && e.detail) hide(); else show(); wasOpen.current = false; }}>
-        <svg viewBox="0 0 16 16" width={size * 0.62} height={size * 0.62} aria-hidden="true"><circle cx="6.6" cy="6.6" r="4.4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 10l3.6 3.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 16 16" width={size * 0.6} height={size * 0.6} aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       </button>
       {tip ? createPortal(
         <span role="tooltip" className={'look-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, '--ax': tip.arrow + 'px' }}>
-          <strong>Take a closer look</strong>{text}
+          <strong>Closer look</strong>{text}
         </span>, document.body) : null}
     </>
   );

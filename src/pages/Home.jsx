@@ -122,7 +122,7 @@ export default function Home({ onFeedback }) {
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
                       <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
-                      <span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span>
+                      {r.looks > 0 ? <span className="recent-look" title={r.looks + (r.looks === 1 ? ' figure' : ' figures') + ' flagged for a closer look'} aria-label={r.looks + ' flagged for a closer look'}><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>{r.looks}</span> : null}<span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span>
                     </a>
                     {combining ? null : <>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
@@ -184,6 +184,15 @@ export default function Home({ onFeedback }) {
               <li><Check size={18} color="#9DB4FF" />Share it and let others ask too</li>
             </ul>
             <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
+            <figure className="look-demo" aria-label="Example: a figure flagged for a closer look">
+              <span className="look-demo-tip" aria-hidden="true"><strong>Closer look</strong>The cap rate on actual NOI is below the broker’s cap rate, so the price leans on the pro forma.</span>
+              <span className="look-demo-tile" aria-hidden="true">
+                <span className="look-demo-l">Cap rate on actuals<span className="look-ic look-demo-ic"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></span></span>
+                <strong>5.70%</strong>
+                <span className="look-demo-s">on T12 ending Oct 2026 NOI</span>
+              </span>
+              <figcaption><b>Closer Look</b> flags anything unusual in the numbers.</figcaption>
+            </figure>
           </div>
           <AskDemo />
         </section>

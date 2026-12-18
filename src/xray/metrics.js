@@ -507,3 +507,10 @@ export function buildLocation(d) {
     nearestRetail: nearest ? nearest.items[0] : null, missing: [], csv,
   };
 }
+
+// How many Closer Look flags a report shows: unusual headline figures plus table rows with notes.
+export function lookCount(view) {
+  if (!view) return 0;
+  const rows = (a) => (Array.isArray(a) ? a.filter((r) => r && r.refs && r.refs.length).length : 0);
+  return (view.kpis || []).filter((k) => k && k.tone === 'warn').length + rows(view.table) + rows(view.compare) + rows(view.mix);
+}

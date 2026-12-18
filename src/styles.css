@@ -2328,3 +2328,21 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 .look-tip strong { display: block; color: #F6C98A; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
 .look-tip::after { content: ''; position: absolute; left: calc(var(--ax) - 6px); top: 100%; border: 6px solid transparent; border-top-color: #0F1830; }
 .look-tip.below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #0F1830; }
+/* Home, Ask band: a flagged figure with its "Take a closer look" note. */
+.look-demo { margin: 44px 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: 360px; }
+.look-demo-tip { position: relative; z-index: 1; display: block; width: 320px; margin-left: 40px; background: #0F1830; color: #E6EAF3; font-size: 13.5px; line-height: 1.45; padding: 11px 14px; border-radius: 9px; box-shadow: 0 10px 28px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); }
+.look-demo-tip strong { display: block; color: #F6C98A; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
+.look-demo-tip::after { content: ''; position: absolute; right: 30px; top: 100%; border: 7px solid transparent; border-top-color: #0F1830; }
+.look-demo-tile { display: flex; flex-direction: column; gap: 4px; width: 230px; margin: 10px 0 0 150px; padding: 14px 16px; border-radius: 10px; background: #FFF8EE; border: 1px solid #F1D9B5; box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
+.look-demo-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #6B7280; }
+.look-demo-ic { width: 20px; height: 20px; cursor: default; }
+.look-demo-tile strong { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #111827; }
+.look-demo-s { font-size: 12px; color: #9CA3AF; }
+.look-demo figcaption { margin-top: 14px; font-size: 14px; color: #C9D2E6; }
+@media (max-width: 860px) { .look-demo { margin-top: 32px; max-width: 100%; } .look-demo-tip { margin-left: 0; width: min(320px, 100%); } .look-demo-tile { margin-left: auto; margin-right: 8px; } }
+.recent-look { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 7px; border-radius: 99px; background: #FBF1E4; color: #B45309; box-shadow: inset 0 0 0 1px #F1D9B5; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: default; }
+.look-demo figcaption { max-width: 340px; }
+.look-demo figcaption b { color: #FFFFFF; font-weight: 600; }
+.recent-item .recent-look { justify-self: end; margin-right: -4px; }
+.recent-item:has(.recent-look) { grid-template-columns: 92px minmax(0, 1fr) auto auto !important; }
+@media (max-width: 760px) { .recent-item:has(.recent-look) { grid-template-columns: minmax(0, 1fr) !important; } .recent-item .recent-look { justify-self: start; margin: 4px 0 0; } }
