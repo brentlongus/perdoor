@@ -2545,3 +2545,10 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 .pcard-prev { display: flex !important; flex-direction: column; text-decoration: none; }
 .pcard-sample { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #E5E7EB; font-size: 13px; font-weight: 600; color: #6B7280; }
 .pcard-prev:hover .pcard-sample { color: var(--navy); }
+.sh-gate { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 2px; }
+.sh-gate p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text3, #4B5563); }
+.sh-gate p strong { color: var(--ink2); }
+.sh-gate .btn { align-self: flex-start; }
+.sh-pro { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #6B7280; }
+.sh-pro-tag { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #FFFFFF; background: var(--navy); border-radius: 5px; padding: 2px 6px; }
+.sh-pro a { color: var(--navy); font-weight: 600; }

@@ -4,7 +4,7 @@ import { Check, Spinner } from '../components/icons.jsx';
 import { signInWithLink, billing, useAccount } from '../lib/account.js';
 import { navigate, linkProps } from '../lib/router.js';
 
-const safeNext = (s) => (s && /^\/[A-Za-z0-9/_?=&.%-]*$/.test(s) && !s.startsWith('//') ? s : '');
+const safeNext = (s) => (s && s.length < 12000 && /^\/[A-Za-z0-9/_?=&.%#~-]*$/.test(s) && !s.startsWith('//') ? s : '');
 const BUY = /^(pro|plus)_(month|year)$|^single$/;
 
 // /signin            the email form
