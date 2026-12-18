@@ -16,7 +16,7 @@ const ASK = /^\s*@perdoor\b[\s,:]*/i;
 const Clip = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3" /></svg>;
 
 // The group chat: one thread for people, perdoor's answers and files. Everything is encrypted in the browser.
-export default function RoomPanel({ room, feed, here, getCtx, attach, focus, onFocus, onClose, docked, onInvite, draft }) {
+export default function RoomPanel({ room, feed, here, getCtx, attach, focus, onFocus, onClose, docked, onInvite, draft, ideas }) {
   const { items, state } = feed;
   const [askName, setAskName] = useState(() => !myName());
   const [name, setName] = useState(myName);
@@ -116,7 +116,7 @@ export default function RoomPanel({ room, feed, here, getCtx, attach, focus, onF
       {copied ? <p className="gc-copied" role="status">Link copied. Send it to anyone.</p> : null}
       <div ref={listRef} className="room-list" aria-live="polite">
         {linked && linked.length ? <div className="gc-linked"><p>Files</p>{linked.map((f) => <button key={f.n} type="button" className="room-file" onClick={() => downloadAttachment(attach, f).catch(() => setErr('That file couldn’t be downloaded.'))}><Clip />{f.n}</button>)}</div> : null}
-        {!feedList.length && !pending ? <p className="room-empty">Everyone you invite sees this chat. Talk the deal through, add files, or tap <b>Ask perdoor</b> and the answer shows up for everyone.</p> : null}
+        {!feedList.length && !pending ? <><p className="room-empty">Everyone you invite sees this chat. Talk the deal through, add files, or tap <b>Ask perdoor</b> and the answer shows up for everyone.</p>{getCtx && ideas && ideas.length ? <ul className="chat-ideas gc-ideas">{ideas.map((t) => <li key={t}><button type="button" onClick={() => { setText(t); setTimeout(() => inRef.current && inRef.current.focus(), 30); }}><span>{t}</span></button></li>)}</ul> : null}</> : null}
         {feedList.map((x, i) => (
           <div key={i} className={'room-m' + (x.t === 'qa' ? ' qa' : '')}>
             <i className={'room-av ' + tint(x.by)}>{initials(x.by)}</i>

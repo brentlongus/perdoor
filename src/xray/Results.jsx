@@ -493,7 +493,6 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
-      {askHere && IDEAS[view.kind] ? <div className="ask-chips no-print" role="group" aria-label="Ask about this report"><span className="ask-chips-lab"><Chat size={14} />Ask</span>{IDEAS[view.kind].map((t) => <button key={t} type="button" onClick={() => askHere(t)}>{t}</button>)}</div> : null}
       </div>
       {stuck && !embedded ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
         <div className="xr-sticky-in"><span className="xr-sticky-name"><small>{view.title}{saveState ? <em className={'xr-sticky-saved' + (saveState === 'saving' ? ' busy' : '')}>{saveState === 'saving' ? ' · Saving…' : ' · Saved'}</em> : null}</small>{view.name}</span>{tools(true)}</div>
@@ -671,7 +670,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       </> : null}
 
       {embedded || !activeRoom ? null : <div className="rv-print"><Review room={activeRoom} feed={roomFeed} /></div>}
-      {!embedded && activeRoom && roomOpen ? <RoomPanel onInvite={inviteFn} draft={roomDraft} room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} focus={roomFocus} onFocus={openRoomOn} onClose={() => { setRoomOpen(false); setRoomFocus(null); }}
+      {!embedded && activeRoom && roomOpen ? <RoomPanel onInvite={inviteFn} ideas={IDEAS[view.kind]} draft={roomDraft} room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} focus={roomFocus} onFocus={openRoomOn} onClose={() => { setRoomOpen(false); setRoomFocus(null); }}
         getCtx={sharedAsk ? () => sharedContext(sharedAsk.key, sharedAsk.obj, sharedAsk.att) : noteKey ? () => chatContext(noteKey) : null} /> : null}
       {!embedded && activeRoom && !roomOpen ? createPortal(<button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Group chat{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button>, document.body) : null}
       {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} />}
