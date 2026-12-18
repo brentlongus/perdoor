@@ -17,7 +17,8 @@ import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
-import { Sliders, Back, Printer, Chat, Look } from '../components/icons.jsx';
+import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
+import Look from '../components/Look.jsx';
 import { track as trackEv } from '../lib/track.js';
 import { goBack, linkProps } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
@@ -150,7 +151,7 @@ function Noted({ name, refs, notes }) {
   // Glue the last word to the markers so a marker never wraps onto a line by itself.
   const str = String(name), cut = str.lastIndexOf(' ');
   const head = cut > 0 ? str.slice(0, cut + 1) : '', tail = cut > 0 ? str.slice(cut + 1) : str;
-  return <span className="mix-flagged"><Look size={17} title={refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || 'see note ' + n).join(' ')} />{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="mix-refs">{refs.map((n) => <b key={n} aria-label={'see note ' + n}>{n}</b>)}</span></span></span>;
+  return <span className="mix-flagged"><Look size={17} title={refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || 'See note ' + n + ' below the table.').join(' ')} />{head}<span style={{ whiteSpace: 'nowrap' }}>{tail}<span className="mix-refs">{refs.map((n) => <b key={n} aria-label={'see note ' + n}>{n}</b>)}</span></span></span>;
 }
 function NoteList({ notes }) {
   return notes && notes.length ? <ol className="mix-notes">{notes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null;
