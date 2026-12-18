@@ -35,7 +35,7 @@ import { byType } from '../lib/tools.js';
 const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
 const Section = ({ title, children, note, keep }) => (
   <section className={'xr-sec' + (keep ? ' keep' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-    <H>{title}</H>{children}{note ? <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>{note}</p> : null}
+    {title ? <H>{title}</H> : null}{children}{note ? <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>{note}</p> : null}
   </section>
 );
 
@@ -68,7 +68,7 @@ function Kpis({ kpis }) {
 function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
   const cols = `minmax(0, ${firstWidth}) ` + head.slice(1).map(() => (nowrapHead ? 'minmax(max-content, 1fr)' : 'minmax(0, 1fr)')).join(' ');
   // Fits the page at normal widths and in print; only on a narrow phone does a wide table scroll sideways.
-  const narrowMin = head.length > 7 ? 760 : head.length > 4 ? 560 : 0;
+  const narrowMin = head.length > 7 ? 760 : head.length > 4 ? 560 : head.length > 3 ? 470 : 0;
   return (
     <div className="xr-tbl" tabIndex={0} role="region" aria-label={label || 'Table'}>
       <div role="table" className={'xr-tbl-grid' + (head.length > 7 ? ' many' : '')} style={{ gridTemplateColumns: cols, '--mw': narrowMin + 'px' }}>
@@ -163,10 +163,10 @@ function Flags({ items, onAsk, flag }) {
   return (
     <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
       {items.map((f, i) => (
-        <li key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line)' : 'none', breakInside: 'avoid' }}>
+        <li key={i} className={'flag-li' + (f.tag ? ' has-tag' : '')} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line)' : 'none', breakInside: 'avoid' }}>
           {f.tag ? <span style={{ flex: '0 0 86px', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
-            : <span aria-hidden="true" style={{ flex: '0 0 8px', width: 8, height: 8, marginTop: 7, borderRadius: 99, background: 'var(--navy)' }} />}
-          <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}{f.page ? <span className="src-page" title={'From page ' + f.page + ' of the document'}>p. {f.page}</span> : null}</span>
+            : flag ? <span className="flag-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></span> : <span aria-hidden="true" style={{ flex: '0 0 8px', width: 8, height: 8, marginTop: 7, borderRadius: 99, background: 'var(--navy)' }} />}
+          <span className="flag-txt" style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}{f.page ? <span className="src-page" title={'From page ' + f.page + ' of the document'}>p. {f.page}</span> : null}</span>
           {onAsk && typeof f.text === 'string' ? <button type="button" className="flag-ask no-print" onClick={() => onAsk(flag ? 'Tell me more about this: ' + f.text : f.text)} aria-label={'Ask: ' + f.text}><Chat size={14} />Ask</button> : null}
         </li>
       ))}
@@ -413,7 +413,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         </div>
       </header>
             {view.facts || preparedLine || runAt ? <div className="xr-facts">
-        {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}{deal && !embedded && !sample ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
+        {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
         {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
             <em>Cases</em>
@@ -421,7 +421,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
           </span>
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
-        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}</span> : null}
+        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       {askHere && IDEAS[view.kind] ? <div className="ask-chips no-print" role="group" aria-label="Ask about this report"><span className="ask-chips-lab"><Chat size={14} />Ask</span>{IDEAS[view.kind].map((t) => <button key={t} type="button" onClick={() => openChat(t)}>{t}</button>)}</div> : null}
@@ -550,7 +550,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
 
       {view.kind === 'rent_roll' && <>
         {opts.tables && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. Units by floor plan as shown in the rent roll; percentages calculated by perdoor.</ChartSrc></Section> : null}
-        {opts.tables && view.mix.length ? <Section title="Unit mix"><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} notes={view.mixNotes} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
+        {opts.tables && view.mix.length ? <Section title={raw && (raw.data.floor_plans || []).length > 1 ? null : 'Unit mix'}><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} notes={view.mixNotes} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
         {opts.tables && view.trade ? <Section title="Recent leases, last 90 days" note="New leases and renewals that started in the 90 days before the as-of date, compared with the rent roll’s in-place and market rents.">
           {view.trade.lead ? <p className="ex-p" style={{ margin: '0 0 12px' }}>{view.trade.lead}</p> : null}
           <Table label="Recent leases" nowrapHead head={view.trade.head} rows={[...view.trade.rows.map((r) => ({ cells: r })), ...(view.trade.total ? [{ cells: view.trade.total, strong: true }] : [])]} />
@@ -594,7 +594,6 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       </>}
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
-      {openChat && !sample && !embedded ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => openChat()}>Ask a question about this report</button> <span>Answers come only from the report and its documents.</span></p> : null}
       {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
       {askHere && !chatId ? <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button> : null}
       {onAsk && !openChat ? <>

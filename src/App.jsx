@@ -37,7 +37,7 @@ export default function App() {
   const [, setSponsorsReady] = useState(0);
   useEffect(() => { loadSponsors().then(() => setSponsorsReady((n) => n + 1)); if (!/^\/admin/.test(path)) trackVisit(); /* eslint-disable-next-line */ }, []);
 
-  useEffect(() => { document.title = tool ? tool.name + ' · perdoor' : TITLES[path] || 'perdoor'; }, [path, tool]);
+  useEffect(() => { document.title = tool ? tool.name + ' · perdoor' : TITLES[path] || (isHome || isXray || /^\/r(\/|$)/.test(path) || ['/r', '/your-data', '/faq', '/deal', '/combined', '/pricing', '/account', '/preview-checkout', '/signin'].includes(path) ? 'perdoor' : 'Page not found · perdoor'); }, [path, tool]);
 
   if (isAdmin) return <Suspense fallback={null}><Admin /></Suspense>;
   return (
@@ -58,7 +58,7 @@ export default function App() {
         : (
           <main className="tool-main" style={{ paddingTop: 64 }}>
             <h1 className="page-title">Page not found</h1>
-            <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Start a new X-Ray</a>.</p>
+            <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Go to Your X-Rays</a> or start a new one.</p>
           </main>
         )}
       <Footer inner={!isHome} onFeedback={() => setModal('feedback')} onDisclaimer={() => setModal('disc')} onAbout={() => setModal('about')} />

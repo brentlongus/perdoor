@@ -1,0 +1,45 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Chat } from './icons.jsx';
+
+// The question badge on a Your X-Rays card. Hover lists the questions asked; click (or tap) opens the chat.
+export default function AskBadge({ name, questions, onOpen }) {
+  const ref = useRef(null);
+  const [tip, setTip] = useState(null);
+  const qs = (questions || []).filter(Boolean);
+  const n = qs.length;
+  const show = () => {
+    if (!n) return;
+    const r = ref.current && ref.current.getBoundingClientRect();
+    if (!r) return;
+    const w = Math.min(340, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12));
+    const below = r.top < window.innerHeight * 0.45;
+    setTip({ left, w, top: below ? r.bottom + 8 : r.top - 8, below, arrow: r.left + r.width / 2 - left });
+  };
+  const hide = () => setTip(null);
+  useEffect(() => {
+    if (!tip) return undefined;
+    window.addEventListener('scroll', hide, true);
+    return () => window.removeEventListener('scroll', hide, true);
+  }, [tip]);
+  const open = (e) => { e.preventDefault(); e.stopPropagation(); hide(); onOpen(); };
+  const recent = qs.slice(-6).reverse();
+  return (
+    <>
+      <span ref={ref} role="button" tabIndex={0} className={'recent-ask' + (n ? ' has' : '')}
+        aria-label={n ? n + (n === 1 ? ' question' : ' questions') + ' asked about ' + name + '. Open the conversation' : 'Ask about ' + name}
+        title={n ? undefined : 'Ask about this report'}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') show(); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') hide(); }}
+        onFocus={show} onBlur={hide} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') open(e); }}>
+        <Chat size={14} />{n ? <span className="ra-n">{n > 9 ? '9+' : n}</span> : null}
+      </span>
+      {tip ? createPortal(
+        <span role="tooltip" className={'look-tip flag-tip ask-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, '--ax': tip.arrow + 'px' }}>
+          <strong>Asked · {n}</strong>
+          <ul>{recent.map((q, i) => <li key={i}><span>{q}</span></li>)}</ul>
+          <em>{n > 6 ? (n - 6) + ' earlier. ' : ''}Click to open the conversation.</em>
+        </span>, document.body) : null}
+    </>
+  );
+}

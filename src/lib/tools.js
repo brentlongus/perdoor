@@ -7,7 +7,7 @@ export const XRAYS = [
     formula: 'Cap rate on actuals = T12 NOI ÷ asking price\nGap = broker pro forma ÷ actual − 1\nValue at broker’s cap = T12 NOI ÷ broker cap rate',
     explain: 'AI reads the whole OM and condenses it into an executive summary (the offering, highlights, property, location and business plan), then pulls the price, unit mix, T12 and the broker’s pro forma, and we compare them and flag the biggest gaps. Always confirm the numbers against the source documents.',
     who: 'Buyers, lenders and investment committees use it to get through long offering memorandums fast, brief a meeting on one page and walk into the first call with the right questions.',
-    rows: ['Executive summary for meetings', 'Price per door, broker vs. actual cap', 'Pro forma vs. actuals, line by line', 'Red flags and the questions to ask'],
+    rows: ['Executive summary for meetings', 'Price per door, broker vs. actual cap', 'Pro forma vs. actuals, line by line', 'Closer Look flags and the questions to ask'],
     steps: ['Reading the pages…', 'Finding price, units and address…', 'Pulling the broker pro forma…', 'Finding the actual T12 numbers…', 'Comparing pro forma to actuals…', 'Checking for red flags…', 'Writing the executive summary…'],
   },
   {
@@ -27,7 +27,7 @@ export const XRAYS = [
     formula: 'EGI = gross potential rent − vacancy − concessions − bad debt + other income\nNOI = EGI − operating expenses\nExpense ratio = operating expenses ÷ EGI',
     explain: 'AI reads the income and expense lines and the 12 monthly columns from your file, then we calculate the summary and flag anything unusual. Always spot-check the totals against the original before relying on them.',
     who: 'Buyers, lenders and asset managers use it to get through a seller’s T12 in seconds and spot what needs a question.',
-    rows: ['NOI, income and expenses, per door', 'T12, T3 and T1 annualized side by side', 'Loan sizing at today’s 10-year rate', 'Red flags: one-time spikes and concessions'],
+    rows: ['NOI, income and expenses, per door', 'T12, T3 and T1 annualized side by side', 'Loan sizing at today’s 10-year rate', 'Closer Look flags: one-time spikes and concessions'],
     steps: ['Reading the statement…', 'Finding income lines…', 'Finding expense lines…', 'Lining up the 12 months…', 'Checking for one-time spikes…', 'Working out T3 and T1…', 'Building your summary…'],
   },
   {

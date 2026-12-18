@@ -4,6 +4,7 @@ import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
+import AskBadge from '../components/AskBadge.jsx';
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
 import AskDemo from '../components/AskDemo.jsx';
@@ -98,7 +99,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per={returning ? '#4B5563' : '#8E8A83'} door={returning ? '#1E3A8A' : '#FFFFFF'} label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
+            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot.&nbsp;Fast.</span></h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
@@ -116,8 +117,9 @@ export default function Home({ onFeedback }) {
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Kept in your account.' : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
-            <div className={'recent-list' + (combining ? ' picking' : '')}>
-              {groups.map(({ r, n, all }) => {
+            {[groups.filter((g) => g.r.starred), groups.filter((g) => !g.r.starred)].filter((part) => part.length).map((part, pi) => (
+            <div key={pi} className={'recent-list' + (combining ? ' picking' : '') + (pi && groups.some((g) => g.r.starred) ? ' recent-rest' : '')}>
+              {part.map(({ r, n, all }) => {
                 const to = openHref(r);
                 return (
                   <div key={r.id} className={'recent-wrap' + (combining && picked.includes(r.id) ? ' picked' : '') + (combining && isCombined(r) ? ' off' : '')}>
@@ -125,7 +127,7 @@ export default function Home({ onFeedback }) {
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
                       <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
-                      <span className="recent-side"><span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{(() => { const q = chatCount(r.id); return combining ? <span className="rb-slot" /> : <span role="button" tabIndex={0} className={'recent-ask' + (q ? ' has' : '')} aria-label={q ? q + (q === 1 ? ' question' : ' questions') + ' asked about ' + r.name + '. Open the conversation' : 'Ask about ' + r.name} title={q ? q + (q === 1 ? ' question' : ' questions') + ' asked · open the conversation' : 'Ask about this report'} onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); setChatId(r.id); }} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); setChatId(r.id); } }}><Chat size={14} />{q ? <span className="ra-n">{q > 9 ? '9+' : q}</span> : null}</span>; })()}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
+                      <span className="recent-side"><span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{combining ? <span className="rb-slot" /> : <AskBadge name={r.name} questions={loadChat(r.id).map((t) => t && t.q)} onOpen={() => setChatId(r.id)} />}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
                     </a>
                     {combining ? null : <>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
@@ -144,6 +146,7 @@ export default function Home({ onFeedback }) {
                 );
               })}
             </div>
+            ))}
             {combining ? (
               <div className="recent-bar" role="toolbar" aria-label="Combine reports">
                 <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : sure && mixed ? <>These look like different properties: {[...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => x.name))].join(' and ')}.</> : picked.length + ' selected'}</span>
@@ -167,9 +170,7 @@ export default function Home({ onFeedback }) {
                 </a>
                 <div className="pcard-body">
                   <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
-                  {t.input === 'address'
-                    ? <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>Enter an address</a><a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See the full sample<Arrow size={15} /></a></span>
-                    : <a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See the full sample<Arrow size={15} /></a>}
+                  <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>{t.input === 'address' ? 'Enter an address' : { '/om-xray': 'Drop an OM', '/rent-roll-xray': 'Drop a rent roll', '/t12-xray': 'Drop a T12' }[t.path] || 'Start'}</a><a className="textlink" style={{ textDecoration: 'none' }} {...linkProps(t.path + '?sample=1')}>See the full sample<Arrow size={15} /></a></span>
                 </div>
               </article>
             ))}
@@ -193,7 +194,7 @@ export default function Home({ onFeedback }) {
                 <strong>5.70%</strong>
                 <span className="look-demo-s">on T12 ending Oct 2026 NOI</span>
               </span>
-              <figcaption><b>Closer Look</b> flags anything unusual in the numbers.</figcaption>
+              <figcaption><b>Closer Look</b> flags anything unusual in the&nbsp;numbers.</figcaption>
             </figure>
           </div>
           <AskDemo />

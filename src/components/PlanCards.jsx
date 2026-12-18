@@ -7,7 +7,7 @@ const per = (total, n) => '$' + (total / n).toFixed(2).replace(/\.00$/, '');
 const PLAN_LIST = [
   {
     id: 'free', name: 'Free', tag: 'Try it on a live deal',
-    features: ['3 X-Rays to start', 'OM, rent roll and T12', 'Ask questions about the file', 'Excel, PDF and CSV downloads', 'Saved X-Rays and private share links'],
+    features: ['3 X-Rays to start', 'OM, rent roll and T12', 'Chat with your deal', 'Excel, PDF and CSV downloads', 'Saved X-Rays and private share links'],
   },
   {
     id: 'pro', name: 'Pro', tag: 'For brokers, buyers and lenders who see deals every week', best: true,
@@ -15,7 +15,7 @@ const PLAN_LIST = [
   },
   {
     id: 'plus', name: 'Pro Plus', tag: 'For teams and high-volume deal flow',
-    features: ['50 X-Rays a month', 'Everything in Pro', ['Your firm’s name and logo on reports', 'Coming soon'], ['Combined deal view: OM, rent roll and T12 together', 'Coming soon'], 'Priority email support'],
+    features: ['50 X-Rays a month', 'Everything in Pro', ['Your firm’s name and logo on reports', 'Coming soon'], 'Priority email support'],
   },
 ];
 

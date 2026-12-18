@@ -10,9 +10,10 @@ const TURNS = [
 
 // Timeline for one loop: for each turn the question is typed into the box, sent, "read", then answered.
 const TYPE_MS = 38;
-function schedule() {
-  const ev = []; let t = 400;
+function schedule(from = 0) {
+  const ev = []; let t = from ? 1200 : 400;
   TURNS.forEach((turn, i) => {
+    if (i < from) return;
     for (let k = 1; k <= turn.q.length; k++) ev.push([t + k * TYPE_MS, { turn: i, phase: 'typing', typed: k }]);
     t += turn.q.length * TYPE_MS + 350;
     ev.push([t, { turn: i, phase: 'sent' }]);
@@ -27,15 +28,18 @@ const DONE = { turn: TURNS.length - 1, phase: 'answered', typed: 0 };
 export default function AskDemo() {
   const ref = useRef(null);
   const still = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [st, setSt] = useState(still ? DONE : { turn: -1, phase: 'idle', typed: 0 });
+  // It opens with the first question already answered, so the window is never an empty box.
+  const [st, setSt] = useState(still ? DONE : { turn: 0, phase: 'answered', typed: 0 });
+  const first = useRef(true);
   const timers = useRef([]);
   const visible = useRef(false);
   // Plays the conversation, holds the finished chat for a few seconds, then starts over, for as long as
   // it's on screen. Scrolling away pauses it; coming back starts it again.
   const play = () => {
     timers.current.forEach(clearTimeout);
-    setSt({ turn: -1, phase: 'idle', typed: 0 });
-    const { ev, end } = schedule();
+    const from = first.current ? 1 : 0; first.current = false;
+    if (!from) setSt({ turn: -1, phase: 'idle', typed: 0 });
+    const { ev, end } = schedule(from);
     timers.current = ev.map(([t, v]) => setTimeout(() => setSt(v), t));
     timers.current.push(setTimeout(() => { if (visible.current && !document.hidden) play(); else timers.current = []; }, end + 4500));
   };

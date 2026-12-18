@@ -5,7 +5,10 @@ import { XRAYS } from '../lib/tools.js';
 // FAQ: how each X-Ray works (moved here from the bottom of each tool page) and a few common questions.
 const GENERAL = [
   ['How long does an X-Ray take?', 'About 90 seconds for an OM, rent roll or T12, and about 30 seconds for a Location X-Ray.'],
-  ['What happens to my file?', 'It is read once to build your summary, then discarded. perdoor never stores it or uses it to train AI. Your reports are saved only in your browser.'],
+  ['What happens to my file?', 'It is read once to build your summary, then discarded from perdoor’s side. It is never used to train AI. A copy stays in your browser with the saved report, so you can chat about it later or attach it to a share link if you choose. Your reports are saved in your browser, and in your account only if you turn that on.'],
+  ['Can I ask questions about a deal?', 'Yes. Open a report and press Ask, tap a suggested question, or tap Ask next to any flag or question. Answers come from the report and your original documents, with page references. Keep a good answer with “+ Add to report” and it appears under Notes from Ask.'],
+  ['What are the flags?', 'Closer Look flags figures and lines that look unusual, such as a cap rate on actuals below the broker’s or a one-time repair spike. Hover over or tap the flag to see why. The card on the home page shows how many a report has.'],
+  ['How do I share a report?', 'Press Share for a private link. The report is scrambled in your browser before it leaves, so perdoor can’t read it. You can choose to attach the original files (kept 30 days) and to let the people you send it to ask questions too.'],
   ['Can I combine reports for one deal?', 'Yes. On the home page, under Your X-Rays, press Combine, tick the reports you want and create one combined report. The originals stay as they are.'],
   ['Is this my underwriting?', 'No. An X-Ray is a starting point for your underwriting, not a replacement for it. Always confirm the figures against the source documents.'],
 ];

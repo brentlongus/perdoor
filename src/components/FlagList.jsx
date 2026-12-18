@@ -41,7 +41,7 @@ export default function FlagList({ count, items, load }) {
       {tip ? createPortal(
         <span role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, '--ax': tip.arrow + 'px' }}>
           <strong>Closer look · {count}</strong>
-          {list.length ? <ul>{list.slice(0, 8).map((x, i) => <li key={i}><b>{x.t}</b>{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
+          {list.length ? <ul>{list.slice(0, 8).map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
           {list.length > 8 ? <em>And {list.length - 8} more in the report.</em> : null}
         </span>, document.body) : null}
     </>

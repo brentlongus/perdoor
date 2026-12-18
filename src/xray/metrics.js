@@ -517,6 +517,7 @@ export function lookItems(view) {
     if (!r || !r.refs || !r.refs.length) return;
     out.push({ t: String(r[key] || ''), w: r.refs.map((n) => (notes && notes[n - 1] && notes[n - 1].text) || '').filter(Boolean).join(' ') });
   });
+  (view.flags || []).forEach((f) => { if (f && f.text) out.push({ t: '', w: f.text }); });
   rows(view.table, view.notes, 'label'); rows(view.compare, view.notes, 'label'); rows(view.mix, view.mixNotes, 'name');
   return out.map((x) => ({ t: x.t.slice(0, 60), w: x.w.slice(0, 220) }));
 }

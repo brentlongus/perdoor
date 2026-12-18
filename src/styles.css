@@ -2378,3 +2378,23 @@ li:hover > .flag-ask, .flag-ask:focus-visible { opacity: 1; background: #F4F6FB;
 .recent .recent-look, .recent .recent-look svg { color: #B45309 !important; }
 .recent .recent-ask { opacity: .45; } .recent .recent-wrap:hover .recent-ask, .recent .recent-ask:focus-visible { opacity: .85; } .recent .recent-ask.has { opacity: 1; }
 .hero-light .hero-mark { margin-bottom: 0 !important; max-width: 140px; }
+.recent .recent-list.recent-rest { margin-top: -10px; }
+.ask-tip strong { color: #B9C8F5; }
+.ask-tip li::before { background: #9DB4FF; }
+.ask-tip li span { color: #FFFFFF; }
+/* What stands out: amber flag marker. */
+.flag-mark { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: #FBF1E4; color: #B45309; box-shadow: inset 0 0 0 1px #F1D9B5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* Questions to ask on phones: tag on its own line, question full width, Ask at the end. */
+@media (max-width: 600px) {
+  .flag-li.has-tag { flex-wrap: wrap; row-gap: 6px; }
+  .flag-li.has-tag > span:first-child { flex: 0 0 auto !important; }
+  .flag-li.has-tag > .flag-txt { flex: 1 0 100%; order: 2; }
+  .flag-li.has-tag > .flag-ask { order: 1; margin-left: auto; }
+  .flag-li:not(.has-tag) { flex-wrap: wrap; }
+  .flag-li:not(.has-tag) > .flag-txt { flex: 1 1 0; min-width: 0; }
+  /* Floating Ask: a small round button that doesn't cover the text. */
+  .ask-fab { width: 48px; height: 48px; padding: 0 !important; justify-content: center; right: 14px !important; bottom: 18px !important; }
+  .ask-fab span { display: none; }
+}
+/* Keep short words from ending up alone on a line. */
+.drop-card .drop .dz-sub, .look-demo figcaption, .hero h1, .ask-band-lede { text-wrap: balance; }

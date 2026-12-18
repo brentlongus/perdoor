@@ -7,20 +7,21 @@ import { navigate, linkProps } from '../lib/router.js';
 const ROWS = [
   ['X-Rays', '3 to start', '10 a month', '50 a month'],
   ['OM, rent roll and T12 X-Rays', true, true, true],
-  ['Ask questions about the file', true, true, true],
+  ['Chat with your deal', true, true, true],
+  ['Closer Look flags on unusual figures', true, true, true],
+  ['Combine the OM, rent roll and T12 into one report', true, true, true],
   ['Excel, PDF and CSV downloads', true, true, true],
   ['T12 underwriting, cases and loan sizing', true, true, true],
   ['Saved in your browser, private share links', true, true, true],
   ['Extra X-Rays', '$5 each', '$5 each', '$5 each'],
   ['Your firm’s name and logo on reports', false, false, 'Coming soon'],
-  ['Combined deal view', false, false, 'Coming soon'],
   ['Support', 'Email', 'Email', 'Priority email'],
 ];
 
 const FAQ = [
-  ['What counts as an X-Ray?', 'Each file you upload and X-Ray. Reopening a saved X-Ray, editing your underwriting, asking questions about the file, downloading and sharing don’t count.'],
-  ['Do unused X-Rays roll over?', 'Monthly X-Rays reset on the 1st of each month. Single X-Rays you buy for $5 never expire, and are used only after your monthly X-Rays run out.'],
-  ['Do I need a password?', 'No. Enter your email and we send you a sign-in link and code. Your X-Rays stay saved in your browser.'],
+  ['What counts as an X-Ray?', 'Each file you upload and X-Ray. Reopening a saved X-Ray, editing your underwriting, chatting with your deal, downloading and sharing don’t count.'],
+  ['Do unused X-Rays roll over?', 'Monthly X-Rays reset each month on the day your plan started. Single X-Rays you buy for $5 never expire, and are used only after your monthly X-Rays run out.'],
+  ['Do I need a password?', 'No. Enter your email and we send you a sign-in link and code. Your X-Rays are saved in your browser, and you can choose to keep them in your account so they show on your other devices.'],
   ['Can I cancel or change plans?', 'Yes, anytime from your account. You keep your plan until the end of the period you paid for.'],
   ['Is my file stored?', 'No. Your file is read once to build your X-Ray, then deleted. It’s never stored or used to train AI. Your account holds your email, your plan, a count of X-Rays and a short activity list (report type and date only). Your reports are kept in your account only if you turn that on.'],
   ['Who bills me?', 'perdoor Ventures, through Stripe. Card details go straight to Stripe and never touch perdoor.'],
