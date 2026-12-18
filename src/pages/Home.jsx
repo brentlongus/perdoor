@@ -39,12 +39,18 @@ const when = (t) => {
 };
 
 export default function Home({ onFeedback }) {
-  const { paywall } = useAccount();
+  const { paywall, account } = useAccount();
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const onFiles = (fs) => { setPendingDeal(fs); navigate('/deal'); };
   const [recent, setRecent] = useState(listRecent);
   // One row per property: its most recently changed case, with a count when there are several.
   const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
+  // Returning users (signed in, or with reports in this browser) get a working start page:
+  // a compact top with the drop box and their reports first. The pitch sections stay one click away.
+  const returning = !!account || recent.length > 0;
+  const [tour, setTour] = useState(false);
+  const compact = returning && !tour;
+  const showTour = () => { setTour(true); setTimeout(() => { const el = document.querySelector('.tools-band'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
   const [chatId, setChatId] = useState(null);
   const [, setChatTick] = useState(0);
   const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
@@ -80,14 +86,14 @@ export default function Home({ onFeedback }) {
   };
   return (
     <main>
-      <section className="hero" aria-label="Upload a document">
+      <section className={'hero' + (compact ? ' hero-compact' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         <div className="wrap hero-nav"><AccountNav dark /></div>
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>
-            <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>
-            <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>
+            {compact ? <h1 className="hero-back">{account && account.name ? 'Welcome back, ' + account.name.split(' ')[0] + '.' : 'Welcome back.'}<br /><span className="sky">Drop in your next deal.</span></h1> : <h1>Drop in a deal.<br /><span className="sky">Get the snapshot. Fast.</span></h1>}
+            {compact ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the numbers, the gaps and the questions to ask. <strong className="lede-strong">Then chat with it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
             <div className="drop-card">
@@ -99,10 +105,10 @@ export default function Home({ onFeedback }) {
       </section>
 
       <HomeSponsor />
-      <section className={'wrap tools' + (recent.length ? '' : ' no-recent')} aria-label="Tools">
+      <section className={'wrap tools' + (recent.length ? '' : ' no-recent') + (compact ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">Saved in this browser. Come back anytime.</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}Saved in this browser.</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             <div className={'recent-list' + (combining ? ' picking' : '')}>
               {groups.map(({ r, n, all }) => {
@@ -142,6 +148,9 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
+        {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p></div><p className="recent-empty">Your reports will show here after you run one. They’re saved in this browser.</p></section> : null}
+        {compact ? <div className="home-tour"><button type="button" className="textlink" onClick={showTour}>See what perdoor does <span aria-hidden="true">→</span></button></div> : null}
+        {compact ? null : <>
         <section className="tools-band" aria-label="Back to you in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="tools-lead"><h2 className="h2-big">Back to you in <span className="accent">90 seconds</span></h2><p className="tools-sub">Full written reports, ready to download, print or share.</p></div>
           <div className="prev-grid">
@@ -184,6 +193,7 @@ export default function Home({ onFeedback }) {
             </div>
           ))}
         </section>
+        </>}
 
 
       </section>

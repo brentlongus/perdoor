@@ -2246,3 +2246,18 @@ body.chat-open { overflow: hidden; }
 .hero { background: #0F1830 !important; }
 .hero .drop-card { background: #17223F; border-color: #2A3A63; }
 .hero .lede .lede-strong { color: #FFFFFF; font-weight: 700; }
+/* Returning users: compact top, reports first. */
+.hero-compact .hero-in { padding-top: 28px; padding-bottom: 40px; align-items: center; }
+.hero-compact .hero-mark { max-width: 170px; margin-bottom: 18px; }
+.hero-compact h1.hero-back { font-size: clamp(28px, 3vw, 38px); line-height: 1.15; margin: 0; }
+.hero-compact .drop-card .dz-title, .hero-compact .drop-card h2 { font-size: 20px; }
+.recent-empty { margin: 8px 0 0; padding: 18px 20px; border: 1px dashed var(--line); border-radius: 12px; font-size: 14.5px; color: var(--muted2); }
+.home-tour { padding: 8px 0 64px; text-align: center; }
+.home-tour .textlink { font-size: 15px; font-weight: 600; color: var(--navy); }
+.hero-compact .hero-in { padding-top: 52px !important; padding-bottom: 48px !important; }
+.tools.tools-compact { padding-top: 44px !important; }
+@media (max-width: 760px) { .hero-compact .hero-in { padding-top: 24px !important; padding-bottom: 32px !important; } .tools.tools-compact { padding-top: 28px !important; } }
+.hero-compact .hero-in { padding-top: 92px !important; padding-bottom: 52px !important; }
+@media (max-width: 760px) { .hero-compact .hero-in { padding-top: 60px !important; padding-bottom: 32px !important; } }
+.tools.tools-compact { padding-top: 36px !important; }
+.tools-compact > .recent:first-child { margin-top: 0; }
