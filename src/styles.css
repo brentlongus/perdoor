@@ -2154,3 +2154,4 @@ body.chat-open { overflow: hidden; }
 /* "Ask it anything. Get answers in seconds." more prominent. */
 .ask-band .ask-band-lede { font-size: clamp(20px, 1.9vw, 25px) !important; font-weight: 500; color: #FFFFFF !important; letter-spacing: -.01em; line-height: 1.35; }
 @media (max-width: 860px) { .ask-band { grid-template-columns: minmax(0, 1fr); } }
+.tools-lead .h2-big { font-weight: 800; letter-spacing: -.025em; }

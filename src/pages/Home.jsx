@@ -134,8 +134,8 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
-        <section className="tools-band" aria-label="What you get back" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">What you get back in <span className="accent">90 seconds</span></h2></div>
+        <section className="tools-band" aria-label="Back to you in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <div className="tools-lead"><h2 className="h2-big">Back to you in <span className="accent">90 seconds</span></h2></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard">
