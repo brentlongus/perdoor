@@ -2657,3 +2657,13 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .acct-name input:focus { outline: none; border-color: #9DB0DE; box-shadow: 0 0 0 3px rgba(30, 58, 138, .1); }
 .recent-new { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: #DCFCE7; color: #047857; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 1px #BBF7D0; white-space: nowrap; }
 .recent-new::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: #10B981; margin-right: 6px; }
+.hero:not(.hero-light) h1 { font-size: clamp(28px, 2.6vw, 36px) !important; line-height: 1.15 !important; }
+/* Work solo, or with the team: its own light band under the navy features band. */
+.tools .room-band { position: relative; margin: 0; padding: 88px 0 96px; background: #F6F8FC; box-shadow: 0 0 0 100vmax #F6F8FC; clip-path: inset(0 -100vmax); }
+.room-band .ix-share.ix-room { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.room-band .ix-h { color: var(--ink2); font-size: 30px; font-weight: 800; letter-spacing: -.025em; }
+.room-band .ix-h .accent { color: var(--navy); }
+.room-band .ix-p { color: var(--text3, #4B5563); font-size: 17px; line-height: 1.55; }
+.room-band .wr-window { box-shadow: 0 1px 2px rgba(15, 24, 48, .04), 0 20px 50px rgba(15, 24, 48, .10); border: 1px solid var(--line); }
+@media (max-width: 860px) { .tools .room-band { padding: 56px 0 64px; } .room-band .ix-h { font-size: 25px; } }
+.tools .ask-band.ix + .room-band { margin-top: -56px; }

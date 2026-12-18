@@ -228,6 +228,8 @@ export default function Home({ onFeedback }) {
               <div><a className="btn btn-primary ask-band-go" {...linkProps('/om-xray?sample=1')}>See it on a sample report</a></div>
             </div>
           </div>
+        </section>
+          <section className="room-band" aria-label="Work solo or with your team">
           <div className="ix-share ix-room">
             <div className="ix-col">
               <h3 className="ix-h">Work solo. Or bring in the <span className="accent">team</span>.</h3>
