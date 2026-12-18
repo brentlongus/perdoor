@@ -2685,3 +2685,6 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* Section titles stand alone now; keep their spacing to the content. */
 .tools-lead .h2-big { margin-bottom: 0; }
 .room-band .ix-h { margin-bottom: 14px; }
+/* More room between the hero and "Full reports in 90 seconds". */
+.tools-lead { padding-top: 32px; }
+@media (max-width: 760px) { .tools-lead { padding-top: 16px; } }
