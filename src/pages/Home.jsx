@@ -173,7 +173,7 @@ export default function Home({ onFeedback }) {
         {returning ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2><p className="tools-sub">Ready to download, print or share.</p></div>
+          <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard">
@@ -194,7 +194,6 @@ export default function Home({ onFeedback }) {
           <div className="ask-photo" aria-hidden="true" />
           <div className="ix-head">
             <h2 id="ask-band-h" className="h2-big">Interactive features</h2>
-            <p className="ask-band-lede">Dig in, spot the issues and work the deal together.</p>
           </div>
           <div className="ix-grid">
             <div className="ix-col">
@@ -232,7 +231,6 @@ export default function Home({ onFeedback }) {
           <div className="ix-share ix-room">
             <div className="ix-col">
               <h3 className="ix-h">Work solo. Or bring in the <span className="accent">team</span>.</h3>
-              <p className="ix-p">Every report works on its own. When colleagues, your lender or partners need in, sharing is built in: one link opens a workroom where you talk it through, ask perdoor and keep the files in one place, live.</p>
             </div>
             <div className="wr-window" aria-label="Example: a deal workroom">
               <div className="ad-bar" aria-hidden="true"><span>perdoor · Deal workroom</span></div>

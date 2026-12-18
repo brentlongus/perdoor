@@ -2676,3 +2676,12 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* Tall enough for the whole demo conversation, so nothing scrolls out of view. */
 @media (min-width: 961px) { .ix .ask-demo, .ix .fd-window { height: 575px; } }
 .ix .ask-demo-body { justify-content: flex-start; }
+/* Closer Look tooltip in the home demo: same blue as the chat questions. */
+.ix .fd-tip { background: var(--navy); }
+.ix .fd-tipped .fd-tip::after { border-bottom-color: var(--navy); }
+.ix .fd-tip::after { border-top-color: var(--navy); }
+.ix .fd-tipped .fd-tip::after { border-top-color: transparent; }
+.ix .fd-tip strong { color: #C7D4FF; }
+/* Section titles stand alone now; keep their spacing to the content. */
+.tools-lead .h2-big { margin-bottom: 0; }
+.room-band .ix-h { margin-bottom: 14px; }
