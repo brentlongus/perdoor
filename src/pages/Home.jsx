@@ -156,14 +156,14 @@ export default function Home({ onFeedback }) {
         <section className="ask-band" aria-labelledby="ask-band-h">
           <div className="ask-band-copy">
             <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
-            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent">deal</span></h2>
-            <p className="ask-band-lede">Ask it anything. It reads your OM, rent roll and T12 together.</p>
+            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent deal-talk">deal<svg className="deal-sig" viewBox="0 0 28 32" aria-hidden="true"><path d="M4 11a7 7 0 0 1 0 10" /><path d="M10 6a14 14 0 0 1 0 20" /><path d="M16 1a21 21 0 0 1 0 30" /></svg></span></h2>
+            <p className="ask-band-lede">Ask it anything. Get answers in seconds.</p>
             <ul className="checks">
               <li><Check size={18} color="#9DB4FF" />Answers straight from your documents, with page references</li>
               <li><Check size={18} color="#9DB4FF" />Keep the best answers in your report</li>
               <li><Check size={18} color="#9DB4FF" />Share it and let others ask too</li>
             </ul>
-            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on the sample deal</button></div>
+            <div><button type="button" className="btn btn-primary ask-band-go" onClick={() => setChatId('sample')}>Try it on a sample deal</button></div>
           </div>
           <AskDemo />
         </section>
