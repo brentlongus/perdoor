@@ -152,11 +152,11 @@ export default function Home({ onFeedback }) {
         <section className="ask-band" aria-labelledby="ask-band-h">
           <div className="ask-band-copy">
             <p className="sec-label ask-band-kick" style={{ margin: 0 }}>Ask</p>
-            <h2 id="ask-band-h" className="h2-big">Then ask the deal <span className="accent">anything</span></h2>
-            <p className="ask-band-lede">Every report comes with a chat that reads your OM, rent roll and T12 together.</p>
+            <h2 id="ask-band-h" className="h2-big">Chat with your <span className="accent">deal</span></h2>
+            <p className="ask-band-lede">Ask it anything. It reads your OM, rent roll and T12 together.</p>
             <ul className="checks">
-              <li><Check size={18} color="#1E3A8A" />Answers only from your documents, with page references</li>
-              <li><Check size={18} color="#1E3A8A" />Add the answers you want to keep to your report</li>
+              <li><Check size={18} color="#1E3A8A" />Answers straight from your documents, with page references</li>
+              <li><Check size={18} color="#1E3A8A" />Keep the best answers in your report</li>
               <li><Check size={18} color="#1E3A8A" />Share it and let others ask too</li>
             </ul>
           </div>
