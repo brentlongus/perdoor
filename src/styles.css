@@ -2167,3 +2167,32 @@ body.chat-open { overflow: hidden; }
 @media (max-width: 760px) { .ask-band .h2-big { font-size: 25px; } }
 .ask-band .ask-band-lede { font-size: 20px !important; } @media (max-width: 760px) { .ask-band .ask-band-lede { font-size: 18px !important; } }
 .tools-sub { margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: var(--muted, #64748B); } @media (max-width: 640px) { .tools-sub { font-size: 15.5px; } }
+
+/* Ask: chat look. Answers come from the pd tile in a soft grey bubble; questions are navy bubbles. */
+.pd-avatar { flex: none; display: block; border-radius: 8px; overflow: hidden; margin-top: 2px; box-shadow: 0 1px 2px rgba(15,23,42,.15); }
+.pd-avatar svg { display: block; }
+.chat-q { background: var(--navy); color: #FFFFFF; border-radius: 16px 16px 4px 16px; }
+.chat-arow { display: flex; align-items: flex-start; gap: 10px; }
+.chat-arow > .chat-a, .chat-arow .ad-ans > .chat-a { flex: 1 1 auto; min-width: 0; background: #F3F5F9; border-radius: 4px 16px 16px 16px; padding: 10px 14px 11px; }
+.chat-arow > .chat-a.wait, .chat-arow .ad-ans > .chat-a.wait { flex: 0 1 auto; padding: 9px 14px; }
+.chat-arow .ad-ans { flex: 1 1 auto; min-width: 0; position: relative; }
+.chat-arow .chat-a.err { background: #FEF2F2; }
+.chat-arow .ad-cite { background: #FFFFFF; }
+.chat-arow .chat-add { margin-top: 8px; }
+/* Home demo: an app window. */
+.ad-window { overflow: hidden; }
+.ad-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; background: #F3F5F9; border-bottom: 1px solid var(--line); }
+.ad-bar i { width: 10px; height: 10px; border-radius: 50%; background: #D5DCE8; }
+.ad-bar span { flex: 1; text-align: center; margin-right: 46px; font-size: 12px; font-weight: 600; color: var(--muted2); letter-spacing: .01em; }
+.ask-demo-top strong { flex-basis: 100%; margin: 0 0 6px; }
+.ask-demo-body .chat-q { font-size: 14px; }
+.ad-input.on { background: #FFFFFF; box-shadow: inset 0 0 0 1px #C9D3E6; color: var(--ink); }
+.ad-input.on i { background: var(--navy); }
+.ad-input span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.ad-caret { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 1px; vertical-align: -2px; background: var(--navy); animation: adcaret 1s steps(1) infinite; }
+@keyframes adcaret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ad-caret { animation: none; } }
+@media (min-width: 861px) { .ask-band { grid-template-columns: minmax(0, 560px) minmax(0, 500px); } }
+.ask-demo-body .chat-a { font-size: 13.5px; line-height: 1.55; }
+.ask-demo-body .chat-arow > .ad-ans > .chat-a { padding: 9px 13px 10px; }
+.ask-demo-body .ad-turn + .ad-turn { margin-top: 16px; }

@@ -3,6 +3,7 @@ import { Close, FileI } from '../components/icons.jsx';
 import { chatContext, sharedContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
 import { findRecent, addNote, notesOf, onNotes } from './recent.js';
 import { Answer } from './AskNotes.jsx';
+import PdAvatar from '../components/PdAvatar.jsx';
 import { track } from '../lib/track.js';
 
 const extOf = (f) => ((String(f).match(/\.([a-z0-9]{2,5})$/i) || [])[1] || 'File').toUpperCase().replace('XLSM', 'XLSX');
@@ -100,12 +101,15 @@ export default function AskChat({ id, shared, onClose }) {
           {turns.length ? turns.map((t, i) => (
             <div key={i} className="chat-turn">
               <div className="chat-q">{t.q}</div>
-              {t.a == null ? <div className="chat-a wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{i === 0 ? 'Reading the documents…' : 'Thinking…'}</div>
-                : <div className={'chat-a' + (t.err ? ' err' : '')}>
-                  <Answer text={t.a} />
-                  {!shared && !t.err ? (added(t) ? <span className="chat-add done">Added to report</span>
-                    : <button type="button" className="chat-add" onClick={() => { addNote(key, t); track('ask_note'); }}>+ Add to report</button>) : null}
-                </div>}
+              <div className="chat-arow">
+                <PdAvatar />
+                {t.a == null ? <div className="chat-a wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{i === 0 ? 'Reading the documents…' : 'Thinking…'}</div>
+                  : <div className={'chat-a' + (t.err ? ' err' : '')}>
+                    <Answer text={t.a} />
+                    {!shared && !t.err ? (added(t) ? <span className="chat-add done">Added to report</span>
+                      : <button type="button" className="chat-add" onClick={() => { addNote(key, t); track('ask_note'); }}>+ Add to report</button>) : null}
+                  </div>}
+              </div>
             </div>
           )) : (
             <div className="chat-empty">

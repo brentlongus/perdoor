@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import PdAvatar from './PdAvatar.jsx';
 
 // The home page's sample Ask conversation. It plays once when scrolled into view.
 const Cite = ({ children }) => <span className="ad-cite">{children}</span>;
@@ -7,23 +8,39 @@ const TURNS = [
   { q: 'Any one-time items in the T12?', a: <p>Yes. Repairs and maintenance jumped to $30,000 in July, about 5x a typical month <Cite>T12 · line 8</Cite>.</p> },
 ];
 
+// Timeline for one loop: for each turn the question is typed into the box, sent, "read", then answered.
+const TYPE_MS = 38;
+function schedule() {
+  const ev = []; let t = 400;
+  TURNS.forEach((turn, i) => {
+    for (let k = 1; k <= turn.q.length; k++) ev.push([t + k * TYPE_MS, { turn: i, phase: 'typing', typed: k }]);
+    t += turn.q.length * TYPE_MS + 350;
+    ev.push([t, { turn: i, phase: 'sent' }]);
+    t += 1300;
+    ev.push([t, { turn: i, phase: 'answered' }]);
+    t += 1500;
+  });
+  return { ev, end: t };
+}
+const DONE = { turn: TURNS.length - 1, phase: 'answered', typed: 0 };
+
 export default function AskDemo() {
   const ref = useRef(null);
-  // step: 0 nothing, then for each turn: question, thinking, answer
   const still = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [step, setStep] = useState(still ? 99 : 0);
+  const [st, setSt] = useState(still ? DONE : { turn: -1, phase: 'idle', typed: 0 });
   const timers = useRef([]);
   const visible = useRef(false);
   // Plays the conversation, holds the finished chat for a few seconds, then starts over, for as long as
   // it's on screen. Scrolling away pauses it; coming back starts it again.
   const play = () => {
     timers.current.forEach(clearTimeout);
-    setStep(0);
-    timers.current = [[1, 300], [2, 900], [3, 2300], [4, 3600], [5, 4200], [6, 5500]].map(([n, t]) => setTimeout(() => setStep(n), t));
-    timers.current.push(setTimeout(() => { if (visible.current && !document.hidden) play(); else timers.current = []; }, 11000));
+    setSt({ turn: -1, phase: 'idle', typed: 0 });
+    const { ev, end } = schedule();
+    timers.current = ev.map(([t, v]) => setTimeout(() => setSt(v), t));
+    timers.current.push(setTimeout(() => { if (visible.current && !document.hidden) play(); else timers.current = []; }, end + 4500));
   };
   useEffect(() => {
-    if (still || !ref.current || typeof IntersectionObserver === 'undefined') { setStep(99); return undefined; }
+    if (still || !ref.current || typeof IntersectionObserver === 'undefined') { setSt(DONE); return undefined; }
     const io = new IntersectionObserver((es) => {
       const on = es.some((e) => e.isIntersecting);
       const was = visible.current;
@@ -34,22 +51,28 @@ export default function AskDemo() {
     return () => { io.disconnect(); timers.current.forEach(clearTimeout); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [still]);
-  const shown = (turn, part) => step >= turn * 3 + part; // part 1 question, 2 thinking, 3 answer
+  const asked = (i) => i < st.turn || (i === st.turn && st.phase !== 'typing' && st.phase !== 'idle');
+  const answered = (i) => i < st.turn || (i === st.turn && st.phase === 'answered');
+  const typing = st.phase === 'typing' ? TURNS[st.turn].q.slice(0, st.typed) : '';
   return (
-    <div ref={ref} className="ask-demo" aria-label="Example conversation">
-      <div className="ask-demo-top"><span>Ask</span><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
+    <div ref={ref} className="ask-demo ad-window" aria-label="Example conversation">
+      <div className="ad-bar" aria-hidden="true"><i /><i /><i /><span>perdoor · Ask</span></div>
+      <div className="ask-demo-top"><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
       <div className="ask-demo-body">
         {TURNS.map((t, i) => (
           <div key={i} className="ad-turn">
-            <div className={'chat-q' + (shown(i, 1) ? ' ad-in' : ' ad-hide')}>{t.q}</div>
-            <div className="ad-ans">
-              {shown(i, 2) && !shown(i, 3) ? <div className="chat-a wait ad-in ad-wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>Reading the documents…</div> : null}
-              <div className={'chat-a' + (shown(i, 3) ? ' ad-in' : ' ad-hide')}>{t.a}{t.added ? <span className="chat-add done">Added to report</span> : null}</div>
+            <div className={'chat-q' + (asked(i) ? ' ad-in' : ' ad-hide')}>{t.q}</div>
+            <div className={'chat-arow' + (asked(i) ? '' : ' ad-hide')}>
+              <PdAvatar />
+              <div className="ad-ans">
+                {asked(i) && !answered(i) ? <div className="chat-a wait ad-in ad-wait"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>Reading the documents…</div> : null}
+                <div className={'chat-a' + (answered(i) ? ' ad-in' : ' ad-hide')}>{t.a}{t.added ? <span className="chat-add done">Added to report</span> : null}</div>
+              </div>
             </div>
           </div>
         ))}
       </div>
-      <div className="ad-input" aria-hidden="true"><span>Ask a question…</span><i><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></i></div>
+      <div className={'ad-input' + (typing ? ' on' : '')} aria-hidden="true"><span>{typing ? <>{typing}<b className="ad-caret" /></> : 'Ask a question…'}</span><i><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg></i></div>
     </div>
   );
 }
