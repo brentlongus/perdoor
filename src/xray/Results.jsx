@@ -257,7 +257,17 @@ function CloserLook({ items, onAsk, counts, onComment }) {
   const go = (to) => {
     const el = to && document.getElementById(to);
     if (!el) return;
-    const show = () => { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('look-hit'); void el.offsetWidth; el.classList.add('look-hit'); };
+    // Scroll to the figure or line, then light it up (the whole row for a table line) with a "Flagged" tag for a moment.
+    const show = () => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const cell = el.closest('[role=rowheader], [role=cell]');
+      const row = cell && cell.parentElement;
+      const els = row && row.getAttribute('role') === 'row' ? [...row.children] : [el];
+      document.querySelectorAll('.look-hit').forEach((n) => n.classList.remove('look-hit', 'look-hit-tag', 'look-hit-l', 'look-hit-r', 'look-hit-m'));
+      void el.offsetWidth;
+      els.forEach((n, i) => { n.classList.add('look-hit'); if (els.length > 1) n.classList.add(i === 0 ? 'look-hit-l' : i === els.length - 1 ? 'look-hit-r' : 'look-hit-m'); if (!i) n.classList.add('look-hit-tag'); });
+      clearTimeout(window.__lookHit); window.__lookHit = setTimeout(() => els.forEach((n) => n.classList.remove('look-hit', 'look-hit-tag', 'look-hit-l', 'look-hit-r', 'look-hit-m')), 3200);
+    };
     // A figure folded away (More detail, More figures) opens first.
     if (el.closest('[hidden]')) { window.dispatchEvent(new CustomEvent('perdoor:reveal', { detail: to })); setTimeout(show, 80); } else show();
   };
