@@ -7,6 +7,14 @@ import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
+// Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
+function SaveCloud() {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const go = async () => { setBusy(true); setErr(false); try { await setSync(true); await pullNow(); } catch (e) { setErr(true); } setBusy(false); };
+  return <button type="button" className="textlink save-cloud" disabled={busy} onClick={go} title="Keep your X-Rays in your account, so they show on your other devices. Your original files are never kept.">{busy ? 'Saving…' : err ? 'Try again' : 'Save them in the cloud'}</button>;
+}
+
 // Signed in: look up an address for a Location X-Ray, right under the drop box.
 function AddrGo() {
   const [v, setV] = useState('');
@@ -54,7 +62,8 @@ import { setPending, setPendingDeal } from '../lib/pending.js';
 import { useEffect, useState } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
-import { useAccount } from '../lib/account.js';
+import { useAccount, setSync } from '../lib/account.js';
+import { pullNow } from '../lib/sync.js';
 import { AccountNav } from '../components/Chrome.jsx';
 import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT, updateRecent } from '../xray/recent.js';
 
@@ -148,7 +157,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Kept in your account.' : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
+            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Saved in the cloud.' : account ? <>Saved in this browser · <SaveCloud /></> : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             {[groups.filter((g) => g.r.starred), groups.filter((g) => !g.r.starred)].filter((part) => part.length).map((part, pi) => (
             <div key={pi} className="recent-part">
