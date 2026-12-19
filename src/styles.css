@@ -2782,3 +2782,4 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 @media print { .xr-more-body[hidden] { display: flex !important; } .xr-more-btn { display: none !important; } }
 .yd-disc { margin-top: 32px; font-size: 14px; color: var(--muted2); } .yd-disc .textlink { font-size: inherit; padding: 0; }
 @media (min-width: 761px) { .hero:not(.hero-light) .hero-in { padding-top: 92px !important; padding-bottom: 56px !important; } }
+.hero:not(.hero-light) .drop-col .priv { justify-content: center; text-align: center; width: 100%; margin-left: 0; margin-right: 0; padding-left: 0; }
