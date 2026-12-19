@@ -2757,3 +2757,14 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .feat { grid-template-rows: auto 1fr; }
 .feat-strip { padding-top: 40px; }
 .pcard-head { justify-content: center !important; text-align: center; } .pcard-name { display: block; width: 100%; text-align: center; }
+/* Dig into the deal: smaller, tighter demo windows. */
+@media (min-width: 961px) {
+  .tools .ask-band .ix-grid { max-width: 1060px; margin-left: auto; margin-right: auto; column-gap: 48px; }
+  .ix .ask-demo, .ix .fd-window { zoom: .86; border-radius: 14px; }
+  .ix .fd-window { height: auto !important; align-self: stretch; }
+  .ix-grid > .ix-col > :last-child { flex: 1 1 auto; }
+}
+.ix .ask-demo, .ix .fd-window { box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 18px 44px rgba(3, 8, 25, .38) !important; border: 1px solid rgba(157,180,255,.18); }
+.ix .ix-col h3 + p, .ix .ix-sub { margin-bottom: 14px; }
+@media (min-width: 961px) { .tools .ask-band #ask-band-h { max-width: 1060px; width: 100%; margin-left: auto; margin-right: auto; } }
+@media (min-width: 961px) { .tools .ask-band .ix-head { max-width: 1060px; width: 100%; margin-left: auto !important; margin-right: auto !important; justify-self: center; } }

@@ -252,6 +252,8 @@ export default function Home({ onFeedback }) {
                   <div className="fd-rows">
                     <div className="fd-r"><span>Item</span><span>Pro forma</span><span>Actual</span></div>
                     <div className="fd-r on"><span><i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i>Average rent</span><span>$1,825</span><span>$1,648</span></div>
+                    <div className="fd-r"><span>Other income / door</span><span>$62</span><span>$59</span></div>
+                    <div className="fd-r"><span>Payroll / door</span><span>$1,050</span><span>$1,062</span></div>
                     <div className="fd-r on fd-tipped"><span><i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i>Real estate taxes</span><span>$260,000</span><span>$260,000</span>
                       <div className="fd-tip"><strong>Closer look</strong>Pro forma taxes are flat to actual. A sale often triggers a reassessment, so taxes can rise after closing.</div>
                     </div>
