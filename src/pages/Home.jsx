@@ -227,7 +227,7 @@ export default function Home({ onFeedback }) {
         <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
           <div className="ix-head">
-            <h2 id="ask-band-h" className="h2-big">Interactive features</h2>
+            <h2 id="ask-band-h" className="h2-big">Dig into the deal</h2>
           </div>
           <div className="ix-grid">
             <div className="ix-col">
