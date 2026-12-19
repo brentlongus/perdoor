@@ -29,6 +29,7 @@ import { IDEAS } from './askChat.js';
 import AskNotes from './AskNotes.jsx';
 import { locationResources } from './resources.js';
 import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent.js';
+import { getFile } from './fileStore.js';
 import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
 import RoomPanel from './RoomPanel.jsx';
@@ -59,7 +60,37 @@ function kpiLayout(n, max) {
     return { span, nr: endCol >= c - 1, nb: i >= lastRowStart };
   } };
 }
-function Kpis({ kpis }) {
+// The four figures that drive the decision, per report; the rest fold under "More figures".
+const PRIMARY = {
+  om: ['Price per door', 'Cap rate on actuals', 'NOI gap', 'Occupancy'],
+  rent_roll: ['Physical occupancy', 'Avg in-place rent', 'Loss to lease', 'Balances owed'],
+  t12: ['NOI', 'Operating expenses', 'Expense ratio', 'Economic occupancy'],
+  location: ['Population, 3 miles', 'Median household income', 'Median gross rent', 'Jobs, 3 miles'],
+};
+function splitKpis(kpis, kind) {
+  const want = PRIMARY[kind];
+  if (!want || kpis.length <= 4) return [kpis, []];
+  const hit = (k, w) => k.l === w || (w === 'NOI' && /^NOI \(/.test(k.l));
+  const top = want.map((w) => kpis.find((k) => hit(k, w))).filter(Boolean);
+  kpis.forEach((k) => { if (top.length < 4 && !top.includes(k)) top.push(k); });
+  return [top.slice(0, 4), kpis.filter((k) => !top.includes(k))];
+}
+function Kpis({ kpis, kind }) {
+  const [top, rest] = splitKpis(kpis, kind);
+  const [open, setOpen] = useState(false);
+  const restRef = useRef(null);
+  useEffect(() => { const on = (e) => { const b = restRef.current; if (b && e.detail && b.querySelector('#' + CSS.escape(e.detail))) setOpen(true); }; window.addEventListener('perdoor:reveal', on); return () => window.removeEventListener('perdoor:reveal', on); }, []);
+  return (
+    <div className="xr-kpiwrap">
+      <KpiGrid kpis={top} />
+      {rest.length ? <>
+        <div ref={restRef} className="xr-kpi-rest" hidden={!open}><KpiGrid kpis={rest} /></div>
+        <button type="button" className="textlink xr-kpi-more no-print" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Fewer figures' : 'More figures (' + rest.length + ')'}</button>
+      </> : null}
+    </div>
+  );
+}
+function KpiGrid({ kpis }) {
   const d = kpiLayout(kpis.length, 4), m = kpiLayout(kpis.length, 2);
   return (
     <div className="xr-kpis" style={{ display: 'grid', '--kc-d': d.c, '--kc-m': m.c, gap: 12 }}>
@@ -94,11 +125,52 @@ function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
 // "More detail": secondary sections, folded on screen. Print and the PDF always show them.
 function More({ children, label = 'More detail' }) {
   const [open, setOpen] = useState(false);
+  const bodyRef = useRef(null);
+  useEffect(() => { const on = (e) => { const b = bodyRef.current; if (b && e.detail && b.querySelector('#' + CSS.escape(e.detail))) setOpen(true); }; window.addEventListener('perdoor:reveal', on); return () => window.removeEventListener('perdoor:reveal', on); }, []);
   return (
     <div className={'xr-more' + (open ? ' open' : '')}>
       <button type="button" className="xr-more-btn no-print" aria-expanded={open} onClick={() => setOpen(!open)}><span>{open ? 'Less detail' : label}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
-      <div className="xr-more-body" hidden={!open}>{children}</div>
+      <div ref={bodyRef} className="xr-more-body" hidden={!open}>{children}</div>
     </div>
+  );
+}
+
+// Bottom line: the deal in three short lines, from the report's own figures.
+function bottomLines(view, looks) {
+  const k = (l) => (view.kpis || []).find((x) => x.l === l || (l === 'NOI' && /^NOI \(/.test(x.l)));
+  const v = (l) => { const x = k(l); return x && x.v && x.v !== '—' ? x.v : null; };
+  const out = [];
+  if (view.kind === 'om') {
+    const price = v('Asking price'), ppd = v('Price per door'), cpf = v('Broker cap rate'), cac = v('Cap rate on actuals');
+    if (price) out.push('Asking ' + price + (ppd ? ' (' + ppd + ' per door)' : '') + (cpf ? ': ' + cpf + ' broker cap' + (cac ? ', ' + cac + ' on actuals' : '') : '') + '.');
+    const rows = (view.compare || []).filter((r) => /%$/.test(r.gap || '') && r.gap !== '—');
+    const big = rows.slice().sort((a, b) => Math.abs(parseFloat(b.gap)) - Math.abs(parseFloat(a.gap)))[0];
+    if (big) out.push('Biggest gap: ' + big.label.replace(/ \/ door( \/ mo)?/, ' per door') + ', pro forma ' + big.pf + ' vs. actual ' + big.ac + ' (' + big.gap + ').');
+  } else if (view.kind === 'rent_roll') {
+    const u = v('Units'), occ = v('Physical occupancy'), ip = v('Avg in-place rent'), mk = v('Avg market rent'), ltl = v('Loss to lease');
+    if (u || occ) out.push([u ? u + ' units' : '', occ ? occ + ' occupied' : ''].filter(Boolean).join(', ') + '.');
+    if (ip) out.push('In-place rent ' + ip + (mk ? ' vs. market ' + mk : '') + (ltl ? '; loss to lease ' + ltl : '') + '.');
+  } else if (view.kind === 't12') {
+    const noi = k('NOI'), er = v('Expense ratio'), eo = v('Economic occupancy');
+    if (noi) out.push('NOI ' + noi.v + (noi.sub && /per door/.test(noi.sub) ? ' (' + noi.sub.split(' · ')[0] + ')' : '') + '.');
+    if (er || eo) out.push([er ? 'Expense ratio ' + er : '', eo ? 'economic occupancy ' + eo : ''].filter(Boolean).join('; ') + '.');
+  } else if (view.kind === 'location') {
+    const pop = v('Population, 3 miles'), jobs = v('Jobs, 3 miles'), inc = v('Median household income'), rent = v('Median gross rent');
+    if (pop || jobs) out.push([pop ? pop + ' people' : '', jobs ? jobs + ' jobs' : ''].filter(Boolean).join(' and ') + ' within 3 miles.');
+    if (inc || rent) out.push([inc ? 'Median household income ' + inc : '', rent ? 'median rent ' + rent : ''].filter(Boolean).join('; ') + '.');
+  }
+  const first = (looks || [])[0];
+  if (first && view.kind !== 'location') out.push({ check: true, t: first.t, w: first.w });
+  return out.filter((x) => x && (typeof x !== 'string' || x.length > 2));
+}
+function BottomLine({ view, looks }) {
+  const lines = bottomLines(view, looks);
+  if (lines.length < 2) return null;
+  return (
+    <section className="xr-sec xr-bottom" aria-label="Bottom line">
+      <h2 className="xr-bottom-h">Bottom line</h2>
+      <ul>{lines.map((x, i) => <li key={i}>{typeof x === 'string' ? x : <><b>Check first:</b> {x.t ? x.t + '. ' : ''}{x.w}</>}</li>)}</ul>
+    </section>
   );
 }
 
@@ -185,8 +257,9 @@ function CloserLook({ items, onAsk, counts, onComment }) {
   const go = (to) => {
     const el = to && document.getElementById(to);
     if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    el.classList.remove('look-hit'); void el.offsetWidth; el.classList.add('look-hit');
+    const show = () => { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('look-hit'); void el.offsetWidth; el.classList.add('look-hit'); };
+    // A figure folded away (More detail, More figures) opens first.
+    if (el.closest('[hidden]')) { window.dispatchEvent(new CustomEvent('perdoor:reveal', { detail: to })); setTimeout(show, 80); } else show();
   };
   const list = all ? items : items.slice(0, 6);
   return (
@@ -396,6 +469,24 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const view = applyOpts(rawView, opts);
   // Keep the number of Closer Look flags with the saved report, for the badge on its card.
   const lookList = lookItems(rawView), lookSig = JSON.stringify(lookList);
+  // "p. 12" next to a figure opens the original PDF at that page, when this browser still has the file.
+  const [srcPdf, setSrcPdf] = useState(null);
+  useEffect(() => {
+    let on = true;
+    const e = noteKey && !sample && !embedded ? findRecent(noteKey) : null;
+    if (!e || !e.fk) return undefined;
+    getFile(e.fk).then((f) => { if (on && f && f.blob && /pdf/i.test(f.type || f.name || '')) setSrcPdf(f); }).catch(() => {});
+    return () => { on = false; };
+  }, [noteKey]);
+  const openSrc = (ev) => {
+    const t = ev.target.closest && ev.target.closest('.src-page');
+    if (!t || !srcPdf) return;
+    const m = /(\d+)/.exec(t.textContent || ''); if (!m) return;
+    ev.preventDefault();
+    const url = URL.createObjectURL(srcPdf.blob);
+    window.open(url + '#page=' + m[1], '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
   useEffect(() => { if (!noteKey || sample || embedded) return; const e = findRecent(noteKey); if (e && (e.looks !== lookList.length || JSON.stringify(e.lookList || []) !== lookSig)) updateRecent(noteKey, { looks: lookList.length, lookList }); }, [noteKey, lookSig]);
   const [link, setLink] = useState(null);
   const artRef = useRef(null);
@@ -483,7 +574,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
     </div>
   );
   return (
-    <article ref={artRef} className={'xr-result' + (embedded ? ' xr-embedded' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <article ref={artRef} onClick={openSrc} className={'xr-result' + (embedded ? ' xr-embedded' : '') + (srcPdf ? ' src-live' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {embedded ? null : <PrintHeader title={view.title} />}
       {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
       {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
@@ -541,7 +632,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       })() : null}
       {cmp && view.canAnn && !capOpen ? <Section title="Income basis compared"><Table label="Income basis compared" head={cmp.head} firstWidth="1.5fr" rows={cmp.rows.map((r) => ({ cells: r, strong: r[0] === 'Net operating income' }))} /></Section> : null}
 
-      {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
+      <BottomLine view={view} looks={lookList} />
       <Kpis kpis={uwX ? (() => {
         const mid = uwX.caps.length ? uwX.caps[Math.floor((uwX.caps.length - 1) / 2)] : null;
         const val = mid ? uwX.noi / (mid / 100) : null;
@@ -553,7 +644,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         ];
         if (lx && Number.isFinite(lx.loan) && lx.loan > 0) k.push({ l: 'Loan amount', v: usd(lx.loan), sub: rawView.units ? usd(lx.loan / rawView.units) + ' per door' : '' });
         return k;
-      })() : view.kpis} />
+      })() : view.kpis} kind={view.kind} />
       {opts.flags && view.kind !== 'location' ? <CloserLook items={lookList} onAsk={!embedded && activeRoom ? null : askHere} counts={flagCounts} onComment={!embedded && activeRoom ? openRoomOn : null} /> : null}
       {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
@@ -563,13 +654,13 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         </div>
       ) : null}
 
+      {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
+
       {view.kind === 'om' && <>
         {opts.summary !== false && view.exec ? <ExecSummary x={view.exec} perDoor={opts.perDoor !== false} /> : null}
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.pf, r.ac, r.gap], strong: r.total }))} />
-          <NoteList notes={view.notes} />
         </Section> : null}
-        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
         {uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setUwOpen(true)}><span><strong>Test your own underwriting</strong>Change rent, vacancy, expenses or cap rate and see what the deal is worth to you.</span><em>Open</em></button>) : null}
       </>}
@@ -658,7 +749,6 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {view.kind === 't12' && !capOpen && <>
         {opts.tables ? <Section title="Income and expenses" note={view.excluded ? 'Left out as below the line: ' + view.excluded : ''}>
           <Table label="Income and expenses" head={view.perDoorOff ? ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', '% of EGI'] : ['Line item', view.basisLabel !== 'Trailing 12 months' ? 'Annual' : 'T12 total', 'Per door', '% of EGI']} rows={view.table.map((r) => ({ cells: view.perDoorOff ? [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.pct] : [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.total, r.door, r.pct], sub: r.sub, strong: r.total_row }))} />
-          <NoteList notes={view.notes} />
         </Section> : null}
         {opts.tables && view.bars.length ? <Section title="Monthly NOI" note={view.chartNote} keep>
           <NoiChart bars={view.bars} note={view.chartNote} />
@@ -682,6 +772,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       </>}
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
+      {view.kind === 'om' && opts.flags && view.questions.length ? <Section title="Questions for the broker"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
       {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} room={activeRoom} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
       {askSolo && !inRoom && !chatId ? <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button> : null}
       {onAsk && !openChat ? <>

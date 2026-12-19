@@ -2783,3 +2783,22 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .yd-disc { margin-top: 32px; font-size: 14px; color: var(--muted2); } .yd-disc .textlink { font-size: inherit; padding: 0; }
 @media (min-width: 761px) { .hero:not(.hero-light) .hero-in { padding-top: 92px !important; padding-bottom: 56px !important; } }
 .hero:not(.hero-light) .drop-col .priv { justify-content: center; text-align: center; width: 100%; margin-left: 0; margin-right: 0; padding-left: 0; }
+/* Hero lede: the underwriting line starts on its own line; no single word left hanging. */
+.hero .lede .lede-strong { display: block; margin-top: 4px; }
+.hero .lede, .hero h1, p, li { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+.hero .lede .lede-strong { margin-top: 12px; line-height: 1.5; } .hero .lede { line-height: 1.6; } @media (max-width: 760px) { .hero .lede .lede-strong { margin-top: 10px; } }
+.mix-refs { display: none !important; }
+/* Source pages open the original PDF at that page. */
+.src-live .src-page { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(30,58,138,.35); text-underline-offset: 2px; }
+.src-live .src-page:hover { color: var(--navy); text-decoration-color: currentColor; }
+/* Bottom line and More figures. */
+.xr-bottom { padding: 16px 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--line); border-left: 3px solid var(--navy); }
+.xr-bottom-h { margin: 0 0 8px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
+.xr-bottom ul { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
+.xr-bottom li::marker { color: var(--navy); }
+.xr-kpiwrap { display: flex; flex-direction: column; gap: 12px; }
+.xr-kpi-rest[hidden] { display: none; }
+.xr-kpi-more { align-self: flex-start; font-size: 13.5px; padding: 0; }
+
+.xr-sec.xr-bottom > h2.xr-bottom-h { border-bottom: 0 !important; padding-bottom: 0 !important; }
