@@ -3,7 +3,7 @@ import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
 import { makeCombinedShareUrl, openLink } from '../xray/shareLink.js';
 import { DEFAULT_OPTIONS, loadOptions } from '../xray/options.js';
-import OptionsPanel from '../xray/OptionsPanel.jsx';
+import PreparedEdit from '../xray/PreparedEdit.jsx';
 import AddToDeal from '../xray/AddToDeal.jsx';
 import { Sliders, Chat } from '../components/icons.jsx';
 import { findRecent, updateRecent, staleParts, notesOf, onNotes, removeNote } from '../xray/recent.js';
@@ -185,7 +185,6 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
           <div className="xr-tools">
             {chatId || sharedAsk ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about these reports" onClick={() => setChatOpen(true)}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
-            {onPrepared ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom ? ' on' : '')} aria-expanded={custom} onClick={() => setCustom(!custom)}><Sliders size={17} /><span className="tool-lab">{custom ? 'Done' : 'Customize'}</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
             {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
@@ -196,29 +195,9 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
           <span className="xr-kind">Combined report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>
           <span className="cmb-sub">{count || (parts ? parts.length : 0)} reports · Combined {made}{mine ? ' · Saved in Your X-Rays' : ''}</span>
-          {preparedLine ? <strong className="cmb-prep">{preparedLine}</strong> : null}
+          {onPrepared ? <span className="cmb-prep"><PreparedEdit by={prep.by} forWho={prep.for} onChange={(v) => setPrepared({ ...prep, by: v.by, for: v.forWho })} /></span> : preparedLine ? <strong className="cmb-prep">{preparedLine}</strong> : null}
         </header>
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
-        {custom && onPrepared ? <OptionsPanel namesOnly value={{ preparedBy: prep.by, preparedFor: prep.for }} onChange={(v) => setPrepared({ ...prep, by: v.preparedBy || '', for: v.preparedFor || '' })} extra={[{ key: 'disc', label: 'Starting-point note at the top', hint: 'The one-line reminder above the contents. The legal line at the end always stays.', value: !prep.noDisc, onChange: (on) => setPrepared({ ...prep, noDisc: !on }) }]} title="Customize the cover" sub="Shown once, at the top of the combined report, not on each report inside it." /> : null}
-        {custom && onPrepared && parts && parts.length > 1 ? (
-          <section className="opts cmb-order" aria-label="Order of reports">
-            <div className="opts-head"><strong>Order of reports</strong><span>Change the order the reports appear in, here, in the PDF and in the shared link.</span></div>
-            <ol>
-              {parts.map((p, i) => {
-                const move = (d) => { const types = parts.map((x) => x.type); const j = i + d; [types[i], types[j]] = [types[j], types[i]]; setPrepared({ ...prep, order: types }); };
-                return (
-                  <li key={p.id}>
-                    <span className="cmb-order-n">{i + 1}</span><b>{SHORT[p.type] || p.view.title}</b><span className="cmb-order-name">{p.view.name}</span>
-                    <button type="button" aria-label={'Move ' + (SHORT[p.type] || '') + ' up'} disabled={i === 0} onClick={() => move(-1)}>↑</button>
-                    <button type="button" aria-label={'Move ' + (SHORT[p.type] || '') + ' down'} disabled={i === parts.length - 1} onClick={() => move(1)}>↓</button>
-                  </li>
-                );
-              })}
-            </ol>
-            {prep.order ? <button type="button" className="textlink" onClick={() => setPrepared({ ...prep, order: null })}>Back to the standard order</button> : null}
-          </section>
-        ) : null}
-
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
           {prep.noDisc ? null : <p className="cmb-disc">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}

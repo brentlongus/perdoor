@@ -11,7 +11,7 @@ import { useTip } from './ChartTip.jsx';
 import AddToDeal from './AddToDeal.jsx';
 import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
-import OptionsPanel from './OptionsPanel.jsx';
+import PreparedEdit from './PreparedEdit.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
@@ -295,7 +295,9 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ deal, embedded, view: givenView, opts = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor, sharedAsk, notes: givenNotes, room: sharedRoom }) {
+export default function Results({ deal, embedded, view: givenView, opts: optsIn = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor, sharedAsk, notes: givenNotes, room: sharedRoom }) {
+  // Sections are no longer customized: every report shows them all. Only the names and the T12 basis carry over.
+  const opts = { ...DEFAULT_OPTIONS, t12Basis: optsIn.t12Basis || 't12', preparedBy: optsIn.preparedBy || '', preparedFor: optsIn.preparedFor || '' };
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatFor ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatFor ? 1 : 0]);
   const noteKey = chatFor ? chatFor() : null;
@@ -461,7 +463,6 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
   const tools = (inSticky) => (
     <div className="xr-tools">
       {openChat && !sample && !inRoom ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
-      {onOpts ? <button type="button" className={'btn btn-ghost tool-btn tool-cust' + (custom && !inSticky ? ' on' : '')} aria-expanded={custom} aria-label={custom && !inSticky ? 'Done customizing' : 'Customize'} onClick={() => toggleCustom(inSticky)}><Sliders size={17} /><span className="tool-lab">{custom && !inSticky ? 'Done' : 'Customize'}</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} onCopy={raw && raw.data && view.kind !== 'location' ? () => copyText(inputsTsv([{ type: raw.type, data: raw.data }])) : null} busy={pdfBusy} />
       {shared && !mine && !canForward ? null : <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
@@ -480,7 +481,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         </div>
         {!embedded && !sample && (activeRoom || getRoom) ? <span className="xr-roomctl no-print">{activeRoom ? <>{roomHere.length ? <span className="xr-here">{roomHere.slice(0, 3).map((n) => <i key={n}>{String(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</i>)}<em>{roomHere.length} here</em></span> : null}{!roomOpen ? <button type="button" className="xr-roombtn" onClick={() => setRoomOpen(true)}>Group chat</button> : null}</> : null}</span> : null}
       </header>
-            {view.facts || preparedLine || runAt ? <div className="xr-facts">
+            {view.facts || preparedLine || runAt || (onOpts && !embedded) ? <div className="xr-facts">
         {view.facts || needUnits ? <span>{view.facts ? <FactsText text={view.facts} address={view.address} /> : null}{needUnits ? <UnitsEdit value={unitsIn} onChange={setUnitsIn} first={!view.facts} note={Number(unitsIn) > 0 ? (unitsFrom === 'memory' && unitsIn === String(dealUnits) ? 'From your earlier X-Ray of this property.' : unitsBy === 'derived' && Number(unitsIn) === Number(gp.units) ? 'Worked out from the per-unit figures in the T12.' : 'Entered by you.') : 'Not in the document. Add units to see per-door figures.'} /> : null}{view.kind !== 'location' && view.address && /^\s*\d/.test(view.address) && /\b\d{5}\b/.test(view.address) ? <> · <a className="xr-locl no-print" {...linkProps(sample ? '/location-xray?sample=1' : locHref(view.address))}>See the location</a></> : null}</span> : null}
         {cases && cases.list.length > 1 && (capOpen || view.kind !== 't12') ? (
           <span className="xr-cases no-print" role="group" aria-label="Underwriting cases for this property">
@@ -490,7 +491,7 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
-        {preparedLine ? <strong>{preparedLine}</strong> : null}
+        {onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       </div>
       {stuck && !embedded ? <div className="xr-sticky no-print" role="toolbar" aria-label="Report actions">
@@ -500,7 +501,6 @@ export default function Results({ deal, embedded, view: givenView, opts = DEFAUL
       {truncated ? <div role="note" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', fontSize: 14, color: 'var(--warn-tag-fg)' }}>This file was long, so some detail may be missing. Check the totals against the source.</div> : null}
 
       {adding && deal ? <AddToDeal have={deal.have()} onDone={deal.onDone} onClose={() => setAdding(false)} /> : null}
-      {custom && onOpts ? <OptionsPanel value={opts} onChange={onOpts} kind={view.kind} namesOnly={view.kind === 'location'} title="Customize report" sub={view.kind === 'location' ? 'Add or clear who it’s prepared by and for. The report, PDF and share link update right away.' : 'Turn sections on or off. The report, PDF and share link update right away.'} /> : null}
 
 
       {view.kind === 't12' && raw ? (

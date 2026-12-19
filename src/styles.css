@@ -2735,3 +2735,9 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* Label over the starred reports. */
 .recent-group { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B7280; }
 .save-cloud { font-size: inherit; padding: 0; }
+/* Prepared by / for: a link, the line, or two short fields. */
+.prep-line { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.prep-go { font-size: 13.5px; padding: 0; }
+.prep-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.prep-edit .field { width: 230px; max-width: 100%; height: 36px; padding: 6px 10px; font-size: 14px; }
+.prep-edit .btn { padding: 7px 16px !important; font-size: 13.5px; }
