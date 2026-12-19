@@ -12,7 +12,7 @@ const PLAN_LIST = [
   },
   {
     id: 'pro', name: 'Pro', tag: 'For brokers, buyers and lenders who see deals every week', best: true,
-    features: ['10 X-Rays a month', 'Everything in Free', 'T12 underwriting, cases and loan sizing', 'Extra X-Rays $5 each', 'Cancel anytime'],
+    features: ['10 X-Rays a month', 'Everything in Free', 'Extra X-Rays $5 each', 'Cancel anytime'],
   },
   {
     id: 'plus', name: 'Pro Plus', tag: 'For teams and high-volume deal flow',

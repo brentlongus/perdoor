@@ -16,7 +16,7 @@ const ROWS = [
   ['Saved in your browser, private share links', true, true, true],
   ['Extra X-Rays', '$5 each', '$5 each', '$5 each'],
   ['Your firm’s name and logo on reports', false, false, 'Coming soon'],
-  ['Support', 'Email', 'Email', 'Priority email'],
+  ...(PLUS_PLAN ? [['Support', 'Email', 'Email', 'Priority email']] : []),
 ];
 
 const FAQ = [
@@ -99,7 +99,7 @@ export default function Pricing() {
         <dl>
           {FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
         </dl>
-        <p className="pr-foot"><Lock size={14} color="#1E3A8A" /><span>Payments are handled by Stripe. Questions about billing? <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>What happens to your file</a></span></p>
+        <p className="pr-foot"><Lock size={14} color="#1E3A8A" /><span>Payments are handled by Stripe. Questions about billing? <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>Privacy</a></span></p>
       </section>
     </main>
   );

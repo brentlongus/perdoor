@@ -2,7 +2,7 @@
 export const XRAYS = [
   {
     id: 'om', type: 'om', path: '/om-xray', name: 'OM X-Ray', main: 'OM', doc: 'OM', docLong: 'offering memorandum',
-    blurb: 'Upload an offering memorandum and get a one-page executive summary of the deal: the story, highlights, property and market, plus price per door, cap rate on actuals, pro forma vs. T12 and the questions to ask.',
+    blurb: 'Upload an offering memorandum and get a deal report with a bottom line, the key figures (price per door, cap rate on actuals, pro forma vs. T12), the story and market, and the questions to ask.',
     tip: 'Works best when the OM includes a rent roll summary, a T12 and the broker’s pro forma.',
     formula: 'Cap rate on actuals = T12 NOI ÷ asking price\nGap = broker pro forma ÷ actual − 1\nValue at broker’s cap = T12 NOI ÷ broker cap rate',
     explain: 'AI reads the whole OM and condenses it into an executive summary (the offering, highlights, property, location and business plan), then pulls the price, unit mix, T12 and the broker’s pro forma, and we compare them and flag the biggest gaps. Always confirm the numbers against the source documents.',

@@ -24,7 +24,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Free tools for multifamily pros', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Your data · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor', '/deal': 'Running your deal · perdoor' };
+const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Deal reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor', '/deal': 'Running your deal · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();

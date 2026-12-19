@@ -79,13 +79,13 @@ export function About({ onClose }) {
       <img className="about-photo" src="/about-cup.webp" alt="A white coffee cup with the perdoor logo, on a sunlit wooden table" width="1120" height="630" />
       <div className="about-head">
       <img src="/favicon.svg" alt="" width="40" height="40" />
-      <div><h2>About perdoor</h2><span>Simple tools for multifamily pros</span></div>
+      <div><h2>About perdoor</h2><span>Deal reports in 90 seconds</span></div>
       </div>
     </div>
   );
   return (
     <Modal title="About perdoor" head={head} className="about" onClose={onClose}>
-      <p className="about-lead">AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers, share them with your team, get back to the deal.</p>
+      <p className="about-lead">AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers and the questions to ask, get back to the deal.</p>
       <div className="about-priv"><Lock size={16} color="#1E3A8A" /><p><strong>Private by design.</strong> Files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
       <div className="about-by">
         <span className="about-label">Made by</span>
