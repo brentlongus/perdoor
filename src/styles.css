@@ -2727,3 +2727,8 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 /* X-Ray cards: the report name is bolder than "X-Ray". */
 .pcard-name { font-weight: 600 !important; }
 .pcard-name .pcard-main { font-weight: 800; }
+/* Signed in: address lookup under the drop box. */
+.addr-go { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 5px 5px 5px 12px; background: #FFFFFF; border: 1px solid #DCE3F2; border-radius: 10px; color: #6B7280; }
+.addr-go:focus-within { border-color: #9DB0DA; }
+.addr-go input { flex: 1; min-width: 0; font: inherit; font-size: 14px; border: 0; outline: none; background: none; color: var(--ink2); padding: 6px 0; }
+.addr-go .btn { padding: 6px 16px !important; font-size: 13.5px; }

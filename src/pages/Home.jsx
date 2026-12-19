@@ -7,6 +7,25 @@ import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
+// Signed in: look up an address for a Location X-Ray, right under the drop box.
+function AddrGo() {
+  const [v, setV] = useState('');
+  const go = (e) => {
+    e.preventDefault();
+    const a = v.trim(); if (a.length < 4) return;
+    const zip = (a.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || '';
+    const street = a.replace(/\b\d{5}(?:-\d{4})?\b(?!.*\b\d{5}\b)/, '').split(',')[0].trim();
+    navigate('/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip);
+  };
+  return (
+    <form className="addr-go" onSubmit={go} role="search" aria-label="Look up an address">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Or look up an address, with ZIP" aria-label="Street address and ZIP code" maxLength={140} />
+      <button type="submit" className="btn btn-primary" disabled={v.trim().length < 4}>Go</button>
+    </form>
+  );
+}
+
 function RoomNew({ room }) {
   const [n, setN] = useState(0);
   useEffect(() => { let on = true; roomCount(room).then((c) => { if (on && c != null) setN(Math.max(0, c - seenOf(room.id))); }).catch(() => {}); return () => { on = false; }; }, [room.id]);
@@ -119,6 +138,7 @@ export default function Home({ onFeedback }) {
             <div className="drop-card">
               <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
             </div>
+            {returning ? <AddrGo /> : null}
             {returning ? null : <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
           </div>
         </div>
