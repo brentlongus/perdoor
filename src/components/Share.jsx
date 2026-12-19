@@ -123,7 +123,7 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
           {attErr ? <p className="sh-err" role="alert">{attErr}</p> : null}
           {attOn && att ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>The original files are attached and encrypted, so perdoor can’t read them. Anyone with this link can download them until they’re deleted in 30 days.</span></p>
             : note ? <p className="sh-note"><Lock size={12} color="#8C95A8" /><span>{note}</span></p> : null}
-          {paywall && !pro && (getRoom || (avail && avail.length)) ? <p className="sh-pro"><span className="sh-pro-tag">Pro</span><span>The group chat and attaching the original files come with Pro. <a href="/pricing" onClick={(e) => { e.preventDefault(); navigate('/pricing'); }}>See plans</a></span></p> : null}
+          {paywall && !pro && (getRoom || (avail && avail.length)) ? <p className="sh-pro"><span className="sh-pro-tag">Pro</span><span>{getRoom ? 'The group chat and attaching the original files come with Pro. ' : 'Attaching the original files comes with Pro. '}<a href="/pricing" onClick={(e) => { e.preventDefault(); navigate('/pricing'); }}>See plans</a></span></p> : null}
           </>}
         </div>
       )}

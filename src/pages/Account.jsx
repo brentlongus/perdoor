@@ -1,3 +1,4 @@
+import { GROUP_CHAT } from '../lib/features.js';
 import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
 import { Check, Spinner } from '../components/icons.jsx';
@@ -112,15 +113,15 @@ export default function Account({ search }) {
         {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
       </section>
 
-      <section className="acct-card" aria-label="Your name">
+      {GROUP_CHAT ? <section className="acct-card" aria-label="Your name">
         <form className="acct-name" onSubmit={saveName}>
           <label htmlFor="acct-name"><strong>Your name</strong><span>Shown to others in group chats.</span></label>
           <div><input id="acct-name" value={nameIn == null ? a.name || '' : nameIn} onChange={(e) => setNameIn(e.target.value)} placeholder="First and last name" maxLength={40} /><button type="submit" className="btn btn-ghost" disabled={nameIn == null || nameIn.trim() === (a.name || '')}>{nameSaved ? 'Saved' : 'Save'}</button></div>
         </form>
-      </section>
+      </section> : null}
 
       <section className="acct-card" aria-label="Emails">
-        <label className="signin-check"><input type="checkbox" checked={a.notify !== false} onChange={(e) => setPrefs({ notify: e.target.checked }).catch(() => {})} /> Email me when someone posts in my group chats</label>
+        {GROUP_CHAT ? <label className="signin-check"><input type="checkbox" checked={a.notify !== false} onChange={(e) => setPrefs({ notify: e.target.checked }).catch(() => {})} /> Email me when someone posts in my group chats</label> : null}
         <label className="signin-check"><input type="checkbox" checked={!!a.mkt} onChange={(e) => setMarketing(e.target.checked).catch(() => {})} /> Send me occasional perdoor news</label>
       </section>
 

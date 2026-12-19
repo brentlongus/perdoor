@@ -2746,3 +2746,14 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .addr-go input { font-size: 13.5px; padding: 5px 0; }
 .addr-go .btn { padding: 4px 12px !important; font-size: 12.5px; min-height: 0 !important; height: 28px; border-radius: 6px; }
 @media (max-width: 760px) { .addr-go { max-width: none; } }
+/* Feature row: icon to the left of each title and line, three across. */
+.feat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; padding: 72px 0 80px; }
+.feat { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start; }
+.feat .feat-ic { grid-row: 1 / span 2; margin: 0; }
+.feat strong { align-self: end; }
+@media (max-width: 900px) { .feat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; } }
+@media (max-width: 600px) { .feat-strip { grid-template-columns: 1fr; gap: 22px; padding: 48px 0 56px; } }
+.feat strong { align-self: start; margin-top: 1px; }
+.feat { grid-template-rows: auto 1fr; }
+.feat-strip { padding-top: 40px; }
+.pcard-head { justify-content: center !important; text-align: center; } .pcard-name { display: block; width: 100%; text-align: center; }

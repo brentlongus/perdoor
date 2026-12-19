@@ -19,6 +19,8 @@ import AskChat from '../xray/AskChat.jsx';
 import AskNotes from '../xray/AskNotes.jsx';
 import Review from '../xray/Review.jsx';
 import RoomPanel from '../xray/RoomPanel.jsx';
+import { GROUP_CHAT } from '../lib/features.js';
+
 import { chatContext, sharedContext } from '../xray/askChat.js';
 import { newRoom, roomTag, useRoom, useHere } from '../xray/room.js';
 import { getFiles } from '../xray/fileStore.js';
@@ -85,7 +87,7 @@ export default function Combined({ search }) {
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
-  const activeRoom = sharedRoom || ownRoom;
+  const activeRoom = GROUP_CHAT ? sharedRoom || ownRoom : null;
   // Invite in the group chat opens the Share panel when there is one; otherwise the chat copies the page link.
   const [inviteKey, setInviteKey] = useState(0);
   const inviteFn = () => { if (!canShare) return false; window.scrollTo({ top: 0, behavior: 'smooth' }); setInviteKey((k) => k + 1); return true; };
@@ -96,7 +98,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   const [roomOpen, setRoomOpen] = useState(wide);
   roomOpenRef.current = roomOpen;
   useEffect(() => { document.body.classList.toggle('room-docked', !!(activeRoom && roomOpen && wide)); return () => document.body.classList.remove('room-docked'); }, [!!activeRoom, roomOpen]);
-  const getRoom = chatId && mine !== false ? async () => { const e = findRecent(chatId); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(chatId, { room: r }); setOwnRoom(r); return r; } : null;
+  const getRoom = GROUP_CHAT && chatId && mine !== false ? async () => { const e = findRecent(chatId); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(chatId, { room: r }); setOwnRoom(r); return r; } : null;
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatId ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatId]);
   const notes = chatId ? notesOf(chatId) : givenNotes || [];
@@ -186,7 +188,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {chatId || sharedAsk ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about these reports" onClick={() => setChatOpen(true)}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
-            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
+            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined report · ' + name} text={'Combined report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}

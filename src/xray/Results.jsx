@@ -32,6 +32,8 @@ import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent
 import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
 import RoomPanel from './RoomPanel.jsx';
+import { GROUP_CHAT } from '../lib/features.js';
+
 import { chatContext, sharedContext } from './askChat.js';
 import { modelInputs, inputsTsv } from './modelInputs.js';
 const copyText = async (str) => { try { await navigator.clipboard.writeText(str); } catch (e) { const ta = document.createElement('textarea'); ta.value = str; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove(); } };
@@ -306,7 +308,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const [firstQ, setFirstQ] = useState(null);
   // Review together: the owner's room is kept with the saved report; people who open a shared link get it from the link.
   const [ownRoom, setOwnRoom] = useState(() => (noteKey ? (findRecent(noteKey) || {}).room || null : null));
-  const activeRoom = sharedRoom || ownRoom;
+  const activeRoom = GROUP_CHAT ? sharedRoom || ownRoom : null;
   const roomOpenRef = useRef(true);
   // The workroom: live feed and who's here, shared by the panel, the flags and the header.
   const roomFeed = useRoom(embedded ? null : activeRoom, roomOpenRef.current);
@@ -325,7 +327,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
     document.body.classList.toggle('room-docked', !!docked);
     return () => document.body.classList.remove('room-docked');
   }, [embedded, !!activeRoom, roomOpen]);
-  const getRoom = noteKey && !sample && !(shared && !mine) ? async () => { const e = findRecent(noteKey); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(noteKey, { room: r }); setOwnRoom(r); return r; } : null;
+  const getRoom = GROUP_CHAT && noteKey && !sample && !(shared && !mine) ? async () => { const e = findRecent(noteKey); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(noteKey, { room: r }); setOwnRoom(r); return r; } : null;
   const openChat = sharedAsk ? (q) => { setFirstQ(typeof q === 'string' ? q : null); setChatId('shared'); } : chatFor ? (q) => { const id = chatFor(); if (id) { setFirstQ(typeof q === 'string' ? q : null); setChatId(id); } } : null;
   const askSolo = openChat && !sample && !embedded ? openChat : null;
   // With the group chat open, every Ask goes to Ask perdoor in the chat, so the answer is shared.
@@ -464,7 +466,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
     <div className="xr-tools">
       {openChat && !sample && !inRoom ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} onCopy={raw && raw.data && view.kind !== 'location' ? () => copyText(inputsTsv([{ type: raw.type, data: raw.data }])) : null} busy={pdfBusy} />
-      {shared && !mine && !canForward ? null : <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
+      {shared && !mine && !canForward ? null : <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
   );
   return (

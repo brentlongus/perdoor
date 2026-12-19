@@ -47,7 +47,7 @@ import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xra
 // The slim "also included" row under the Ask section.
 const FEATS = [
   { t: 'Drop a whole deal', d: 'The OM, rent roll and T12 combine into one report.', ic: <><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></> },
-  { t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
+  GROUP_CHAT ? { t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> } : { t: 'Share a link', d: 'Attach the original files and let others ask too.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
   { t: 'Works with your model', d: 'Excel model inputs your own model links to, or copy and paste.', ic: <><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></> },
   { t: 'Location resources', d: 'Owner, tax and parcel links, Street View and listings.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
   { t: 'Works on your phone', d: 'Run, read and share a deal from anywhere.', ic: <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></> },
@@ -64,6 +64,8 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount, setSync } from '../lib/account.js';
 import { pullNow } from '../lib/sync.js';
+import { GROUP_CHAT } from '../lib/features.js';
+
 import { AccountNav } from '../components/Chrome.jsx';
 import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT, updateRecent } from '../xray/recent.js';
 
@@ -171,7 +173,7 @@ export default function Home({ onFeedback }) {
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
                       <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
-                      <span className="recent-side">{r.room && !combining ? <RoomNew room={r.room} /> : null}<span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{combining ? <span className="rb-slot" /> : <AskBadge name={r.name} questions={loadChat(r.id).map((t) => t && t.q)} onOpen={() => setChatId(r.id)} />}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
+                      <span className="recent-side">{GROUP_CHAT && r.room && !combining ? <RoomNew room={r.room} /> : null}<span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{combining ? <span className="rb-slot" /> : <AskBadge name={r.name} questions={loadChat(r.id).map((t) => t && t.q)} onOpen={() => setChatId(r.id)} />}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
                     </a>
                     {combining ? null : <>
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
@@ -259,7 +261,7 @@ export default function Home({ onFeedback }) {
             </div>
           </div>
         </section>
-          <section className="room-band" aria-label="Work solo, or bring in the team with a group chat">
+          {GROUP_CHAT ? <section className="room-band" aria-label="Work solo, or bring in the team with a group chat">
           <div className="ix-share ix-room">
             <div className="ix-col">
               <h3 className="ix-h">Work solo. Or bring in the <span className="accent">team</span>.</h3>
@@ -296,7 +298,7 @@ export default function Home({ onFeedback }) {
               </div>
             </div>
           </div>
-        </section>
+        </section> : null}
         <section className="feat-strip" aria-label="Also included">
           {FEATS.map((f) => (
             <div key={f.t} className="feat">
