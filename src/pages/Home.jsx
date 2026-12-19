@@ -151,7 +151,9 @@ export default function Home({ onFeedback }) {
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Kept in your account.' : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             {[groups.filter((g) => g.r.starred), groups.filter((g) => !g.r.starred)].filter((part) => part.length).map((part, pi) => (
-            <div key={pi} className={'recent-list' + (combining ? ' picking' : '') + (pi && groups.some((g) => g.r.starred) ? ' recent-rest' : '')}>
+            <div key={pi} className="recent-part">
+            {!pi && part[0].r.starred ? <p className="recent-group">Starred</p> : null}
+            <div className={'recent-list' + (combining ? ' picking' : '') + (pi && groups.some((g) => g.r.starred) ? ' recent-rest' : '')}>
               {part.map(({ r, n, all }) => {
                 const to = openHref(r);
                 return (
@@ -178,6 +180,7 @@ export default function Home({ onFeedback }) {
                   </div>
                 );
               })}
+            </div>
             </div>
             ))}
             {combining ? (
