@@ -2825,3 +2825,10 @@ h1, h2, h3 { text-wrap: balance; }
 .xr-kpis > .look-hit-tag::before { display: none; }
 .xr-kpis > .look-hit { outline: 2px solid #1E3A8A; outline-offset: -2px; animation-name: lookFlashT !important; }
 @keyframes lookFlashT { 0%, 70% { background-color: #DCE6FF; outline-color: #1E3A8A; } 100% { background-color: transparent; outline-color: transparent; } }
+/* A shared report stands on its own: a "Shared with you" tag instead of Back, and an invite at the end. */
+.xr-shared-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 99px; background: var(--navy-soft, #EEF2FB); color: var(--navy); font-size: 13px; font-weight: 700; }
+.xr-sharedcta { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 24px; border-radius: 14px; background: #0F1830; color: #FFFFFF; }
+.xr-sharedcta div { display: flex; flex-direction: column; gap: 4px; }
+.xr-sharedcta strong { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.xr-sharedcta span { font-size: 14.5px; color: #C9D2E6; }
+.xr-sharedcta .btn { background: #FFFFFF !important; color: var(--navy) !important; border-color: #FFFFFF !important; }

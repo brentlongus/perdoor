@@ -184,7 +184,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <PrintHeader title="Combined report" />
         <div className="xr-topbar no-print">
-          <span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button></span>
+          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>}</span>
           <div className="xr-tools">
             {chatId || sharedAsk ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about these reports" onClick={() => setChatOpen(true)}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}

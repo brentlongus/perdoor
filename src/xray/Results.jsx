@@ -174,6 +174,16 @@ function BottomLine({ view, looks }) {
   );
 }
 
+// The end of a report someone shared with you: what perdoor is, and a way to run your own.
+function SharedCta() {
+  return (
+    <aside className="xr-sharedcta no-print" aria-label="About perdoor">
+      <div><strong>Got a deal of your own?</strong><span>Drop in an OM, rent roll or T12 and get a report like this in 90 seconds.</span></div>
+      <a className="btn btn-primary" {...linkProps('/')}>Try perdoor</a>
+    </aside>
+  );
+}
+
 function ExecSummary({ x, perDoor }) {
   const strip = (v) => (perDoor ? v : String(v).replace(/\s*·\s*\$[\d,.]+ per door/i, ''));
   const Rows = ({ rows }) => <dl className="ex-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{strip(v)}</dd></div>)}</dl>;
@@ -586,8 +596,8 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   return (
     <article ref={artRef} onClick={openSrc} className={'xr-result' + (embedded ? ' xr-embedded' : '') + (srcPdf ? ' src-live' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {embedded ? null : <PrintHeader title={view.title} />}
-      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft"><button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
-      {shared && !mine ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared X-Ray summary.</strong> Someone sent you this. The original file isn’t included.</div> : null}
+      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> to Your X-Rays · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
+      {shared && !mine && attach ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Original files attached.</strong> The sender included the source documents with this report.</div> : null}
       <div className={embedded ? 'xr-headwrap' : 'xr-card'}>
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -801,7 +811,8 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)', breakInside: 'avoid' }}>{DISC_LEAD} {DISC_LEGAL}</p>
         <PrintFooter />
       </div>}
-      {embedded || sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? (attach ? 'Shared with you by link. The original files are attached by the sender, encrypted.' : 'Shared with you by link. The original document was never stored.') : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Your data</a></p>}
+      {shared && !mine && !embedded ? <SharedCta /> : null}
+      {embedded || sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? (attach ? 'Shared with you by link. The original files are attached by the sender, encrypted.' : 'Shared with you by link. The original document was never stored.') : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Privacy</a></p>}
 
     </article>
   );
