@@ -1,7 +1,7 @@
 // "Ask": a conversation about one saved report, answered from the report's figures and the original
 // files kept in this browser. Conversations are saved per report in this browser.
 import { findRecent } from './recent.js';
-import { getFiles } from './fileStore.js';
+import { getFiles, putPrep } from './fileStore.js';
 import { openLink } from './shareLink.js';
 import { prepareFile, pdfToText, XrayError } from './client.js';
 import { authHeader } from '../lib/account.js';
@@ -54,8 +54,8 @@ async function prepDocs(kept, used0) {
     const docs = []; let used = used0;
     for (const f of kept) {
       const file = new File([f.blob], f.name, { type: f.type });
-      let d = null;
-      try { d = await prepareFile(file); } catch (err) { d = null; }
+      let d = f.prep || null;
+      if (!d) { try { d = await prepareFile(file); if (d && f.fk) putPrep(f.fk, d); } catch (err) { d = null; } }
       if (d && d.kind === 'pdf' && used + d.data.length + (d.text || '').length > BUDGET) {
         try { const t = await pdfToText(await f.blob.arrayBuffer()); d = { name: f.name, kind: 'text', text: t.text }; } catch (err) { d = null; }
       }

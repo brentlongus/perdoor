@@ -18,8 +18,10 @@ export default function FlagList({ count, items, load }) {
     if (!r) return;
     const w = Math.min(360, window.innerWidth - 24);
     const left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12));
-    const below = r.top < window.innerHeight * 0.45;
-    setTip({ left, w, top: below ? r.bottom + 8 : r.top - 8, below, arrow: r.left + r.width / 2 - left });
+    // Open toward the side with more room, and never taller than that room.
+    const below = window.innerHeight - r.bottom > r.top;
+    const room = Math.max(120, (below ? window.innerHeight - r.bottom : r.top) - 20);
+    setTip({ left, w, top: below ? r.bottom + 8 : r.top - 8, below, room, arrow: r.left + r.width / 2 - left });
   };
   const hide = () => setTip(null);
   useEffect(() => {
@@ -28,6 +30,8 @@ export default function FlagList({ count, items, load }) {
     window.addEventListener('scroll', hide, true); document.addEventListener('pointerdown', off);
     return () => { window.removeEventListener('scroll', hide, true); document.removeEventListener('pointerdown', off); };
   }, [tip]);
+  // As many flags as fit in the room on screen (about 66px each), the rest counted.
+  const fit = tip ? Math.max(1, Math.min(6, Math.floor(((tip.room || 400) - 70) / 66))) : 6;
   const label = count + (count === 1 ? ' flag' : ' flags') + ' for a closer look';
   return (
     <>
@@ -39,10 +43,10 @@ export default function FlagList({ count, items, load }) {
         {FLAG}{count}
       </span>
       {tip ? createPortal(
-        <span role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, '--ax': tip.arrow + 'px' }}>
+        <span role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, maxHeight: tip.room, '--ax': tip.arrow + 'px' }}>
           <strong>Closer look · {count}</strong>
-          {list.length ? <ul>{list.slice(0, 8).map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
-          {list.length > 8 ? <em>And {list.length - 8} more in the report.</em> : null}
+          {list.length ? <ul>{list.slice(0, fit).map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
+          {list.length > fit ? <em>And {list.length - fit} more in the report.</em> : null}
         </span>, document.body) : null}
     </>
   );

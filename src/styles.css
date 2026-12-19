@@ -2802,3 +2802,10 @@ h1, h2, h3 { text-wrap: balance; }
 .xr-kpi-more { align-self: flex-start; font-size: 13.5px; padding: 0; }
 
 .xr-sec.xr-bottom > h2.xr-bottom-h { border-bottom: 0 !important; padding-bottom: 0 !important; }
+/* Floating Ask: black, bottom right, always in reach on a report you can ask about. */
+.ask-fab { position: fixed !important; background: #0A0A0A !important; border-color: #0A0A0A !important; box-shadow: 0 8px 24px rgba(0,0,0,.28) !important; z-index: 60; }
+.ask-fab:hover { background: #1A1A1A !important; box-shadow: 0 12px 30px rgba(0,0,0,.34) !important; }
+/* Hover tips stay on screen: capped to the room available, long lines trimmed to two. */
+.look-tip { overflow: clip; overflow-clip-margin: 10px; }
+.flag-tip li span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.look-tip.below::after, .look-tip::after { z-index: 1; }

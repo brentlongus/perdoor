@@ -14,8 +14,10 @@ export default function AskBadge({ name, questions, onOpen }) {
     if (!r) return;
     const w = Math.min(340, window.innerWidth - 24);
     const left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12));
-    const below = r.top < window.innerHeight * 0.45;
-    setTip({ left, w, top: below ? r.bottom + 8 : r.top - 8, below, arrow: r.left + r.width / 2 - left });
+    // Open toward the side with more room, and never taller than that room.
+    const below = window.innerHeight - r.bottom > r.top;
+    const room = Math.max(120, (below ? window.innerHeight - r.bottom : r.top) - 20);
+    setTip({ left, w, top: below ? r.bottom + 8 : r.top - 8, below, room, arrow: r.left + r.width / 2 - left });
   };
   const hide = () => setTip(null);
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function AskBadge({ name, questions, onOpen }) {
         <Chat size={14} />{n ? <span className="ra-n">{n > 9 ? '9+' : n}</span> : null}
       </span>
       {tip ? createPortal(
-        <span role="tooltip" className={'look-tip flag-tip ask-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, '--ax': tip.arrow + 'px' }}>
+        <span role="tooltip" className={'look-tip flag-tip ask-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, maxHeight: tip.room, '--ax': tip.arrow + 'px' }}>
           <strong>Asked · {n}</strong>
           <ul>{recent.map((q, i) => <li key={i}><span>{q}</span></li>)}</ul>
           <em>{n > 6 ? (n - 6) + ' earlier. ' : ''}Click to open the conversation.</em>

@@ -28,6 +28,9 @@ const placeOf = (addr) => {
   return zip && /^\d+\s+\S/.test(street) ? { street, zip } : null;
 };
 
+// Each file as prepared for the AI, kept with the file so later questions needn't prepare it again.
+const PREPS = new WeakMap();
+
 export default function DealRun() {
   const [pend] = useState(() => { const d = takePendingDeal(); return Array.isArray(d) ? { files: d, adopt: {} } : d || { files: [], adopt: {} }; });
   const files = pend.files;
@@ -53,7 +56,7 @@ export default function DealRun() {
   const save = (type, data, file) => {
     const v = buildView(type, data);
     const fk = file ? newFileKey() : undefined;
-    if (file) putFile(fk, file);
+    if (file) putFile(fk, file, PREPS.get(file));
     return makeShareUrl(type, data, opts).then((url) => {
       const id = saveRecent({ url, fk, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
       return { id, url, fk, name: v.name, title: v.title, units: (data.property || {}).units };
@@ -78,7 +81,7 @@ export default function DealRun() {
       // A file that was already running when more were added: wait for that run instead of starting again.
       const job = adopt[i];
       delete adopt[i];
-      const out = job ? await job : await runXray(await prepareFile(f, () => {}), null);
+      const out = job ? await job : await runXray(await prepareFile(f, () => {}).then((d) => { PREPS.set(f, d); return d; }), null);
       if (out.data && !out.data.property) out.data.property = {};
       const p = (out.data && out.data.property) || {};
       if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; p.units_by = 'derived'; } }

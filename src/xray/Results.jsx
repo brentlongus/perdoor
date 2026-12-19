@@ -124,12 +124,12 @@ function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
 // OM executive summary: the deal in the OM's own terms, condensed for a meeting.
 // "More detail": secondary sections, folded on screen. Print and the PDF always show them.
 function More({ children, label = 'More detail' }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const bodyRef = useRef(null);
   useEffect(() => { const on = (e) => { const b = bodyRef.current; if (b && e.detail && b.querySelector('#' + CSS.escape(e.detail))) setOpen(true); }; window.addEventListener('perdoor:reveal', on); return () => window.removeEventListener('perdoor:reveal', on); }, []);
   return (
     <div className={'xr-more' + (open ? ' open' : '')}>
-      <button type="button" className="xr-more-btn no-print" aria-expanded={open} onClick={() => setOpen(!open)}><span>{open ? 'Less detail' : label}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      <button type="button" className="xr-more-btn no-print" aria-expanded={open} onClick={() => setOpen(!open)}><span>{open ? 'Hide detail' : label}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
       <div ref={bodyRef} className="xr-more-body" hidden={!open}>{children}</div>
     </div>
   );
@@ -661,6 +661,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         {opts.tables && view.compare.length ? <Section title="Pro forma vs. actual" note="Gap is how far the broker’s pro forma is above (+) or below (−) the actual numbers.">
           <Table label="Pro forma vs. actual" head={['Item', 'Broker pro forma', 'Actual', 'Gap']} rows={view.compare.map((r) => ({ cells: [<Noted key="n" name={r.label} refs={r.refs} notes={view.notes} />, r.pf, r.ac, r.gap], strong: r.total }))} />
         </Section> : null}
+        {opts.flags && view.questions.length ? <Section title="Questions to ask"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
         {uw ? (uwOpen ? <Underwrite data={raw.data} value={uw} defaults={uwDef} onChange={setUw} onClose={() => setUwOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setUwOpen(true)}><span><strong>Test your own underwriting</strong>Change rent, vacancy, expenses or cap rate and see what the deal is worth to you.</span><em>Open</em></button>) : null}
       </>}
@@ -772,9 +773,8 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       </>}
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
-      {view.kind === 'om' && opts.flags && view.questions.length ? <Section title="Questions for the broker"><Flags items={view.questions} onAsk={askHere} /></Section> : null}
       {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} room={activeRoom} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
-      {askSolo && !inRoom && !chatId ? <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button> : null}
+      {askSolo && !inRoom && !chatId ? createPortal(<button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>, document.body) : null}
       {onAsk && !openChat ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}

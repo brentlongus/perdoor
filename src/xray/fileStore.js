@@ -25,11 +25,12 @@ const tx = async (mode, fn) => {
 export const newFileKey = () => 'f' + Math.random().toString(36).slice(2, 12);
 
 // Keep a file under a key. Quietly does nothing if the browser won't store it.
-export async function putFile(fk, file) {
+// `prep` is the file as prepared for the AI (compressed PDF or text), so asking about it later needn't redo that heavy work.
+export async function putFile(fk, file, prep) {
   if (!fk || !file) return false;
   try {
     const blob = file.slice(0, file.size, file.type);
-    await tx('readwrite', (s) => { s.put({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, at: Date.now(), blob }, fk); });
+    await tx('readwrite', (s) => { s.put({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, at: Date.now(), blob, ...(prep ? { prep } : {}) }, fk); });
     return true;
   } catch (e) { return false; }
 }
@@ -40,8 +41,13 @@ export async function getFile(fk) {
 // Files for several keys, skipping any that are gone.
 export async function getFiles(keys) {
   const out = [];
-  for (const k of [...new Set((keys || []).filter(Boolean))]) { const f = await getFile(k); if (f && f.blob) out.push(f); }
+  for (const k of [...new Set((keys || []).filter(Boolean))]) { const f = await getFile(k); if (f && f.blob) out.push({ ...f, fk: k }); }
   return out;
+}
+// Add the prepared copy to a kept file.
+export async function putPrep(fk, prep) {
+  if (!fk || !prep) return;
+  try { const f = await getFile(fk); if (f) await tx('readwrite', (s) => { s.put({ ...f, prep }, fk); }); } catch (e) { /* ignore */ }
 }
 // Remove files no saved report uses any more.
 export async function pruneFiles(keep) {

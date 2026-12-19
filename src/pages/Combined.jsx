@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
@@ -248,6 +249,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         {activeRoom && !roomOpen ? <button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Group chat{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button> : null}
         <AskNotes notes={notes} onRemove={chatId ? (i) => removeNote(chatId, i) : null} />
         {attach ? <Attachments att={attach} /> : null}
+        {(chatId || sharedAsk) && !chatOpen ? createPortal(<button type="button" className="ask-fab no-print" onClick={() => setChatOpen(true)} aria-label="Ask about these reports"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>, document.body) : null}
         {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
