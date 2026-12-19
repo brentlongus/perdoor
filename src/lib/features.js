@@ -10,3 +10,5 @@ export const COPY_INPUTS = false;
 export const PLUS_PLAN = false;
 // FULL_FOOTER: Disclaimer and Feedback in the footer (the disclaimer is on the Privacy page for launch).
 export const FULL_FOOTER = false;
+// MODEL_INPUTS: the "Model inputs" tab (named pd_* cells) in the Excel download, and "Works with your model" on the home page.
+export const MODEL_INPUTS = false;

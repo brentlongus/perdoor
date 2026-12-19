@@ -1,3 +1,4 @@
+import { MODEL_INPUTS } from './features.js';
 import { DISC_LEAD, DISC_LEGAL, DISC_LINE, TAGLINE, TAGLINE_WEB } from './disclaimer.js';
 // Builds a formatted Excel workbook (.xlsx) from a report, in the browser, with live formulas.
 // Totals, per-door figures, ratios, loan sizing and value grids are Excel formulas tied to the
@@ -477,7 +478,7 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     wb.views = [{ x: 0, y: 0, width: 12000, height: 20000, firstSheet: 0, activeTab: wb.worksheets.findIndex((w) => w.name === 'Executive summary'), visibility: 'visible' }];
   }
   // Model inputs: the same layout on every deal, with named cells (pd_units, pd_noi…), so your own model can link to it once.
-  if (extras.model) writeModelSheets(wb, extras.model);
+  if (MODEL_INPUTS && extras.model) writeModelSheets(wb, extras.model);
   const buf = await wb.xlsx.writeBuffer();
   if (typeof document === 'undefined') return buf; // for tests
   const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

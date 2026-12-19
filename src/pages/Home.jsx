@@ -48,7 +48,6 @@ import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xra
 // The slim "also included" row under the Ask section.
 const FEATS = [
   GROUP_CHAT ? { t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> } : { t: 'Share a link', d: 'Send a report, with or without the files.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
-  { t: 'Works with your model', d: 'Excel inputs that link to your model.', ic: <><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></> },
   { t: 'Location resources', d: 'Owner, tax, parcel and listings.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
   { t: 'Private by design', d: 'Read once, then deleted.', ic: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></> },
 ];
