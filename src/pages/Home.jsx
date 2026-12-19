@@ -84,6 +84,10 @@ export default function Home({ onFeedback }) {
   const [recent, setRecent] = useState(listRecent);
   // One row per property: its most recently changed case, with a count when there are several.
   const groups = (() => { const m = new Map(); recent.forEach((x) => { const g = groupOf(x); const had = m.get(g); if (!had) m.set(g, { r: x, n: 1, all: [x] }); else { had.n += 1; had.all.push(x); if ((x.updated || x.when || 0) > (had.r.updated || had.r.when || 0)) had.r = x; } }); return [...m.values()]; })();
+  // Search Your X-Rays: appears once there are more than 10, matches the name, details and report type.
+  const [q, setQ] = useState('');
+  const qn = q.trim().toLowerCase();
+  const shown = qn ? groups.filter(({ r, all }) => all.some((x) => [x.name, x.detail, x.title, x.facts].join(' ').toLowerCase().includes(qn))) : groups;
   // Returning users (signed in, or with reports in this browser) get a working start page:
   // a compact top with the drop box and their reports first. The pitch sections stay one click away.
   const autoReturning = !!account || recent.length > 0;
@@ -159,10 +163,11 @@ export default function Home({ onFeedback }) {
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Saved in the cloud.' : account ? <>Saved in this browser · <SaveCloud /></> : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
-            {[groups.filter((g) => g.r.starred), groups.filter((g) => !g.r.starred)].filter((part) => part.length).map((part, pi) => (
+            {groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
+            {[shown.filter((g) => g.r.starred), shown.filter((g) => !g.r.starred)].filter((part) => part.length).map((part, pi) => (
             <div key={pi} className="recent-part">
             {!pi && part[0].r.starred ? <p className="recent-group">Starred</p> : null}
-            <div className={'recent-list' + (combining ? ' picking' : '') + (pi && groups.some((g) => g.r.starred) ? ' recent-rest' : '')}>
+            <div className={'recent-list' + (combining ? ' picking' : '') + (pi && shown.some((g) => g.r.starred) ? ' recent-rest' : '')}>
               {part.map(({ r, n, all }) => {
                 const to = openHref(r);
                 return (

@@ -40,7 +40,7 @@ export function buildOm(d) {
   const capPf = price && pfNoi ? pfNoi / price * 100 : null;
   const capAc = price && acNoi ? acNoi / price * 100 : null;
   const kpis = [];
-  if (price) kpis.push({ l: 'Asking price', v: usd(price), sub: d.offers_due ? 'offers due ' + d.offers_due : 'as marketed', ...neutral });
+  if (price) kpis.push({ l: d.price_by === 'you' ? 'Price used' : 'Asking price', v: usd(price), sub: d.price_by === 'you' ? (n(d.broker_price) ? 'entered, asking ' + usd(n(d.broker_price)) : 'entered, the OM has no price') : d.offers_due ? 'offers due ' + d.offers_due : 'as marketed', ...neutral });
   else kpis.push({ l: 'Asking price', v: 'Unpriced', sub: 'no price in the OM', ...neutral });
   if (price && units) kpis.push({ l: 'Price per door', v: usd(price / units), sub: int(units) + ' units' + (sf ? ' · ' + usd(price / sf, 2) + ' per SF' : ''), ...neutral });
   if (capPf) kpis.push({ l: 'Broker cap rate', v: pct(capPf, 2), sub: 'on pro forma NOI', ...neutral });

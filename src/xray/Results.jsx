@@ -141,8 +141,8 @@ function bottomLines(view, looks) {
   const v = (l) => { const x = k(l); return x && x.v && x.v !== '—' ? x.v : null; };
   const out = [];
   if (view.kind === 'om') {
-    const price = v('Asking price'), ppd = v('Price per door'), cpf = v('Broker cap rate'), cac = v('Cap rate on actuals');
-    if (price) out.push('Asking ' + price + (ppd ? ' (' + ppd + ' per door)' : '') + (cpf ? ': ' + cpf + ' broker cap' + (cac ? ', ' + cac + ' on actuals' : '') : '') + '.');
+    const price = v('Asking price') || v('Price used'), mine0 = !!k('Price used'), ppd = v('Price per door'), cpf = v('Broker cap rate'), cac = v('Cap rate on actuals');
+    if (price) out.push((mine0 ? 'At a price of ' : 'Asking ') + price + (ppd ? ' (' + ppd + ' per door)' : '') + (cpf ? ': ' + cpf + ' broker cap' + (cac ? ', ' + cac + ' on actuals' : '') : '') + '.');
     const rows = (view.compare || []).filter((r) => /%$/.test(r.gap || '') && r.gap !== '—');
     const big = rows.slice().sort((a, b) => Math.abs(parseFloat(b.gap)) - Math.abs(parseFloat(a.gap)))[0];
     if (big) out.push('Biggest gap: ' + big.label.replace(/ \/ door( \/ mo)?/, ' per door') + ', pro forma ' + big.pf + ' vs. actual ' + big.ac + ' (' + big.gap + ').');
@@ -171,6 +171,41 @@ function BottomLine({ view, looks }) {
       <h2 className="xr-bottom-h">Bottom line</h2>
       <ul>{lines.map((x, i) => <li key={i}>{typeof x === 'string' ? x : <><b>Check first:</b> {x.t ? x.t + '. ' : ''}{x.w}</>}</li>)}</ul>
     </section>
+  );
+}
+
+// "Something look wrong?": pick a figure (or Other), add a note, send. Only what the person picks and types is sent.
+function ReportIssue({ kind, figures }) {
+  const [open, setOpen] = useState(false);
+  const [fig, setFig] = useState('');
+  const [note, setNote] = useState('');
+  const [state, setState] = useState('');
+  const send = async (e) => {
+    e.preventDefault();
+    if (!note.trim() && !fig) return;
+    setState('busy');
+    try {
+      const r = await fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: { kind, figure: fig, note: note.trim(), page: window.location.pathname.slice(0, 40) } }) });
+      setState(r.ok ? 'done' : 'err');
+    } catch (x) { setState('err'); }
+  };
+  if (state === 'done') return <p className="xr-issue no-print" role="status">Thanks. That goes straight to the person who builds perdoor.</p>;
+  return (
+    <div className="xr-issue no-print">
+      {!open ? <button type="button" className="textlink" onClick={() => setOpen(true)}>Something look wrong?</button> : (
+        <form className="xr-issue-form" onSubmit={send}>
+          <strong>What looks wrong?</strong>
+          <select className="field" value={fig} onChange={(e) => setFig(e.target.value)} aria-label="Which figure">
+            <option value="">Pick a figure (optional)</option>
+            {figures.map((f) => <option key={f} value={f}>{f}</option>)}
+            <option value="Other">Something else</option>
+          </select>
+          <textarea className="field" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: the OM says 118 units, not 120." aria-label="Note" />
+          <span className="xr-issue-row"><button type="submit" className="btn btn-primary" disabled={state === 'busy' || (!note.trim() && !fig)}>{state === 'busy' ? 'Sending…' : 'Send'}</button><button type="button" className="textlink" onClick={() => setOpen(false)}>Cancel</button>{state === 'err' ? <span className="sh-err">That didn’t send. Try again.</span> : null}</span>
+          <small>Sends only what you pick and type here, never your document.</small>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -367,6 +402,15 @@ function LocView({ view, hot, onHot }) {
 }
 
 // Units, in the facts line: "120 units · edit", or "Add units" when the document has none.
+// OM: "Add a price" on an unpriced OM, or "Try your price"; the figures and flags recalculate at that price.
+function PriceEdit({ value, asking, onChange }) {
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState(value ? String(value) : '');
+  const done = (e) => { if (e) e.preventDefault(); const n = Number(String(v).replace(/[^\d.]/g, '')); onChange(n > 0 ? Math.round(n) : 0); setEdit(false); };
+  if (edit) return <form className="price-inline no-print" onSubmit={done}><span>$</span><input className="field" autoFocus inputMode="numeric" aria-label="Your price" placeholder={asking ? String(Math.round(asking)) : '24000000'} value={v} maxLength={12} onChange={(e) => setV(e.target.value.replace(/[^\d,]/g, ''))} /><button type="submit" className="btn btn-primary">Apply</button><button type="button" className="textlink" onClick={() => setEdit(false)}>Cancel</button></form>;
+  return <span className="price-inline no-print">{value ? <>Showing your price of {'$' + Number(value).toLocaleString('en-US')}{asking ? ' (asking ' + '$' + Math.round(asking).toLocaleString('en-US') + ')' : ''} · <button type="button" className="textlink" onClick={() => setEdit(true)}>Change</button> · <button type="button" className="textlink" onClick={() => { setV(''); onChange(0); }}>{asking ? 'Back to asking price' : 'Remove'}</button></> : <button type="button" className="textlink" onClick={() => setEdit(true)}>{asking ? 'Try your price' : 'Add a price'}</button>}</span>;
+}
+
 function UnitsEdit({ value, onChange, first, note }) {
   const [edit, setEdit] = useState(false);
   const has = Number(value) > 0;
@@ -405,7 +449,7 @@ function FactsText({ text, address }) {
 
 export default function Results({ deal, embedded, view: givenView, opts: optsIn = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   // Sections are no longer customized: every report shows them all. Only the names and the T12 basis carry over.
-  const opts = { ...DEFAULT_OPTIONS, t12Basis: optsIn.t12Basis || 't12', preparedBy: optsIn.preparedBy || '', preparedFor: optsIn.preparedFor || '' };
+  const opts = { ...DEFAULT_OPTIONS, t12Basis: optsIn.t12Basis || 't12', preparedBy: optsIn.preparedBy || '', preparedFor: optsIn.preparedFor || '', myPrice: Number(optsIn.myPrice) > 0 ? Number(optsIn.myPrice) : 0 };
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatFor ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatFor ? 1 : 0]);
   const noteKey = chatFor ? chatFor() : null;
@@ -466,14 +510,23 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const [unitsIn, setUnitsIn] = useState(() => (dealUnits ? String(dealUnits) : unitsBy && gp.units > 0 ? String(gp.units) : ''));
   const needUnits = !!givenRaw && givenRaw.type !== 'location' && !(docUnits > 0);
   useEffect(() => { if (needUnits && onUnitsChange) onUnitsChange(unitsIn); /* eslint-disable-next-line */ }, [unitsIn, needUnits]);
+  // OM: a price you enter (for an unpriced OM, or to test your own number) replaces the asking price in every figure.
+  const myPrice = givenRaw && givenRaw.type === 'om' ? opts.myPrice : 0;
   const raw = useMemo(() => {
-    if (!needUnits) return givenRaw;
-    const n = Number(unitsIn);
-    const same = unitsBy === 'derived' && n === Number(gp.units);
-    const prop = { ...gp, units: n > 0 ? n : null, units_by: n > 0 ? (same ? 'derived' : 'you') : undefined };
-    return { ...givenRaw, data: { ...givenRaw.data, property: prop } };
+    let r = givenRaw;
+    if (needUnits) {
+      const n = Number(unitsIn);
+      const same = unitsBy === 'derived' && n === Number(gp.units);
+      const prop = { ...gp, units: n > 0 ? n : null, units_by: n > 0 ? (same ? 'derived' : 'you') : undefined };
+      r = { ...r, data: { ...r.data, property: prop } };
+    }
+    // A saved report may already carry an entered price: start from the OM's own asking price.
+    if (r && r.type === 'om' && r.data && r.data.price_by === 'you') { const { price_by, broker_price, ...rest } = r.data; r = { ...r, data: { ...rest, asking_price: broker_price ?? null } }; }
+    if (myPrice > 0) r = { ...r, data: { ...r.data, asking_price: myPrice, price_by: 'you', broker_price: r.data.asking_price } };
+    return r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [givenRaw, needUnits, unitsIn]);
+  }, [givenRaw, needUnits, unitsIn, myPrice]);
+  const omAsking = givenRaw && givenRaw.type === 'om' && givenRaw.data ? (givenRaw.data.price_by === 'you' ? givenRaw.data.broker_price : givenRaw.data.asking_price) : null;
   const basis = opts.t12Basis || 't12';
   const mainBasis = basis === 'cmp' ? 't12' : basis;
   const rawView = useMemo(() => (raw && (raw !== givenRaw || (raw.type === 't12' && mainBasis !== 't12')) ? buildView(raw.type, raw.data, { t12Basis: mainBasis }) : givenView), [raw, givenRaw, givenView, mainBasis]);
@@ -489,6 +542,12 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const view = applyOpts(rawView, opts);
   // Keep the number of Closer Look flags with the saved report, for the badge on its card.
   const lookList = lookItems(rawView), lookSig = JSON.stringify(lookList);
+  // Rename: the saved report's name (shown on its card and here). The document's own name stays in shared links.
+  const canRename = !!noteKey && !embedded && !sample && !(shared && !mine);
+  const [nm, setNm] = useState(() => (canRename && (findRecent(noteKey) || {}).name) || '');
+  const [renaming, setRenaming] = useState(false);
+  const shownName = (canRename && nm) || view.name;
+  const saveName = (e) => { if (e) e.preventDefault(); const v = String(nm || '').trim().slice(0, 80) || view.name; setNm(v); updateRecent(noteKey, { name: v }); setRenaming(false); };
   // "p. 12" next to a figure opens the original PDF at that page, when this browser still has the file.
   const [srcPdf, setSrcPdf] = useState(null);
   useEffect(() => {
@@ -602,7 +661,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span className="xr-kind">{view.title}{sample ? ' · Sample' : ''}</span>
-          {embedded ? <h2 className="cmb-name">{view.name}</h2> : <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{view.name}</h1>}
+          {embedded ? <h2 className="cmb-name">{view.name}</h2> : (renaming ? <form className="xr-rename no-print" onSubmit={saveName}><input className="field" autoFocus value={nm} maxLength={80} onChange={(e) => setNm(e.target.value)} aria-label="Report name" onKeyDown={(e) => { if (e.key === 'Escape') setRenaming(false); }} /><button type="submit" className="btn btn-primary">Save</button><button type="button" className="textlink" onClick={() => setRenaming(false)}>Cancel</button></form> : <h1 className="xr-name" style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{shownName}{canRename ? <button type="button" className="xr-rename-go no-print" aria-label="Rename this report" title="Rename" onClick={() => { setNm(shownName); setRenaming(true); }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button> : null}</h1>)}
           {view.facts ? <span className="xr-facts-m"><FactsText text={view.facts} address={view.address} /></span> : null}
         </div>
         {!embedded && !sample && (activeRoom || getRoom) ? <span className="xr-roomctl no-print">{activeRoom ? <>{roomHere.length ? <span className="xr-here">{roomHere.slice(0, 3).map((n) => <i key={n}>{String(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</i>)}<em>{roomHere.length} here</em></span> : null}{!roomOpen ? <button type="button" className="xr-roombtn" onClick={() => setRoomOpen(true)}>Group chat</button> : null}</> : null}</span> : null}
@@ -617,6 +676,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
         {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
+        {givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}
         {onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       </div>
@@ -811,6 +871,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)', breakInside: 'avoid' }}>{DISC_LEAD} {DISC_LEGAL}</p>
         <PrintFooter />
       </div>}
+      {!embedded && !sample ? <ReportIssue kind={view.kind} figures={(view.kpis || []).map((k) => k.l).concat((view.compare || []).map((r) => r.label)).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 24)} /> : null}
       {shared && !mine && !embedded ? <SharedCta /> : null}
       {embedded || sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? (attach ? 'Shared with you by link. The original files are attached by the sender, encrypted.' : 'Shared with you by link. The original document was never stored.') : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Privacy</a></p>}
 

@@ -22,7 +22,7 @@ const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob
 const slim = (v, k) => (typeof v === 'number' ? ((k === 'lat' || k === 'lng') ? Math.round(v * 1e6) / 1e6 : Math.round(v * 100) / 100) : Array.isArray(v) ? v.map((x) => slim(x)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== '' && x !== undefined).map(([kk, x]) => [kk, slim(x, kk)])) : v);
 
 export async function makeShareUrl(type, data, opts, uw, notes) {
-  const o = opts ? { summary: opts.summary, flags: opts.flags, tables: opts.tables, charts: opts.charts, perDoor: opts.perDoor, underwrite: opts.underwrite, mixPie: opts.mixPie, t12Basis: opts.t12Basis, preparedBy: opts.preparedBy || undefined, preparedFor: opts.preparedFor || undefined } : undefined;
+  const o = opts ? { summary: opts.summary, flags: opts.flags, tables: opts.tables, charts: opts.charts, perDoor: opts.perDoor, underwrite: opts.underwrite, mixPie: opts.mixPie, t12Basis: opts.t12Basis, preparedBy: opts.preparedBy || undefined, preparedFor: opts.preparedFor || undefined, myPrice: opts.myPrice || undefined } : undefined;
   const json = new TextEncoder().encode(JSON.stringify({ v: 1, t: type, d: slim(data), o: slim(o), a: uw || undefined, n: notes && notes.length ? notes.map((x) => ({ q: x.q, a: x.a })) : undefined }));
   let code;
   if (typeof CompressionStream !== 'undefined') {

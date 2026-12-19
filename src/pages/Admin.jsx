@@ -114,6 +114,7 @@ function Dashboard({ onOut }) {
           <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
 
           <Accounts />
+          <Issues />
           <MarketData />
           <section className="adm-grid2">
             <Card title="X-Rays per day"><Bars days={data.days} get={(d) => Number(d.runs) || 0} fmt={int} /></Card>
@@ -211,6 +212,18 @@ function MarketData() {
 }
 
 // Sign-ups: counts by plan, recent accounts, and a CSV of emails for marketing (opted-in only by default).
+// "Something look wrong?" reports from users: what they picked and typed, newest first.
+function Issues() {
+  const [d, setD] = useState(null);
+  useEffect(() => { api('GET', null, '?view=issues').then((r) => { if (!r.error) setD(r.issues || []); }); }, []);
+  if (!d) return null;
+  return (
+    <Card title="Something look wrong?" note={d.length ? 'Reports from users, newest first. Set ISSUES_EMAIL in Vercel to get each one by email.' : 'No reports yet. Set ISSUES_EMAIL in Vercel to get each one by email.'}>
+      {d.length ? <div style={{ overflowX: 'auto' }}><table className="adm-table"><thead><tr><th>When</th><th>Report</th><th>Figure</th><th>Note</th></tr></thead><tbody>{d.map((x, i) => <tr key={i}><td>{new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>{x.kind}</td><td>{x.figure}</td><td style={{ whiteSpace: 'pre-wrap' }}>{x.note}</td></tr>)}</tbody></table></div> : null}
+    </Card>
+  );
+}
+
 function Accounts() {
   const [d, setD] = useState(null);
   useEffect(() => { api('GET', null, '?view=accounts').then((r) => { if (!r.error) setD(r); }); }, []);

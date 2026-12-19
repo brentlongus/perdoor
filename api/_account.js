@@ -80,7 +80,7 @@ export async function activityOf(id) {
 export async function ensureAccount(email, mkt, pv) {
   const id = idOf(email, pv);
   const now = String(Date.now());
-  await redis([
+  const r = await redis([
     ['HSETNX', 'acct:' + id, 'email', email],
     ['HSETNX', 'acct:' + id, 'plan', 'free'],
     ['HSETNX', 'acct:' + id, 'created', now],
@@ -88,7 +88,19 @@ export async function ensureAccount(email, mkt, pv) {
     ['HSET', 'acct:' + id, 'last', now, ...(pv ? ['pv', '1'] : [])],
     ['SADD', 'accts', id],
   ]);
+  // A brand-new account gets one welcome email (never in preview, only once email is set up).
+  if (r && r[2] === 1 && !pv) await sendWelcome(email, id).catch(() => {});
   return id;
+}
+
+async function sendWelcome(email, id) {
+  if (!env('RESEND_API_KEY')) return;
+  const site = env('SITE_URL') || 'https://perdoor.com';
+  const sample = site + '/om-xray?sample=1';
+  const unsub = site + '/api/auth?unsub=' + encodeURIComponent(unsubToken(id));
+  const text = `Welcome to perdoor.\n\nYour first 3 X-Rays are free. Drop in an OM, rent roll or T12 and you'll have a full deal report in about 90 seconds.\n\nTwo tips:\n- Drop the OM, rent roll and T12 together and perdoor combines them into one report.\n- Open Closer Look first: it lists everything that looks unusual, with the questions to ask.\n\nSee a sample report: ${sample}\nRun your first deal: ${site}\n\nReply to this email anytime. It comes straight to me.\n\nBrent\nperdoor\n\nDon't want emails like this? ${unsub}`;
+  const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:32px auto;color:#0F172A;font-size:15px;line-height:1.55"><p style="font-size:20px;font-weight:700;margin:0 0 12px">Welcome to perdoor.</p><p>Your first 3 X-Rays are free. Drop in an OM, rent roll or T12 and you’ll have a full deal report in about 90 seconds.</p><p style="margin:16px 0 6px"><b>Two tips</b></p><ul style="margin:0 0 16px;padding-left:20px"><li>Drop the OM, rent roll and T12 together and perdoor combines them into one report.</li><li>Open Closer Look first: it lists everything that looks unusual, with the questions to ask.</li></ul><p><a href="${site}" style="display:inline-block;background:#1E3A8A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Run your first deal</a>&nbsp;&nbsp;<a href="${sample}" style="color:#1E3A8A">See a sample report</a></p><p>Reply to this email anytime. It comes straight to me.</p><p>Brent<br>perdoor</p><p style="font-size:12px;color:#6B7280;margin-top:24px"><a href="${unsub}" style="color:#6B7280">Don’t want emails like this?</a></p></div>`;
+  await sendEmail({ to: email, subject: 'Welcome to perdoor', text, html });
 }
 
 export async function setFields(id, fields) {

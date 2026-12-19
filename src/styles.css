@@ -2846,3 +2846,29 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 640px) { .subs { padding: 20px; margin-bottom: 48px; } .subs-form, .subs-form input { width: 100%; } .subs-form .btn { width: 100%; } }
 .feat-strip { padding-bottom: 40px !important; }
 .feat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 900px) { .feat-strip { grid-template-columns: 1fr; } }
+/* Your price on an OM. */
+.price-inline { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.price-inline .textlink { font-size: 13.5px; padding: 0; }
+.price-inline .field { width: 150px; height: 34px; padding: 4px 10px; font-size: 14px; }
+.price-inline .btn { padding: 6px 14px !important; font-size: 13px; }
+/* Something look wrong? */
+.xr-issue { font-size: 14px; color: var(--muted); }
+.xr-issue .textlink { font-size: 14px; padding: 0; }
+.xr-issue-form { display: flex; flex-direction: column; gap: 10px; max-width: 520px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; }
+.xr-issue-form strong { color: var(--ink2); font-size: 15px; }
+.xr-issue-form select, .xr-issue-form textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; }
+.xr-issue-row { display: flex; align-items: center; gap: 12px; }
+.xr-issue-form small { color: var(--muted2); font-size: 12.5px; }
+/* Rename a report: a pencil beside the name, shown on hover (always on touch). */
+.xr-rename-go { all: unset; cursor: pointer; display: inline-flex; vertical-align: middle; margin-left: 10px; padding: 5px; border-radius: 6px; color: var(--muted2); opacity: 0; transition: opacity .15s; }
+.xr-name:hover .xr-rename-go, .xr-rename-go:focus-visible { opacity: 1; }
+.xr-rename-go:hover { background: #EEF2FB; color: var(--navy); }
+@media (hover: none) { .xr-rename-go { opacity: .7; } }
+.xr-rename { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+.xr-rename .field { flex: 1 1 320px; max-width: 560px; height: 42px; font-size: 20px; font-weight: 700; padding: 4px 12px; }
+.xr-rename .textlink { padding: 0; }
+/* Search Your X-Rays. */
+.recent-search { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.recent-search input { width: 300px; max-width: 100%; height: 38px; padding: 0 12px; font: inherit; font-size: 14px; border: 1px solid #DCE3F2; border-radius: 8px; background: #FFFFFF; }
+.recent-search input:focus { outline: none; border-color: #9DB0DA; }
+.recent-search span { font-size: 13.5px; color: var(--muted2); }

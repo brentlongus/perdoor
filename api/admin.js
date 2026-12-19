@@ -75,6 +75,10 @@ export default async function handler(req, res) {
     const view = String((req.query && req.query.view) || 'me');
     if (view === 'me') return res.status(200).json({ ok: true, store: hasStore() });
     if (view === 'rdc') return res.status(200).json({ meta: await rdcMeta() });
+    if (view === 'issues') {
+      const [l] = (await redis([['LRANGE', 'issues', '0', '99']])) || [[]];
+      return res.status(200).json({ issues: (l || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) });
+    }
     if (view === 'accounts') {
       const [ids] = (await redis([['SMEMBERS', 'accts']])) || [[]];
       const list = (ids || []).slice(0, 20000);
