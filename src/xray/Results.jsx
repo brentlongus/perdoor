@@ -32,7 +32,7 @@ import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent
 import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
 import RoomPanel from './RoomPanel.jsx';
-import { GROUP_CHAT } from '../lib/features.js';
+import { GROUP_CHAT, ADD_FILES } from '../lib/features.js';
 
 import { chatContext, sharedContext } from './askChat.js';
 import { modelInputs, inputsTsv } from './modelInputs.js';
@@ -492,7 +492,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           </span>
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
-        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
+        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
       </div>
