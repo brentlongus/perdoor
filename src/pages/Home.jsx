@@ -46,12 +46,10 @@ import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xra
 // The live Ask on the home page's sample deal (answers from its reports; 3 questions per visitor).
 // The slim "also included" row under the Ask section.
 const FEATS = [
-  { t: 'Drop a whole deal', d: 'The OM, rent roll and T12 combine into one report.', ic: <><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></> },
-  GROUP_CHAT ? { t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> } : { t: 'Share a link', d: 'Attach the original files and let others ask too.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
-  { t: 'Works with your model', d: 'Excel model inputs your own model links to, or copy and paste.', ic: <><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></> },
-  { t: 'Location resources', d: 'Owner, tax and parcel links, Street View and listings.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
-  { t: 'Works on your phone', d: 'Run, read and share a deal from anywhere.', ic: <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></> },
-  { t: 'Private by design', d: 'Read once, then deleted. Never used to train AI.', ic: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></> },
+  GROUP_CHAT ? { t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> } : { t: 'Share a link', d: 'Send a report, with or without the files.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
+  { t: 'Works with your model', d: 'Excel inputs that link to your model.', ic: <><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></> },
+  { t: 'Location resources', d: 'Owner, tax, parcel and listings.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
+  { t: 'Private by design', d: 'Read once, then deleted.', ic: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></> },
 ];
 const SAMPLE_ASK = { key: 'sample:deal', sample: true, name: 'Sample Gardens Apartments', title: 'Sample deal', att: null, obj: { t: 'combined', p: [{ t: 'om', d: SAMPLE_OM }, { t: 'rent_roll', d: SAMPLE_RENT_ROLL }, { t: 't12', d: SAMPLE_T12 }, { t: 'location', d: SAMPLE_LOCATION }] } };
 import { loadChat } from '../xray/askChat.js';
@@ -143,14 +141,14 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             {returning ? null : <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Get the snapshot.&nbsp;Fast.</h1>}
-            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. In 90 seconds you get a written deal report with the numbers, flags on anything unusual, and a chat that answers from your documents. <strong className="lede-strong">It doesn’t replace your underwriting. It supercharges it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
+            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get a full deal report in 90 seconds. <strong className="lede-strong">It doesn’t replace your underwriting. It supercharges it.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="One file, or the OM, rent roll and T12 together · PDF, Excel or CSV" />
+              <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="PDF, Excel or CSV" />
             </div>
             {returning ? <AddrGo /> : null}
-            {returning ? null : <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Read once, then deleted. Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
+            {returning ? null : <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
           </div>
         </div>
       </section>
@@ -218,7 +216,7 @@ export default function Home({ onFeedback }) {
                 </a>
                 <div className="pcard-body">
                   <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
-                  <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>{t.input === 'address' ? 'Enter an address' : { '/om-xray': 'Drop an OM', '/rent-roll-xray': 'Drop a rent roll', '/t12-xray': 'Drop a T12' }[t.path] || 'Start'}</a></span>
+                  {t.input === 'address' ? <span className="pcard-links"><a className="btn btn-ghost pcard-go" {...linkProps(t.path)}>Enter an address</a></span> : null}
                 </div>
               </article>
             ))}
@@ -232,12 +230,12 @@ export default function Home({ onFeedback }) {
           <div className="ix-grid">
             <div className="ix-col">
               <h3 className="ix-h">Chat with your <span className="accent">deal</span></h3>
-              <p className="ix-p">Ask it anything. Get answers in seconds.</p>
+              <p className="ix-p">Ask it anything.</p>
               <AskDemo />
             </div>
             <div className="ix-col">
               <h3 className="ix-h">Closer Look <span className="accent">flags</span></h3>
-              <p className="ix-p">Spots anything unusual, so you know where to dig.</p>
+              <p className="ix-p">Spots what’s unusual.</p>
               <div className="fd-window" aria-label="Example: a report with Closer Look flags">
                 <div className="ad-bar" aria-hidden="true"><span>perdoor · OM X-Ray</span></div>
                 <div className="fd-body" aria-hidden="true">
