@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Close, FileI } from '../components/icons.jsx';
 import { useRoom, postRoom, myName, setMyName } from './room.js';
@@ -92,7 +93,8 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
     return [...turns, ...theirs].sort((a1, b1) => (a1.at || 9e15) - (b1.at || 9e15));
   })();
   const src = ctx ? (ctx.files.length > 1 ? 'these documents' : ctx.files.length ? 'this document' : 'the report') : 'the documents';
-  return (
+  // Rendered at the page root, so a moving or transformed report around it can't push it off screen.
+  return createPortal(
     <div className="chat-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside ref={boxRef} className="chat" role="dialog" aria-modal="true" aria-labelledby="chat-h">
         <div className="chat-winbar"><span aria-hidden="true">perdoor · Ask</span><button type="button" className="chat-winx" aria-label="Close" onClick={close}><Close size={15} /></button></div>
@@ -153,6 +155,6 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
           <p className="chat-note">Answers come only from {src}. Check key figures.</p>
         </div>
       </aside>
-    </div>
+    </div>, document.body
   );
 }
