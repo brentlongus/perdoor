@@ -177,7 +177,7 @@ export default function Home({ onFeedback }) {
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard">
-                <div className="pcard-head"><span className="pcard-name">{t.main} <span className="xr">X-Ray</span></span></div>
+                <div className="pcard-head"><span className="pcard-name"><b className="pcard-main">{t.main}</b> <span className="xr">X-Ray</span></span></div>
                 <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
                   <ToolGlyph type={t.type} />
                   <span className="pcard-sample">See a sample <Arrow size={13} /></span>

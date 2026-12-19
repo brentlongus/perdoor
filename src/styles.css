@@ -2724,3 +2724,6 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .gc-invite { height: 32px; min-height: 0 !important; line-height: 1 !important; display: inline-flex !important; align-items: center; }
 .gcx-head .wr-avs i + i { margin-left: -4px; } .gcx-head .wr-avs i { font-size: 9px; letter-spacing: -.02em; }
 .room-band .ix-h { margin-bottom: 4px; } .room-band .ix-col { gap: 6px; }
+/* X-Ray cards: the report name is bolder than "X-Ray". */
+.pcard-name { font-weight: 600 !important; }
+.pcard-name .pcard-main { font-weight: 800; }
