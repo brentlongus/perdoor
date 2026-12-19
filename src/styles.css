@@ -2832,3 +2832,16 @@ h1, h2, h3 { text-wrap: balance; }
 .xr-sharedcta strong { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
 .xr-sharedcta span { font-size: 14.5px; color: #C9D2E6; }
 .xr-sharedcta .btn { background: #FFFFFF !important; color: var(--navy) !important; border-color: #FFFFFF !important; }
+/* Newsletter sign-up on the home page. */
+.subs { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin: 0 0 72px; padding: 24px 28px; border-radius: 14px; background: #F6F8FC; border: 1px solid var(--line); }
+.subs-copy { display: flex; flex-direction: column; gap: 4px; }
+.subs-copy strong { font-size: 18px; font-weight: 800; color: var(--ink2); letter-spacing: -.01em; }
+.subs-copy span { font-size: 14.5px; color: var(--muted2); }
+.subs-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.subs-form input { width: 260px; max-width: 100%; height: 42px; padding: 0 12px; font: inherit; font-size: 14.5px; border: 1px solid #D6DEF0; border-radius: 8px; background: #FFFFFF; }
+.subs-form input:focus { outline: none; border-color: #9DB0DA; }
+.subs-form .btn { height: 42px; }
+.subs-err { flex-basis: 100%; margin: 2px 0 0; font-size: 13px; color: #B42318; }
+.subs-done { margin: 0; font-weight: 600; color: #166534; }
+@media (max-width: 640px) { .subs { padding: 20px; margin-bottom: 48px; } .subs-form, .subs-form input { width: 100%; } .subs-form .btn { width: 100%; } }
+.feat-strip { padding-bottom: 40px !important; }

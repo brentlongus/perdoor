@@ -10,6 +10,7 @@
 // POST {action:'reports'}                → { reports: { list, gone, at } | null }   (only when sync is on)
 // POST {action:'reports', put:{list,gone}} → { ok }
 // POST {action:'signout'}
+// POST {action:'subscribe', email, src} → { ok }   (newsletter sign-up; also added to the Resend audience when RESEND_AUDIENCE_ID is set)
 import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
 import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf } from './_account.js';
@@ -43,6 +44,22 @@ export default async function handler(req, res) {
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
   if (!hasStore()) return res.status(503).json({ error: 'Sign-in isn’t set up yet.' });
+
+  if (b.action === 'subscribe') {
+    const email = cleanEmail(b.email);
+    if (!email) return res.status(400).json({ error: 'Check your email address.' });
+    const ki = 'rl:sub:' + hash(ipOf(req));
+    const r = await redis([['INCR', ki], ['EXPIRE', ki, '3600', 'NX']]);
+    if (r && r[0] > 10) return res.status(429).json({ error: 'Too many sign-ups from here. Please try again later.' });
+    if (!hasStore()) return res.status(503).json({ error: 'Sign-up isn’t available right now.' });
+    await redis([['HSETNX', 'subs', email, JSON.stringify({ at: Date.now(), src: String(b.src || '').slice(0, 40) })]]);
+    // Also into the Resend audience used for Broadcasts, when one is set up. Never blocks the sign-up.
+    const key = process.env.RESEND_API_KEY, aud = process.env.RESEND_AUDIENCE_ID;
+    if (key && aud && !isPreview(req)) {
+      try { await fetch('https://api.resend.com/audiences/' + encodeURIComponent(aud) + '/contacts', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, unsubscribed: false }) }); } catch (e) { /* kept in perdoor's list either way */ }
+    }
+    return res.status(200).json({ ok: true });
+  }
 
   if (b.action === 'start') {
     const email = cleanEmail(b.email);

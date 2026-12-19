@@ -219,6 +219,14 @@ function Accounts() {
   const a = (d.accounts || []).filter((x) => !x.pv);
   const n = (p) => a.filter((x) => x.plan === p).length;
   const mrr = a.reduce((t, x) => t + (x.plan === 'pro' ? (x.interval === 'year' ? 190 / 12 : 19) : x.plan === 'plus' ? (x.interval === 'year' ? 390 / 12 : 39) : 0), 0);
+  const subs = d.subscribers || [];
+  // Everyone who asked for email: newsletter sign-ups plus accounts that ticked product news, once each.
+  const optedIn = (() => { const m = new Map(); subs.forEach((x) => m.set(x.email.toLowerCase(), [x.email, 'newsletter', new Date(x.at).toISOString().slice(0, 10)])); a.filter((x) => x.mkt).forEach((x) => { if (!m.has(x.email.toLowerCase())) m.set(x.email.toLowerCase(), [x.email, 'account', new Date(x.created).toISOString().slice(0, 10)]); }); return [...m.values()]; })();
+  const listCsv = () => {
+    const rows = [['email', 'source', 'joined']].concat(optedIn);
+    const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
+    const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'perdoor-email-list-' + new Date().toISOString().slice(0, 10) + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+  };
   const csv = (all) => {
     const rows = [['email', 'plan', 'billing', 'signed_up', 'free_used', 'credits', 'product_news']].concat(a.filter((x) => all || x.mkt).map((x) => [x.email, x.plan, x.interval, new Date(x.created).toISOString().slice(0, 10), x.freeUsed, x.credits, x.mkt ? 'yes' : 'no']));
     const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
@@ -228,7 +236,7 @@ function Accounts() {
     <Card title="Accounts" note={(d.paywall ? 'Paid plans are on.' : 'Paid plans are off (PAYWALL isn’t set to on).') + (pvN ? ' ' + pvN + ' preview account' + (pvN === 1 ? '' : 's') + ' not counted.' : '')}>
       <List rows={[['Sign-ups', a.length], ['Free', n('free')], ['Pro', n('pro')], ['Pro Plus', n('plus')], ['Free users out of X-Rays', a.filter((x) => x.plan === 'free' && x.freeUsed >= 3).length], ['Monthly recurring revenue', usd(mrr, 0)]]} />
       <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0 0' }}>
-        <button type="button" className="btn btn-ghost" onClick={() => csv(false)} disabled={!a.some((x) => x.mkt)}>Download emails (opted in, {a.filter((x) => x.mkt).length})</button>
+        <button type="button" className="btn btn-ghost" onClick={listCsv} disabled={!optedIn.length}>Download email list ({optedIn.length}: {subs.length} newsletter sign-ups, {optedIn.length - subs.length} more from accounts)</button>
         <button type="button" className="btn btn-ghost" onClick={() => csv(true)} disabled={!a.length}>All accounts</button>
       </p>
       {a.length ? <div style={{ overflowX: "auto", marginTop: 12 }}><table className="adm-table"><thead><tr><th>Email</th><th>Plan</th><th>Signed up</th><th>Free used</th></tr></thead><tbody>{a.slice(0, 12).map((x) => <tr key={x.email}><td>{x.email}</td><td>{x.plan === 'plus' ? 'Pro Plus' : x.plan === 'pro' ? 'Pro' : 'Free'}{x.interval ? ' · ' + (x.interval === 'year' ? 'annual' : 'monthly') : ''}</td><td>{when(x.created)}</td><td>{x.freeUsed}</td></tr>)}</tbody></table></div> : null}

@@ -1,3 +1,4 @@
+import Subscribe from '../components/Subscribe.jsx';
 import ToolGlyph from '../components/ToolGlyph.jsx';
 import Wordmark from '../components/Wordmark.jsx';
 import DropZone from '../components/DropZone.jsx';
@@ -308,6 +309,7 @@ export default function Home({ onFeedback }) {
             </div>
           ))}
         </section>
+        <Subscribe src="home" />
         {returning ? <div className="home-tour home-tour-end"><button type="button" className="btn btn-ghost" onClick={hideTour}><span aria-hidden="true">↑</span> Back to Your X-Rays</button></div> : null}
         </>}
 
