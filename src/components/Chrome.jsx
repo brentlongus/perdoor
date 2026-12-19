@@ -1,3 +1,4 @@
+import { FULL_FOOTER } from '../lib/features.js';
 import { useEffect, useRef, useState } from 'react';
 import Wordmark from './Wordmark.jsx';
 import { Close, Lock } from './icons.jsx';
@@ -39,7 +40,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
           <span className="foot-copy">© {new Date().getFullYear()}</span>
         </span>
         <nav className="foot-links" aria-label="Site">
-          <button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Your data</a><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}
+          <button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
           <a className="foot-tell" href={'mailto:?subject=' + encodeURIComponent(paywall ? 'A tool for multifamily deals' : 'A free tool for multifamily deals') + '&body=' + encodeURIComponent(pitch + '\n\nhttps://perdoor.com')}>Tell a colleague</a>
         </nav>
       </div>

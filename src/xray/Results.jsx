@@ -91,6 +91,17 @@ function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
 }
 
 // OM executive summary: the deal in the OM's own terms, condensed for a meeting.
+// "More detail": secondary sections, folded on screen. Print and the PDF always show them.
+function More({ children, label = 'More detail' }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={'xr-more' + (open ? ' open' : '')}>
+      <button type="button" className="xr-more-btn no-print" aria-expanded={open} onClick={() => setOpen(!open)}><span>{open ? 'Less detail' : label}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      <div className="xr-more-body" hidden={!open}>{children}</div>
+    </div>
+  );
+}
+
 function ExecSummary({ x, perDoor }) {
   const strip = (v) => (perDoor ? v : String(v).replace(/\s*·\s*\$[\d,.]+ per door/i, ''));
   const Rows = ({ rows }) => <dl className="ex-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{strip(v)}</dd></div>)}</dl>;
@@ -106,6 +117,7 @@ function ExecSummary({ x, perDoor }) {
       {x.grid ? <Section title="Unit mix and rents" note={'Rents are monthly. Market is the broker’s market or pro forma rent. Totals are weighted by units.' + (x.grid.mismatch ? ' ' + x.grid.mismatch : '')}>
         <Table label="Unit mix and rents" nowrapHead head={x.grid.head} firstWidth="1.1fr" rows={[...x.grid.rows.map((r) => ({ cells: r })), ...(x.grid.total ? [{ cells: x.grid.total, strong: true }] : [])]} />
       </Section> : null}
+      {x.location.length || x.plan || x.demo ? <More>
       {x.location.length || x.plan ? (
         <div className="ex-two">
           {x.location.length ? <Section title="Location and market">{x.submarket ? <p className="ex-sub">{x.submarket}</p> : null}<Bullets items={x.location} /></Section> : null}
@@ -115,6 +127,7 @@ function ExecSummary({ x, perDoor }) {
       {x.demo ? <Section title="Demographics" note={'As shown in the OM' + (x.demo.source ? ' (' + x.demo.source + ')' : '') + '.'}>
         <Table label="Demographics" nowrapHead head={x.demo.head} firstWidth="1.6fr" rows={x.demo.rows.map((r) => ({ cells: r }))} />
       </Section> : null}
+      </More> : null}
     </div>
   );
 }
@@ -572,10 +585,6 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           {view.maps.metro ? <figure className="loc-metro"><img src={view.maps.metro} alt="Aerial of the metro area" crossOrigin="anonymous" loading="eager" /><figcaption>The metro area, about 100 miles across</figcaption></figure> : null}
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
-        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 30 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
-          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
-          <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
-        </Section> : null}
         <Section title="Map of what’s nearby" keep>
           <LocView view={view} hot={hotN} onHot={setHotN} />
         </Section>
@@ -595,6 +604,11 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
             ))}
           </div> : null}
         </Section> : null}
+        <More>
+        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 30 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
+          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
+          <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
+        </Section> : null}
         {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
           <div className="loc-near">
             {view.near.map((g) => (
@@ -607,6 +621,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
             ))}
           </div>
         </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
+        </More>
         <Section title="Resources" note="Links about the property and the area, opening in a new tab. Owner names are on the county assessor’s record; perdoor doesn’t pull them automatically.">
           <div className="res-grid">
             {locationResources(view).map((g) => (
@@ -622,6 +637,11 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {view.kind === 'rent_roll' && <>
         {opts.tables && raw && (raw.data.floor_plans || []).length > 1 ? <Section title="Unit mix by floor plan"><MixPie plans={raw.data.floor_plans} /><ChartSrc>{rrSrc(raw)}. Units by floor plan as shown in the rent roll; percentages calculated by perdoor.</ChartSrc></Section> : null}
         {opts.tables && view.mix.length ? <Section title={raw && (raw.data.floor_plans || []).length > 1 ? null : 'Unit mix'}><Table label="Unit mix" nowrapHead head={['Floor plan', 'Units', 'Avg SF', 'Occupied', 'In-place', '$/SF', 'Market', '$/SF', 'Loss to lease']} firstWidth="1.4fr" rows={view.mix.map((m) => ({ cells: [m.refs && m.refs.length ? <Noted name={m.name} refs={m.refs} notes={view.mixNotes} /> : m.name, m.units, m.sf, m.occ, m.inPlace, m.inPsf, m.market, m.mkPsf, m.ltl] })).concat([{ cells: [view.mixTotal.name, view.mixTotal.units, view.mixTotal.sf, view.mixTotal.occ, view.mixTotal.inPlace, view.mixTotal.inPsf, view.mixTotal.market, view.mixTotal.mkPsf, view.mixTotal.ltl], sub: true }])} />{view.mixNotes && view.mixNotes.length ? <ol className="mix-notes">{view.mixNotes.map((n, k) => <li key={k}><b>{k + 1}</b><span>{n.text}</span></li>)}</ol> : null}</Section> : null}
+        {opts.tables && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
+          <ExpChart exp={view.exp} />
+          <ChartSrc>{rrSrc(raw)}. Leases counted by the month they end.</ChartSrc>
+        </Section> : null}
+        <More>
         {opts.tables && view.trade ? <Section title="Recent leases, last 90 days" note="New leases and renewals that started in the 90 days before the as-of date, compared with the rent roll’s in-place and market rents.">
           {view.trade.lead ? <p className="ex-p" style={{ margin: '0 0 12px' }}>{view.trade.lead}</p> : null}
           <Table label="Recent leases" nowrapHead head={view.trade.head} rows={[...view.trade.rows.map((r) => ({ cells: r })), ...(view.trade.total ? [{ cells: view.trade.total, strong: true }] : [])]} />
@@ -632,10 +652,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
             {view.aging.length ? <Section title="Balances by age"><dl className="ex-dl">{view.aging.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Section> : null}
           </div>
         ) : null}
-        {opts.tables && view.exp.length ? <Section title="Lease expirations, next 12 months" note={view.expNote}>
-          <ExpChart exp={view.exp} />
-          <ChartSrc>{rrSrc(raw)}. Leases counted by the month they end.</ChartSrc>
-        </Section> : null}
+        </More>
       </>}
 
       {view.kind === 't12' && !capOpen && <>
@@ -647,6 +664,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           <NoiChart bars={view.bars} note={view.chartNote} />
           <ChartSrc>{t12Src(raw)}. Each month’s income less operating expenses, calculated by perdoor from the monthly columns.</ChartSrc>
         </Section> : null}
+        <More>
         {raw ? (repCapOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setRepCapOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setRepCapOpen(true)}><span><strong>Value at a range of cap rates</strong>The value grid on the reported NOI. To change lines, use Your underwriting.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
@@ -655,6 +673,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           <div className="trends">{view.trends.map((t) => <Spark key={t.name} t={t} />)}</div>
           <ChartSrc>{t12Src(raw)}. Monthly amounts for each line, as reported.</ChartSrc>
         </Section> : null}
+        </More>
       </>}
       {view.kind === 't12' && capOpen && <>
         {raw ? <T12Underwrite onCopy={onSaveCopy && !sample ? (name) => onSaveCopy(name, link, uwLineRef.current) : null} copyDefault={'Case ' + ((cases ? cases.list.length : 1) + 1)} copyBusy={!link} data={raw.data} canAnn={rawView.canAnn} value={t12uw} onChange={setT12uw} range={capRange} onRange={setCapRange} /> : null}

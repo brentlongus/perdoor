@@ -4,3 +4,9 @@
 export const GROUP_CHAT = false;
 // ADD_FILES: "Add files to this deal" in a single report's header (Combine reports on the home page covers it).
 export const ADD_FILES = false;
+// COPY_INPUTS: "Copy inputs for your model" in the Download menu (the Excel file's Model inputs tab covers it).
+export const COPY_INPUTS = false;
+// PLUS_PLAN: the Pro Plus tier on the pricing cards (Free and Pro only for launch).
+export const PLUS_PLAN = false;
+// FULL_FOOTER: Disclaimer and Feedback in the footer (the disclaimer is on the Privacy page for launch).
+export const FULL_FOOTER = false;

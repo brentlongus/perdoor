@@ -1,3 +1,4 @@
+import { PLUS_PLAN } from '../lib/features.js';
 import { useState } from 'react';
 import PlanCards, { IntervalSwitch } from '../components/PlanCards.jsx';
 import { Check, Lock } from '../components/icons.jsx';
@@ -70,9 +71,9 @@ export default function Pricing() {
         <h2>Compare plans</h2>
         <div className="cmp-scroll">
           <table className="cmp">
-            <thead><tr><th scope="col"><span className="sr">Feature</span></th><th scope="col">Free</th><th scope="col" className="best">Pro</th><th scope="col">Pro Plus</th></tr></thead>
+            <thead><tr><th scope="col"><span className="sr">Feature</span></th><th scope="col">Free</th><th scope="col" className="best">Pro</th>{PLUS_PLAN ? <th scope="col">Pro Plus</th> : null}</tr></thead>
             <tbody>
-              {ROWS.map(([label, ...cells]) => (
+              {ROWS.filter(([, f, p]) => PLUS_PLAN || f !== false || p !== false).map(([label, ...all]) => { const cells = PLUS_PLAN ? all : all.slice(0, 2); return (
                 <tr key={label}>
                   <th scope="row">{label}</th>
                   {cells.map((c, i) => (
@@ -81,12 +82,12 @@ export default function Pricing() {
                     </td>
                   ))}
                 </tr>
-              ))}
+              ); })}
               <tr className="cmp-price">
                 <th scope="row">Price</th>
                 <td>$0</td>
                 <td className="best">${interval === 'year' ? PRICES.pro.year + ' a year' : PRICES.pro.month + ' a month'}</td>
-                <td>${interval === 'year' ? PRICES.plus.year + ' a year' : PRICES.plus.month + ' a month'}</td>
+                {PLUS_PLAN ? <td>${interval === 'year' ? PRICES.plus.year + ' a year' : PRICES.plus.month + ' a month'}</td> : null}
               </tr>
             </tbody>
           </table>

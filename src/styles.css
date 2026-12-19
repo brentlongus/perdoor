@@ -2772,3 +2772,12 @@ i.a1 { background: #1E3A8A; color: #FFFFFF; } i.a2 { background: #E8EEFB; color:
 .feat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .feat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .feat-strip { grid-template-columns: 1fr; } }
+/* More detail: secondary sections folded under one quiet button. */
+.xr-more { display: flex; flex-direction: column; gap: inherit; }
+.xr-more-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); background: #FFFFFF; border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; cursor: pointer; }
+.xr-more-btn:hover { border-color: #C9D3EA; background: #F7F9FE; }
+.xr-more.open .xr-more-btn svg { transform: rotate(180deg); }
+.xr-more-body { display: flex; flex-direction: column; gap: 28px; }
+.xr-more-body[hidden] { display: none; }
+@media print { .xr-more-body[hidden] { display: flex !important; } .xr-more-btn { display: none !important; } }
+.yd-disc { margin-top: 32px; font-size: 14px; color: var(--muted2); } .yd-disc .textlink { font-size: inherit; padding: 0; }

@@ -37,6 +37,7 @@ export default function Account({ search }) {
   }, [paid]);
 
   const [activity, setActivity] = useState(null);
+  const [moreSet, setMoreSet] = useState(false);
   const [allAct, setAllAct] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncErr, setSyncErr] = useState('');
@@ -92,19 +93,6 @@ export default function Account({ search }) {
         {err ? <p className="signin-err" role="alert">{err}</p> : null}
       </section>
 
-      <section className="acct-card" aria-label="Activity">
-        <p className="sec-label" style={{ margin: 0 }}>Activity</p>
-        {activity == null ? <p className="acct-line muted"><Spinner size={14} /> Loading…</p>
-          : !activity.length ? <p className="acct-line muted">Your X-Rays and purchases will show here.</p>
-          : <>
-            <ul className="acct-act">
-              {(allAct ? activity : activity.slice(0, 8)).map((e, i) => { const [what, how] = activityText(e); return <li key={i}><span className="acct-act-d">{shortDate(e.t)}</span><span className="acct-act-w">{what}</span><span className="acct-act-h">{how}</span></li>; })}
-            </ul>
-            {activity.length > 8 ? <button type="button" className="textlink acct-more" onClick={() => setAllAct(!allAct)}>{allAct ? 'Show less' : 'Show all ' + activity.length}</button> : null}
-          </>}
-        <p className="acct-line muted">Shows the type of report and the date, never the property or figures.{a.billing ? ' Receipts are under Billing and receipts.' : ''}</p>
-      </section>
-
       <section className="acct-card" aria-label="Your X-Rays on other devices">
         <label className="signin-check"><input type="checkbox" checked={!!a.sync} disabled={syncBusy} onChange={(e) => toggleSync(e.target.checked)} /> Keep my X-Rays in my account</label>
         <p className="acct-line muted">{a.sync
@@ -120,10 +108,27 @@ export default function Account({ search }) {
         </form>
       </section> : null}
 
+      <p><button type="button" className="textlink acct-moreset" aria-expanded={moreSet} onClick={() => setMoreSet(!moreSet)}>{moreSet ? 'Fewer settings' : 'More settings'}</button></p>
+      {moreSet ? <>
+      <section className="acct-card" aria-label="Activity">
+        <p className="sec-label" style={{ margin: 0 }}>Activity</p>
+        {activity == null ? <p className="acct-line muted"><Spinner size={14} /> Loading…</p>
+          : !activity.length ? <p className="acct-line muted">Your X-Rays and purchases will show here.</p>
+          : <>
+            <ul className="acct-act">
+              {(allAct ? activity : activity.slice(0, 8)).map((e, i) => { const [what, how] = activityText(e); return <li key={i}><span className="acct-act-d">{shortDate(e.t)}</span><span className="acct-act-w">{what}</span><span className="acct-act-h">{how}</span></li>; })}
+            </ul>
+            {activity.length > 8 ? <button type="button" className="textlink acct-more" onClick={() => setAllAct(!allAct)}>{allAct ? 'Show less' : 'Show all ' + activity.length}</button> : null}
+          </>}
+        <p className="acct-line muted">Shows the type of report and the date, never the property or figures.{a.billing ? ' Receipts are under Billing and receipts.' : ''}</p>
+      </section>
+
       <section className="acct-card" aria-label="Emails">
         {GROUP_CHAT ? <label className="signin-check"><input type="checkbox" checked={a.notify !== false} onChange={(e) => setPrefs({ notify: e.target.checked }).catch(() => {})} /> Email me when someone posts in my group chats</label> : null}
         <label className="signin-check"><input type="checkbox" checked={!!a.mkt} onChange={(e) => setMarketing(e.target.checked).catch(() => {})} /> Send me occasional perdoor news</label>
       </section>
+      </> : null}
+
 
       <p><button type="button" className="ulink" onClick={async () => { await signOut(); navigate('/'); }}>Sign out</button></p>
     </main>

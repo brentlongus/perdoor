@@ -40,6 +40,8 @@ export default function App() {
   useEffect(() => { document.title = tool ? tool.name + ' · perdoor' : TITLES[path] || (isHome || isXray || /^\/r(\/|$)/.test(path) || ['/r', '/your-data', '/faq', '/deal', '/combined', '/pricing', '/account', '/preview-checkout', '/signin'].includes(path) ? 'perdoor' : 'Page not found · perdoor'); }, [path, tool]);
 
   if (isAdmin) return <Suspense fallback={null}><Admin /></Suspense>;
+  // The Privacy page opens the disclaimer (it left the footer for launch).
+  useEffect(() => { const on = () => setModal('disc'); window.addEventListener('perdoor:disclaimer', on); return () => window.removeEventListener('perdoor:disclaimer', on); }, []);
   return (
     <>
       {preview ? <div className="pv-bar no-print" role="status"><span><strong>Preview mode.</strong> Only you see this. Sign-in emails and payments are simulated.</span><button type="button" onClick={stopPreview}>Turn off</button></div> : null}

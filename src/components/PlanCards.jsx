@@ -1,3 +1,4 @@
+import { PLUS_PLAN } from '../lib/features.js';
 import { Check } from './icons.jsx';
 import { PRICES } from '../lib/account.js';
 
@@ -22,8 +23,8 @@ const PLAN_LIST = [
 // The three plans side by side. `onPick(item)` gets 'free', 'pro_month', 'plus_year' and so on.
 export default function PlanCards({ interval, current, onPick, busy, compact, hideFree }) {
   return (
-    <div className={'plans' + (compact ? ' compact' : '') + (hideFree ? ' two' : '')}>
-      {PLAN_LIST.filter((p) => !(hideFree && p.id === 'free')).map((p) => {
+    <div className={'plans' + (compact ? ' compact' : '') + (hideFree || !PLUS_PLAN ? ' two' : '')}>
+      {PLAN_LIST.filter((p) => !(hideFree && p.id === 'free') && (PLUS_PLAN || p.id !== 'plus')).map((p) => {
         const price = PRICES[p.id];
         const yearly = interval === 'year';
         const mine = current === p.id;

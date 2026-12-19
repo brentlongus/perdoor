@@ -10,6 +10,8 @@ const LETTER = { w: 612, h: 792, margin: 36 };
 function measure(doc) {
   doc.querySelectorAll('.print-only').forEach((n) => { n.style.setProperty('display', n.classList.contains('print-foot') ? 'none' : 'flex', 'important'); });
   doc.querySelectorAll('.xr-reveal > *, .pop').forEach((n) => { n.style.animation = 'none'; });
+  doc.querySelectorAll('.xr-more-body').forEach((n) => { n.hidden = false; n.style.setProperty('display', 'flex', 'important'); });
+  doc.querySelectorAll('.xr-more-btn').forEach((n) => { n.style.setProperty('display', 'none', 'important'); });
   doc.querySelectorAll('.toc-pg').forEach((n) => { n.textContent = ''; });
   const clone = doc.querySelector('.xr-result');
   if (!clone) return null;
