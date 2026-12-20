@@ -14,7 +14,7 @@ function SaveCloud() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
   const go = async () => { setBusy(true); setErr(false); try { await setSync(true); await pullNow(); } catch (e) { setErr(true); } setBusy(false); };
-  return <button type="button" className="textlink save-cloud" disabled={busy} onClick={go} title="Keep your X-Rays in your account, so they show on your other devices. Your original files are never kept.">{busy ? 'Saving…' : err ? 'Try again' : 'Save them in the cloud'}</button>;
+  return <button type="button" className="textlink save-cloud" disabled={busy} onClick={go} aria-describedby="save-cloud-tip">{busy ? 'Saving…' : err ? 'Try again' : 'Save to the cloud'}<span id="save-cloud-tip" role="tooltip" aria-hidden="true" className="sc-tip">Right now your X-Rays are saved only in this browser. Save them to your account to see them on your phone and other computers. Your original files stay on this device.</span></button>;
 }
 
 // Signed in: look up an address for a Location X-Ray, right under the drop box.
@@ -173,7 +173,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Saved in the cloud.' : account ? <>Saved in this browser · <SaveCloud /></> : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
+            <div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}</span></div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
             {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
@@ -210,6 +210,7 @@ export default function Home({ onFeedback }) {
             </div>
             </div>
             ))}
+            {canCombine && !combining ? <p className="rh-more"><button type="button" className="textlink recent-combine" onClick={() => setCombining(true)}>Combine reports from different deals</button></p> : null}
             {combining ? (
               <div className="recent-bar" role="toolbar" aria-label="Combine reports">
                 <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : sure && mixed ? <>These look like different properties: {[...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => x.name))].join(' and ')}.</> : picked.length + ' selected'}</span>

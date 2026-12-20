@@ -3050,3 +3050,22 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 760px) { .hero-compact .drop .title { white-space: normal; font-size: 14px !important; line-height: 1.3; } }
 .site-foot .foot-tour span { margin-left: 4px; }
 @media (max-width: 760px) { .hero-compact .drop .title { text-align: left; } }
+/* Your X-Rays heading: a plain title, with Combine and where they're kept quietly on the right. */
+.recent-head.rh-clean { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px; }
+.rh-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #111827; }
+.rh-right { display: inline-flex; align-items: center; gap: 18px; }
+.rh-clean .recent-combine { margin: 0; font-size: 13.5px; font-weight: 600; color: #111827; }
+.rh-clean .recent-sub { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6B7280; white-space: nowrap; }
+.rh-clean .save-cloud { font-size: 13px; font-weight: 600; }
+@media (max-width: 640px) { .recent-head.rh-clean { flex-wrap: wrap; gap: 8px 16px; } .rh-right { gap: 14px; flex-wrap: wrap; } }
+.rh-clean .save-cloud { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; color: #111827; font-weight: 600; text-decoration: none; background: #FFFFFF; }
+.rh-clean .save-cloud:hover { background: #F2F4F8; text-decoration: none; }
+.rh-more { margin: 14px 0 0; text-align: right; }
+.rh-more .recent-combine { font-size: 13px; font-weight: 500; color: #6B7280; }
+.rh-more .recent-combine:hover { color: #111827; }
+/* "Save to the cloud": a dark tooltip on hover or keyboard focus. */
+.rh-clean .save-cloud { position: relative; }
+.sc-tip { position: absolute; top: calc(100% + 10px); right: 0; z-index: 30; width: 280px; padding: 10px 12px; border-radius: 8px; background: #0F1830; color: #E6EAF3; font-size: 13px; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal; box-shadow: 0 8px 24px rgba(15, 24, 48, .25); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
+.sc-tip::before { content: ''; position: absolute; bottom: 100%; right: 24px; border: 6px solid transparent; border-bottom-color: #0F1830; }
+.save-cloud:hover .sc-tip, .save-cloud:focus-visible .sc-tip { opacity: 1; visibility: visible; transform: none; transition-delay: .2s; }
+@media (hover: none) { .sc-tip { display: none; } }
