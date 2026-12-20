@@ -3227,3 +3227,10 @@ button.nx-item:hover { background: #F5F6F8; }
 .fb-btn:focus-visible { outline: 2px solid #0A0A0A; outline-offset: 2px; }
 .home-head-r, .site-head-in { display: flex; align-items: center; gap: 6px; }
 .rh-more .recent-combine { font-size: 12.5px; font-weight: 500; color: #9CA3AF; } .rh-more .recent-combine:hover { color: #4B5563; text-decoration: underline; }
+/* Line up the right side of every card: flags, chat and date in fixed columns, actions in a fixed-width slot. */
+@media (min-width: 641px) {
+  .dl-side { display: grid; grid-template-columns: 58px 48px 72px; gap: 8px; align-items: center; }
+  .dl-side .rb-flag, .dl-side .rb-ask { display: flex; justify-content: flex-end; }
+  .dl-side .dl-date { min-width: 0; text-align: right; }
+  .dl-acts { width: 132px; justify-content: flex-end; }
+}
