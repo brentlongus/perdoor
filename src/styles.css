@@ -3105,3 +3105,6 @@ h1, h2, h3 { text-wrap: balance; }
 .dl-tile-name { width: 56px; height: 44px; border-radius: 10px; background: #F2F4F8; color: #1F2937; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; text-align: center; line-height: 1.05; }
 .dl-tile-name.long { font-size: 9.5px; letter-spacing: .05em; }
 .dl-tile-name[data-k="comb"] { background: #0A0A0A; color: #FFFFFF; }
+/* Back to icon-only tiles on the cards. */
+.dl-row { grid-template-columns: 40px minmax(0, 1fr) auto auto auto; }
+@media (max-width: 640px) { .dl-row { grid-template-columns: 40px minmax(0, 1fr); } }

@@ -178,7 +178,7 @@ export default function DealList({ recent, setRecent, onChat }) {
     const stop = (e) => e.stopPropagation();
     return (
       <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '')} onClick={open}>
-        <span className={'dl-tile dl-tile-name' + (NAMES[k].length > 3 ? ' long' : '')} data-k={k} aria-hidden="true">{k === 'rr' ? <>Rent<br />Roll</> : NAMES[k]}</span>
+        <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
           <a className="dl-name" href={openHref(lead)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(); }}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>
           {sub ? <span className="dl-sub">{sub}</span> : null}
