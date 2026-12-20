@@ -562,11 +562,20 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const saveName = (e) => { if (e) e.preventDefault(); const v = String(nm || '').trim().slice(0, 80) || view.name; setNm(v); updateRecent(noteKey, { name: v }); setRenaming(false); };
   // "p. 12" next to a figure opens the original PDF at that page, when this browser still has the file.
   const [srcPdf, setSrcPdf] = useState(null);
+  const [srcFile, setSrcFile] = useState(null); // the original file, any type, when this browser still has it
+  // "Original file": a PDF opens in a new tab; Excel or CSV downloads.
+  const openOriginal = () => {
+    if (!srcFile) return;
+    const url = URL.createObjectURL(srcFile.blob);
+    if (/pdf/i.test(srcFile.type || srcFile.name || '')) window.open(url, '_blank', 'noopener');
+    else { const a = document.createElement('a'); a.href = url; a.download = srcFile.name || 'original'; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
   useEffect(() => {
     let on = true;
     const e = noteKey && !sample && !embedded ? findRecent(noteKey) : null;
     if (!e || !e.fk) return undefined;
-    getFile(e.fk).then((f) => { if (on && f && f.blob && /pdf/i.test(f.type || f.name || '')) setSrcPdf(f); }).catch(() => {});
+    getFile(e.fk).then((f) => { if (!on || !f || !f.blob) return; setSrcFile(f); if (/pdf/i.test(f.type || f.name || '')) setSrcPdf(f); }).catch(() => {});
     return () => { on = false; };
   }, [noteKey]);
   const openSrc = (ev) => {
@@ -689,7 +698,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           </span>
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
-        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
+        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{srcFile ? <> · <button type="button" className="textlink xr-orig no-print" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}
         {onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}

@@ -2921,3 +2921,5 @@ h1, h2, h3 { text-wrap: balance; }
 .xr-topleft .xr-saved.busy { background: none; }
 .xr-topleft .xr-saved.busy::before { background: var(--muted2); }
 @media (max-width: 640px) { .xr-topleft .xr-saved { padding-left: 10px; font-size: 12px; } }
+
+.xr-orig { display: inline-flex; align-items: center; gap: 4px; font-size: inherit; vertical-align: baseline; }
