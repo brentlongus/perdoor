@@ -2907,3 +2907,9 @@ h1, h2, h3 { text-wrap: balance; }
 .ask-tip.below:hover::after { border-bottom-color: #17223F; border-top-color: transparent; }
 .ask-tip .ask-tip-go { color: #9DB4FF; font-weight: 600; }
 .ask-tip:hover .ask-tip-go { text-decoration: underline; }
+
+/* Signed-in home: the logo and menu sit on a white bar with a thin line, like the header on every other page. */
+.hero-light .hero-nav { position: relative; padding-bottom: 16px !important; }
+.hero-light .hero-nav::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 0; bottom: 0; width: 100vw; transform: translateX(-50%); background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.hero-light .hero-in { padding-top: 28px !important; }
+@media (max-width: 760px) { .hero-light .hero-nav { padding-bottom: 12px !important; } .hero-light .hero-in { padding-top: 18px !important; } }
