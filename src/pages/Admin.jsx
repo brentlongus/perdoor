@@ -43,7 +43,7 @@ function SignIn({ configured, onIn }) {
   return (
     <main className="adm-center">
       <form className="adm-login" onSubmit={go} aria-label="Admin sign in">
-        <Wordmark width={130} per="#4B5563" door="#1E3A8A" label="perdoor" />
+        <Wordmark width={130} per="#111827" door="#1E3A8A" label="perdoor" />
         <h1>Admin sign in</h1>
         {!configured ? <p className="adm-warn">No admin password is set yet. Add <code>ADMIN_PASSWORD</code> in Vercel → Settings → Environment Variables, then redeploy.</p> : null}
         <label htmlFor="adm-pw">Password</label>

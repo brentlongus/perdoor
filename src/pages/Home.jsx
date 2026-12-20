@@ -150,7 +150,7 @@ export default function Home({ onFeedback }) {
     <main>
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
-      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#4B5563" door="#1E3A8A" label="perdoor" /></span><AccountNav /></div></header> : null}
+      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#111827" door="#1E3A8A" label="perdoor" /></span><AccountNav /></div></header> : null}
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
