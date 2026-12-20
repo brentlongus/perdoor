@@ -94,6 +94,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [q, setQ] = useState('');
   const [qOpen, setQOpen] = useState(false);
   const [confirming, setConfirming] = useState(null);
+  const [adding, setAdding] = useState(null); // the deal whose "+ Add" is open
   const qn = q.trim().toLowerCase();
 
   // Older reports saved before search: build what search looks through, one at a time, in the background.
@@ -160,23 +161,24 @@ export default function DealList({ recent, setRecent, onChat }) {
         <span className="dl-tile" data-k={k} aria-hidden="true"><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
           <a className="dl-name" href={openHref(lead)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(); }}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>
-          {sub ? <span className="dl-sub"><b data-k={k}>{NAMES[k]}</b> · {sub}</span> : <span className="dl-sub"><b data-k={k}>{NAMES[k]}</b></span>}
+          {sub ? <span className="dl-sub">{sub}</span> : null}
           {qn && d.hit ? <Hit label={d.hit[0]} value={d.hit[1]} q={qn} /> : null}
-          <span className="dl-chips" onClick={stop}>
-            {KINDS.map((x) => (d.by[x]
-              ? <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}><KindIcon k={x} size={12} />{NAMES[x]}</a>
-              : <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}><KindIcon k={x} size={12} />+ {NAMES[x]}</a>))}
-            {d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report"><KindIcon k="comb" size={12} />Combined</a>
-              : have.length >= 2 ? <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}><KindIcon k="comb" size={12} />Combine {have.length}</button> : null}
-          </span>
+          {/* Chips only when the deal has more than one report; the missing types hide behind "+ Add". */}
+          {have.length >= 2 || adding === d.key ? <span className="dl-chips" onClick={stop}>
+            {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}><KindIcon k={x} size={12} />{NAMES[x]}</a>) : null}
+            {have.length >= 2 ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report"><KindIcon k="comb" size={12} />Combined</a>
+              : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}><KindIcon k="comb" size={12} />Combine</button>) : null}
+            {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}><KindIcon k={x} size={12} />+ {NAMES[x]}</a>) : null}
+          </span> : null}
         </div>
         <span className="dl-due-slot" onClick={stop}><DueBadge at={d.due} /></span>
         <span className="dl-side" onClick={stop}>
           <span className="rb-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
-          <span className="rb-ask">{k !== 'comb' ? <AskBadge name={lead.name} questions={loadChat(lead.id).map((t) => t && t.q)} onOpen={() => onChat(lead.id)} /> : null}</span>
+          <span className="rb-ask">{k !== 'comb' && loadChat(lead.id).length ? <AskBadge name={lead.name} questions={loadChat(lead.id).map((t) => t && t.q)} onOpen={() => onChat(lead.id)} /> : null}</span>
           <span className="dl-date">{when(d.at)}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
+          {KINDS.some((x) => !d.by[x]) && d.leadKind !== 'comb' ? <button type="button" className={'dl-add' + (adding === d.key ? ' on' : '')} aria-expanded={adding === d.key} title="Add a report to this deal" onClick={() => setAdding(adding === d.key ? null : d.key)}>+ Add</button> : null}
           <button type="button" className={'recent-star' + (d.starred ? ' on' : '')} aria-pressed={d.starred} aria-label={(d.starred ? 'Unstar ' : 'Star ') + lead.name} title={d.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => star(d)}>
             <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={d.starred ? '#1E3A8A' : 'none'} stroke={d.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
           </button>

@@ -2999,3 +2999,27 @@ h1, h2, h3 { text-wrap: balance; }
 .recent .dl-row:hover .dl-acts .recent-x, .recent .dl-acts .recent-x:focus-visible { opacity: 1; }
 @media (hover: none) { .recent .dl-acts .recent-x, .recent .dl-acts .recent-star { opacity: 1; } }
 @media (max-width: 640px) { .dl-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); } }
+/* Simpler rows: "+ Add" sits with the star and shows on hover; the missing types open under the name. */
+.dl-add { all: unset; cursor: pointer; font-size: 12.5px; font-weight: 600; color: #6B7280; padding: 4px 8px; border-radius: 6px; opacity: 0; transition: opacity .12s; white-space: nowrap; }
+.dl-row:hover .dl-add, .dl-add:focus-visible, .dl-add.on { opacity: 1; }
+.dl-add:hover, .dl-add.on { color: #111827; background: #F2F4F8; }
+.dl-chip.add { color: #4B5563; }
+@media (hover: none) { .dl-add { opacity: 1; } }
+/* Calmer: one color. The icon shape tells the type; tiles and chips are light gray with dark icons. */
+.dl { --om: #1F2937; --rr: #1F2937; --t12: #1F2937; --loc: #1F2937; --comb: #1F2937; }
+.dl-tile { background: #F2F4F8; color: #1F2937; }
+.dl-tile[data-k="comb"] { background: #0A0A0A; color: #FFFFFF; }
+.dl-tab svg { color: currentColor; }
+.dl-chip { background: #F2F4F8; color: #374151; border-color: #F2F4F8; font-weight: 600; }
+.dl-chip:hover { filter: none; background: #E5E8EE; border-color: #E5E8EE; }
+.dl-chip.comb { background: #FFFFFF; color: #374151; border: 1px solid var(--line); }
+.dl-chip.comb:hover { background: #F2F4F8; color: #111827; }
+.dl-chip.add { background: #FFFFFF; color: #6B7280; border: 1px dashed #CBD2DC; }
+.dl-due.near { background: #F2F4F8; color: #1F2937; }
+.dl-chips { flex-direction: row; }
+.dl-chips > * { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .dl-row { grid-template-columns: 40px minmax(0, 1fr); }
+  .dl-acts { position: absolute; right: 8px; bottom: 8px; grid-column: auto; grid-row: auto; }
+  .dl-main { padding-right: 4px; }
+}
