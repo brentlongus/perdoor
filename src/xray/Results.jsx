@@ -157,7 +157,9 @@ function bottomLines(view, looks) {
   } else if (view.kind === 'location') {
     const pop = v('Population, 3 miles'), jobs = v('Jobs, 3 miles'), inc = v('Median household income'), rent = v('Median gross rent');
     if (pop || jobs) out.push([pop ? pop + ' people' : '', jobs ? jobs + ' jobs' : ''].filter(Boolean).join(' and ') + ' within 3 miles.');
-    if (inc || rent) out.push([inc ? 'Median household income ' + inc : '', rent ? 'median rent ' + rent : ''].filter(Boolean).join('; ') + '.');
+    // Median home value within 3 miles, from the Census table, when it's there.
+    const hv = (() => { const d = view.demo; if (!d || !d.rows) return null; const row = d.rows.find((r) => /median home value/i.test(String(r[0]))); if (!row) return null; const ci = (d.head || []).findIndex((h) => /3 mile/i.test(String(h))); const val = row[ci > 0 ? ci : 2]; return val && val !== '—' ? val : null; })();
+    if (inc || rent || hv) out.push([inc ? 'Median household income ' + inc : '', rent ? 'median rent ' + rent : '', hv ? 'median home value ' + hv : ''].filter(Boolean).join('; ') + (hv || inc || rent ? ' (3 miles).' : '.'));
   }
   const first = (looks || [])[0];
   if (first && view.kind !== 'location') out.push({ check: true, t: first.t, w: first.w });
