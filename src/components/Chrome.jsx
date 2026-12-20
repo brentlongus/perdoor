@@ -4,6 +4,7 @@ import Wordmark from './Wordmark.jsx';
 import { Close, Lock } from './icons.jsx';
 import { linkProps } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
+import { navigate } from '../lib/router.js';
 
 // Pricing and sign-in links, shown only once paid plans are switched on.
 export function AccountNav({ dark }) {
@@ -30,7 +31,9 @@ export function Header() {
 }
 
 export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
-  const { paywall } = useAccount();
+  const { paywall, account } = useAccount();
+  // Signed in: the tour of what perdoor does lives here, not on the home page.
+  const tour = (e) => { e.preventDefault(); if (window.location.pathname === '/') window.dispatchEvent(new Event('perdoor:tour')); else navigate('/?tour=1'); };
   const pitch = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free. Run it on perdoor.com.' : 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Run it on perdoor.com.';
   return (
     <footer className={'site-foot no-print' + (inner ? ' inner' : '')}>
@@ -40,7 +43,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
           <span className="foot-copy">© {new Date().getFullYear()}</span>
         </span>
         <nav className="foot-links" aria-label="Site">
-          <button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
+          {account ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
           <a className="foot-tell" href={'mailto:?subject=' + encodeURIComponent(paywall ? 'A tool for multifamily deals' : 'A free tool for multifamily deals') + '&body=' + encodeURIComponent(pitch + '\n\nhttps://perdoor.com')}>Tell a colleague</a>
         </nav>
       </div>

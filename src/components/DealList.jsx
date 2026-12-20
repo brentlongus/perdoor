@@ -165,10 +165,10 @@ export default function DealList({ recent, setRecent, onChat }) {
           {qn && d.hit ? <Hit label={d.hit[0]} value={d.hit[1]} q={qn} /> : null}
           {/* Chips only when the deal has more than one report; the missing types hide behind "+ Add". */}
           {have.length >= 2 || adding === d.key ? <span className="dl-chips" onClick={stop}>
-            {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}><KindIcon k={x} size={12} />{NAMES[x]}</a>) : null}
-            {have.length >= 2 ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report"><KindIcon k="comb" size={12} />Combined</a>
-              : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}><KindIcon k="comb" size={12} />Combine</button>) : null}
-            {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}><KindIcon k={x} size={12} />+ {NAMES[x]}</a>) : null}
+            {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a>) : null}
+            {have.length >= 2 ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report">Combined</a>
+              : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}>Combine</button>) : null}
+            {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}>+ {NAMES[x]}</a>) : null}
           </span> : null}
         </div>
         <span className="dl-due-slot" onClick={stop}><DueBadge at={d.due} /></span>
@@ -203,7 +203,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           <div className="dl-tabs" role="tablist" aria-label="Show reports by type">
             {tabs.map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={'dl-tab' + (tab === k ? ' on' : '')} data-k={k} onClick={() => setTab(k)}>
-                {k === 'all' ? null : <KindIcon k={k} size={15} />}{k === 'all' ? 'All deals' : NAMES[k]}<b>{count(k)}</b>
+                {k === 'all' ? 'All deals' : NAMES[k]}<b>{count(k)}</b>
               </button>
             ))}
           </div>

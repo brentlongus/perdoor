@@ -103,6 +103,13 @@ export default function Home({ onFeedback }) {
   const compact = returning && !tour;
   const hideTour = () => { setTour(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const showTour = () => { setTour(true); setTimeout(() => { const el = document.querySelector('.tools-band'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
+  // The footer's "See what perdoor does" (signed in): opens the tour here, or arrives with ?tour=1.
+  useEffect(() => {
+    const on = () => showTour();
+    window.addEventListener('perdoor:tour', on);
+    try { if (new URLSearchParams(window.location.search).get('tour') === '1') { window.history.replaceState(null, '', '/'); setTimeout(showTour, 300); } } catch (e) { /* ignore */ }
+    return () => window.removeEventListener('perdoor:tour', on);
+  }, []);
   const [chatId, setChatId] = useState(null);
   const [, setChatTick] = useState(0);
   const [confirming, setConfirming] = useState(null); // url of the run waiting for a yes
@@ -154,7 +161,7 @@ export default function Home({ onFeedback }) {
           </div>
           <div className="drop-col">
             <div className="drop-card">
-              <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title="Drop your files here" chip="PDF, Excel or CSV" />
+              <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title={returning ? 'Drop an OM, rent roll or T12' : 'Drop your files here'} chip="PDF, Excel or CSV" />
             </div>
             {returning ? <AddrGo /> : null}
             {returning ? null : <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
@@ -213,7 +220,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p></div><p className="recent-empty">Your reports will show here after you run one. They’re saved in this browser.</p></section> : null}
-        {returning ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
+        {returning && (tour || !account) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2></div>
