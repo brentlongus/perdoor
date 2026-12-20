@@ -2899,3 +2899,11 @@ h1, h2, h3 { text-wrap: balance; }
 /* Room under the last flag, and no fade once the list is scrolled to the end. */
 .flag-tip .flag-scroll { padding-bottom: 14px !important; }
 .flag-tip.many .flag-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
+
+/* The Asked tooltip opens the chat when clicked or tapped. */
+.ask-tip { cursor: pointer; }
+.ask-tip:hover { background: #17223F; }
+.ask-tip:hover::after { border-top-color: #17223F; }
+.ask-tip.below:hover::after { border-bottom-color: #17223F; border-top-color: transparent; }
+.ask-tip .ask-tip-go { color: #9DB4FF; font-weight: 600; }
+.ask-tip:hover .ask-tip-go { text-decoration: underline; }
