@@ -2890,3 +2890,8 @@ h1, h2, h3 { text-wrap: balance; }
 .site-foot .foot-links .foot-tell { color: #9DB4FF !important; border-left-color: #333333 !important; }
 
 .xr-bottom-note { margin-left: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink3, #6B7280); }
+
+/* Closer Look hover list on Your X-Rays: every flag, scrolls when long; the mouse can move into it. */
+.flag-tip { pointer-events: auto !important; display: flex !important; flex-direction: column; overflow: visible !important; }
+.flag-tip .flag-scroll { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding-right: 6px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4A5878 transparent; }
+.flag-tip.many .flag-scroll { padding-bottom: 4px; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }

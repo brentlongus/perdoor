@@ -23,30 +23,35 @@ export default function FlagList({ count, items, load }) {
     const room = Math.max(120, (below ? window.innerHeight - r.bottom : r.top) - 20);
     setTip({ left, w, top: below ? r.bottom + 8 : r.top - 8, below, room, arrow: r.left + r.width / 2 - left });
   };
-  const hide = () => setTip(null);
+  const tipRef = useRef(null);
+  const timer = useRef(null);
+  const hide = () => { clearTimeout(timer.current); setTip(null); };
+  // Leaving the badge waits a moment, so the mouse can move into the list and scroll it.
+  const later = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setTip(null), 220); };
+  const stay = () => clearTimeout(timer.current);
   useEffect(() => {
     if (!tip) return undefined;
-    const off = (e) => { if (!ref.current || !ref.current.contains(e.target)) hide(); };
-    window.addEventListener('scroll', hide, true); document.addEventListener('pointerdown', off);
-    return () => { window.removeEventListener('scroll', hide, true); document.removeEventListener('pointerdown', off); };
+    const inTip = (t) => tipRef.current && tipRef.current.contains(t);
+    const off = (e) => { if ((!ref.current || !ref.current.contains(e.target)) && !inTip(e.target)) hide(); };
+    const onScroll = (e) => { if (!inTip(e.target)) hide(); };
+    window.addEventListener('scroll', onScroll, true); document.addEventListener('pointerdown', off);
+    return () => { window.removeEventListener('scroll', onScroll, true); document.removeEventListener('pointerdown', off); };
   }, [tip]);
-  // As many flags as fit in the room on screen (about 66px each), the rest counted.
-  const fit = tip ? Math.max(1, Math.min(6, Math.floor(((tip.room || 400) - 70) / 66))) : 6;
   const label = count + (count === 1 ? ' flag' : ' flags') + ' for a closer look';
   return (
     <>
       <span ref={ref} role="button" tabIndex={0} className="recent-look" aria-label={label}
-        onPointerEnter={(e) => { if (e.pointerType === 'mouse') show(); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') hide(); }}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') { stay(); if (!tip) show(); } }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') later(); }}
         onPointerDown={(e) => { wasOpen.current = e.pointerType !== 'mouse' && !!tip; }}
-        onFocus={show} onBlur={hide}
+        onFocus={show} onBlur={() => later()}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (wasOpen.current) hide(); else show(); wasOpen.current = false; }}>
         {FLAG}{count}
       </span>
       {tip ? createPortal(
-        <span role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, maxHeight: tip.room, '--ax': tip.arrow + 'px' }}>
+        <span ref={tipRef} role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '') + (list.length > 5 ? ' many' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, maxHeight: Math.min(tip.room, 440), '--ax': tip.arrow + 'px' }}
+          onPointerEnter={stay} onPointerLeave={(e) => { if (e.pointerType === 'mouse') later(); }}>
           <strong>Closer look · {count}</strong>
-          {list.length ? <ul>{list.slice(0, fit).map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
-          {list.length > fit ? <em>And {list.length - fit} more in the report.</em> : null}
+          {list.length ? <ul className="flag-scroll">{list.map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
         </span>, document.body) : null}
     </>
   );
