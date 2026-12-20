@@ -218,7 +218,7 @@ function Issues() {
   useEffect(() => { api('GET', null, '?view=issues').then((r) => { if (!r.error) setD(r.issues || []); }); }, []);
   if (!d) return null;
   return (
-    <Card title="Document feedback" note={d.length ? 'Reports from users, newest first. Set ISSUES_EMAIL in Vercel to get each one by email.' : 'No reports yet. Set ISSUES_EMAIL in Vercel to get each one by email.'}>
+    <Card title="Feedback" note={d.length ? 'Reports from users, newest first. Set ISSUES_EMAIL in Vercel to get each one by email.' : 'No reports yet. Set ISSUES_EMAIL in Vercel to get each one by email.'}>
       {d.length ? <div style={{ overflowX: 'auto' }}><table className="adm-table"><thead><tr><th>When</th><th>Report</th><th>Figure</th><th>Note</th></tr></thead><tbody>{d.map((x, i) => <tr key={i}><td>{new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>{x.kind}</td><td>{x.figure}</td><td style={{ whiteSpace: 'pre-wrap' }}>{x.note}</td></tr>)}</tbody></table></div> : null}
     </Card>
   );

@@ -27,6 +27,7 @@ export function Header() {
       <div className="wrap site-head-in">
         <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#111827" door="#1E3A8A" /></a>
         <span className="spacer" />
+        <FeedbackBtn />
         <AccountNav />
       </div>
     </header>
@@ -116,23 +117,45 @@ export function Disclaimer({ onClose }) {
 // "Tell us": opens the person's email app with their note filled in. No server, no stored data.
 export function Feedback({ onClose }) {
   const [note, setNote] = useState('');
-  const [err, setErr] = useState(false);
-  const send = (e) => {
+  const [err, setErr] = useState('');
+  const [state, setState] = useState('');
+  // On a report, say which kind, so the note has its context.
+  const kind = (window.location.pathname.match(/^\/(om|rent-roll|t12|location)-xray|^\/(combined|r|x-ray|deal)\b/) || [])[0] || 'home';
+  const send = async (e) => {
     e.preventDefault();
-    if (note.trim().length < 3) { setErr(true); return; }
-    window.location.href = 'mailto:hello@perdoor.com?subject=' + encodeURIComponent('perdoor idea or fix') + '&body=' + encodeURIComponent(note.trim() + '\n\n(sent from ' + window.location.href + ')');
-    onClose();
+    if (note.trim().length < 3) { setErr('Add a few words before sending.'); return; }
+    setState('busy'); setErr('');
+    try {
+      const r = await fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: { kind: 'feedback', figure: kind.replace(/^\//, ''), note: note.trim(), page: window.location.pathname.slice(0, 40) } }) });
+      if (!r.ok) throw new Error('send');
+      setState('done');
+    } catch (x) { setState(''); setErr('That didn’t send. Try again, or email hello@perdoor.com.'); }
   };
   return (
-    <Modal title="Send us a note" onClose={onClose}>
-      <p>An idea, a fix, or a calculator you wish we had.</p>
-      <form onSubmit={send} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <label className="lbl" htmlFor="pd-note">Your note</label>
-        <textarea id="pd-note" className="field" rows={5} value={note} onChange={(e) => { setNote(e.target.value); setErr(false); }} />
-        {err ? <span role="alert" style={{ fontSize: 13, color: 'var(--err)' }}>Add a few words before sending.</span> : null}
-        <span style={{ fontSize: 13, color: 'var(--muted2)' }}>This opens your email app with the note filled in. We read every note.</span>
-        <div className="row"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button type="submit" className="btn btn-primary">Send</button></div>
-      </form>
+    <Modal title={state === 'done' ? 'Thank you' : 'Feedback'} onClose={onClose}>
+      {state === 'done' ? (
+        <>
+          <p>Got it. We read every note, and it helps us make perdoor better.</p>
+          <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Close</button></div>
+        </>
+      ) : (
+        <>
+          <p>An idea, something that looks off, or a feature you wish we had.</p>
+          <form onSubmit={send} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label className="lbl" htmlFor="pd-note">Your note</label>
+            <textarea id="pd-note" className="field" rows={5} value={note} maxLength={1000} onChange={(e) => { setNote(e.target.value); setErr(''); }} />
+            {err ? <span role="alert" style={{ fontSize: 13, color: 'var(--err)' }}>{err}</span> : null}
+            <div className="row"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button type="submit" className="btn btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send'}</button></div>
+          </form>
+        </>
+      )}
     </Modal>
   );
+}
+
+// Signed in: a "Feedback" button in the header on every page.
+export function FeedbackBtn() {
+  const { account } = useAccount();
+  if (!account) return null;
+  return <button type="button" className="fb-btn" onClick={() => window.dispatchEvent(new Event('perdoor:feedback'))}>Feedback</button>;
 }

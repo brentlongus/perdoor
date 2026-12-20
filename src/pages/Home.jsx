@@ -66,7 +66,7 @@ import { useAccount, setSync } from '../lib/account.js';
 import { pullNow } from '../lib/sync.js';
 import { GROUP_CHAT } from '../lib/features.js';
 
-import { AccountNav } from '../components/Chrome.jsx';
+import { AccountNav, FeedbackBtn } from '../components/Chrome.jsx';
 import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT, updateRecent } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
@@ -150,7 +150,7 @@ export default function Home({ onFeedback }) {
     <main>
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
-      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#111827" door="#1E3A8A" label="perdoor" /></span><AccountNav /></div></header> : null}
+      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#111827" door="#1E3A8A" label="perdoor" /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
@@ -213,7 +213,7 @@ export default function Home({ onFeedback }) {
             </div>
             </div>
             ))}
-            {canCombine && !combining ? <p className="rh-more"><button type="button" className="textlink recent-combine" onClick={() => setCombining(true)}>Combine reports from different deals</button></p> : null}
+            {canCombine && !combining ? <p className="rh-more"><button type="button" className="textlink recent-combine" onClick={() => setCombining(true)}>Combine reports</button></p> : null}
             {combining ? (
               <div className="recent-bar" role="toolbar" aria-label="Combine reports">
                 <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : sure && mixed ? <>These look like different properties: {[...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => x.name))].join(' and ')}.</> : picked.length + ' selected'}</span>

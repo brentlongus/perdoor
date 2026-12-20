@@ -3221,3 +3221,9 @@ button.nx-item:hover { background: #F5F6F8; }
 .rh-more { text-align: left; }
 /* Combined reports: the same light tile as the rest; a "Combined" pill says what it is. */
 .dl-tile[data-k="comb"] { background: #F2F4F8; color: #1F2937; }
+/* Feedback, in the header when signed in. */
+.fb-btn { all: unset; cursor: pointer; font-size: 14px; font-weight: 500; color: #4B5563; padding: 6px 10px; border-radius: 8px; }
+.fb-btn:hover { color: #111827; background: #F2F4F8; }
+.fb-btn:focus-visible { outline: 2px solid #0A0A0A; outline-offset: 2px; }
+.home-head-r, .site-head-in { display: flex; align-items: center; gap: 6px; }
+.rh-more .recent-combine { font-size: 12.5px; font-weight: 500; color: #9CA3AF; } .rh-more .recent-combine:hover { color: #4B5563; text-decoration: underline; }

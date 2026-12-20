@@ -20,13 +20,13 @@ export default async function handler(req, res) {
     const r = await redis([['INCR', k], ['EXPIRE', k, '3600', 'NX']]);
     if (r && r[0] > 20) return res.status(429).json({ error: 'Too many reports from here. Please try again later.' });
     const it = { at: Date.now(), kind: clip(b.issue.kind, 20), figure: clip(b.issue.figure, 80), note: clip(b.issue.note, 1000), page: clip(b.issue.page, 40) };
-    if (!it.note && !it.figure) return res.status(400).json({ error: 'Tell us what looks wrong.' });
+    if (!it.note && !(it.figure && it.kind !== 'feedback')) return res.status(400).json({ error: 'Tell us what looks wrong.' });
     await redis([['LPUSH', 'issues', JSON.stringify(it)], ['LTRIM', 'issues', '0', '499']]);
     await logEvent('issue').catch(() => {});
     const to = process.env.ISSUES_EMAIL || process.env.ADMIN_EMAIL;
     if (to) {
       const line = `${it.kind || 'report'}${it.figure ? ' · ' + it.figure : ''}`;
-      await sendEmail({ to, subject: 'perdoor: something looks wrong (' + line + ')', text: line + '\n\n' + it.note, html: `<p><b>${esc(line)}</b></p><p>${esc(it.note).replace(/\n/g, '<br>')}</p>` }).catch(() => {});
+      await sendEmail({ to, subject: it.kind === 'feedback' ? 'perdoor: feedback (' + (it.figure || 'home') + ')' : 'perdoor: something looks wrong (' + line + ')', text: line + '\n\n' + it.note, html: `<p><b>${esc(line)}</b></p><p>${esc(it.note).replace(/\n/g, '<br>')}</p>` }).catch(() => {});
     }
     return res.status(200).json({ ok: true });
   }
