@@ -2908,8 +2908,9 @@ h1, h2, h3 { text-wrap: balance; }
 .ask-tip .ask-tip-go { color: #9DB4FF; font-weight: 600; }
 .ask-tip:hover .ask-tip-go { text-decoration: underline; }
 
-/* Signed-in home: the logo and menu sit on a white bar with a thin line, like the header on every other page. */
-.hero-light .hero-nav { position: relative; padding-bottom: 16px !important; }
-.hero-light .hero-nav::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 0; bottom: 0; width: 100vw; transform: translateX(-50%); background: #FFFFFF; border-bottom: 1px solid var(--line); }
+/* Signed-in home: a slim white header with a thin line that stays at the top; a faint shadow once the page scrolls. */
+.home-head { position: sticky; top: 0; z-index: 60; background: #FFFFFF; border-bottom: 1px solid var(--line); transition: box-shadow .2s ease; }
+.home-head.scrolled { box-shadow: 0 2px 10px rgba(15, 24, 48, .08); }
+.home-head-in { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; padding-bottom: 14px; }
 .hero-light .hero-in { padding-top: 28px !important; }
-@media (max-width: 760px) { .hero-light .hero-nav { padding-bottom: 12px !important; } .hero-light .hero-in { padding-top: 18px !important; } }
+@media (max-width: 760px) { .home-head-in { padding-top: 10px; padding-bottom: 10px; } .hero-light .hero-in { padding-top: 18px !important; } }

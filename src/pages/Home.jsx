@@ -97,6 +97,8 @@ export default function Home({ onFeedback }) {
   const pickView = (v) => { setViewAs(v); try { if (v) localStorage.setItem('perdoor.reviewAs', v); else localStorage.removeItem('perdoor.reviewAs'); } catch (e) { /* ignore */ } window.scrollTo(0, 0); };
   const returning = review && viewAs ? viewAs === 'returning' : autoReturning;
   const [tour, setTour] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const on = () => setScrolled(window.scrollY > 4); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   const compact = returning && !tour;
   const hideTour = () => { setTour(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const showTour = () => { setTour(true); setTimeout(() => { const el = document.querySelector('.tools-band'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
@@ -138,9 +140,11 @@ export default function Home({ onFeedback }) {
   return (
     <main>
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
+      {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
+      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#4B5563" door="#1E3A8A" label="perdoor" /></span><AccountNav /></div></header> : null}
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
-        <div className="wrap hero-nav">{returning ? <span className="hero-logo"><Wordmark width={104} per="#4B5563" door="#1E3A8A" label="perdoor" /></span> : null}<AccountNav dark={!returning} /></div>
+        {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
             {returning ? null : <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>}
