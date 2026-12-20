@@ -6,6 +6,7 @@ import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
+import DealList from '../components/DealList.jsx';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
 // Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
@@ -167,8 +168,9 @@ export default function Home({ onFeedback }) {
           <section className="recent" aria-label="Your recent X-Rays">
             <div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p><span className="recent-sub">{paywall && account && account.left != null ? Math.max(0, account.left) + (Math.max(0, account.left) === 1 ? ' X-Ray' : ' X-Rays') + ' left' + (account.plan === 'free' ? ' on your free plan' : ' this month') + ' · ' : ''}{account && account.sync ? 'Saved in the cloud.' : account ? <>Saved in this browser · <SaveCloud /></> : 'Saved in this browser.'}</span>{canCombine && !combining ? <button type="button" className="recent-combine" onClick={() => setCombining(true)}>Combine reports</button> : null}</div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
-            {groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
-            {[shown.filter((g) => g.r.starred), shown.filter((g) => !g.r.starred)].filter((part) => part.length).map((part, pi) => (
+            {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
+            {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
+            {(combining ? [shown.filter((g) => g.r.starred), shown.filter((g) => !g.r.starred)] : []).filter((part) => part.length).map((part, pi) => (
             <div key={pi} className="recent-part">
             {!pi && part[0].r.starred ? <p className="recent-group">Starred</p> : null}
             <div className={'recent-list' + (combining ? ' picking' : '') + (pi && shown.some((g) => g.r.starred) ? ' recent-rest' : '')}>

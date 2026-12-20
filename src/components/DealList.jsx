@@ -1,0 +1,220 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import FlagList from './FlagList.jsx';
+import AskBadge from './AskBadge.jsx';
+import { Close } from './icons.jsx';
+import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent } from '../xray/recent.js';
+import { openLink } from '../xray/shareLink.js';
+import { buildView, lookItems } from '../xray/metrics.js';
+import { searchInfo } from '../xray/searchIndex.js';
+import { loadChat } from '../xray/askChat.js';
+import { navigate } from '../lib/router.js';
+
+// Your X-Rays, one row per deal: every report on the same property together, with icon chips for the
+// ones you have, "+" chips for the ones you don't, the OM's offer date, tabs by report type and a search
+// that looks inside each report (address, city, broker, contacts, your questions).
+
+export const KINDS = ['om', 'rr', 't12', 'loc'];
+const KIND_OF = { 'OM X-Ray': 'om', 'Rent Roll X-Ray': 'rr', 'T12 X-Ray': 't12', 'Location X-Ray': 'loc', 'Combined report': 'comb' };
+export const NAMES = { om: 'OM', rr: 'Rent Roll', t12: 'T12', loc: 'Location', comb: 'Combined' };
+const TOOL = { om: '/om-xray', rr: '/rent-roll-xray', t12: '/t12-xray', loc: '/location-xray' };
+const kindOf = (x) => (Array.isArray(x.parts) ? 'comb' : KIND_OF[x.title] || 'om');
+
+export function KindIcon({ k, size = 16 }) {
+  const p = {
+    om: <><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /><path d="M10 13h6M10 17h6" /></>,
+    rr: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9.5h16M4 14.5h16M10 4v16" /></>,
+    t12: <><path d="M4 20h16" /><path d="M7 20v-6M12 20V8M17 20v-9" /></>,
+    loc: <><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>,
+    comb: <><path d="m12 3 9 5-9 5-9-5z" /><path d="m3 13 9 5 9-5" /></>,
+  }[k];
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>;
+}
+
+const norm = (x) => String(x || '').toLowerCase().replace(/\s·\s.*$/, '').replace(/\b(apartments?|apts?|the|homes|residences|community|at)\b/g, '').replace(/[^a-z0-9]/g, '');
+const streetOf = (s) => norm(String(s || '').split(',')[0]);
+const tOf = (x) => x.updated || x.when || 0;
+const addrOf = (x) => ((x.sx || []).find(([l]) => l === 'Address') || [])[1] || '';
+const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
+
+// Reports → deals. Same property name goes together; a Location X-Ray joins the deal whose address it matches.
+function toDeals(recent) {
+  const deals = new Map();
+  const get = (key) => { if (!deals.has(key)) deals.set(key, { key, by: {}, all: [] }); return deals.get(key); };
+  const put = (d, x) => { const k = kindOf(x); (d.by[k] = d.by[k] || []).push(x); d.all.push(x); };
+  const locs = [];
+  recent.forEach((x) => { if (kindOf(x) === 'loc') locs.push(x); else put(get('n:' + (norm(x.name) || x.id)), x); });
+  locs.forEach((x) => {
+    const st = streetOf(addrOf(x) || x.name);
+    const home = st && [...deals.values()].find((d) => d.all.some((y) => streetOf(addrOf(y)) === st));
+    put(home || get('l:' + (st || x.id)), x);
+  });
+  return [...deals.values()].map((d) => {
+    KINDS.concat('comb').forEach((k) => { if (d.by[k]) d.by[k].sort((a, b) => tOf(b) - tOf(a)); });
+    const leadKind = ['om', 'rr', 't12', 'loc', 'comb'].find((k) => d.by[k]);
+    const lead = d.by[leadKind][0];
+    const om = d.by.om && d.by.om[0];
+    return { ...d, lead, leadKind, at: Math.max(...d.all.map(tOf)), starred: d.all.some((x) => x.starred), due: om && om.due ? om.due : null, addr: d.all.map(addrOf).find(Boolean) || '' };
+  }).sort((a, b) => b.at - a.at);
+}
+
+// "Offers due in 2 days": red within 3 days, blue within 3 weeks, gray after; crossed out once it has passed (shown for 2 weeks).
+function DueBadge({ at }) {
+  if (!at) return null;
+  const today = new Date(new Date().toDateString()).getTime();
+  const days = Math.round((at - today) / 864e5);
+  if (days < -14) return null;
+  const date = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const txt = days < 0 ? 'Offers were due ' + date : days === 0 ? 'Offers due today' : days === 1 ? 'Offers due tomorrow' : days <= 6 ? 'Offers due in ' + days + ' days' : 'Offers due ' + date;
+  const cls = days < 0 ? ' past' : days <= 3 ? ' soon' : days <= 21 ? ' near' : '';
+  return (
+    <span className={'dl-due' + cls} title={'Offers due ' + new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', from the OM'}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
+      {txt}
+    </span>
+  );
+}
+
+// The words that matched, highlighted.
+function Hit({ label, value, q }) {
+  const i = value.toLowerCase().indexOf(q);
+  if (i < 0) return null;
+  // Start at the piece of the line the match is in (after the last " · " before it), or a word close to it.
+  const dot = value.lastIndexOf(' · ', i); let from = dot < 0 ? 0 : dot + 3;
+  if (i - from > 40) { const sp = value.indexOf(' ', i - 40); from = sp > 0 && sp < i ? sp + 1 : i - 40; }
+  const to = value.indexOf(' · ', i + q.length);
+  const end = to > 0 ? to : Math.min(value.length, i + q.length + 60);
+  return <span className="dl-hit">Matched: {label !== 'Asked' ? label + ': ' : 'you asked “'}{from ? '…' : ''}{value.slice(from, i)}<mark>{value.slice(i, i + q.length)}</mark>{value.slice(i + q.length, end)}{label === 'Asked' ? '”' : ''}</span>;
+}
+
+const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
+
+export default function DealList({ recent, setRecent, onChat }) {
+  const deals = useMemo(() => toDeals(recent), [recent]);
+  const [tab, setTab] = useState('all');
+  const [q, setQ] = useState('');
+  const [qOpen, setQOpen] = useState(false);
+  const [confirming, setConfirming] = useState(null);
+  const qn = q.trim().toLowerCase();
+
+  // Older reports saved before search: build what search looks through, one at a time, in the background.
+  const tried = useRef(new Set());
+  useEffect(() => {
+    const todo = recent.filter((x) => !x.sx && !Array.isArray(x.parts) && !tried.current.has(x.id)).slice(0, 25);
+    if (!todo.length) return undefined;
+    let on = true;
+    (async () => {
+      for (const x of todo) {
+        if (!on) return;
+        tried.current.add(x.id);
+        try { const o = await openLink(x.url); const v = o && o.t && o.t !== 'combined' ? buildView(o.t, o.d) : null; const info = searchInfo(v); updateRecent(x.id, info || { sx: [] }); } catch (e) { /* try again next visit */ }
+      }
+    })();
+    return () => { on = false; };
+  }, [recent]);
+
+  // Search first, then the tab; tab counts follow the search.
+  const matched = qn ? deals.map((d) => { let hit = null; const ok = d.all.some((x) => fields(x).some(([l, v]) => { if (!v.toLowerCase().includes(qn)) return false; if (!hit && l !== 'Name') hit = [l, v]; return true; })); return ok ? { ...d, hit } : null; }).filter(Boolean) : deals;
+  const count = (k) => (k === 'all' ? matched.length : matched.filter((d) => d.by[k]).length);
+  const list = tab === 'all' ? matched : matched.filter((d) => d.by[tab]);
+  const showBar = deals.length >= 3;
+  const tabs = ['all', ...KINDS.filter((k) => deals.some((d) => d.by[k]))];
+
+  const star = (d) => { let out; if (d.starred) d.all.filter((x) => x.starred).forEach((x) => { out = toggleStar(x.id); }); else out = toggleStar(d.lead.id); if (out) setRecent(out); };
+  const remove = (d) => { d.all.forEach((x) => removeRecent(x.id)); setRecent(listRecent()); setConfirming(null); };
+  const combine = (d) => {
+    const parts = KINDS.filter((k) => d.by[k]).map((k) => d.by[k][0]);
+    const lead = parts.find((x) => kindOf(x) !== 'loc') || parts[0];
+    const id = saveCombined({ name: lead.name, parts, detail: parts.map((x) => NAMES[kindOf(x)]).join(' · '), units: lead.units });
+    setRecent(listRecent());
+    navigate(openHref({ url: '/combined', id }));
+  };
+  const addHref = (d, k) => {
+    if (k !== 'loc' || !d.addr) return TOOL[k];
+    const zip = (d.addr.match(/\b(\d{5})(?:-\d{4})?\b/) || [])[1] || '';
+    return TOOL.loc + '?street=' + encodeURIComponent(d.addr.split(',')[0].trim()) + (zip ? '&zip=' + zip : '');
+  };
+  const looksOf = (d) => {
+    const withFlags = d.all.filter((x) => !Array.isArray(x.parts) && x.looks > 0);
+    const n = withFlags.reduce((s, x) => s + x.looks, 0);
+    const many = new Set(withFlags.map(kindOf)).size > 1;
+    const items = withFlags.every((x) => Array.isArray(x.lookList) && x.lookList.length) ? withFlags.flatMap((x) => x.lookList.map((it) => ({ ...it, t: many ? NAMES[kindOf(x)] + ' · ' + (it.t || '') : it.t }))) : null;
+    const load = () => Promise.all(withFlags.map((x) => (Array.isArray(x.lookList) && x.lookList.length ? Promise.resolve(x.lookList) : openLink(x.url).then((o) => { const it = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (it.length) updateRecent(x.id, { looks: it.length, lookList: it }); return it; }).catch(() => []))
+      .then((l) => l.map((it) => ({ ...it, t: many ? NAMES[kindOf(x)] + ' · ' + (it.t || '') : it.t }))))).then((all) => all.flat());
+    return { n, items, load };
+  };
+  const when = (t) => {
+    const d = new Date(t), now = new Date();
+    const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 86400000);
+    return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
+  const row = (d) => {
+    const lead = d.lead, k = d.leadKind, open = () => window.location.assign(openHref(lead));
+    const have = KINDS.filter((x) => d.by[x]);
+    const lk = looksOf(d);
+    const units = unitsOf(lead) || d.all.map(unitsOf).find(Boolean);
+    const sub = String(lead.detail || '').replace(/^\s*[\d,]+ units(\s·\s)?/, '');
+    const stop = (e) => e.stopPropagation();
+    return (
+      <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '')} onClick={open}>
+        <span className="dl-tile" data-k={k} aria-hidden="true"><KindIcon k={k} size={20} /></span>
+        <div className="dl-main">
+          <a className="dl-name" href={openHref(lead)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(); }}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>
+          {sub ? <span className="dl-sub"><b data-k={k}>{NAMES[k]}</b> · {sub}</span> : <span className="dl-sub"><b data-k={k}>{NAMES[k]}</b></span>}
+          {qn && d.hit ? <Hit label={d.hit[0]} value={d.hit[1]} q={qn} /> : null}
+          <span className="dl-chips" onClick={stop}>
+            {KINDS.map((x) => (d.by[x]
+              ? <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}><KindIcon k={x} size={12} />{NAMES[x]}</a>
+              : <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}><KindIcon k={x} size={12} />+ {NAMES[x]}</a>))}
+            {d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report"><KindIcon k="comb" size={12} />Combined</a>
+              : have.length >= 2 ? <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}><KindIcon k="comb" size={12} />Combine {have.length}</button> : null}
+          </span>
+        </div>
+        <span className="dl-due-slot" onClick={stop}><DueBadge at={d.due} /></span>
+        <span className="dl-side" onClick={stop}>
+          <span className="rb-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
+          <span className="rb-ask">{k !== 'comb' ? <AskBadge name={lead.name} questions={loadChat(lead.id).map((t) => t && t.q)} onOpen={() => onChat(lead.id)} /> : null}</span>
+          <span className="dl-date">{when(d.at)}</span>
+        </span>
+        <span className="dl-acts" onClick={stop}>
+          <button type="button" className={'recent-star' + (d.starred ? ' on' : '')} aria-pressed={d.starred} aria-label={(d.starred ? 'Unstar ' : 'Star ') + lead.name} title={d.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => star(d)}>
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={d.starred ? '#1E3A8A' : 'none'} stroke={d.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          </button>
+          <button type="button" className="recent-x" aria-label={'Remove ' + lead.name} title="Remove" onClick={() => setConfirming(d.key)}><Close size={13} /></button>
+        </span>
+        {confirming === d.key ? (
+          <div className="recent-confirm dl-confirm" role="alertdialog" aria-label={'Remove ' + lead.name + '?'} onClick={stop} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>
+            <span>Remove <strong>{lead.name}</strong>{d.all.length > 1 ? ' and its ' + d.all.length + ' reports' : ''}? This can’t be undone.</span>
+            <button type="button" className="rc-yes" autoFocus onClick={() => remove(d)}>Remove</button>
+            <button type="button" className="rc-no" onClick={() => setConfirming(null)}>Cancel</button>
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  const starredList = list.filter((d) => d.starred), rest = list.filter((d) => !d.starred);
+  return (
+    <div className="dl">
+      {showBar ? (
+        <div className={'dl-bar' + (qOpen || q ? ' q-open' : '')}>
+          <div className="dl-tabs" role="tablist" aria-label="Show reports by type">
+            {tabs.map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={'dl-tab' + (tab === k ? ' on' : '')} data-k={k} onClick={() => setTab(k)}>
+                {k === 'all' ? null : <KindIcon k={k} size={15} />}{k === 'all' ? 'All deals' : NAMES[k]}<b>{count(k)}</b>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="dl-q-btn" aria-label="Search" onClick={() => setQOpen(true)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+          <label className={'dl-q' + (q ? ' on' : '')}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search anything" aria-label="Search your X-Rays: names, addresses, cities, brokers, contacts and your questions" autoFocus={qOpen} onBlur={() => { if (!q) setTimeout(() => setQOpen(false), 200); }} />
+          </label>
+        </div>
+      ) : null}
+      {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' deal matches' : ' deals match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (tab !== 'all' ? ' in ' + NAMES[tab] : '') + '.'}</p> : null}
+      {starredList.length ? <><p className="recent-group">Starred</p><div className="dl-list">{starredList.map(row)}</div></> : null}
+      {rest.length ? <div className={'dl-list' + (starredList.length ? ' recent-rest' : '')}>{rest.map(row)}</div> : null}
+    </div>
+  );
+}

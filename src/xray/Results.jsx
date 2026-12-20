@@ -1,3 +1,4 @@
+import { searchInfo } from './searchIndex.js';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Ask from './Ask.jsx';
@@ -587,6 +588,9 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
     window.open(url + '#page=' + m[1], '_blank', 'noopener');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
+  // What "Search anything" on the home page looks through, and the OM's offer date for its badge.
+  const sInfo = !sample && !embedded ? searchInfo(rawView) : null, sSig = sInfo ? JSON.stringify(sInfo) : '';
+  useEffect(() => { if (!noteKey || !sInfo) return; const e = findRecent(noteKey); if (e && JSON.stringify({ sx: e.sx, due: e.due == null ? null : e.due }) !== sSig) updateRecent(noteKey, sInfo); }, [noteKey, sSig]);
   useEffect(() => { if (!noteKey || sample || embedded) return; const e = findRecent(noteKey); if (e && (e.looks !== lookList.length || JSON.stringify(e.lookList || []) !== lookSig)) updateRecent(noteKey, { looks: lookList.length, lookList }); }, [noteKey, lookSig]);
   const [link, setLink] = useState(null);
   const artRef = useRef(null);

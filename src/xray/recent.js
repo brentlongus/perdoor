@@ -3,10 +3,10 @@
 // person turns on "Keep my X-Rays in my account" (src/lib/sync.js copies this list to their account).
 // A property can have several underwriting cases (Base, Downside…): each case is its own entry,
 // grouped under the property on the home page. Starred properties are never pushed out;
-// up to 5 other properties are kept, each with all of its cases. Combined sets are always kept.
+// up to 25 other reports are kept, each with all of its cases. Combined sets are always kept.
 import { pruneFiles } from './fileStore.js';
 const KEY = 'perdoor.recent';
-const MAX = 5;
+const MAX = 25;
 export const groupOf = (x) => String(x.title || '') + '|' + String(x.name || '').trim().toLowerCase();
 const keyOf = (x) => groupOf(x) + '|' + String(x.case || '').trim().toLowerCase();
 const t = (x) => x.updated || x.when || 0;
