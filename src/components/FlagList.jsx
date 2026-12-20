@@ -51,7 +51,7 @@ export default function FlagList({ count, items, load }) {
         <span ref={tipRef} role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '') + (list.length > 5 ? ' many' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, maxHeight: Math.min(tip.room, 440), '--ax': tip.arrow + 'px' }}
           onPointerEnter={stay} onPointerLeave={(e) => { if (e.pointerType === 'mouse') later(); }}>
           <strong>Closer look · {count}</strong>
-          {list.length ? <ul className="flag-scroll">{list.map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
+          {list.length ? <ul className="flag-scroll" onScroll={(e) => { const u = e.currentTarget; u.classList.toggle('at-end', u.scrollTop + u.clientHeight >= u.scrollHeight - 4); }}>{list.map((x, i) => <li key={i}>{x.t ? <b>{x.t}</b> : null}{x.w ? <span>{x.w}</span> : null}</li>)}</ul> : <em>Loading…</em>}
         </span>, document.body) : null}
     </>
   );
