@@ -3108,3 +3108,24 @@ h1, h2, h3 { text-wrap: balance; }
 /* Back to icon-only tiles on the cards. */
 .dl-row { grid-template-columns: 40px minmax(0, 1fr) auto auto auto; }
 @media (max-width: 640px) { .dl-row { grid-template-columns: 40px minmax(0, 1fr); } }
+/* Tab counts: just the number in parentheses. */
+.dl-tab .dl-tab-n { font-weight: 500; color: #9CA3AF; margin-left: -2px; }
+.dl-tab.on .dl-tab-n { color: #6B7280; }
+/* Key date badge is a button now. */
+button.dl-due { border: 0; cursor: pointer; font-family: inherit; }
+button.dl-due:hover { filter: brightness(.97); }
+/* Key dates editor, under the deal's name. */
+.dl-kd { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #FAFBFC; cursor: default; display: flex; flex-direction: column; gap: 10px; }
+.dl-kd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.dl-kd-list li { display: flex; align-items: center; gap: 10px; }
+.dl-kd-t { font-weight: 600; color: #111827; min-width: 140px; }
+.dl-kd-at { color: #374151; }
+.dl-kd-src { color: #9CA3AF; font-size: 12px; }
+.dl-kd-x { all: unset; cursor: pointer; font-size: 12px; color: #6B7280; text-decoration: underline; }
+.dl-kd-x:hover { color: #B91C1C; }
+.dl-kd-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dl-kd-add select, .dl-kd-add input { height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 500 13.5px Inter, system-ui, sans-serif; color: #111827; background: #FFFFFF; }
+.dl-kd-other { width: 150px; }
+.dl-kd-add .btn { height: 34px; min-height: 0 !important; padding: 0 14px !important; font-size: 13px; }
+.dl-kd-done { font-size: 13px; }
+.dl-row > .dl-tile { align-self: start; }

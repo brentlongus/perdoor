@@ -36,6 +36,24 @@ const tOf = (x) => x.updated || x.when || 0;
 const addrOf = (x) => ((x.sx || []).find(([l]) => l === 'Address') || [])[1] || '';
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
 
+// Key dates on a deal: the OM's offer date (read from the OM), plus any the person added (LOI, due diligence, closing…).
+export const DATE_TYPES = ['Offers due', 'LOI due', 'Due diligence ends', 'Financing deadline', 'Closing', 'Tour', 'Other'];
+function datesOf(d, om) {
+  const out = [];
+  if (om && om.due) out.push({ t: 'Offers due', at: om.due, auto: true });
+  d.all.forEach((x) => {
+    if (x.dueSet) out.push({ t: 'Offers due', at: x.dueSet, id: x.id, old: true });
+    (x.keyDates || []).forEach((k, i) => { if (k && k.at) out.push({ t: k.t || 'Key date', at: k.at, id: x.id, i }); });
+  });
+  return out.sort((a, b) => a.at - b.at);
+}
+// The one to show: the next one coming up, else the latest that passed in the last two weeks.
+const today0 = () => new Date(new Date().toDateString()).getTime();
+function nextDate(dates) {
+  const t = today0();
+  return dates.find((x) => x.at >= t) || dates.filter((x) => x.at >= t - 14 * 864e5).slice(-1)[0] || null;
+}
+
 // Reports → deals. Same property name goes together; a Location X-Ray joins the deal whose address it matches.
 function toDeals(recent) {
   const deals = new Map();
@@ -53,24 +71,61 @@ function toDeals(recent) {
     const leadKind = ['om', 'rr', 't12', 'loc', 'comb'].find((k) => d.by[k]);
     const lead = d.by[leadKind][0];
     const om = d.by.om && d.by.om[0];
-    return { ...d, lead, leadKind, at: Math.max(...d.all.map(tOf)), starred: d.all.some((x) => x.starred), due: om && om.due ? om.due : (d.all.find((x) => x.dueSet) || {}).dueSet || null, dueMine: !(om && om.due) && d.all.some((x) => x.dueSet), addr: d.all.map(addrOf).find(Boolean) || '' };
+    return { ...d, lead, leadKind, at: Math.max(...d.all.map(tOf)), starred: d.all.some((x) => x.starred), dates: datesOf(d, om), addr: d.all.map(addrOf).find(Boolean) || '' };
   }).sort((a, b) => b.at - a.at);
 }
 
 // "Offers due in 2 days": red within 3 days, blue within 3 weeks, gray after; crossed out once it has passed (shown for 2 weeks).
-function DueBadge({ at, mine, onEdit }) {
-  if (!at) return null;
-  const today = new Date(new Date().toDateString()).getTime();
-  const days = Math.round((at - today) / 864e5);
-  if (days < -14) return null;
-  const date = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const txt = days < 0 ? 'Offers were due ' + date : days === 0 ? 'Offers due today' : days === 1 ? 'Offers due tomorrow' : days <= 6 ? 'Offers due in ' + days + ' days' : 'Offers due ' + date;
+function DueBadge({ date, onEdit }) {
+  if (!date) return null;
+  const { at, t: label } = date;
+  const days = Math.round((at - today0()) / 864e5);
+  const day = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const what = label === 'Offers due' ? 'Offers due' : label;
+  const txt = days < 0 ? what + (label === 'Offers due' ? ' were ' : ' was ') + day : days === 0 ? what + ' today' : days === 1 ? what + ' tomorrow' : days <= 6 ? what + ' in ' + days + ' days' : what + ' ' + day;
   const cls = days < 0 ? ' past' : days <= 3 ? ' soon' : days <= 21 ? ' near' : '';
+  const long = new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   return (
-    <span className={'dl-due' + cls} title={'Offers due ' + new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (mine ? ', set by you. Click to change.' : ', from the OM')} onClick={mine && onEdit ? onEdit : undefined} style={mine && onEdit ? { cursor: 'pointer' } : undefined}>
+    <button type="button" className={'dl-due' + cls} title={label + ': ' + long + (date.auto ? ', from the OM' : '') + '. Click for key dates.'} onClick={onEdit}>
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
-      {txt}
-    </span>
+      {txt.replace('Offers due were', 'Offers were due')}
+    </button>
+  );
+}
+
+// Key dates for one deal: the ones it has, and a line to add one (what it is, and the date).
+function KeyDates({ d, onClose, setRecent }) {
+  const [t, setT] = useState('LOI due');
+  const [other, setOther] = useState('');
+  const [v, setV] = useState('');
+  const fmt = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const save = (list) => { updateRecent(d.lead.id, { keyDates: list }); setRecent(listRecent()); };
+  const mine = (d.lead.keyDates || []).filter(Boolean);
+  const add = (e) => {
+    e.preventDefault();
+    if (!v) return;
+    const label = t === 'Other' ? (other.trim().slice(0, 40) || 'Key date') : t;
+    save([...mine, { t: label, at: new Date(v + 'T00:00:00').getTime() }]);
+    setV(''); setOther('');
+  };
+  const remove = (x) => {
+    if (x.old) { updateRecent(x.id, { dueSet: undefined }); setRecent(listRecent()); return; }
+    if (x.id === d.lead.id) save(mine.filter((_, i) => i !== x.i));
+    else { const e = d.all.find((y) => y.id === x.id); if (e) { updateRecent(e.id, { keyDates: (e.keyDates || []).filter((_, i) => i !== x.i) }); setRecent(listRecent()); } }
+  };
+  return (
+    <div className="dl-kd" onClick={(e) => e.stopPropagation()}>
+      {d.dates.length ? <ul className="dl-kd-list">{d.dates.map((x, n) => (
+        <li key={n}><span className="dl-kd-t">{x.t}</span><span className="dl-kd-at">{fmt(x.at)}</span>{x.auto ? <span className="dl-kd-src">from the OM</span> : <button type="button" className="dl-kd-x" aria-label={'Remove ' + x.t} onClick={() => remove(x)}>Remove</button>}</li>
+      ))}</ul> : null}
+      <form className="dl-kd-add" onSubmit={add}>
+        <select value={t} onChange={(e) => setT(e.target.value)} aria-label="What the date is">{DATE_TYPES.map((x) => <option key={x}>{x}</option>)}</select>
+        {t === 'Other' ? <input className="dl-kd-other" value={other} onChange={(e) => setOther(e.target.value)} placeholder="What is it?" maxLength={40} aria-label="Name the date" /> : null}
+        <input type="date" value={v} onChange={(e) => setV(e.target.value)} aria-label="Date" required />
+        <button type="submit" className="btn btn-primary" disabled={!v}>Add date</button>
+        <button type="button" className="textlink dl-kd-done" onClick={onClose}>Done</button>
+      </form>
+    </div>
   );
 }
 
@@ -95,26 +150,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [qOpen, setQOpen] = useState(false);
   const [confirming, setConfirming] = useState(null);
   const [adding, setAdding] = useState(null); // the deal whose "+ Add" is open
-  // "+ Offer date": only for deals whose OM didn't give one. Kept on the deal's main report; clearing the date removes it.
-  const dateRef = useRef(null);
-  const dateFor = useRef(null);
-  const pickDate = (d, ev) => {
-    dateFor.current = d;
-    const el = dateRef.current; if (!el) return;
-    // Open the picker next to what was clicked.
-    const t = ev && ev.currentTarget, box = el.parentElement;
-    if (t && box) { const a = t.getBoundingClientRect(), b = box.getBoundingClientRect(); el.style.top = (a.bottom - b.top) + 'px'; el.style.left = (a.left - b.left) + 'px'; el.style.right = 'auto'; }
-    el.value = d.due ? new Date(d.due).toISOString().slice(0, 10) : '';
-    try { if (el.showPicker) el.showPicker(); else el.click(); } catch (e) { el.focus(); el.click(); }
-  };
-  const onDate = (e) => {
-    const d = dateFor.current; if (!d) return;
-    const v = e.target.value;
-    const at = v ? new Date(v + 'T00:00:00').getTime() : null;
-    d.all.filter((x) => x.dueSet && x.id !== d.lead.id).forEach((x) => updateRecent(x.id, { dueSet: undefined }));
-    updateRecent(d.lead.id, { dueSet: at || undefined });
-    setRecent(listRecent()); setAdding(null);
-  };
+  const [dating, setDating] = useState(null); // the deal whose key dates are open
   const qn = q.trim().toLowerCase();
 
   // Older reports saved before search: build what search looks through, one at a time, in the background.
@@ -188,18 +224,19 @@ export default function DealList({ recent, setRecent, onChat }) {
             {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a>) : null}
             {have.length >= 2 ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report">Combined</a>
               : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}>Combine</button>) : null}
-            {adding === d.key && !d.due ? <button type="button" className="dl-chip add" onClick={(e) => pickDate(d, e)} title="Add the offer date for this deal">+ Offer date</button> : null}
+            {adding === d.key ? <button type="button" className="dl-chip add" onClick={() => { setDating(d.key); setAdding(null); }} title="Add a key date: offers due, LOI, due diligence, closing…">+ Key date</button> : null}
             {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}>+ {NAMES[x]}</a>) : null}
           </span> : null}
+          {dating === d.key ? <KeyDates d={d} setRecent={setRecent} onClose={() => setDating(null)} /> : null}
         </div>
-        <span className="dl-due-slot" onClick={stop}><DueBadge at={d.due} mine={d.dueMine} onEdit={(e) => pickDate(d, e)} /></span>
+        <span className="dl-due-slot" onClick={stop}><DueBadge date={nextDate(d.dates)} onEdit={() => setDating(dating === d.key ? null : d.key)} /></span>
         <span className="dl-side" onClick={stop}>
           <span className="rb-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
           <span className="rb-ask">{k !== 'comb' && loadChat(lead.id).length ? <AskBadge name={lead.name} questions={loadChat(lead.id).map((t) => t && t.q)} onOpen={() => onChat(lead.id)} /> : null}</span>
           <span className="dl-date">{when(d.at)}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
-          {(KINDS.some((x) => !d.by[x]) || !d.due) && d.leadKind !== 'comb' ? <button type="button" className={'dl-add' + (adding === d.key ? ' on' : '')} aria-expanded={adding === d.key} title="Add a report to this deal" onClick={() => setAdding(adding === d.key ? null : d.key)}>+ Add</button> : null}
+          {d.leadKind !== 'comb' ? <button type="button" className={'dl-add' + (adding === d.key ? ' on' : '')} aria-expanded={adding === d.key} title="Add a report to this deal" onClick={() => setAdding(adding === d.key ? null : d.key)}>+ Add</button> : null}
           <button type="button" className={'recent-star' + (d.starred ? ' on' : '')} aria-pressed={d.starred} aria-label={(d.starred ? 'Unstar ' : 'Star ') + lead.name} title={d.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => star(d)}>
             <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={d.starred ? '#1E3A8A' : 'none'} stroke={d.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
           </button>
@@ -219,13 +256,12 @@ export default function DealList({ recent, setRecent, onChat }) {
   const starredList = list.filter((d) => d.starred), rest = list.filter((d) => !d.starred);
   return (
     <div className="dl">
-      <input ref={dateRef} type="date" className="dl-date-input" tabIndex={-1} aria-hidden="true" onChange={onDate} />
       {showBar ? (
         <div className={'dl-bar' + (qOpen || q ? ' q-open' : '')}>
           <div className="dl-tabs" role="tablist" aria-label="Show reports by type">
             {tabs.map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={'dl-tab' + (tab === k ? ' on' : '')} data-k={k} onClick={() => setTab(k)}>
-                {k === 'all' ? 'All deals' : NAMES[k]}<b>{count(k)}</b>
+                {k === 'all' ? 'All deals' : NAMES[k]}<span className="dl-tab-n">({count(k)})</span>
               </button>
             ))}
           </div>
