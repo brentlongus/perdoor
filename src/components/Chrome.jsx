@@ -5,6 +5,9 @@ import { Close, Lock } from './icons.jsx';
 import { linkProps } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
 import { navigate } from '../lib/router.js';
+import { listRecent } from '../xray/recent.js';
+// Anyone with saved X-Rays (signed in or not) gets the tour link in the footer, not on the home page.
+const hasRecent = () => { try { return listRecent().length > 0; } catch (e) { return false; } };
 
 // Pricing and sign-in links, shown only once paid plans are switched on.
 export function AccountNav({ dark }) {
@@ -43,7 +46,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
           <span className="foot-copy">© {new Date().getFullYear()}</span>
         </span>
         <nav className="foot-links" aria-label="Site">
-          {account ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
+          {account || hasRecent() ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<button type="button" onClick={onAbout}>About</button>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/faq')}>FAQ</a><a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
           <a className="foot-tell" href={'mailto:?subject=' + encodeURIComponent(paywall ? 'A tool for multifamily deals' : 'A free tool for multifamily deals') + '&body=' + encodeURIComponent(pitch + '\n\nhttps://perdoor.com')}>Tell a colleague</a>
         </nav>
       </div>

@@ -3094,3 +3094,14 @@ h1, h2, h3 { text-wrap: balance; }
   .hero-compact .drop .cta { grid-column: 3 !important; }
   .hero-compact .hero-in { padding-top: 18px !important; padding-bottom: 18px !important; }
 }
+/* The report type, named under its tile. */
+.dl-type { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; width: 56px; }
+.dl-type-name { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4B5563; white-space: nowrap; line-height: 1.1; }
+.dl-row { grid-template-columns: 56px minmax(0, 1fr) auto auto auto; }
+@media (max-width: 640px) { .dl-row { grid-template-columns: 56px minmax(0, 1fr); } }
+.dl { position: relative; }
+.dl-date-input { position: absolute; top: 0; right: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+/* The report type written in its tile. */
+.dl-tile-name { width: 56px; height: 44px; border-radius: 10px; background: #F2F4F8; color: #1F2937; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; text-align: center; line-height: 1.05; }
+.dl-tile-name.long { font-size: 9.5px; letter-spacing: .05em; }
+.dl-tile-name[data-k="comb"] { background: #0A0A0A; color: #FFFFFF; }
