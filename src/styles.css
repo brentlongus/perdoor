@@ -3219,3 +3219,5 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-sbar { margin-bottom: 26px; }
 .tools.tools-compact .recent { padding-top: 12px; }
 .rh-more { text-align: left; }
+/* Combined reports: the same light tile as the rest; a "Combined" pill says what it is. */
+.dl-tile[data-k="comb"] { background: #F2F4F8; color: #1F2937; }

@@ -225,9 +225,9 @@ export default function DealList({ recent, setRecent, onChat }) {
           {sub ? <span className="dl-sub">{sub}</span> : null}
           {qn && d.hit ? <Hit label={d.hit[0]} value={d.hit[1]} q={qn} /> : null}
           {/* Chips only when the deal has more than one report; the missing types hide behind "+ Add". */}
-          {have.length >= 2 || adding === d.key ? <span className="dl-chips" onClick={stop}>
+          {have.length >= 2 || d.by.comb || adding === d.key ? <span className="dl-chips" onClick={stop}>
             {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a>) : null}
-            {have.length >= 2 ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report">Combined</a>
+            {have.length >= 2 || d.by.comb ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report">Combined</a>
               : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}>Combine</button>) : null}
             {adding === d.key ? <button type="button" className="dl-chip add" onClick={() => { setDating(d.key); setAdding(null); }} title="Add a key date: offers due, LOI, due diligence, closing…">+ Key date</button> : null}
             {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}>+ {NAMES[x]}</a>) : null}
