@@ -3234,3 +3234,4 @@ button.nx-item:hover { background: #F5F6F8; }
   .dl-side .dl-date { min-width: 0; text-align: right; }
   .dl-acts { width: 132px; justify-content: flex-end; }
 }
+.rh-more { padding-left: 19px; } @media (max-width: 640px) { .rh-more { padding-left: 15px; } }
