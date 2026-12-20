@@ -3151,3 +3151,10 @@ button.dl-due:hover { filter: brightness(.97); }
 .dl-kd-add input:focus { outline: none; border-color: #0A0A0A; box-shadow: 0 0 0 3px rgba(10, 10, 10, .06); }
 .dl-kd-add .btn { height: 40px; padding: 0 18px !important; font-size: 14px; border-radius: 8px; }
 @media (max-width: 640px) { .dl-kd { padding: 16px; } .dl-kd-add .btn { width: 100%; } .dl-kd-f { flex: 1 1 100%; } }
+/* Even spacing: title, tabs, list. */
+.recent .recent-head.rh-clean { margin-bottom: 0 !important; }
+.recent .recent-head.rh-clean + .dl .dl-bar, .dl > .dl-bar:first-child { margin-top: 18px; }
+.dl-bar { margin-bottom: 24px; }
+.dl-res { margin: -10px 0 16px; }
+.recent .recent-head.rh-clean + .dl .dl-bar, .dl > .dl-bar:first-child { margin-top: -6px; }
+.dl-bar { margin-bottom: 20px; }
