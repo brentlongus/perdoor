@@ -759,6 +759,22 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           {view.maps.metro ? <figure className="loc-metro"><img src={view.maps.metro} alt="Aerial of the metro area" crossOrigin="anonymous" loading="eager" /><figcaption>The metro area, about 100 miles across</figcaption></figure> : null}
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
+        <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
+          <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
+        </Section>
+        {view.jobs ? <Section title="Jobs nearby" note={'US Census Bureau, LEHD Origin-Destination Employment Statistics ' + view.jobs.year + ': jobs located in the Census block groups whose center falls inside each ring.'}>
+          <Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} />
+          {view.jobs.top.length ? <div className="loc-ind" {...indBox}>{indEl}
+            <h3>Largest industries within 3 miles</h3>
+            {view.jobs.top.map((x) => (
+              <div key={x.name} className="loc-ind-row" {...indTip(x.name, [['Jobs', x.n.toLocaleString('en-US')], x.share != null ? ['Share of jobs within 3 miles', x.share.toFixed(1) + '%'] : null])}><span>{x.name}</span><span className="loc-ind-bar"><i style={{ width: Math.max(2, (x.share || 0) / Math.max(...view.jobs.top.map((y) => y.share || 0)) * 100) + '%' }} /></span><b>{x.n.toLocaleString('en-US')}</b><em>{x.share != null ? x.share.toFixed(0) + '%' : ''}</em></div>
+            ))}
+          </div> : null}
+        </Section> : null}
+        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 30 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
+          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
+          <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
+        </Section> : null}
         <Section title="Map of what’s nearby" keep>
           <LocView view={view} hot={hotN} onHot={setHotN} />
         </Section>
@@ -774,28 +790,10 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
             ))}
           </div>
         </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
-        <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
-          <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
-        </Section>
         {view.market ? <Section title={'Home market, ZIP ' + view.market.zip} note={<>Homes listed for sale in the ZIP code, by month. Source: <a className="textlink" href={view.market.link} target="_blank" rel="noopener noreferrer">{view.market.source}</a>. List prices, not closed sales.</>}>
           <p className="ex-p">{view.market.lead}</p>
           <Table label="Home market by month" head={view.market.head} firstWidth="1.1fr" nowrapHead rows={view.market.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
-        {view.jobs ? <Section title="Jobs nearby" note={'US Census Bureau, LEHD Origin-Destination Employment Statistics ' + view.jobs.year + ': jobs located in the Census block groups whose center falls inside each ring.'}>
-          <Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} />
-          {view.jobs.top.length ? <div className="loc-ind" {...indBox}>{indEl}
-            <h3>Largest industries within 3 miles</h3>
-            {view.jobs.top.map((x) => (
-              <div key={x.name} className="loc-ind-row" {...indTip(x.name, [['Jobs', x.n.toLocaleString('en-US')], x.share != null ? ['Share of jobs within 3 miles', x.share.toFixed(1) + '%'] : null])}><span>{x.name}</span><span className="loc-ind-bar"><i style={{ width: Math.max(2, (x.share || 0) / Math.max(...view.jobs.top.map((y) => y.share || 0)) * 100) + '%' }} /></span><b>{x.n.toLocaleString('en-US')}</b><em>{x.share != null ? x.share.toFixed(0) + '%' : ''}</em></div>
-            ))}
-          </div> : null}
-        </Section> : null}
-        <More>
-        {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 30 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
-          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
-          <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
-        </Section> : null}
-        </More>
         <Section title="Resources" note="Links about the property and the area, opening in a new tab. Owner names are on the county assessor’s record; perdoor doesn’t pull them automatically.">
           <div className="res-grid">
             {locationResources(view).map((g) => (
