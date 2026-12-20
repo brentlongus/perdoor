@@ -3242,3 +3242,12 @@ button.nx-item:hover { background: #F5F6F8; }
 @media (hover: none) { .dl-cal { opacity: .6; } }
 @media (min-width: 641px) { .dl-acts { width: 164px; } }
 .xr-topbar { padding-bottom: 20px; margin-bottom: 22px; } @media (max-width: 640px) { .xr-topbar { padding-bottom: 14px; margin-bottom: 14px; } }
+/* "Show only" menu under search: roomier. */
+.dl-q-menu { top: calc(100% + 8px); padding: 14px 16px 16px; gap: 10px 8px; border-radius: 12px; }
+.dl-q-menu span { flex: 1 1 100%; margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #9CA3AF; }
+.dl-q-menu button { padding: 8px 14px; font-size: 13.5px; }
+.dl-q-menu button i { margin-left: 2px; }
+/* The filter tag inside the box: a bit more room. */
+.dl-sbar .dl-q { gap: 12px; }
+.dl-q-chip { padding: 4px 6px 4px 10px; gap: 6px; }
+.dl-sbar + .dl-res { margin: -10px 0 16px 4px; }
