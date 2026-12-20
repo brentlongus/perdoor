@@ -661,7 +661,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   };
   const tools = (inSticky) => (
     <div className="xr-tools">
-      {openChat && !sample && !inRoom ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
+      {openChat && !sample && !inRoom && !(askSolo && !chatId) ? <button type="button" className="btn btn-ghost tool-btn" aria-label="Ask about this report" onClick={() => openChat()}><Chat size={17} /><span className="tool-lab">Ask</span></button> : null}
       <DownloadMenu onPdf={savePdfNow} onXlsx={saveXlsxNow} onPrint={() => window.print()} onCopy={raw && raw.data && view.kind !== 'location' ? () => copyText(inputsTsv([{ type: raw.type, data: raw.data }])) : null} busy={pdfBusy} />
       {shared && !mine && !canForward ? null : <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={view.title + ' · ' + view.name} text={view.title + ': ' + view.share} url={link} getFiles={sample || shared && !mine ? null : getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable={!sample && !!raw} getRoom={embedded ? null : getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note={sample || !raw ? '' : 'Anyone with this link can see this summary. Your file is never included, and the summary is encrypted so perdoor can’t read it.'} />}
     </div>
