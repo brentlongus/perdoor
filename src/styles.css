@@ -3251,3 +3251,14 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-sbar .dl-q { gap: 12px; }
 .dl-q-chip { padding: 4px 6px 4px 10px; gap: 6px; }
 .dl-sbar + .dl-res { margin: -10px 0 16px 4px; }
+/* Tell a colleague: a small menu above the footer link. */
+.tm { position: relative; display: inline-flex; }
+.site-foot button.foot-tell { all: unset; cursor: pointer; color: #9DB4FF !important; font-weight: 600; padding-left: 20px; border-left: 1px solid #333333; }
+.site-foot button.foot-tell:hover { color: #FFFFFF !important; }
+.tm-menu { position: absolute; bottom: calc(100% + 12px); right: 0; z-index: 50; width: 220px; padding: 10px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.tm-menu strong { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6B7280; padding: 4px 10px 8px; }
+.site-foot .tm-menu a, .site-foot .tm-menu button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #111827 !important; }
+.site-foot .tm-menu a:hover, .site-foot .tm-menu button:hover { background: #F2F4F8; color: #111827 !important; }
+.tm-menu svg { color: #4B5563; }
+@media (max-width: 640px) { .site-foot button.foot-tell { padding-left: 0; border-left: 0; } .tm-menu { right: auto; left: 0; } }
+@media (max-width: 640px) { .tm-menu { left: 50%; right: auto; transform: translateX(-50%); } }
