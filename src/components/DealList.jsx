@@ -37,7 +37,6 @@ const addrOf = (x) => ((x.sx || []).find(([l]) => l === 'Address') || [])[1] || 
 const unitsOf = (r) => { if (Number(r.units) > 0) return Number(r.units).toLocaleString('en-US'); const m = /([\d,]+) units/.exec(r.detail || ''); return m ? m[1] : ''; };
 
 // Key dates on a deal: the OM's offer date (read from the OM), plus any the person added (LOI, due diligence, closing…).
-export const DATE_TYPES = ['Offers due', 'LOI due', 'Due diligence ends', 'Financing deadline', 'Closing', 'Tour', 'Other'];
 function datesOf(d, om) {
   const out = [];
   if (om && om.due) out.push({ t: 'Offers due', at: om.due, auto: true });
@@ -95,8 +94,7 @@ function DueBadge({ date, onEdit }) {
 
 // Key dates for one deal: the ones it has, and a line to add one (what it is, and the date).
 function KeyDates({ d, onClose, setRecent }) {
-  const [t, setT] = useState('LOI due');
-  const [other, setOther] = useState('');
+  const [t, setT] = useState('');
   const [v, setV] = useState('');
   const fmt = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const save = (list) => { updateRecent(d.lead.id, { keyDates: list }); setRecent(listRecent()); };
@@ -104,9 +102,9 @@ function KeyDates({ d, onClose, setRecent }) {
   const add = (e) => {
     e.preventDefault();
     if (!v) return;
-    const label = t === 'Other' ? (other.trim().slice(0, 40) || 'Key date') : t;
+    const label = t.trim().slice(0, 40) || 'Key date';
     save([...mine, { t: label, at: new Date(v + 'T00:00:00').getTime() }]);
-    setV(''); setOther('');
+    setV(''); setT('');
   };
   const remove = (x) => {
     if (x.old) { updateRecent(x.id, { dueSet: undefined }); setRecent(listRecent()); return; }
@@ -119,8 +117,7 @@ function KeyDates({ d, onClose, setRecent }) {
         <li key={n}><span className="dl-kd-t">{x.t}</span><span className="dl-kd-at">{fmt(x.at)}</span>{x.auto ? <span className="dl-kd-src">from the OM</span> : <button type="button" className="dl-kd-x" aria-label={'Remove ' + x.t} onClick={() => remove(x)}>Remove</button>}</li>
       ))}</ul> : null}
       <form className="dl-kd-add" onSubmit={add}>
-        <select value={t} onChange={(e) => setT(e.target.value)} aria-label="What the date is">{DATE_TYPES.map((x) => <option key={x}>{x}</option>)}</select>
-        {t === 'Other' ? <input className="dl-kd-other" value={other} onChange={(e) => setOther(e.target.value)} placeholder="What is it?" maxLength={40} aria-label="Name the date" /> : null}
+        <input className="dl-kd-what" value={t} onChange={(e) => setT(e.target.value)} placeholder="What's the date for? (LOI, closing…)" maxLength={40} aria-label="What the date is for" autoFocus />
         <input type="date" value={v} onChange={(e) => setV(e.target.value)} aria-label="Date" required />
         <button type="submit" className="btn btn-primary" disabled={!v}>Add date</button>
         <button type="button" className="textlink dl-kd-done" onClick={onClose}>Done</button>

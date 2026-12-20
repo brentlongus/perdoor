@@ -3129,3 +3129,4 @@ button.dl-due:hover { filter: brightness(.97); }
 .dl-kd-add .btn { height: 34px; min-height: 0 !important; padding: 0 14px !important; font-size: 13px; }
 .dl-kd-done { font-size: 13px; }
 .dl-row > .dl-tile { align-self: start; }
+.dl-kd-what { flex: 1 1 220px; min-width: 0; }
