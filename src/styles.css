@@ -3218,3 +3218,4 @@ button.nx-item:hover { background: #F5F6F8; }
 .recent .recent-head.rh-clean + .dl .dl-sbar, .dl > .dl-sbar:first-child { margin-top: 6px; }
 .dl-sbar { margin-bottom: 26px; }
 .tools.tools-compact .recent { padding-top: 12px; }
+.rh-more { text-align: left; }
