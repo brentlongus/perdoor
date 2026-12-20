@@ -229,7 +229,6 @@ export default function DealList({ recent, setRecent, onChat }) {
             {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a>) : null}
             {have.length >= 2 || d.by.comb ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report">Combined</a>
               : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}>Combine</button>) : null}
-            {adding === d.key ? <button type="button" className="dl-chip add" onClick={() => { setDating(d.key); setAdding(null); }} title="Add a key date: offers due, LOI, due diligence, closing…">+ Key date</button> : null}
             {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}>+ {NAMES[x]}</a>) : null}
           </span> : null}
           {dating === d.key ? <KeyDates d={d} setRecent={setRecent} onClose={() => setDating(null)} /> : null}
@@ -241,7 +240,8 @@ export default function DealList({ recent, setRecent, onChat }) {
           <span className="dl-date">{when(d.at)}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
-          {d.leadKind !== 'comb' ? <button type="button" className={'dl-add' + (adding === d.key ? ' on' : '')} aria-expanded={adding === d.key} title="Add a report to this deal" onClick={() => setAdding(adding === d.key ? null : d.key)}>+ Add</button> : null}
+          {d.leadKind !== 'comb' ? <button type="button" className={'dl-cal' + (dating === d.key ? ' on' : '')} aria-label={'Key dates for ' + d.lead.name} title="Add a date" onClick={() => setDating(dating === d.key ? null : d.key)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4M12 13.5v4M10 15.5h4" /></svg></button> : null}
+          {d.leadKind !== 'comb' && KINDS.some((x) => !d.by[x]) ? <button type="button" className={'dl-add' + (adding === d.key ? ' on' : '')} aria-expanded={adding === d.key} title="Add a report to this deal" onClick={() => setAdding(adding === d.key ? null : d.key)}>+ Add</button> : null}
           <button type="button" className={'recent-star' + (d.starred ? ' on' : '')} aria-pressed={d.starred} aria-label={(d.starred ? 'Unstar ' : 'Star ') + lead.name} title={d.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => star(d)}>
             <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={d.starred ? '#1E3A8A' : 'none'} stroke={d.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
           </button>

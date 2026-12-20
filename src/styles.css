@@ -3235,3 +3235,9 @@ button.nx-item:hover { background: #F5F6F8; }
   .dl-acts { width: 132px; justify-content: flex-end; }
 }
 .rh-more { padding-left: 19px; } @media (max-width: 640px) { .rh-more { padding-left: 15px; } }
+/* "Add a date": a calendar button with the row's other actions, shown on hover. */
+.dl-cal { all: unset; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: #6B7280; opacity: 0; transition: opacity .12s; }
+.dl-row:hover .dl-cal, .dl-cal:focus-visible, .dl-cal.on { opacity: 1; }
+.dl-cal:hover, .dl-cal.on { color: #111827; background: #F2F4F8; }
+@media (hover: none) { .dl-cal { opacity: .6; } }
+@media (min-width: 641px) { .dl-acts { width: 164px; } }
