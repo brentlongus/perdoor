@@ -3130,3 +3130,24 @@ button.dl-due:hover { filter: brightness(.97); }
 .dl-kd-done { font-size: 13px; }
 .dl-row > .dl-tile { align-self: start; }
 .dl-kd-what { flex: 1 1 220px; min-width: 0; }
+/* Key dates panel, roomier. */
+.dl-kd { margin-top: 14px; padding: 18px 20px 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(16, 24, 40, .06); gap: 16px; max-width: 560px; }
+.dl-kd-head { display: flex; align-items: center; justify-content: space-between; }
+.dl-kd-head strong { font-size: 14px; font-weight: 700; color: #111827; }
+.dl-kd-close { all: unset; cursor: pointer; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: #6B7280; }
+.dl-kd-close:hover { background: #F2F4F8; color: #111827; }
+.dl-kd-list { gap: 0; border-top: 1px solid var(--line); }
+.dl-kd-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 70px; gap: 16px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.dl-kd-t { min-width: 0; font-weight: 600; }
+.dl-kd-at { color: #374151; white-space: nowrap; }
+.dl-kd-src { font-size: 12.5px; color: #9CA3AF; text-align: right; }
+.dl-kd-x { font-size: 12.5px; text-align: right; text-decoration: none; color: #6B7280; }
+.dl-kd-x:hover { text-decoration: underline; }
+.dl-kd-empty { margin: 0; font-size: 13.5px; color: #6B7280; }
+.dl-kd-add { align-items: flex-end; gap: 12px; }
+.dl-kd-f { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: #4B5563; }
+.dl-kd-f-what { flex: 1 1 220px; min-width: 0; }
+.dl-kd-add input { height: 40px; padding: 0 12px; font-size: 14px; border-radius: 8px; width: 100%; box-sizing: border-box; }
+.dl-kd-add input:focus { outline: none; border-color: #0A0A0A; box-shadow: 0 0 0 3px rgba(10, 10, 10, .06); }
+.dl-kd-add .btn { height: 40px; padding: 0 18px !important; font-size: 14px; border-radius: 8px; }
+@media (max-width: 640px) { .dl-kd { padding: 16px; } .dl-kd-add .btn { width: 100%; } .dl-kd-f { flex: 1 1 100%; } }

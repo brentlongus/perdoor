@@ -113,14 +113,18 @@ function KeyDates({ d, onClose, setRecent }) {
   };
   return (
     <div className="dl-kd" onClick={(e) => e.stopPropagation()}>
+      <div className="dl-kd-head"><strong>Key dates</strong><button type="button" className="dl-kd-close" aria-label="Close key dates" onClick={onClose}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
       {d.dates.length ? <ul className="dl-kd-list">{d.dates.map((x, n) => (
-        <li key={n}><span className="dl-kd-t">{x.t}</span><span className="dl-kd-at">{fmt(x.at)}</span>{x.auto ? <span className="dl-kd-src">from the OM</span> : <button type="button" className="dl-kd-x" aria-label={'Remove ' + x.t} onClick={() => remove(x)}>Remove</button>}</li>
-      ))}</ul> : null}
+        <li key={n}>
+          <span className="dl-kd-t">{x.t}</span>
+          <span className="dl-kd-at">{fmt(x.at)}</span>
+          {x.auto ? <span className="dl-kd-src">From the OM</span> : <button type="button" className="dl-kd-x" aria-label={'Remove ' + x.t} onClick={() => remove(x)}>Remove</button>}
+        </li>
+      ))}</ul> : <p className="dl-kd-empty">No dates yet. Add the ones you want to keep an eye on.</p>}
       <form className="dl-kd-add" onSubmit={add}>
-        <input className="dl-kd-what" value={t} onChange={(e) => setT(e.target.value)} placeholder="What's the date for? (LOI, closing…)" maxLength={40} aria-label="What the date is for" autoFocus />
-        <input type="date" value={v} onChange={(e) => setV(e.target.value)} aria-label="Date" required />
+        <label className="dl-kd-f dl-kd-f-what"><span>What it's for</span><input value={t} onChange={(e) => setT(e.target.value)} placeholder="LOI due, closing, tour…" maxLength={40} autoFocus /></label>
+        <label className="dl-kd-f"><span>Date</span><input type="date" value={v} onChange={(e) => setV(e.target.value)} required /></label>
         <button type="submit" className="btn btn-primary" disabled={!v}>Add date</button>
-        <button type="button" className="textlink dl-kd-done" onClick={onClose}>Done</button>
       </form>
     </div>
   );
