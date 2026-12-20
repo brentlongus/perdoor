@@ -152,7 +152,10 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [confirming, setConfirming] = useState(null);
   const [adding, setAdding] = useState(null); // the deal whose "+ Add" is open
   const [dating, setDating] = useState(null); // the deal whose key dates are open
-  const qn = q.trim().toLowerCase();
+  // Typing a report type ("OM", "rent roll", "T12", "location") filters by type instead of searching text.
+  const TYPED = { om: 'om', oms: 'om', 'rent roll': 'rr', 'rent rolls': 'rr', rentroll: 'rr', rr: 'rr', t12: 't12', 't-12': 't12', t12s: 't12', location: 'loc', locations: 'loc' };
+  const typedKind = TYPED[q.trim().toLowerCase()] || null;
+  const qn = typedKind ? '' : q.trim().toLowerCase();
 
   // Older reports saved before search: build what search looks through, one at a time, in the background.
   const tried = useRef(new Set());
@@ -173,9 +176,10 @@ export default function DealList({ recent, setRecent, onChat }) {
   // Search first, then the tab; tab counts follow the search.
   const matched = qn ? deals.map((d) => { let hit = null; const ok = d.all.some((x) => fields(x).some(([l, v]) => { if (!v.toLowerCase().includes(qn)) return false; if (!hit && l !== 'Name') hit = [l, v]; return true; })); return ok ? { ...d, hit } : null; }).filter(Boolean) : deals;
   const count = (k) => (k === 'all' ? matched.length : matched.filter((d) => d.by[k]).length);
-  const list = tab === 'all' ? matched : matched.filter((d) => d.by[tab]);
+  const kind = tab !== 'all' ? tab : typedKind || 'all';
+  const list = kind === 'all' ? matched : matched.filter((d) => d.by[kind]);
   const showBar = deals.length >= 3;
-  const tabs = ['all', ...KINDS.filter((k) => deals.some((d) => d.by[k]))];
+  const kindsHere = KINDS.filter((k) => deals.some((d) => d.by[k]));
 
   const star = (d) => { let out; if (d.starred) d.all.filter((x) => x.starred).forEach((x) => { out = toggleStar(x.id); }); else out = toggleStar(d.lead.id); if (out) setRecent(out); };
   const remove = (d) => { d.all.forEach((x) => removeRecent(x.id)); setRecent(listRecent()); setConfirming(null); };
@@ -258,22 +262,24 @@ export default function DealList({ recent, setRecent, onChat }) {
   return (
     <div className="dl">
       {showBar ? (
-        <div className={'dl-bar' + (qOpen || q ? ' q-open' : '')}>
-          <div className="dl-tabs" role="tablist" aria-label="Show reports by type">
-            {tabs.map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={tab === k} className={'dl-tab' + (tab === k ? ' on' : '')} data-k={k} onClick={() => setTab(k)}>
-                {k === 'all' ? 'All deals' : NAMES[k]}<span className="dl-tab-n">({count(k)})</span>
-              </button>
-            ))}
+        <div className="dl-bar dl-sbar">
+          <div className={'dl-q' + (q || tab !== 'all' ? ' on' : '')} onMouseDown={(e) => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); const i = e.currentTarget.querySelector('input'); if (i) i.focus(); } }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            {tab !== 'all' ? <span className="dl-q-chip">{NAMES[tab]}<button type="button" aria-label={'Show all report types'} onClick={() => setTab('all')}>×</button></span> : null}
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setQOpen(true)} onBlur={() => setTimeout(() => setQOpen(false), 150)}
+              onKeyDown={(e) => { if (e.key === 'Backspace' && !q && tab !== 'all') setTab('all'); if (e.key === 'Escape') { setQ(''); setTab('all'); e.currentTarget.blur(); } }}
+              placeholder={tab !== 'all' ? 'Search ' + NAMES[tab] + ' reports' : 'Search your X-Rays: a name, city, broker, or OM, T12…'} aria-label="Search your X-Rays: names, addresses, cities, brokers, contacts and your questions, or a report type" />
+            {q || tab !== 'all' ? <button type="button" className="dl-q-clear" aria-label="Clear search" onClick={() => { setQ(''); setTab('all'); }}>Clear</button> : null}
           </div>
-          <button type="button" className="dl-q-btn" aria-label="Search" onClick={() => setQOpen(true)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
-          <label className={'dl-q' + (q ? ' on' : '')}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search anything" aria-label="Search your X-Rays: names, addresses, cities, brokers, contacts and your questions" autoFocus={qOpen} onBlur={() => { if (!q) setTimeout(() => setQOpen(false), 200); }} />
-          </label>
+          {qOpen && tab === 'all' && !q && kindsHere.length > 1 ? (
+            <div className="dl-q-menu" onMouseDown={(e) => e.preventDefault()}>
+              <span>Show only</span>
+              {kindsHere.map((k) => <button key={k} type="button" onClick={() => setTab(k)}>{NAMES[k]} <i>({count(k)})</i></button>)}
+            </div>
+          ) : null}
         </div>
       ) : null}
-      {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' deal matches' : ' deals match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (tab !== 'all' ? ' in ' + NAMES[tab] : '') + '.'}</p> : null}
+      {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' deal matches' : ' deals match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'deal has' : 'deals have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {starredList.length ? <><p className="recent-group">Starred</p><div className="dl-list">{starredList.map(row)}</div></> : null}
       {rest.length ? <div className={'dl-list' + (starredList.length ? ' recent-rest' : '')}>{rest.map(row)}</div> : null}
     </div>
