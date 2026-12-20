@@ -2914,3 +2914,9 @@ h1, h2, h3 { text-wrap: balance; }
 .home-head-in { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; padding-bottom: 14px; }
 .hero-light .hero-in { padding-top: 28px !important; }
 @media (max-width: 760px) { .home-head-in { padding-top: 10px; padding-bottom: 10px; } .hero-light .hero-in { padding-top: 18px !important; } }
+
+/* Report top bar: "Saved · time" in a small white pill with a green check. */
+.xr-topleft .xr-saved { background: #FFFFFF; border: 1px solid var(--line); color: #4B5563; font-weight: 500; font-size: 12.5px; padding: 4px 10px 4px 8px; }
+.xr-topleft .xr-saved::before { width: 13px; height: 13px; border-radius: 0; background: #16A34A; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.xr-topleft .xr-saved.busy::before { background: var(--muted2); }
+@media (max-width: 640px) { .xr-topleft .xr-saved { padding: 3px 9px 3px 7px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12px; } }
