@@ -24,7 +24,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Deal reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor', '/deal': 'Running your deal · perdoor' };
+const TITLES = { '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Deal reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor', '/deal': 'Running your deal · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -37,7 +37,7 @@ export default function App() {
   const [, setSponsorsReady] = useState(0);
   useEffect(() => { loadSponsors().then(() => setSponsorsReady((n) => n + 1)); if (!/^\/admin/.test(path)) trackVisit(); /* eslint-disable-next-line */ }, []);
 
-  useEffect(() => { document.title = tool ? tool.name + ' · perdoor' : TITLES[path] || (isHome || isXray || /^\/r(\/|$)/.test(path) || ['/r', '/your-data', '/faq', '/deal', '/combined', '/pricing', '/account', '/preview-checkout', '/signin'].includes(path) ? 'perdoor' : 'Page not found · perdoor'); }, [path, tool]);
+  useEffect(() => { document.title = tool ? tool.name + ' · perdoor' : TITLES[path] || (isHome || isXray || /^\/r(\/|$)/.test(path) || ['/r', '/your-data', '/faq', '/help', '/deal', '/combined', '/pricing', '/account', '/preview-checkout', '/signin'].includes(path) ? 'perdoor' : 'Page not found · perdoor'); }, [path, tool]);
 
   // The Privacy page opens the disclaimer (it left the footer for launch).
   useEffect(() => { const on = () => setModal('disc'); window.addEventListener('perdoor:disclaimer', on); return () => window.removeEventListener('perdoor:disclaimer', on); }, []);
@@ -50,7 +50,7 @@ export default function App() {
       {isHome ? <Home onFeedback={() => setModal('feedback')} />
         : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />
         : path === '/your-data' ? <YourData />
-        : path === '/faq' ? <Faq />
+        : path === '/faq' || path === '/help' ? <Faq />
         : path === '/deal' ? <DealRun />
         : path === '/combined' ? <Combined key={search.toString()} search={search} />
         : path === '/pricing' ? <Pricing />

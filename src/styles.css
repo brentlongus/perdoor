@@ -3262,3 +3262,12 @@ button.nx-item:hover { background: #F5F6F8; }
 .tm-menu svg { color: #4B5563; }
 @media (max-width: 640px) { .site-foot button.foot-tell { padding-left: 0; border-left: 0; } .tm-menu { right: auto; left: 0; } }
 @media (max-width: 640px) { .tm-menu { left: 50%; right: auto; transform: translateX(-50%); } }
+/* Help page: about, questions, and one way to reach us. */
+.help-priv { display: flex; gap: 8px; align-items: flex-start; }
+.help-priv svg { flex: 0 0 auto; margin-top: 4px; }
+.help-by { color: #4B5563; }
+.help-contact { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-top: 36px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: #FAFBFC; }
+.help-contact > div { display: flex; flex-direction: column; gap: 4px; }
+.help-contact strong { font-size: 16px; color: #111827; }
+.help-contact span { font-size: 14px; color: #4B5563; }
+.help-about .ex-p { margin: 0 0 12px; } .help-about .ex-p:last-child { margin-bottom: 0; }
