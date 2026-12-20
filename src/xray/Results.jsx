@@ -22,7 +22,7 @@ import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
 import Look from '../components/Look.jsx';
 import { track as trackEv } from '../lib/track.js';
-import { goBack, linkProps } from '../lib/router.js';
+import { linkProps, navigate } from '../lib/router.js';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import Attachments from './Attachments.jsx';
 import AskChat from './AskChat.jsx';
@@ -682,7 +682,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   return (
     <article ref={artRef} onClick={openSrc} className={'xr-result' + (embedded ? ' xr-embedded' : '') + (srcPdf ? ' src-live' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {embedded ? null : <PrintHeader title={view.title} />}
-      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
+      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your X-Rays</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
       {shared && !mine && attach ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Original files attached.</strong> The sender included the source documents with this report.</div> : null}
       <div className={embedded ? 'xr-headwrap' : 'xr-card'}>
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>

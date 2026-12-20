@@ -10,7 +10,7 @@ import { Sliders, Chat } from '../components/icons.jsx';
 import { findRecent, updateRecent, staleParts, notesOf, onNotes, removeNote } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
 import { savePdf, planPages, pdfWaitPage } from '../xray/pdf.js';
-import { goBack, linkProps } from '../lib/router.js';
+import { linkProps, navigate } from '../lib/router.js';
 import { Back } from '../components/icons.jsx';
 import DownloadMenu from '../components/DownloadMenu.jsx';
 import { modelInputs, inputsTsv } from '../xray/modelInputs.js';
@@ -184,7 +184,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <PrintHeader title="Combined report" />
         <div className="xr-topbar no-print">
-          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>}</span>
+          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your X-Rays</button>}</span>
           <div className="xr-tools">
             {/* Ask lives in the floating button. */}
             {onAdd ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
