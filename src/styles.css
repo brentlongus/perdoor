@@ -2872,3 +2872,19 @@ h1, h2, h3 { text-wrap: balance; }
 .recent-search input { width: 300px; max-width: 100%; height: 38px; padding: 0 12px; font: inherit; font-size: 14px; border: 1px solid #DCE3F2; border-radius: 8px; background: #FFFFFF; }
 .recent-search input:focus { outline: none; border-color: #9DB0DA; }
 .recent-search span { font-size: 13.5px; color: var(--muted2); }
+/* A little more black: buttons, the cards' "X-Ray", and the footer band. */
+.btn-primary, .subs-form .btn { background: #0A0A0A !important; border-color: #0A0A0A !important; color: #FFFFFF !important; }
+.btn-primary:hover:not(:disabled), .subs-form .btn:hover:not(:disabled) { background: #262626 !important; border-color: #262626 !important; }
+.pcard-go { color: #0A0A0A !important; }
+.pcard-name .xr { color: #0A0A0A !important; }
+.site-foot { background: #0A0A0A !important; border-top-color: #0A0A0A !important; color: #A3A3A3 !important; }
+.site-foot a, .site-foot button { color: #E5E5E5 !important; }
+.site-foot a:hover, .site-foot button:hover { color: #FFFFFF !important; }
+.site-foot .foot-share, .site-foot .tell-btn { color: #9DB4FF !important; }
+.site-foot .foot-brand img, .site-foot .foot-brand svg { filter: brightness(0) invert(1); opacity: .92; }
+.site-foot .foot-brand, .site-foot .foot-brand * { color: #E5E5E5 !important; }
+.site-foot .foot-tell { color: #9DB4FF !important; border-left-color: #333333 !important; }
+.site-foot [class*="sep"], .site-foot .foot-sep { border-color: #333333 !important; background: #333333 !important; }
+/* The floating Ask stays visible over the black footer. */
+.ask-fab { box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 8px 24px rgba(0,0,0,.3) !important; }
+.site-foot .foot-links .foot-tell { color: #9DB4FF !important; border-left-color: #333333 !important; }

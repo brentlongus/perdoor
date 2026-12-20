@@ -31,7 +31,7 @@ export function Header() {
 
 export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
   const { paywall } = useAccount();
-  const pitch = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free. Got an OM? Run it on perdoor.' : 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Got an OM? Run it on perdoor.';
+  const pitch = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free. Run it on perdoor.com.' : 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Run it on perdoor.com.';
   return (
     <footer className={'site-foot no-print' + (inner ? ' inner' : '')}>
       <div className="wrap site-foot-in">

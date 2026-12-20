@@ -192,9 +192,9 @@ function ReportIssue({ kind, figures }) {
   if (state === 'done') return <p className="xr-issue no-print" role="status">Thanks. That goes straight to the person who builds perdoor.</p>;
   return (
     <div className="xr-issue no-print">
-      {!open ? <button type="button" className="textlink" onClick={() => setOpen(true)}>Something look wrong?</button> : (
+      {!open ? <button type="button" className="textlink" onClick={() => setOpen(true)}>Document feedback</button> : (
         <form className="xr-issue-form" onSubmit={send}>
-          <strong>What looks wrong?</strong>
+          <strong>Document feedback: what looks off?</strong>
           <select className="field" value={fig} onChange={(e) => setFig(e.target.value)} aria-label="Which figure">
             <option value="">Pick a figure (optional)</option>
             {figures.map((f) => <option key={f} value={f}>{f}</option>)}
@@ -749,7 +749,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       </>}
 
       {view.kind === 'location' && <>
-        {view.maps && view.maps.site ? <Section title="Aerial" keep>
+        {view.maps && view.maps.site ? <Section title="Aerials" keep>
           <div className={'loc-aerials' + (view.maps.area10 ? '' : view.maps.area3 ? ' three' : '')}>
             <figure><img src={view.maps.site} alt={'Aerial of ' + (view.address || 'the site')} crossOrigin="anonymous" loading="eager" /><figcaption>The site</figcaption></figure>
             <figure><img src={view.maps.area} alt="Aerial of the surrounding area" crossOrigin="anonymous" loading="eager" /><figcaption>About 1 mile around</figcaption></figure>
@@ -775,10 +775,10 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
           <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
-        <Section title="Map of what’s nearby" keep>
+        <Section title="What’s nearby" keep>
           <LocView view={view} hot={hotN} onHot={setHotN} />
         </Section>
-        {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
+        {view.near ? <Section note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
           <div className="loc-near">
             {view.near.map((g) => (
               <div key={g.key} className="loc-group">

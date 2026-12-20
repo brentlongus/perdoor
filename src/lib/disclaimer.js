@@ -4,5 +4,5 @@ export const DISC_LEGAL = 'For information only, not investment, legal or tax ad
 export const DISC_LINE = DISC_LEAD + ' ' + DISC_LEGAL;
 
 // The marketing line: closes share messages, reports and downloads.
-export const TAGLINE = 'Got an OM? Run it on perdoor.';
-export const TAGLINE_WEB = 'Got an OM? Run it on perdoor.com';
+export const TAGLINE = 'Run it on perdoor.com';
+export const TAGLINE_WEB = 'Run it on perdoor.com';
