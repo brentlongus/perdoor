@@ -3214,3 +3214,7 @@ button.nx-item:hover { background: #F5F6F8; }
 .recent .dl-acts .recent-star { opacity: 0; }
 .recent .dl-acts .recent-star.on, .recent .dl-row:hover .dl-acts .recent-star, .recent .dl-acts .recent-star:focus-visible { opacity: 1; }
 @media (hover: none) { .recent .dl-acts .recent-star { opacity: .35; } .recent .dl-acts .recent-star.on { opacity: 1; } }
+/* A little more air around the title, search and list. */
+.recent .recent-head.rh-clean + .dl .dl-sbar, .dl > .dl-sbar:first-child { margin-top: 6px; }
+.dl-sbar { margin-bottom: 26px; }
+.tools.tools-compact .recent { padding-top: 12px; }
