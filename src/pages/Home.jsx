@@ -64,7 +64,7 @@ import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount, setSync } from '../lib/account.js';
 import { pullNow } from '../lib/sync.js';
-import { GROUP_CHAT } from '../lib/features.js';
+import { GROUP_CHAT, TOUR } from '../lib/features.js';
 
 import { AccountNav, FeedbackBtn } from '../components/Chrome.jsx';
 import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT, updateRecent } from '../xray/recent.js';
@@ -107,8 +107,8 @@ export default function Home({ onFeedback }) {
   // The footer's "See what perdoor does" (signed in): opens the tour here, or arrives with ?tour=1.
   useEffect(() => {
     const on = () => showTour();
-    window.addEventListener('perdoor:tour', on);
-    try { if (new URLSearchParams(window.location.search).get('tour') === '1') { window.history.replaceState(null, '', '/'); setTimeout(showTour, 300); } } catch (e) { /* ignore */ }
+    if (TOUR) window.addEventListener('perdoor:tour', on);
+    try { if (TOUR && new URLSearchParams(window.location.search).get('tour') === '1') { window.history.replaceState(null, '', '/'); setTimeout(showTour, 300); } } catch (e) { /* ignore */ }
     return () => window.removeEventListener('perdoor:tour', on);
   }, []);
   const [chatId, setChatId] = useState(null);
@@ -224,7 +224,7 @@ export default function Home({ onFeedback }) {
           </section>
         ) : null}
         {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right"><NewXray onFile={onFile} onFiles={onFiles} /></span></div><p className="recent-empty">Your reports will show here after you run one. Click New X-Ray, or drop a file anywhere on this page.</p></section> : null}
-        {returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
+        {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2></div>

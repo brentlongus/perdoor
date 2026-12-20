@@ -1,4 +1,4 @@
-import { FULL_FOOTER } from '../lib/features.js';
+import { FULL_FOOTER, TOUR } from '../lib/features.js';
 import { useEffect, useRef, useState } from 'react';
 import Wordmark from './Wordmark.jsx';
 import { Close, Lock } from './icons.jsx';
@@ -47,7 +47,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
           <span className="foot-copy">© {new Date().getFullYear()}</span>
         </span>
         <nav className="foot-links" aria-label="Site">
-          {account || hasRecent() ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<a {...linkProps('/help')}>Help</a>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
+          {TOUR && (account || hasRecent()) ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<a {...linkProps('/help')}>Help</a>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
           <TellMenu />
         </nav>
       </div>

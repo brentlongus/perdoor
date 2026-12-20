@@ -12,3 +12,5 @@ export const PLUS_PLAN = false;
 export const FULL_FOOTER = false;
 // MODEL_INPUTS: the "Model inputs" tab (named pd_* cells) in the Excel download, and "Works with your model" on the home page.
 export const MODEL_INPUTS = false;
+// "See what perdoor does" for returning users (footer link and the tour on the home page). Parked for now.
+export const TOUR = false;
