@@ -3,7 +3,7 @@ import { TAGLINE } from '../lib/disclaimer.js';
 const SCALE = 2;
 // Things a page break shouldn't cut through: charts, maps, images, figure grids, table rows,
 // list items and lines of text. Measured in the clone, in canvas pixels (scale 2).
-const KEEP = '.keep, .locmap, .loc-aerials, .xr-kpis, .loc-group li, [role=row] > *, li, p, h1, h2, h3, svg, img, .xr-checks, .ex-dl > div, .capg-t tr, .loan-hero';
+const KEEP = '.keep, .locmap, figure, .xr-kpis, .loc-group li, [role=row] > *, li, p, h1, h2, h3, svg, img, .xr-checks, .ex-dl > div, .capg-t tr, .loan-hero';
 const LETTER = { w: 612, h: 792, margin: 36 };
 
 // Lay the page out the way the PDF sees it (900 px wide) and measure what matters for page breaks.
@@ -18,10 +18,20 @@ function measure(doc) {
   if (!clone) return null;
   clone.style.width = '900px'; clone.style.padding = '8px';
   const box = clone.getBoundingClientRect(), top = box.top, left = box.left;
-  const blocks = [...clone.querySelectorAll(KEEP)].map((n) => {
+  // A page's height, in the clone's pixels: a whole section kept together only when it is short,
+  // so a tall section never pushes most of a page blank (its rows, lines and pictures still don't split).
+  const pageH = (LETTER.h - LETTER.margin * 2 - 14) * (box.width / (LETTER.w - LETTER.margin * 2));
+  const blocks = [...clone.querySelectorAll(KEEP)].filter((n) => !(n.classList.contains('xr-sec') && n.getBoundingClientRect().height > pageH * 0.4)).map((n) => {
     const r = n.getBoundingClientRect();
-    const extra = n.tagName === 'H2' ? 90 : 0; // a section heading stays with what follows it
-    return [(r.top - top) * SCALE, (r.bottom - top + extra) * SCALE];
+    // A section heading stays with the start of what follows it (its first picture or rows, up to a third of a page).
+    if (n.tagName === 'H2') {
+      const nx = n.nextElementSibling;
+      const f0 = nx && (nx.querySelector('figure, svg, .locmap, [role=row], li, p, tr, img') || nx);
+      const first = f0 && f0.getBoundingClientRect().height < 4 ? nx : f0;
+      const fb = first ? Math.min(first.getBoundingClientRect().bottom, r.bottom + pageH * 0.35) : r.bottom + 45;
+      return [(r.top - top) * SCALE, (Math.max(fb, r.bottom) - top) * SCALE];
+    }
+    return [(r.top - top) * SCALE, (r.bottom - top) * SCALE];
   }).filter(([a, b]) => b > a);
   const breaks = [...clone.querySelectorAll('.cmb-part')].map((n) => (n.getBoundingClientRect().top - top) * SCALE);
   const tocs = [...clone.querySelectorAll('.toc-pg[data-for]')].map((n) => {
@@ -43,7 +53,7 @@ function cutPages(m, canvasW, canvasH) {
     let end = Math.min(y0 + sliceH, canvasH);
     if (end < canvasH) {
       for (let pass = 0; pass < 6; pass++) {
-        const hit = m.blocks.filter(([a, b]) => a < end - 1 && b > end + 1 && a > y0 + sliceH * 0.35 && b - a < sliceH * 0.9);
+        const hit = m.blocks.filter(([a, b]) => a < end - 1 && b > end + 1 && a > y0 + sliceH * 0.55 && b - a < sliceH * 0.9);
         if (!hit.length) break;
         end = Math.min(...hit.map(([a]) => a)) - 6;
       }

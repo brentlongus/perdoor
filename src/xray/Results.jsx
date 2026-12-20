@@ -618,6 +618,8 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   }, [link]);
   const saveState = !onRunUpdate || sample ? null : !link ? 'saving' : savedAt ? 'saved' : null;
   const savedWhen = savedAt ? (new Date(savedAt).toDateString() === new Date().toDateString() ? '' : new Date(savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ') + new Date(savedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+  // The report's own run date, written out, so a printed or downloaded copy carries the real date.
+  const full = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   const stamp = (t) => (new Date(t).toDateString() === new Date().toDateString() ? 'today ' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ') + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const runNote = runAt && savedAt && Math.abs(savedAt - runAt) > 60000 ? ' · Run ' + stamp(runAt) : '';
   const savedNote = saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved to Your X-Rays · ' + savedWhen + runNote : '';
@@ -675,7 +677,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           </span>
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
-        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {stamp(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
+        {runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}
         {givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}
         {onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
@@ -760,6 +762,18 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         <Section title="Map of what’s nearby" keep>
           <LocView view={view} hot={hotN} onHot={setHotN} />
         </Section>
+        {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
+          <div className="loc-near">
+            {view.near.map((g) => (
+              <div key={g.key} className="loc-group">
+                <h3><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</h3>
+                <ol>{g.items.map((x) => (
+                  <li key={x.n} className={hotN === x.n ? 'hot' : ''} style={hotN === x.n ? { background: PLACE_COLORS[g.key] + '26' } : undefined} onMouseEnter={() => setHotN(x.n)} onMouseLeave={() => setHotN(null)}><b className="loc-n" style={{ background: PLACE_COLORS[g.key] }}>{x.n}</b><span className="loc-name">{x.name}{x.addr ? <small>{x.addr}</small> : null}</span><span className="loc-mi">{x.mi.toFixed(1)} mi</span></li>
+                ))}</ol>
+              </div>
+            ))}
+          </div>
+        </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
           <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
         </Section>
@@ -781,18 +795,6 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
           <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
-        {view.near ? <Section title="What’s nearby" note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
-          <div className="loc-near">
-            {view.near.map((g) => (
-              <div key={g.key} className="loc-group">
-                <h3><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</h3>
-                <ol>{g.items.map((x) => (
-                  <li key={x.n} className={hotN === x.n ? 'hot' : ''} style={hotN === x.n ? { background: PLACE_COLORS[g.key] + '26' } : undefined} onMouseEnter={() => setHotN(x.n)} onMouseLeave={() => setHotN(null)}><b className="loc-n" style={{ background: PLACE_COLORS[g.key] }}>{x.n}</b><span className="loc-name">{x.name}{x.addr ? <small>{x.addr}</small> : null}</span><span className="loc-mi">{x.mi.toFixed(1)} mi</span></li>
-                ))}</ol>
-              </div>
-            ))}
-          </div>
-        </Section> : <p className="xr-missing">Nearby places weren’t available just now. Run it again later to add them.</p>}
         </More>
         <Section title="Resources" note="Links about the property and the area, opening in a new tab. Owner names are on the county assessor’s record; perdoor doesn’t pull them automatically.">
           <div className="res-grid">
