@@ -140,26 +140,36 @@ function bottomLines(view, looks) {
   const k = (l) => (view.kpis || []).find((x) => x.l === l || (l === 'NOI' && /^NOI \(/.test(x.l)));
   const v = (l) => { const x = k(l); return x && x.v && x.v !== '—' ? x.v : null; };
   const out = [];
+  // One figure per bullet, written "Label: value".
+  const add = (l, x) => { if (x) out.push(l + ': ' + x); };
   if (view.kind === 'om') {
-    const price = v('Asking price') || v('Price used'), mine0 = !!k('Price used'), ppd = v('Price per door'), cpf = v('Broker cap rate'), cac = v('Cap rate on actuals');
-    if (price) out.push((mine0 ? 'At a price of ' : 'Asking ') + price + (ppd ? ' (' + ppd + ' per door)' : '') + (cpf ? ': ' + cpf + ' broker cap' + (cac ? ', ' + cac + ' on actuals' : '') : '') + '.');
+    const price = v('Asking price') || v('Price used'), mine0 = !!k('Price used');
+    add(mine0 ? 'Price used' : 'Asking price', price);
+    add('Price per door', v('Price per door'));
+    add('Broker cap rate', v('Broker cap rate'));
+    add('Cap rate on actuals', v('Cap rate on actuals'));
     const rows = (view.compare || []).filter((r) => /%$/.test(r.gap || '') && r.gap !== '—');
     const big = rows.slice().sort((a, b) => Math.abs(parseFloat(b.gap)) - Math.abs(parseFloat(a.gap)))[0];
-    if (big) out.push('Biggest gap: ' + big.label.replace(/ \/ door( \/ mo)?/, ' per door') + ', pro forma ' + big.pf + ' vs. actual ' + big.ac + ' (' + big.gap + ').');
+    if (big) add('Biggest gap', big.label.replace(/ \/ door( \/ mo)?/, ' per door') + ', pro forma ' + big.pf + ' vs. actual ' + big.ac + ' (' + big.gap + ')');
   } else if (view.kind === 'rent_roll') {
-    const u = v('Units'), occ = v('Physical occupancy'), ip = v('Avg in-place rent'), mk = v('Avg market rent'), ltl = v('Loss to lease');
-    if (u || occ) out.push([u ? u + ' units' : '', occ ? occ + ' occupied' : ''].filter(Boolean).join(', ') + '.');
-    if (ip) out.push('In-place rent ' + ip + (mk ? ' vs. market ' + mk : '') + (ltl ? '; loss to lease ' + ltl : '') + '.');
+    add('Units', v('Units'));
+    add('Occupied', v('Physical occupancy'));
+    add('Avg in-place rent', v('Avg in-place rent'));
+    add('Avg market rent', v('Avg market rent'));
+    add('Loss to lease', v('Loss to lease'));
   } else if (view.kind === 't12') {
-    const noi = k('NOI'), er = v('Expense ratio'), eo = v('Economic occupancy');
-    if (noi) out.push('NOI ' + noi.v + (noi.sub && /per door/.test(noi.sub) ? ' (' + noi.sub.split(' · ')[0] + ')' : '') + '.');
-    if (er || eo) out.push([er ? 'Expense ratio ' + er : '', eo ? 'economic occupancy ' + eo : ''].filter(Boolean).join('; ') + '.');
+    const noi = k('NOI');
+    if (noi && noi.v && noi.v !== '—') add('NOI', noi.v + (noi.sub && /per door/.test(noi.sub) ? ' (' + noi.sub.split(' · ')[0] + ')' : ''));
+    add('Expense ratio', v('Expense ratio'));
+    add('Economic occupancy', v('Economic occupancy'));
   } else if (view.kind === 'location') {
-    const pop = v('Population, 3 miles'), jobs = v('Jobs, 3 miles'), inc = v('Median household income'), rent = v('Median gross rent');
-    if (pop || jobs) out.push([pop ? pop + ' people' : '', jobs ? jobs + ' jobs' : ''].filter(Boolean).join(' and ') + ' within 3 miles.');
     // Median home value within 3 miles, from the Census table, when it's there.
     const hv = (() => { const d = view.demo; if (!d || !d.rows) return null; const row = d.rows.find((r) => /median home value/i.test(String(r[0]))); if (!row) return null; const ci = (d.head || []).findIndex((h) => /3 mile/i.test(String(h))); const val = row[ci > 0 ? ci : 2]; return val && val !== '—' ? val : null; })();
-    if (inc || rent || hv) out.push([inc ? 'Median household income ' + inc : '', rent ? 'median rent ' + rent : '', hv ? 'median home value ' + hv : ''].filter(Boolean).join('; ') + (hv || inc || rent ? ' (3 miles).' : '.'));
+    add('Population', v('Population, 3 miles'));
+    add('Jobs', v('Jobs, 3 miles'));
+    add('Median household income', v('Median household income'));
+    add('Median rent', v('Median gross rent'));
+    add('Median home value', hv);
   }
   const first = (looks || [])[0];
   if (first && view.kind !== 'location') out.push({ check: true, t: first.t, w: first.w });
@@ -170,7 +180,7 @@ function BottomLine({ view, looks }) {
   if (lines.length < 2) return null;
   return (
     <section className="xr-sec xr-bottom" aria-label="Bottom line">
-      <h2 className="xr-bottom-h">Bottom line</h2>
+      <h2 className="xr-bottom-h">Bottom line{view.kind === 'location' ? <span className="xr-bottom-note">Within 3 miles</span> : null}</h2>
       <ul>{lines.map((x, i) => <li key={i}>{typeof x === 'string' ? x : <><b>Check first:</b> {x.t ? x.t + '. ' : ''}{x.w}</>}</li>)}</ul>
     </section>
   );

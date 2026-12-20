@@ -2888,3 +2888,5 @@ h1, h2, h3 { text-wrap: balance; }
 /* The floating Ask stays visible over the black footer. */
 .ask-fab { box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 8px 24px rgba(0,0,0,.3) !important; }
 .site-foot .foot-links .foot-tell { color: #9DB4FF !important; border-left-color: #333333 !important; }
+
+.xr-bottom-note { margin-left: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink3, #6B7280); }
