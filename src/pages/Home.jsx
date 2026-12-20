@@ -7,6 +7,7 @@ import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
+import NewXray from '../components/NewXray.jsx';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
 // Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
@@ -150,6 +151,7 @@ export default function Home({ onFeedback }) {
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
       {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#4B5563" door="#1E3A8A" label="perdoor" /></span><AccountNav /></div></header> : null}
+      {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
@@ -168,12 +170,13 @@ export default function Home({ onFeedback }) {
           </div>
         </div>
       </section>
+      </>}
 
       <HomeSponsor />
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}</span></div>
+            <div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}<NewXray onFile={onFile} onFiles={onFiles} /></span></div>
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
             {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
@@ -220,7 +223,7 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
-        {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head"><p className="sec-label" style={{ margin: 0 }}>Your X-Rays</p></div><p className="recent-empty">Your reports will show here after you run one. They’re saved in this browser.</p></section> : null}
+        {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right"><NewXray onFile={onFile} onFiles={onFiles} /></span></div><p className="recent-empty">Your reports will show here after you run one. Click New X-Ray, or drop a file anywhere on this page.</p></section> : null}
         {returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
