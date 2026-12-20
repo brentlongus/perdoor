@@ -31,7 +31,7 @@ function AddrGo() {
     <form className="addr-go" onSubmit={go} role="search" aria-label="Look up an address">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
       <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Or look up an address, with ZIP" aria-label="Street address and ZIP code" maxLength={140} />
-      <button type="submit" className="btn btn-primary" disabled={v.trim().length < 4}>Go</button>
+      <button type="submit" className="btn btn-primary" disabled={v.trim().length < 4} aria-label="Go" title="Look up this address">Go</button>
     </form>
   );
 }
