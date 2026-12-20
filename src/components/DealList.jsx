@@ -268,7 +268,7 @@ export default function DealList({ recent, setRecent, onChat }) {
             {tab !== 'all' ? <span className="dl-q-chip">{NAMES[tab]}<button type="button" aria-label={'Show all report types'} onClick={() => setTab('all')}>×</button></span> : null}
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setQOpen(true)} onBlur={() => setTimeout(() => setQOpen(false), 150)}
               onKeyDown={(e) => { if (e.key === 'Backspace' && !q && tab !== 'all') setTab('all'); if (e.key === 'Escape') { setQ(''); setTab('all'); e.currentTarget.blur(); } }}
-              placeholder={tab !== 'all' ? 'Search ' + NAMES[tab] + ' reports' : (typeof window !== 'undefined' && window.innerWidth < 640 ? 'Search your X-Rays' : 'Search your X-Rays: a name, city, broker, or OM, T12…')} aria-label="Search your X-Rays: names, addresses, cities, brokers, contacts and your questions, or a report type" />
+              placeholder={tab !== 'all' ? 'Search ' + NAMES[tab] + ' reports' : 'Search your X-Rays'} aria-label="Search your X-Rays: names, addresses, cities, brokers, contacts and your questions, or a report type" />
             {q || tab !== 'all' ? <button type="button" className="dl-q-clear" aria-label="Clear search" onClick={() => { setQ(''); setTab('all'); }}>Clear</button> : null}
           </div>
           {qOpen && tab === 'all' && !q && kindsHere.length > 1 ? (
