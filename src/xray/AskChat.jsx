@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Close, FileI } from '../components/icons.jsx';
 import { useRoom, postRoom, myName, setMyName } from './room.js';
 import { chatContext, sharedContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
-import { findRecent, addNote, notesOf, onNotes } from './recent.js';
+import { findRecent, addNote, notesOf, onNotes, sameNote } from './recent.js';
 import { Answer } from './AskNotes.jsx';
 import PdAvatar from '../components/PdAvatar.jsx';
 import { track } from '../lib/track.js';
@@ -34,7 +34,7 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState(() => (shared ? [] : notesOf(key)));
   useEffect(() => (shared ? undefined : onNotes(() => setNotes(notesOf(key)))), [key]);
-  const added = (t) => notes.some((n) => n.q === t.q && n.a === t.a);
+  const added = (t) => notes.some((n) => sameNote(n, t));
   // The home page's sample deal: 3 questions per visitor.
   const SAMPLE_MAX = 3;
   const sampleUsed = () => { try { return Number(localStorage.getItem('perdoor.sampleAsk') || 0); } catch (e) { return 0; } };

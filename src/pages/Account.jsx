@@ -24,6 +24,29 @@ function activityText(e) {
 }
 
 // Email it in: the person's private address for forwarding emails with deal files.
+// "Prepared by / for": filled in on every new report; each report can still be changed.
+function ReportDefaults({ a }) {
+  const [by, setBy] = useState(null);
+  const [forWho, setFor] = useState(null);
+  const [saved, setSaved] = useState(false);
+  const b0 = a.prepBy || '', f0 = a.prepFor || '';
+  const bv = by == null ? b0 : by, fv = forWho == null ? f0 : forWho;
+  const dirty = bv.trim() !== b0 || fv.trim() !== f0;
+  const save = async (e) => { e.preventDefault(); try { await setPrefs({ prepBy: bv.trim(), prepFor: fv.trim() }); setBy(null); setFor(null); setSaved(true); setTimeout(() => setSaved(false), 2000); } catch (x) { /* ignore */ } };
+  return (
+    <section className="acct-card" id="report-defaults" aria-label="Report defaults">
+      <form className="acct-name acct-prep" onSubmit={save}>
+        <label><strong>Report defaults</strong><span>Filled in on each new report. You can change them on any report.</span></label>
+        <div className="acct-prep-f">
+          <label className="opts-field"><span>Prepared by</span><input value={bv} onChange={(e) => setBy(e.target.value)} placeholder="Your name or company" maxLength={80} /></label>
+          <label className="opts-field"><span>Prepared for</span><input value={fv} onChange={(e) => setFor(e.target.value)} placeholder="Client, lender or investor" maxLength={80} /></label>
+        </div>
+        <div><button type="submit" className="btn btn-ghost" disabled={!dirty}>{saved ? 'Saved' : 'Save'}</button></div>
+      </form>
+    </section>
+  );
+}
+
 function MailIn() {
   const [info, setInfo] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -118,6 +141,8 @@ export default function Account({ search }) {
           : 'Off: your X-Rays stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes, but never your original files.'}</p>
         {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
       </section>
+
+      <ReportDefaults a={a} />
 
       <MailIn />
 

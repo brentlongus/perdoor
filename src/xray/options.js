@@ -9,9 +9,17 @@ export const OPTION_DEFS = [
 export const DEFAULT_OPTIONS = { summary: true, flags: true, tables: true, charts: true, mixPie: true, perDoor: true, underwrite: true, t12Basis: 't12', preparedBy: '', preparedFor: '' };
 
 const KEY = 'perdoor.reportOptions';
+// Signed in: "Prepared by / for" on new reports come from the account's defaults (set on the Account page);
+// a change on one report stays on that report.
+const prepDefaults = () => { try { return JSON.parse(localStorage.getItem('perdoor.prepDefaults') || 'null'); } catch (e) { return null; } };
 export function loadOptions() {
-  try { return { ...DEFAULT_OPTIONS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return { ...DEFAULT_OPTIONS }; }
+  let o;
+  try { o = { ...DEFAULT_OPTIONS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { o = { ...DEFAULT_OPTIONS }; }
+  const d = prepDefaults();
+  if (d) { o.preparedBy = d.by || ''; o.preparedFor = d.for || ''; }
+  return o;
 }
 export function saveOptions(o) {
-  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* private mode */ }
+  const keep = prepDefaults() ? { ...o, preparedBy: undefined, preparedFor: undefined } : o;
+  try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) { /* private mode */ }
 }

@@ -3421,3 +3421,11 @@ button.nx-item:hover { background: #F5F6F8; }
 .feat .feat-ill svg { max-width: 100%; height: auto; }
 .feat .feat-ill { align-self: stretch; width: auto; }
 .hero:not(.hero-light) .drop-card { box-shadow: 0 2px 6px rgba(8, 16, 40, .18), 0 28px 64px rgba(8, 16, 40, .5) !important; }
+/* Account: report defaults. */
+.acct-prep .acct-prep-f { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.acct-prep .acct-prep-f label { gap: 4px; }
+.acct-prep .acct-prep-f label span { font-size: 13px; font-weight: 600; color: #374151; }
+@media (max-width: 600px) { .acct-prep .acct-prep-f { grid-template-columns: 1fr; } }
+.prep-def { font-size: 13px; color: #6B7280; align-self: center; white-space: nowrap; }
+.prep-def:hover { color: #1E3A8A; }
+.acct-prep .acct-prep-f label { min-width: 0; } .acct-prep .acct-prep-f input { width: 100%; min-width: 0; box-sizing: border-box; flex: none; }

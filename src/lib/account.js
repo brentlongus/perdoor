@@ -19,7 +19,10 @@ export const stopPreview = () => { try { localStorage.removeItem(PV); localStora
 let state = { loaded: false, paywall: false, preview: false, account: null };
 const subs = new Set();
 const emit = () => subs.forEach((f) => f(state));
-const set = (patch) => { state = { ...state, ...patch }; emit(); };
+// While signed in, the account's "Prepared by / for" defaults are kept here so new reports can fill them in.
+const PREP = 'perdoor.prepDefaults';
+const keepPrep = (a) => { try { if (a) localStorage.setItem(PREP, JSON.stringify({ by: a.prepBy || '', for: a.prepFor || '' })); else localStorage.removeItem(PREP); } catch (e) { /* private mode */ } };
+const set = (patch) => { state = { ...state, ...patch }; if ('account' in patch && (patch.account || state.loaded)) keepPrep(patch.account); emit(); };
 
 export const authHeader = () => { const t = get(); return { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(previewOn() ? { 'X-Perdoor-Preview': '1' } : {}) }; };
 

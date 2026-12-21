@@ -61,7 +61,7 @@ export async function getAccount(id) {
   return {
     id, email: a.email, plan: PLANS[a.plan] ? a.plan : 'free', interval: a.interval || '', status: a.status || '',
     created: Number(a.created) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0,
-    usedMonth: Number(r && r[0]) || 0, period: per, anchor, name: a.name || '', notify: a.notify !== '0', pv: a.pv === '1', cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', sync: a.sync === '1', remind: a.remind !== '0', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
+    usedMonth: Number(r && r[0]) || 0, period: per, anchor, name: a.name || '', notify: a.notify !== '0', pv: a.pv === '1', cust: a.cust || '', sub: a.sub || '', mkt: a.mkt !== '0', sync: a.sync === '1', remind: a.remind !== '0', prepBy: a.prepBy, prepFor: a.prepFor || '', renews: Number(a.renews) || 0, cancelAt: Number(a.cancelAt) || 0,
   };
 }
 
@@ -229,5 +229,5 @@ export async function sendEmail({ to, subject, html, text }) {
 export function publicAccount(a) {
   if (!a) return null;
   const al = allowance(a);
-  return { email: a.email, name: a.name || '', notify: !!a.notify, plan: a.plan, planName: PLANS[a.plan].name, interval: a.interval, status: a.status, left: al.left, planLeft: al.planLeft, credits: a.credits, freeUsed: a.freeUsed, usedMonth: a.usedMonth, monthly: PLANS[a.plan].monthly || 0, freeTotal: PLANS.free.total, mkt: a.mkt, sync: !!a.sync, remind: !!a.remind, billing: !!a.cust, renews: a.renews, cancelAt: a.cancelAt, resets: a.plan !== 'free' && a.period ? a.period.next : 0 };
+  return { email: a.email, name: a.name || '', notify: !!a.notify, plan: a.plan, planName: PLANS[a.plan].name, interval: a.interval, status: a.status, left: al.left, planLeft: al.planLeft, credits: a.credits, freeUsed: a.freeUsed, usedMonth: a.usedMonth, monthly: PLANS[a.plan].monthly || 0, freeTotal: PLANS.free.total, mkt: a.mkt, sync: !!a.sync, remind: !!a.remind, prepBy: a.prepBy == null ? (a.name || '') : a.prepBy, prepFor: a.prepFor || '', billing: !!a.cust, renews: a.renews, cancelAt: a.cancelAt, resets: a.plan !== 'free' && a.period ? a.period.next : 0 };
 }

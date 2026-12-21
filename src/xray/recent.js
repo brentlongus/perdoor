@@ -124,10 +124,15 @@ export function staleParts(entry) {
 // printed, and carried in its share link.
 const NOTES_EVT = 'perdoor-notes';
 export const notesOf = (k) => ((k && findRecent(k)) || {}).notes || [];
+// A note keeps up to 500 characters of the question and 8,000 of the answer; matching uses the same cut,
+// so a long answer still shows as added.
+const clipQ = (s) => String(s || '').slice(0, 500);
+const clipA = (s) => String(s || '').slice(0, 8000);
+export const sameNote = (n, t) => clipQ(n.q) === clipQ(t.q) && clipA(n.a) === clipA(t.a);
 export function addNote(k, note) {
   const cur = notesOf(k);
-  if (cur.some((n) => n.q === note.q && n.a === note.a)) return true;
-  const ok = updateRecent(k, { notes: [...cur, { q: String(note.q).slice(0, 500), a: String(note.a).slice(0, 2500), at: Date.now() }].slice(-20) });
+  if (cur.some((n) => sameNote(n, note))) return true;
+  const ok = updateRecent(k, { notes: [...cur, { q: clipQ(note.q), a: clipA(note.a), at: Date.now() }].slice(-20) });
   if (ok) window.dispatchEvent(new Event(NOTES_EVT));
   return ok;
 }

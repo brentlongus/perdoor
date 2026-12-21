@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useAccount } from '../lib/account.js';
+import { linkProps } from '../lib/router.js';
 
 // "Prepared by / for" on a report: a small link to add names, the line itself once set (with Edit),
 // and two short fields while editing. Names show on the page, the PDF, the Excel file and the share link.
 export default function PreparedEdit({ by, forWho, onChange }) {
+  const { account } = useAccount();
   const [open, setOpen] = useState(false);
   const [b, setB] = useState(by || '');
   const [f, setF] = useState(forWho || '');
@@ -15,6 +18,7 @@ export default function PreparedEdit({ by, forWho, onChange }) {
         <input className="field" autoFocus value={b} onChange={(e) => setB(e.target.value)} placeholder="Prepared by (your name)" aria-label="Prepared by" maxLength={80} />
         <input className="field" value={f} onChange={(e) => setF(e.target.value)} placeholder="Prepared for (optional)" aria-label="Prepared for" maxLength={80} />
         <button type="submit" className="btn btn-primary">Done</button>
+        {account ? <a className="prep-def" {...linkProps('/account#report-defaults')}>Change defaults</a> : null}
       </form>
     );
   }
