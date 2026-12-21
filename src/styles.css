@@ -3472,3 +3472,6 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-memo-del { color: #B42318; }
 .dl-memo-done { color: #6B5B14; }
 .dl-memo-done:hover, .dl-memo-del:hover { text-decoration: underline; }
+/* Floating Ask: the key-action navy with a white ring, so it shows over the black footer too. */
+.ask-fab { background: #1E3A8A !important; box-shadow: 0 0 0 2px #FFFFFF, 0 8px 22px rgba(15, 24, 48, .32) !important; }
+.ask-fab:hover { background: #24449E !important; }
