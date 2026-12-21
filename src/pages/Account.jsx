@@ -1,3 +1,4 @@
+import { inboxInfo } from '../xray/inbox.js';
 import { GROUP_CHAT } from '../lib/features.js';
 import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
@@ -20,6 +21,23 @@ function activityText(e) {
   if (e.ev === 'ended') return [(PLAN_NAMES[e.plan] || 'Plan') + ' ended', 'Back on Free'];
   if (e.ev === 'paid') return [e.reason === 'subscription_cycle' ? 'Plan renewed' : 'Plan payment', money(e.amount)];
   return ['Account change', ''];
+}
+
+// Email it in: the person's private address for forwarding broker emails.
+function MailIn() {
+  const [info, setInfo] = useState(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { inboxInfo(false).then(setInfo).catch(() => setInfo({ ready: false })); }, []);
+  const copy = async () => { try { await navigator.clipboard.writeText(info.address); } catch (e) { /* ignore */ } setCopied(true); setTimeout(() => setCopied(false), 1600); };
+  return (
+    <section className="acct-card" aria-label="Email it in">
+      <strong>Email it in</strong>
+      {info && info.ready && info.address ? <>
+        <p className="acct-line muted" style={{ margin: '4px 0 10px' }}>Forward a broker’s email with the OM, rent roll or T12 attached to your private address. The X-Ray shows up in Your X-Rays and we email you when it’s ready. Only email from your sign-in address is read, and files aren’t kept.</p>
+        <div className="mailin-row"><code className="nx-code">{info.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
+      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward a broker’s email and the X-Ray shows up in Your X-Rays.' : 'Loading…'}</p>}
+    </section>
+  );
 }
 
 export default function Account({ search }) {
@@ -99,6 +117,13 @@ export default function Account({ search }) {
           ? 'Your X-Rays show on any device where you sign in. Your account keeps the reports, your underwriting and notes, but never your original files. Turn this off to delete that copy.'
           : 'Off: your X-Rays stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes, but never your original files.'}</p>
         {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
+      </section>
+
+      <MailIn />
+
+      <section className="acct-card" aria-label="Key date reminders">
+        <label className="signin-check"><input type="checkbox" checked={a.remind !== false} onChange={(e) => setPrefs({ remind: e.target.checked }).catch(() => {})} /> Email me the day before a key date</label>
+        <p className="acct-line muted">Offer dates from OMs and any key dates you add to a deal.</p>
       </section>
 
       {GROUP_CHAT ? <section className="acct-card" aria-label="Your name">

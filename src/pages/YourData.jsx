@@ -18,6 +18,8 @@ const ROWS = [
   ['Your account', 'Only if you sign in', 'Your email, your plan, how many X-Rays you’ve used and a short activity list: the type of report and the date, never the property or figures'],
   ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
   ['Attached files', 'Encrypted, 30 days', 'Only if you switch on “Include the original files” when sharing. Scrambled in your browser with a key that stays in the link, so perdoor can’t read them. Deleted after 30 days, or right away if you switch it off'],
+  ['Emailed-in files', 'Not stored by perdoor', 'Only if you forward an email to your perdoor address. Each file is read once and discarded. The X-Ray result is kept encrypted until you next open perdoor (at most 7 days), then it becomes a normal saved report and perdoor’s copy is deleted'],
+  ['Key date reminders', 'Only if you sign in', 'The deal name, what the date is for and the date, so perdoor can email you the day before. Turn reminders off in your account to stop them'],
   ['Usage counts', 'Anonymous', 'Kind of document, city, state, unit count, time taken and AI cost. Nothing ties these to you'],
   ['Return visits', 'A yes/no marker in this browser', 'So perdoor can count first visits vs. return visits, and whether a run came from a shared link. Only the totals reach perdoor. Clear my data removes it'],
   ...(SPONSORS_ON ? [['Sponsors', 'Nothing', 'Sponsors see only anonymous view and click counts. Sponsor matching happens in your browser']] : []),

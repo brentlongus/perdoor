@@ -38,8 +38,10 @@ export default async function handler(req, res) {
   if (blocked === 'cap') return fail(res, 429, 'perdoor has hit its daily limit for free X-Rays. Please come back tomorrow. Sorry about that.');
   if (blocked === 'person') return fail(res, 429, askMode || chatMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free X-Rays. Please come back tomorrow.');
   // Paid plans: every X-Ray needs a signed-in account with an X-Ray left. Questions need sign-in but aren't counted.
-  let acct = null;
-  if (paywallOn() || isPreview(req)) {
+  // Email it in runs X-Rays in-process for a known account (api/_inbound.js); HTTP requests can't set this.
+  let acct = req.__acct || null;
+  if (acct && paywallOn() && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
+  if (!acct && (paywallOn() || isPreview(req))) {
     acct = await accountFromReq(req).catch(() => null);
     if (!acct) return res.status(401).json({ error: 'Sign in with your email to run an X-Ray.', code: 'signin' });
     if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });

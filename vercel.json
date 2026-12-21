@@ -12,6 +12,9 @@
     },
     "api/admin.js": {
       "maxDuration": 300
+    },
+    "api/event.js": {
+      "maxDuration": 300
     }
   },
   "rewrites": [
@@ -53,8 +56,8 @@
   ],
   "crons": [
     {
-      "path": "/api/admin?job=rdc",
-      "schedule": "17 10 18 * *"
+      "path": "/api/event?cron=reminders",
+      "schedule": "0 13 * * *"
     }
   ]
 }

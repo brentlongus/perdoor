@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { navigate } from '../lib/router.js';
+import { useAccount } from '../lib/account.js';
+import { inboxInfo } from '../xray/inbox.js';
 
 const ACCEPT = 'application/pdf,.pdf,.xlsx,.xlsm,.xls,.csv';
 
@@ -9,6 +11,11 @@ export default function NewXray({ onFile, onFiles }) {
   const [open, setOpen] = useState(false);
   const [addr, setAddr] = useState('');
   const [over, setOver] = useState(false);
+  const { account } = useAccount();
+  const [inbox, setInbox] = useState(null); // { address, ready } once the menu has opened
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { if (open && account && !inbox) inboxInfo(false).then(setInbox).catch(() => setInbox({ address: '', ready: false })); }, [open, account, inbox]);
+  const copy = async () => { try { await navigator.clipboard.writeText(inbox.address); } catch (e) { /* ignore */ } setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const box = useRef(null);
   const input = useRef(null);
 
@@ -65,6 +72,16 @@ export default function NewXray({ onFile, onFiles }) {
               <span className="nx-addr-row"><input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Street address and ZIP" aria-label="Street address and ZIP code" maxLength={140} /><button type="submit" className="btn btn-primary" disabled={addr.trim().length < 4}>Go</button></span>
             </span>
           </form>
+          {account ? (
+            <div className="nx-item nx-mail">
+              <span className="nx-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>
+              <span className="nx-txt"><strong>Email it in</strong>
+                {inbox && inbox.ready && inbox.address
+                  ? <><small>Forward a broker’s email with the OM, rent roll or T12 attached. We’ll email you when it’s ready.</small><span className="nx-addr-row"><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost nx-copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></span></>
+                  : <small>{inbox ? 'Coming soon: forward a broker’s email and the X-Ray shows up here.' : 'Loading…'}</small>}
+              </span>
+            </div>
+          ) : null}
           <p className="nx-tip">Tip: you can also drop files anywhere on this page.</p>
         </div>
       ) : null}

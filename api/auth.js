@@ -13,6 +13,7 @@
 // POST {action:'subscribe', email, src} → { ok }   (newsletter sign-up; also added to the Resend audience when RESEND_AUDIENCE_ID is set)
 import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
+import { inboxAddress, takeInbox, inboundReady } from './_inbound.js';
 import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf } from './_account.js';
 
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -108,6 +109,7 @@ export default async function handler(req, res) {
     if (typeof b.mkt === 'boolean') f.mkt = b.mkt ? '1' : '0';
     if (typeof b.name === 'string') f.name = b.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
     if (typeof b.notify === 'boolean') f.notify = b.notify ? '1' : '0';
+    if (typeof b.remind === 'boolean') f.remind = b.remind ? '1' : '0';
     if (typeof b.sync === 'boolean') { f.sync = b.sync ? '1' : '0'; if (!b.sync) await redis([['DEL', 'rpts:' + a.id]]); }
     await setFields(a.id, f);
     return res.status(200).json({ account: publicAccount(await getAccount(a.id)) });
@@ -126,6 +128,20 @@ export default async function handler(req, res) {
     let rep = null; try { rep = r && r[0] ? JSON.parse(r[0]) : null; } catch (e) { rep = null; }
     return res.status(200).json({ reports: rep });
   }
+  // Key-date reminders: the upcoming dates (deal name, what, when) this person asked to be emailed about.
+  if (b.action === 'reminders') {
+    const list = (Array.isArray(b.list) ? b.list : []).slice(0, 60).map((x) => ({
+      n: String((x && x.n) || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 80),
+      t: String((x && x.t) || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40),
+      at: Number(x && x.at) || 0,
+    })).filter((x) => x.n && x.at > Date.now() - 864e5);
+    const tz = Math.max(-840, Math.min(840, Number(b.tz) || 0));
+    if (list.length) await redis([['SET', 'rem:' + a.id, JSON.stringify({ list, tz, at: Date.now() })], ['SADD', 'rem:ids', a.id]]);
+    else await redis([['DEL', 'rem:' + a.id], ['SREM', 'rem:ids', a.id]]);
+    return res.status(200).json({ ok: true });
+  }
+  // Email it in: the person's private address, and the X-Rays waiting from emails they forwarded.
+  if (b.action === 'inbox') return res.status(200).json({ address: await inboxAddress(a.id), ready: inboundReady(), items: b.take ? await takeInbox(a.id) : [] });
   if (b.action === 'activity') return res.status(200).json({ activity: await activityOf(a.id) });
   return res.status(400).json({ error: 'Unknown request.' });
 }

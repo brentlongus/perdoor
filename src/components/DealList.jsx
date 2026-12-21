@@ -6,6 +6,7 @@ import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRec
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
 import { searchInfo } from '../xray/searchIndex.js';
+import { useAccount, authHeader as authHeaderOf } from '../lib/account.js';
 import { loadChat } from '../xray/askChat.js';
 import { navigate } from '../lib/router.js';
 
@@ -92,6 +93,12 @@ function DueBadge({ date, onEdit }) {
   );
 }
 
+function ReminderNote() {
+  const { account } = useAccount();
+  if (!account) return <p className="dl-kd-rem">Sign in to get an email the day before each date.</p>;
+  return <p className="dl-kd-rem">{account.remind === false ? 'Email reminders are off. ' : 'We’ll email you the day before each date. '}<a href="/account" onClick={(e) => { e.preventDefault(); navigate('/account'); }}>{account.remind === false ? 'Turn them on' : 'Change'}</a></p>;
+}
+
 // Key dates for one deal: the ones it has, and a line to add one (what it is, and the date).
 function KeyDates({ d, onClose, setRecent }) {
   const [t, setT] = useState('');
@@ -121,6 +128,7 @@ function KeyDates({ d, onClose, setRecent }) {
           {x.auto ? <span className="dl-kd-src">From the OM</span> : <button type="button" className="dl-kd-x" aria-label={'Remove ' + x.t} onClick={() => remove(x)}>Remove</button>}
         </li>
       ))}</ul> : <p className="dl-kd-empty">No dates yet. Add the ones you want to keep an eye on.</p>}
+      <ReminderNote />
       <form className="dl-kd-add" onSubmit={add}>
         <label className="dl-kd-f dl-kd-f-what"><span>What it's for</span><input value={t} onChange={(e) => setT(e.target.value)} placeholder="LOI due, closing, tour…" maxLength={40} autoFocus /></label>
         <label className="dl-kd-f"><span>Date</span><input type="date" value={v} onChange={(e) => setV(e.target.value)} required /></label>
@@ -153,6 +161,18 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [adding, setAdding] = useState(null); // the deal whose "+ Add" is open
   const [dating, setDating] = useState(null); // the deal whose key dates are open
   const [menu, setMenu] = useState(null); // the deal whose "⋯" menu is open
+  // Key-date reminders: signed in with reminders on, the upcoming dates go to your account so perdoor can email you the day before.
+  const { account } = useAccount();
+  useEffect(() => {
+    if (!account || account.remind === false) return;
+    const t = today0();
+    const list = deals.flatMap((d) => d.dates.filter((x) => x.at >= t).map((x) => ({ n: d.lead.name, t: x.t, at: x.at }))).slice(0, 60);
+    const sig = JSON.stringify(list);
+    let last = null; try { last = localStorage.getItem('perdoor.remSig'); } catch (e) { /* ignore */ }
+    if (sig === last) return;
+    fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaderOf() }, body: JSON.stringify({ action: 'reminders', list, tz: new Date().getTimezoneOffset() }) })
+      .then((r) => { if (r.ok) try { localStorage.setItem('perdoor.remSig', sig); } catch (e) { /* ignore */ } }).catch(() => {});
+  }, [deals, account]);
   useEffect(() => {
     if (!menu) return undefined;
     const off = (e) => { if (!e.target.closest || !e.target.closest('.dl-acts')) setMenu(null); };
@@ -234,7 +254,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a></span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {have.map((x) => <span key={x}><a className="dl-rep" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a> · </span>)}

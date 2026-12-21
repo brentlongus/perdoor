@@ -8,6 +8,7 @@ import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
 import NewXray from '../components/NewXray.jsx';
+import { pickUpInbox } from '../xray/inbox.js';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
 // Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
@@ -99,6 +100,9 @@ export default function Home({ onFeedback }) {
   const pickView = (v) => { setViewAs(v); try { if (v) localStorage.setItem('perdoor.reviewAs', v); else localStorage.removeItem('perdoor.reviewAs'); } catch (e) { /* ignore */ } window.scrollTo(0, 0); };
   const returning = review && viewAs ? viewAs === 'returning' : autoReturning;
   const [tour, setTour] = useState(false);
+  // Email it in: X-Rays from forwarded emails are picked up and saved here when you open perdoor.
+  const [fromMail, setFromMail] = useState(0);
+  useEffect(() => { if (!account) return; pickUpInbox().then((n) => { if (n) { setRecent(listRecent()); setFromMail(n); setTimeout(() => setFromMail(0), 8000); } }); }, [account]);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const on = () => setScrolled(window.scrollY > 4); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   const compact = returning && !tour;
@@ -176,7 +180,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}<NewXray onFile={onFile} onFiles={onFiles} /></span></div>
+            <div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}<NewXray onFile={onFile} onFiles={onFiles} /></span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
             {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
             {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
