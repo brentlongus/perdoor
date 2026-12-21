@@ -3398,3 +3398,19 @@ button.nx-item:hover { background: #F5F6F8; }
 .feat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 @media (max-width: 1000px) { .feat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (max-width: 600px) { .feat-strip { grid-template-columns: 1fr !important; } }
+
+/* Lighter hero: a softer navy with more of the photo showing. */
+.hero:not(.hero-light) { background: #2B4378 !important; }
+.hero:not(.hero-light) .hero-photo { opacity: .3; }
+.hero:not(.hero-light) .drop-card { background: #34508D !important; border-color: #5C76B8 !important; box-shadow: 0 20px 50px rgba(10, 20, 50, .28) !important; }
+.hero:not(.hero-light) .drop-card .drop::before { border-color: #7F97D2 !important; }
+.hero:not(.hero-light) .lede, .hero:not(.hero-light) .drop-col .priv, .hero:not(.hero-light) .drop-card .drop .dz-sub { color: #D3DCF0 !important; }
+
+/* Feature row: soft cards with a little more to say. */
+.feat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px !important; padding: 48px 0 56px !important; }
+.feat { display: flex !important; flex-direction: column; gap: 6px; padding: 22px 22px 24px; background: #FFFFFF; border: 1px solid #E6E9F0; border-radius: 14px; }
+.feat .feat-ic { width: 42px; height: 42px; margin: 0 0 10px; border-radius: 11px; background: #EEF2FA; color: #1E3A8A; }
+.feat strong { font-size: 16px; margin: 0; }
+.feat span:last-child { font-size: 14px; line-height: 1.55; color: #5B6475; }
+@media (max-width: 1100px) { .feat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 600px) { .feat-strip { grid-template-columns: 1fr !important; gap: 12px !important; padding: 36px 0 44px !important; } .feat { padding: 18px 18px 20px; } }
