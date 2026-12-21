@@ -3420,3 +3420,4 @@ button.nx-item:hover { background: #F5F6F8; }
 .feat .feat-ill { display: flex; align-items: center; justify-content: center; height: 96px; margin: -6px -6px 12px; border-radius: 10px; background: #F1F4FA; }
 .feat .feat-ill svg { max-width: 100%; height: auto; }
 .feat .feat-ill { align-self: stretch; width: auto; }
+.hero:not(.hero-light) .drop-card { box-shadow: 0 2px 6px rgba(8, 16, 40, .18), 0 28px 64px rgba(8, 16, 40, .5) !important; }
