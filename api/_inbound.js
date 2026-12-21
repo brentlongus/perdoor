@@ -137,7 +137,7 @@ export async function handleInbound(evt) {
     + '<div style="font-size:20px;font-weight:700"><span style="color:#111827">per</span><span style="color:#1E3A8A">door</span></div>'
     + (done.length ? '<p style="font-size:16px;margin:20px 0 8px">Your X-Rays are ready:</p><ul style="font-size:15px;line-height:1.6;padding-left:20px;margin:0 0 16px">' + done.map((x) => '<li>' + esc(x.what) + '</li>').join('') + '</ul>' : '')
     + (failed.length ? '<p style="font-size:15px;margin:16px 0 8px">' + (done.length ? 'These didn’t work:' : 'We couldn’t X-Ray this email:') + '</p><ul style="font-size:14px;line-height:1.6;padding-left:20px;margin:0 0 16px;color:#374151">' + failed.map((x) => '<li><strong>' + esc(x.name) + '</strong>: ' + esc(x.why) + '</li>').join('') + '</ul>' : '')
-    + '<a href="' + site + '/" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:8px">Open Your X-Rays</a>'
+    + '<a href="' + site + '/" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:8px">Open Your deals</a>'
     + '<p style="font-size:12.5px;color:#6B7280;margin-top:24px">Your files were read once and not kept.</p></div>';
   const text = (done.length ? 'Your X-Rays are ready:\n' + done.map((x) => '- ' + x.what).join('\n') + '\n\n' : '') + (failed.length ? 'These didn’t work:\n' + failed.map((x) => '- ' + x.name + ': ' + x.why).join('\n') + '\n\n' : '') + site + '/';
   await sendEmail({ to: acct.email, subject, html, text }).catch(() => {});

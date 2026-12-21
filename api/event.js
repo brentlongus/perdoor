@@ -90,7 +90,7 @@ async function reminders(req, res) {
         + '<div style="font-size:20px;font-weight:700"><span style="color:#111827">per</span><span style="color:#1E3A8A">door</span></div>'
         + '<p style="font-size:16px;margin:20px 0 8px">Coming up tomorrow:</p><ul style="font-size:15px;line-height:1.6;padding-left:20px;margin:0 0 20px">'
         + fresh.map((x) => '<li><strong>' + esc(x.t || 'Key date') + '</strong> for ' + esc(x.n) + '</li>').join('') + '</ul>'
-        + '<a href="' + site + '/" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:8px">Open Your X-Rays</a>'
+        + '<a href="' + site + '/" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:8px">Open Your deals</a>'
         + '<p style="font-size:12.5px;color:#6B7280;margin-top:24px">You asked perdoor to remind you about key dates. Turn this off in <a href="' + site + '/account" style="color:#6B7280">your account</a>.</p></div>';
       await sendEmail({ to: a.email, subject, html, text: 'Coming up tomorrow:\n' + lines.map((l) => '- ' + l).join('\n') + '\n\n' + site + '/\n\nTurn off reminders in your account: ' + site + '/account' });
       sent += 1;

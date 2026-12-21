@@ -189,10 +189,10 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}<NewXray onFile={onFile} onFiles={onFiles} /></span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
-            {combining ? <p className="recent-hint">Tick the reports to put together, then create the combined report. Your originals stay as they are.</p> : null}
+            <div className="recent-head rh-clean"><h2 className="rh-title">Your deals</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}<NewXray onFile={onFile} onFiles={onFiles} /></span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
+            {combining ? <p className="recent-hint">Tick the reports to put together, then make one report from them. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
-            {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your X-Rays" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
+            {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your deals" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
             {(combining ? [shown.filter((g) => g.r.starred), shown.filter((g) => !g.r.starred)] : []).filter((part) => part.length).map((part, pi) => (
             <div key={pi} className="recent-part">
             {!pi && part[0].r.starred ? <p className="recent-group">Starred</p> : null}
@@ -203,7 +203,7 @@ export default function Home({ onFeedback }) {
                   <div key={r.id} className={'recent-wrap' + (combining && picked.includes(r.id) ? ' picked' : '') + (combining && isCombined(r) ? ' off' : '')}>
                     <a className="recent-item" href={to} aria-disabled={combining && isCombined(r) ? 'true' : undefined} onClick={(e) => { e.preventDefault(); if (combining) { if (!isCombined(r)) pick(r.id); return; } window.location.assign(to); }}>
                       {combining && !isCombined(r) ? <span className={'recent-box' + (picked.includes(r.id) ? ' on' : '')} role="checkbox" aria-checked={picked.includes(r.id)} aria-label={'Include ' + r.name}>{picked.includes(r.id) ? <Check size={12} color="#FFFFFF" /> : null}</span> : null}
-                      <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Combined' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
+                      <span className={'recent-type' + (isCombined(r) ? ' is-combined' : '')}>{isCombined(r) ? 'Deal report' : String(r.title || 'X-Ray').replace(/ X-Ray$/, '')}</span>
                       <span className="recent-main"><strong>{r.name}{unitsOf(r) ? <span className="recent-units"> – {unitsOf(r)} units</span> : null}{n > 1 ? <span className="recent-cases">{n} cases</span> : null}</strong>{r.detail ? <small>{String(r.detail).replace(/^\s*[\d,]+ units(\s·\s)?/, '')}</small> : null}</span>
                       <span className="recent-side">{GROUP_CHAT && r.room && !combining ? <RoomNew room={r.room} /> : null}<span className="rb-flag">{r.looks > 0 ? <FlagList count={r.looks} items={r.lookList} load={() => openLink(r.url).then((o) => { const items = o && o.t && o.t !== 'combined' ? lookItems(buildView(o.t, o.d)) : []; if (items.length) updateRecent(r.id, { looks: items.length, lookList: items }); return items; })} /> : null}</span><span className="rb-ask">{combining ? <span className="rb-slot" /> : <AskBadge name={r.name} questions={loadChat(r.id).map((t) => t && t.q)} onOpen={() => setChatId(r.id)} />}</span><span className="recent-date" title={r.updated ? 'Run ' + when(r.when) + ', ' + clock(r.when) + ' · updated ' + when(r.updated) + ', ' + clock(r.updated) : 'Run ' + when(r.when) + ', ' + clock(r.when)}>{r.updated ? <><em>Updated</em> {when(r.updated)}</> : when(r.when)}</span></span>
                     </a>
@@ -230,13 +230,13 @@ export default function Home({ onFeedback }) {
             {combining ? (
               <div className="recent-bar" role="toolbar" aria-label="Combine reports">
                 <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : sure && mixed ? <>These look like different properties: {[...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => x.name))].join(' and ')}.</> : picked.length + ' selected'}</span>
-                <button type="button" className="btn btn-primary" disabled={picked.length < 2} onClick={makeCombined}>{sure && mixed ? 'Combine anyway' : 'Create combined report'}</button>
+                <button type="button" className="btn btn-primary" disabled={picked.length < 2} onClick={makeCombined}>{sure && mixed ? 'Combine anyway' : 'Make one report'}</button>
                 <button type="button" className="btn btn-ghost" onClick={stopCombining}>Cancel</button>
               </div>
             ) : null}
           </section>
         ) : null}
-        {!recent.length && compact ? <section className="recent" aria-label="Your X-Rays"><div className="recent-head rh-clean"><h2 className="rh-title">Your X-Rays</h2><span className="rh-right"><NewXray onFile={onFile} onFiles={onFiles} /></span></div><p className="recent-empty">Your reports will show here after you run one. Click New X-Ray, or drop a file anywhere on this page.</p></section> : null}
+        {!recent.length && compact ? <section className="recent" aria-label="Your deals"><div className="recent-head rh-clean"><h2 className="rh-title">Your deals</h2><span className="rh-right"><NewXray onFile={onFile} onFiles={onFiles} /></span></div><p className="recent-empty">Your reports will show here after you run one. Click New X-Ray, or drop a file anywhere on this page.</p></section> : null}
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -310,7 +310,7 @@ export default function Home({ onFeedback }) {
               <div className="wr-body" aria-hidden="true">
                 <div className="wr-main">
                   <div className="wr-card">
-                    <span className="wr-kick">COMBINED REPORT</span>
+                    <span className="wr-kick">DEAL REPORT</span>
                     <div className="wr-kpis"><div><span>Asking price</span><b>$24.0M</b></div><div><span>Per door</span><b>$200,000</b></div><div><span>T12 NOI</span><b>$1.37M</b></div></div>
                   </div>
                   <div className="wr-card">
@@ -344,7 +344,7 @@ export default function Home({ onFeedback }) {
           ))}
         </section>
         <Subscribe src="home" />
-        {returning ? <div className="home-tour home-tour-end"><button type="button" className="btn btn-ghost" onClick={hideTour}><span aria-hidden="true">↑</span> Back to Your X-Rays</button></div> : null}
+        {returning ? <div className="home-tour home-tour-end"><button type="button" className="btn btn-ghost" onClick={hideTour}><span aria-hidden="true">↑</span> Back to Your deals</button></div> : null}
         </>}
 
 

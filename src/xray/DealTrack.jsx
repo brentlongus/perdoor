@@ -23,10 +23,10 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   return (
     <div className="dtrack no-print" aria-label="Reports in this deal">
       <div className="dtrack-head">
-        <span><b>This deal:</b> {have.length} of 4 reports</span>
+        <span><b>This deal:</b> {have.length} of 4 X-Rays</span>
         {have.length >= 2 ? (combFresh
-          ? <button type="button" className="dtrack-comb" onClick={() => go(openHref(comb))}>Open the combined report →</button>
-          : <button type="button" className="dtrack-comb" onClick={() => go(combineDealHref(d))}>Combine into one report →</button>) : null}
+          ? <button type="button" className="dtrack-comb" onClick={() => go(openHref(comb))}>Open the deal report →</button>
+          : <button type="button" className="dtrack-comb" onClick={() => go(combineDealHref(d))}>Make the deal report →</button>) : null}
       </div>
       <div className="dtrack-row">
         {KINDS.map((k) => {

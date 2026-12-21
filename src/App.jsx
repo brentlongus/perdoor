@@ -24,7 +24,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Deal reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined report · perdoor', '/deal': 'Running your deal · perdoor' };
+const TITLES = { '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor · Deal reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Deal report · perdoor', '/deal': 'Running your deal · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -61,7 +61,7 @@ export default function App() {
         : (
           <main className="tool-main" style={{ paddingTop: 64 }}>
             <h1 className="page-title">Page not found</h1>
-            <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Go to Your X-Rays</a> or start a new one.</p>
+            <p className="page-blurb">That page doesn’t exist. <a {...linkProps('/')}>Go to Your deals</a> or start a new one.</p>
           </main>
         )}
       <Footer inner={!isHome} onFeedback={() => setModal('feedback')} onDisclaimer={() => setModal('disc')} onAbout={() => setModal('about')} />

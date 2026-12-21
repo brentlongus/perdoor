@@ -199,7 +199,7 @@ export default function DealRun() {
           {!busy && parts.length < 2 && !gate ? (
             <div className="dr-ask">
               <strong>{parts.length === 1 ? 'Only one report worked, so there’s nothing to combine.' : 'None of the files worked.'}</strong>
-              <span>{parts.length === 1 ? <>It’s saved in <a className="textlink" {...linkProps('/')}>Your X-Rays</a>.</> : <>Try again above, or <a className="textlink" {...linkProps('/')}>go back</a>.</>}</span>
+              <span>{parts.length === 1 ? <>It’s saved in <a className="textlink" {...linkProps('/')}>Your deals</a>.</> : <>Try again above, or <a className="textlink" {...linkProps('/')}>go back</a>.</>}</span>
             </div>
           ) : null}
         </div>
