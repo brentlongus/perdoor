@@ -3370,3 +3370,17 @@ button.nx-item:hover { background: #F5F6F8; }
 .res-line { font-size: 14.5px; line-height: 1.4; }
 .res-line .res-l { color: #111827 !important; }
 .res-links { font-size: 14.5px; }
+
+/* What's nearby list, cleaned up: two flowing columns, quieter headers, no row lines, one-line addresses. */
+.loc-near { display: block !important; column-count: 2; column-gap: 56px; }
+.loc-group { break-inside: avoid; margin: 0 0 30px; }
+.loc-group h3 { display: flex; align-items: center; margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; }
+.loc-group h3 i { width: 8px; height: 8px; margin-right: 8px; }
+.loc-group ol { display: flex; flex-direction: column; gap: 2px; }
+.loc-group li { border-top: 0 !important; padding: 8px 8px !important; align-items: center; gap: 12px; grid-template-columns: 22px minmax(0, 1fr) auto; }
+.loc-group li .loc-name { font-size: 14.5px; font-weight: 500; color: #111827; line-height: 1.3; }
+.loc-name small { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #6B7280; }
+.loc-n { width: 22px; height: 22px; font-size: 11px; }
+.loc-mi { font-size: 14px; font-weight: 600; color: #374151; }
+@media (max-width: 760px) { .loc-near { column-count: 1; } }
+@media print { .loc-near { column-count: 2; } .loc-name small { white-space: normal; } }
