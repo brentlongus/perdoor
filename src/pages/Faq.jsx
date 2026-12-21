@@ -9,7 +9,7 @@ const GENERAL = [
   ['Can I ask questions about a deal?', 'Yes. Open a report and press Ask, tap a suggested question, or tap Ask next to any flag or question. Answers come from the report and your original documents, with page references. Keep a good answer with “+ Add to report” and it appears under Notes from Ask.'],
   ['What are the flags?', 'Closer Look flags figures and lines that look unusual, such as a cap rate on actuals below the broker’s or a one-time repair spike. Hover over or tap the flag to see why, or press Show in the Closer Look panel to jump to it. On the home page, each report’s card shows how many flags it has; hover to see the list.'],
   ['How do I share a report?', 'Press Share for a private link. The report is scrambled in your browser before it leaves, so perdoor can’t read it. You can also choose to attach the original files (kept 30 days).'],
-  ['Can I combine reports for one deal?', 'Yes. On the home page, a deal with two or more reports shows a Combine button; press it for one combined report. To combine reports from different deals, use Combine reports under the list. The originals stay as they are.'],
+  ['Can I combine reports for one deal?', 'Yes. On the home page, open a deal’s ⋯ menu and choose Combine for one combined report. To combine reports from different deals, use Combine reports under the list. The originals stay as they are.'],
   ['Is this my underwriting?', 'No. It doesn’t replace your underwriting; it supercharges it. You get the numbers, the flags and the questions in 90 seconds. Always confirm the figures against the source documents.'],
 ];
 

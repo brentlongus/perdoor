@@ -152,6 +152,14 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [confirming, setConfirming] = useState(null);
   const [adding, setAdding] = useState(null); // the deal whose "+ Add" is open
   const [dating, setDating] = useState(null); // the deal whose key dates are open
+  const [menu, setMenu] = useState(null); // the deal whose "⋯" menu is open
+  useEffect(() => {
+    if (!menu) return undefined;
+    const off = (e) => { if (!e.target.closest || !e.target.closest('.dl-acts')) setMenu(null); };
+    const key = (e) => { if (e.key === 'Escape') setMenu(null); };
+    document.addEventListener('pointerdown', off); document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', key); };
+  }, [menu]);
   // Typing a report type ("OM", "rent roll", "T12", "location") filters by type instead of searching text.
   const TYPED = { om: 'om', oms: 'om', 'rent roll': 'rr', 'rent rolls': 'rr', rentroll: 'rr', rr: 'rr', t12: 't12', 't-12': 't12', t12s: 't12', location: 'loc', locations: 'loc' };
   const typedKind = TYPED[q.trim().toLowerCase()] || null;
@@ -213,39 +221,51 @@ export default function DealList({ recent, setRecent, onChat }) {
   const row = (d) => {
     const lead = d.lead, k = d.leadKind, open = () => window.location.assign(openHref(lead));
     const have = KINDS.filter((x) => d.by[x]);
+    const missing = k !== 'comb' ? KINDS.filter((x) => !d.by[x]) : [];
     const lk = looksOf(d);
     const units = unitsOf(lead) || d.all.map(unitsOf).find(Boolean);
     const sub = String(lead.detail || '').replace(/^\s*[\d,]+ units(\s·\s)?/, '');
+    const chats = k !== 'comb' ? loadChat(lead.id).length : 0;
+    const next = nextDate(d.dates.filter((x) => x.at >= today0()));
     const stop = (e) => e.stopPropagation();
+    const go = (e, href) => { e.preventDefault(); e.stopPropagation(); window.location.assign(href); };
+    const pick = (fn) => () => { setMenu(null); fn(); };
     return (
-      <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '')} onClick={open}>
+      <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <a className="dl-name" href={openHref(lead)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(); }}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>
-          {sub ? <span className="dl-sub">{sub}</span> : null}
+          <a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>
+          {/* One gray line: the reports (each opens), the summary, and when. */}
+          <span className="dl-sub">
+            {have.map((x) => <span key={x}><a className="dl-rep" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a> · </span>)}
+            {d.by.comb ? <span><a className="dl-rep" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the combined report">Combined</a> · </span> : null}
+            {sub ? <span>{sub} · </span> : null}
+            <span className="dl-when">{when(d.at)}</span>
+          </span>
           {qn && d.hit ? <Hit label={d.hit[0]} value={d.hit[1]} q={qn} /> : null}
-          {/* Chips only when the deal has more than one report; the missing types hide behind "+ Add". */}
-          {have.length >= 2 || d.by.comb || adding === d.key ? <span className="dl-chips" onClick={stop}>
-            {have.length >= 2 ? have.map((x) => <a key={x} className="dl-chip" data-k={x} href={openHref(d.by[x][0])} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a>) : null}
-            {have.length >= 2 || d.by.comb ? (d.by.comb ? <a className="dl-chip comb" href={openHref(d.by.comb[0])} title="Open the combined report">Combined</a>
-              : <button type="button" className="dl-chip comb" onClick={() => combine(d)} title={'Put the ' + have.length + ' reports in one combined report'}>Combine</button>) : null}
-            {adding === d.key ? KINDS.filter((x) => !d.by[x]).map((x) => <a key={x} className="dl-chip add" href={addHref(d, x)} onClick={(e) => { e.preventDefault(); navigate(addHref(d, x)); }} title={x === 'loc' ? 'Run a Location X-Ray' + (d.addr ? ' for this address' : '') : 'Add a ' + NAMES[x] + ' for this deal'}>+ {NAMES[x]}</a>) : null}
-          </span> : null}
           {dating === d.key ? <KeyDates d={d} setRecent={setRecent} onClose={() => setDating(null)} /> : null}
         </div>
-        <span className="dl-due-slot" onClick={stop}><DueBadge date={nextDate(d.dates)} onEdit={() => setDating(dating === d.key ? null : d.key)} /></span>
-        <span className="dl-side" onClick={stop}>
-          <span className="rb-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
-          <span className="rb-ask">{k !== 'comb' && loadChat(lead.id).length ? <AskBadge name={lead.name} questions={loadChat(lead.id).map((t) => t && t.q)} onOpen={() => onChat(lead.id)} /> : null}</span>
-          <span className="dl-date">{when(d.at)}</span>
+        <span className="dl-right" onClick={stop}>
+          <span className="dl-due-slot"><DueBadge date={next} onEdit={() => setDating(dating === d.key ? null : d.key)} /></span>
+          <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
-          {d.leadKind !== 'comb' ? <button type="button" className={'dl-cal' + (dating === d.key ? ' on' : '')} aria-label={'Key dates for ' + d.lead.name} title="Add a date" onClick={() => setDating(dating === d.key ? null : d.key)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4M12 13.5v4M10 15.5h4" /></svg></button> : null}
-          {d.leadKind !== 'comb' && KINDS.some((x) => !d.by[x]) ? <button type="button" className={'dl-add' + (adding === d.key ? ' on' : '')} aria-expanded={adding === d.key} title="Add a report to this deal" onClick={() => setAdding(adding === d.key ? null : d.key)}>+ Add</button> : null}
-          <button type="button" className={'recent-star' + (d.starred ? ' on' : '')} aria-pressed={d.starred} aria-label={(d.starred ? 'Unstar ' : 'Star ') + lead.name} title={d.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => star(d)}>
-            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={d.starred ? '#1E3A8A' : 'none'} stroke={d.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          {d.starred ? <button type="button" className="recent-star on" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={() => star(d)}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}
+          <button type="button" className={'dl-more' + (menu === d.key ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu === d.key} aria-label={'More for ' + lead.name} onClick={() => setMenu(menu === d.key ? null : d.key)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
           </button>
-          <button type="button" className="recent-x" aria-label={'Remove ' + lead.name} title="Remove" onClick={() => setConfirming(d.key)}><Close size={13} /></button>
+          {menu === d.key ? (
+            <span className="dl-menu" role="menu">
+              {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => navigate(addHref(d, x)))}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
+              {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
+              {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the combined report</button>
+                : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Combine these {have.length} reports</button> : null}
+              {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}
+              <span className="dl-menu-sep" />
+              <button type="button" role="menuitem" onClick={pick(() => star(d))}>{d.starred ? 'Unstar' : 'Star to keep at the top'}</button>
+              <button type="button" role="menuitem" className="dl-menu-del" onClick={pick(() => setConfirming(d.key))}>Remove</button>
+            </span>
+          ) : null}
         </span>
         {confirming === d.key ? (
           <div className="recent-confirm dl-confirm" role="alertdialog" aria-label={'Remove ' + lead.name + '?'} onClick={stop} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>

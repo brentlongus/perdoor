@@ -3305,3 +3305,41 @@ button.nx-item:hover { background: #F5F6F8; }
   .fb-btn { padding: 6px 6px; font-size: 13.5px; }
   .home-head .hero-logo svg { width: 88px; }
 }
+
+/* Simpler deal cards: name, one gray line, then the next key date and flags; everything else in "⋯". */
+@media (min-width: 641px) {
+  .dl-row { grid-template-columns: 42px minmax(0, 1fr) auto 64px 72px; }
+  .dl-acts { width: auto; justify-content: flex-end; gap: 2px; }
+  .dl-flag { display: flex; justify-content: flex-end; }
+}
+.dl-sub { white-space: normal; }
+.dl-rep { color: #1F2937; font-weight: 600; text-decoration: none; }
+.dl-rep:hover { text-decoration: underline; }
+.dl-when { color: #6B7280; }
+.dl-more { all: unset; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #6B7280; opacity: 0; transition: opacity .12s; }
+.dl-row:hover .dl-more, .dl-more:focus-visible, .dl-more.on { opacity: 1; }
+.dl-more:hover, .dl-more.on { background: #F2F4F8; color: #111827; }
+@media (hover: none) { .dl-more { opacity: .7; } }
+.dl-acts { position: relative; }
+.dl-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 230px; padding: 6px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(16, 24, 40, .14); display: flex; flex-direction: column; }
+.dl-menu button { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #111827; white-space: nowrap; }
+.dl-menu button:hover, .dl-menu button:focus-visible { background: #F2F4F8; }
+.dl-menu-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.dl-menu .dl-menu-del { color: #B91C1C; }
+.dl-row.menu-open { z-index: 5; }
+@media (max-width: 640px) {
+  .dl-due-slot, .dl-flag { grid-column: 2; }
+  .dl-flag:empty { display: none; }
+  .dl-acts { top: 12px; bottom: auto; }
+}
+.dl-right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; cursor: default; }
+.dl-right .dl-flag { min-width: 52px; display: flex; justify-content: flex-end; }
+@media (min-width: 641px) { .dl-row { grid-template-columns: 42px minmax(0, 1fr) auto 72px; } }
+@media (max-width: 640px) {
+  .dl-row { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px 12px; }
+  .dl-acts { position: static; grid-column: 3; grid-row: 1; align-self: start; }
+  .dl-right { grid-column: 2 / span 2; justify-content: flex-start; }
+  .dl-right .dl-flag { min-width: 0; }
+  .dl-right:has(.dl-due-slot:empty):has(.dl-flag:empty) { display: none; }
+  .dl-name { padding-right: 0; }
+}
