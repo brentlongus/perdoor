@@ -84,6 +84,7 @@ const Sticky = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 2
 function MemoPad({ d, onClose, setRecent }) {
   const [text, setText] = useState(() => memoOf(d));
   const [state, setState] = useState('');
+  const [asking, setAsking] = useState(false);
   const timer = useRef(null);
   const latest = useRef(text);
   const flush = () => { clearTimeout(timer.current); saveMemo(d, latest.current); setState('Saved'); };
@@ -97,7 +98,11 @@ function MemoPad({ d, onClose, setRecent }) {
   return (
     <div ref={box} className="dl-memo" role="dialog" aria-label={'Note on ' + d.lead.name} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
       <textarea ref={grow} autoFocus value={text} onChange={(e) => { change(e.target.value); grow(e.target); }} placeholder="A note to yourself…" maxLength={2000} rows={2} />
-      {text ? <button type="button" className="dl-memo-del" aria-label="Delete note" title="Delete note" onClick={() => { clearTimeout(timer.current); timer.current = null; latest.current = ''; saveMemo(d, ''); setRecent(listRecent()); onClose(); }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button> : null}
+      <span className="dl-memo-tools">
+        {text ? <button type="button" className="dl-memo-del" aria-label="Delete note" title="Delete note" onClick={() => setAsking(true)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button> : null}
+        <button type="button" className="dl-memo-x" aria-label="Close note" title="Close" onClick={close}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </span>
+      {asking ? <div className="dl-memo-ask" role="alertdialog" aria-label="Delete this note?"><span>Delete note?</span><button type="button" className="dl-memo-yes" autoFocus onClick={() => { clearTimeout(timer.current); timer.current = null; latest.current = ''; saveMemo(d, ''); setRecent(listRecent()); onClose(); }}>Delete</button><button type="button" className="dl-memo-no" onClick={() => setAsking(false)}>Cancel</button></div> : null}
       <span className="sr-only" aria-live="polite">{state}</span>
     </div>
   );

@@ -3502,3 +3502,16 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-memo-foot { display: none; }
 .dl-memo-del { position: absolute; top: 8px; right: 6px; display: inline-flex; padding: 3px; border: 0; border-radius: 5px; background: none; color: #B4A56A; cursor: pointer; }
 .dl-memo-del:hover { color: #B42318; background: rgba(180, 35, 24, .06); }
+/* Sticky note: close (×) and delete in the corner; delete asks first. */
+.dl-memo { padding-right: 52px; }
+.dl-memo-tools { position: absolute; top: 7px; right: 6px; display: inline-flex; gap: 2px; }
+.dl-memo-tools .dl-memo-del { position: static; }
+.dl-memo-x { display: inline-flex; padding: 3px; border: 0; border-radius: 5px; background: none; color: #8C7A3E; cursor: pointer; }
+.dl-memo-x:hover { background: rgba(120, 90, 0, .08); color: #3F3A26; }
+.dl-memo-ask { display: flex; align-items: center; gap: 10px; margin: 8px -38px 0 0; padding-top: 8px; border-top: 1px solid #EAD58A; font-size: 12.5px; color: #3F3A26; }
+.dl-memo-ask span { flex: 1; }
+.dl-memo-ask button { border: 0; background: none; padding: 2px 2px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.dl-memo-yes { color: #B42318; }
+.dl-memo-no { color: #6B5B14; }
+.dl-memo-ask button:hover { text-decoration: underline; }
+.dl-memo-ask span { white-space: nowrap; }
