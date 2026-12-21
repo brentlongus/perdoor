@@ -3343,3 +3343,9 @@ button.nx-item:hover { background: #F5F6F8; }
   .dl-right:has(.dl-due-slot:empty):has(.dl-flag:empty) { display: none; }
   .dl-name { padding-right: 0; }
 }
+
+/* Key actions in navy, the logo blue: New X-Ray, Choose files, Share, Choose Pro, Send, Add date, Go… */
+.btn-primary, .subs-form .btn, .nx-btn, .hero-compact .drop .cta, .hero-compact .addr-go .btn:not(:disabled), .addr-go .btn:not(:disabled) { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #FFFFFF !important; }
+.btn-primary:hover:not(:disabled), .subs-form .btn:hover:not(:disabled), .nx-btn:hover, .hero-compact .drop:hover .cta { background: #172E6E !important; border-color: #172E6E !important; }
+.btn-primary:disabled { background: #9AA8CC !important; border-color: #9AA8CC !important; }
+.nx-btn:focus-visible { outline-color: #1E3A8A; }
