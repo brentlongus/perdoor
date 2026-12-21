@@ -23,7 +23,7 @@ export default function DealTrack({ entryKey, address, notes = 0 }) {
   return (
     <div className="dtrack no-print" aria-label="Reports in this deal">
       <div className="dtrack-head">
-        <span><b>This deal:</b> {have.length} of 4 reports{notes ? <> · <a className="dtrack-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{notes === 1 ? '1 note from Ask' : notes + ' notes from Ask'} ↓</a></> : null}</span>
+        <span><b>This deal:</b> {have.length} of 4 reports</span>
         {have.length >= 2 ? (combFresh
           ? <button type="button" className="dtrack-comb" onClick={() => go(openHref(comb))}>Open the combined report →</button>
           : <button type="button" className="dtrack-comb" onClick={() => go(combineDealHref(d))}>Combine into one report →</button>) : null}
@@ -37,6 +37,13 @@ export default function DealTrack({ entryKey, address, notes = 0 }) {
             : <button key={k} type="button" className="dtrack-t" onClick={() => go(addHrefOf(d, k, address))}><i><Plus /></i><span>{NAMES[k]}<small>{HINT[k]}</small></span></button>;
         })}
       </div>
+      {notes ? (
+        <a className="dtrack-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+          <span>This report has <b>{notes === 1 ? '1 note' : notes + ' notes'} from Ask</b></span>
+          <em>See {notes === 1 ? 'it' : 'them'} ↓</em>
+        </a>
+      ) : null}
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default function AskNotes({ notes, onRemove }) {
       <ol>
         {notes.map((n, i) => (
           <li key={i}>
-            <div className="an-q"><strong>{n.q}</strong>{onRemove ? <button type="button" className="an-x no-print" aria-label="Remove this note" title="Remove from report" onClick={() => onRemove(i)}><Close size={12} /></button> : null}</div>
+            <div className="an-q"><span className="an-n" aria-hidden="true">{i + 1}</span><strong>{n.q}</strong>{onRemove ? <button type="button" className="an-x no-print" aria-label="Remove this note" title="Remove from report" onClick={() => onRemove(i)}><Close size={12} /></button> : null}</div>
             <div className="an-a"><Answer text={n.a} /></div>
           </li>
         ))}
