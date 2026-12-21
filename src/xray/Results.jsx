@@ -824,7 +824,9 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
             {locationResources(view).map((g) => (
               <div key={g.title} className="res-group">
                 <h3>{g.title}</h3>
-                <ul>{g.items.map((r) => <li key={r.label}><a href={r.href} target="_blank" rel="noopener noreferrer"><span className="res-l">{r.label}</span><span className="res-s">{r.sub}</span><svg className="res-ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+                <ul>{g.items.map((r) => <li key={r.label}>{r.links
+                  ? <><span className="res-line"><span className="res-l">{r.label}:</span> <span className="res-links">{r.links.map((l, n) => <span key={l.t}>{n ? <i aria-hidden="true"> · </i> : null}<a href={l.href} target="_blank" rel="noopener noreferrer">{l.t}</a></span>)}</span></span><span className="res-s">{r.sub}</span></>
+                  : <><a className="res-l" href={r.href} target="_blank" rel="noopener noreferrer">{r.label}</a><span className="res-s">{r.sub}</span></>}</li>)}</ul>
               </div>
             ))}
           </div>

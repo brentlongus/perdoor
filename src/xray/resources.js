@@ -85,5 +85,22 @@ export function locationResources(view) {
   if (city && st) area.push({ label: 'Apartments for rent in ' + city, sub: 'Apartments.com', href: 'https://www.apartments.com/' + (city + '-' + st).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '/' });
   area.push({ label: 'Fair Market Rents', sub: 'HUD, by county and ZIP', href: 'https://www.huduser.gov/portal/datasets/fmr.html' });
   groups.push({ title: 'The area', items: area });
-  return groups;
+  return groups.map((g) => ({ ...g, items: merge(g.items) }));
+}
+
+// Fold related links into one row: the map views, homes for sale by distance, and the Census profiles.
+function merge(items) {
+  const out = [];
+  const take = (test) => items.filter((r) => test(r.label));
+  const used = new Set();
+  const row = (label, sub, list, short) => { if (list.length < 2) return null; list.forEach((r) => used.add(r)); return { label, sub, links: list.map((r) => ({ t: short(r), href: r.href })) }; };
+  const maps = row('Maps', 'Google Maps, Google Earth, Bing', take((l) => /^(Aerial view|Street View|3D view|Bird’s-eye view)$/.test(l)), (r) => r.label.replace(/ view$/, '').replace('Street', 'Street View').replace('Street View View', 'Street View'));
+  const homes = row('Homes for sale', 'Zillow', take((l) => /^Homes for sale within/.test(l)), (r) => r.label.replace('Homes for sale within ', ''));
+  const census = row('Census profile', 'data.census.gov', take((l) => /Census profile$|^Census tract profile$/.test(l)), (r) => (/^ZIP/.test(r.label) ? r.label.replace(' Census profile', '') : 'Tract ' + (r.sub.split('tract ')[1] || '')));
+  items.forEach((r) => {
+    if (!used.has(r)) { out.push(r); return; }
+    const m = [maps, homes, census].find((x) => x && x.links.some((l) => l.href === r.href));
+    if (m && !out.includes(m)) out.push(m);
+  });
+  return out;
 }
