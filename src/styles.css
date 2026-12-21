@@ -3487,3 +3487,18 @@ button.nx-item:hover { background: #F5F6F8; }
 .dtrack .dtrack-notes span b { color: #1E3A8A; }
 .dtrack .dtrack-notes em { font-style: normal; font-weight: 600; white-space: nowrap; }
 .dtrack .dtrack-notes:hover em { text-decoration: underline; }
+/* Report details (run date, original file, price, names) live in the doc tracker on screen; print keeps them under the title. */
+@media screen { .print-only { display: none !important; } }
+.dtrack-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #E6EAF3; font-size: 13px; color: #6B7280; }
+.dtrack-meta .xr-dates { margin: 0; }
+.dtrack-meta-acts { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-left: auto; }
+.dtrack-meta-acts .textlink, .dtrack-meta-acts .prep-go { font-size: 13px; font-weight: 600; }
+.dtrack-meta .prep-line strong { font-weight: 600; color: #374151; }
+.dtrack-meta .prep-edit { flex-wrap: wrap; }
+@media (max-width: 640px) { .dtrack-meta-acts { margin-left: 0; } }
+/* Sticky note, simpler: a plain yellow square that grows with the text; trash icon in the corner. */
+.dl-memo { width: 220px; padding: 12px 30px 12px 14px; border-radius: 3px; border-color: #F3E3A0; box-shadow: 0 6px 16px rgba(120, 90, 0, .12); }
+.dl-memo textarea { min-height: 0; resize: none; overflow-y: auto; }
+.dl-memo-foot { display: none; }
+.dl-memo-del { position: absolute; top: 8px; right: 6px; display: inline-flex; padding: 3px; border: 0; border-radius: 5px; background: none; color: #B4A56A; cursor: pointer; }
+.dl-memo-del:hover { color: #B42318; background: rgba(180, 35, 24, .06); }

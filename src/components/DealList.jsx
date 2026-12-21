@@ -90,14 +90,15 @@ function MemoPad({ d, onClose, setRecent }) {
   const change = (v) => { setText(v); latest.current = v; setState(''); clearTimeout(timer.current); timer.current = setTimeout(flush, 500); };
   const close = () => { flush(); setRecent(listRecent()); onClose(); };
   useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); saveMemo(d, latest.current); } }, []);
+  // Click anywhere else to close (it's already saved).
+  const box = useRef(null);
+  useEffect(() => { const f = (e) => { if (box.current && !box.current.contains(e.target) && !e.target.closest('.dl-sticky')) close(); }; document.addEventListener('mousedown', f); return () => document.removeEventListener('mousedown', f); });
+  const grow = (el) => { if (el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 220) + 'px'; } };
   return (
-    <div className="dl-memo" role="dialog" aria-label={'Note on ' + d.lead.name} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
-      <textarea autoFocus value={text} onChange={(e) => change(e.target.value)} placeholder="A note to yourself…" maxLength={2000} rows={4} />
-      <div className="dl-memo-foot">
-        <span className="dl-memo-st" aria-live="polite">{state}</span>
-        {text ? <button type="button" className="dl-memo-del" onClick={() => { clearTimeout(timer.current); timer.current = null; latest.current = ''; saveMemo(d, ''); setRecent(listRecent()); onClose(); }}>Delete</button> : null}
-        <button type="button" className="dl-memo-done" onClick={close}>Done</button>
-      </div>
+    <div ref={box} className="dl-memo" role="dialog" aria-label={'Note on ' + d.lead.name} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
+      <textarea ref={grow} autoFocus value={text} onChange={(e) => { change(e.target.value); grow(e.target); }} placeholder="A note to yourself…" maxLength={2000} rows={2} />
+      {text ? <button type="button" className="dl-memo-del" aria-label="Delete note" title="Delete note" onClick={() => { clearTimeout(timer.current); timer.current = null; latest.current = ''; saveMemo(d, ''); setRecent(listRecent()); onClose(); }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button> : null}
+      <span className="sr-only" aria-live="polite">{state}</span>
     </div>
   );
 }

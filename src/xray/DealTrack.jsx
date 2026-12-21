@@ -8,7 +8,7 @@ const HINT = { om: 'Add the file', rr: 'Add the file', t12: 'Add the file', loc:
 const Check = () => <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const Plus = () => <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>;
 
-export default function DealTrack({ entryKey, address, notes = 0 }) {
+export default function DealTrack({ entryKey, address, notes = 0, meta = null }) {
   const [, setTick] = useState(0);
   useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener(RECENT_EVT, f); return () => window.removeEventListener(RECENT_EVT, f); }, []);
   const key = typeof entryKey === 'function' ? entryKey() : entryKey;
@@ -44,6 +44,7 @@ export default function DealTrack({ entryKey, address, notes = 0 }) {
           <em>See {notes === 1 ? 'it' : 'them'} ↓</em>
         </a>
       ) : null}
+      {meta ? <div className="dtrack-meta">{meta}</div> : null}
     </div>
   );
 }
