@@ -819,7 +819,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           <p className="ex-p">{view.market.lead}</p>
           <Table label="Home market by month" head={view.market.head} firstWidth="1.1fr" nowrapHead rows={view.market.rows.map((r) => ({ cells: r }))} />
         </Section> : null}
-        <Section title="Resources" note="Links about the property and the area, opening in a new tab. Owner names are on the county assessor’s record; perdoor doesn’t pull them automatically.">
+        <Section title="Resources">
           <div className="res-grid">
             {locationResources(view).map((g) => (
               <div key={g.title} className="res-group">
