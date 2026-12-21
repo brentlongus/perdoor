@@ -79,7 +79,7 @@ function saveMemo(d, text) {
   d.all.forEach((x) => { if (x.id !== holder.id && x.memo) updateRecent(x.id, { memo: undefined }); });
   updateRecent(holder.id, { memo: t.trim() ? t : undefined });
 }
-const Sticky = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V14l-6 6H5.5A1.5 1.5 0 0 1 4 18.5z" fill="#FDE68A" stroke="#B88A00" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 20v-4.5a1.5 1.5 0 0 1 1.5-1.5H20" fill="#FBD34D" stroke="#B88A00" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
+const Sticky = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5" fill="#FBD34D" /></svg>;
 // The note itself: light yellow, saves as you type. Delete clears it.
 function MemoPad({ d, onClose, setRecent }) {
   const [text, setText] = useState(() => memoOf(d));
