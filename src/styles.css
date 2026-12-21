@@ -3271,3 +3271,13 @@ button.nx-item:hover { background: #F5F6F8; }
 .help-contact strong { font-size: 16px; color: #111827; }
 .help-contact span { font-size: 14px; color: #4B5563; }
 .help-about .ex-p { margin: 0 0 12px; } .help-about .ex-p:last-child { margin-bottom: 0; }
+/* About, cleaned up: a short photo, one paragraph, two points, and a simple footer. */
+.about-clean .about-photo { height: 200px; object-fit: cover; object-position: center 60%; }
+.about-clean .ab-title { margin: 4px 0 8px; font-size: 22px; font-weight: 700; color: #111827; }
+.about-clean .ab-lead { margin: 0 0 18px; font-size: 15px; line-height: 1.55; color: #374151; }
+.about-clean .ab-points { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.about-clean .ab-points li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #4B5563; }
+.about-clean .ab-points li > svg { flex: 0 0 auto; margin-top: 3px; }
+.about-clean .ab-points strong { color: #111827; }
+.about-clean .ab-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; color: #6B7280; }
+.about-clean .ab-foot a { color: #374151; }

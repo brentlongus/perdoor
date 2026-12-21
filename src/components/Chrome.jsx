@@ -84,22 +84,17 @@ export function About({ onClose }) {
   const head = (
     <div className="about-top">
       <img className="about-photo" src="/about-cup.webp" alt="A white coffee cup with the perdoor logo, on a sunlit wooden table" width="1120" height="630" />
-      <div className="about-head">
-      <img src="/favicon.svg" alt="" width="40" height="40" />
-      <div><h2>About perdoor</h2><span>Deal reports in 90 seconds</span></div>
-      </div>
     </div>
   );
   return (
-    <Modal title="About perdoor" head={head} className="about" onClose={onClose}>
-      <p className="about-lead">AI X-Rays of OMs, rent rolls and T12s, built for lenders, brokers, sponsors, owners and investors. Drop in a file, get the numbers and the questions to ask, get back to the deal.</p>
-      <div className="about-priv"><Lock size={16} color="#1E3A8A" /><p><strong>Private by design.</strong> Files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
-      <div className="about-by">
-        <span className="about-label">Made by</span>
-        <div className="about-person"><div><strong>perdoor Ventures</strong><span>35+ years in multifamily finance, brokerage and investment</span></div></div>
-        <p className="about-why">Inspired by great coffee, and by knowing how hard but fun it is to dig into the details of a deal, rent rolls and T12s in particular.</p>
-      </div>
-      <div className="about-foot"><a href="mailto:hello@perdoor.com">hello@perdoor.com</a><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
+    <Modal title="About perdoor" head={head} className="about about-clean" onClose={onClose}>
+      <h2 className="ab-title">About perdoor</h2>
+      <p className="ab-lead">Deal reports in 90 seconds. Drop in an OM, rent roll or T12 and get the numbers, the flags and the questions to ask, so you can get back to the deal.</p>
+      <ul className="ab-points">
+        <li><Lock size={15} color="#1E3A8A" /><span><strong>Private by design.</strong> Files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></span></li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></svg><span><strong>Made by perdoor Ventures,</strong> with 35+ years in multifamily finance, brokerage and investment. Inspired by great coffee and a love of digging into deals.</span></li>
+      </ul>
+      <div className="ab-foot"><span><a {...linkProps('/help')} onClick={onClose}>Help</a> · <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
   );
 }
