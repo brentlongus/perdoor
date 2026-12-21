@@ -18,7 +18,7 @@ export const KINDS = ['om', 'rr', 't12', 'loc'];
 const KIND_OF = { 'OM X-Ray': 'om', 'Rent Roll X-Ray': 'rr', 'T12 X-Ray': 't12', 'Location X-Ray': 'loc', 'Combined report': 'comb' };
 export const NAMES = { om: 'OM', rr: 'Rent Roll', t12: 'T12', loc: 'Location', comb: 'Combined' };
 const TOOL = { om: '/om-xray', rr: '/rent-roll-xray', t12: '/t12-xray', loc: '/location-xray' };
-const kindOf = (x) => (Array.isArray(x.parts) ? 'comb' : KIND_OF[x.title] || 'om');
+export const kindOf = (x) => (Array.isArray(x.parts) ? 'comb' : KIND_OF[x.title] || 'om');
 
 export function KindIcon({ k, size = 16 }) {
   const p = {
@@ -54,8 +54,56 @@ function nextDate(dates) {
   return dates.find((x) => x.at >= t) || dates.filter((x) => x.at >= t - 14 * 864e5).slice(-1)[0] || null;
 }
 
+// The deal a saved report belongs to (null if it isn't saved yet).
+export const dealOf = (id) => (id ? toDeals(listRecent()).find((d) => d.all.some((x) => x.id === id || x.url === id)) || null : null);
+// Where to go to add a missing report to a deal. A Location X-Ray runs from the deal's address.
+export function addHrefOf(d, k, address) {
+  const addr = (d && d.addr) || address || '';
+  if (k !== 'loc' || !addr) return TOOL[k];
+  const zip = (addr.match(/\b(\d{5})(?:-\d{4})?\b/) || [])[1] || '';
+  return TOOL.loc + '?street=' + encodeURIComponent(addr.split(',')[0].trim()) + (zip ? '&zip=' + zip : '');
+}
+// Save the deal's newest report of each kind as one combined report; returns its link.
+export function combineDealHref(d) {
+  const parts = KINDS.filter((k) => d.by[k]).map((k) => d.by[k][0]);
+  const lead = parts.find((x) => kindOf(x) !== 'loc') || parts[0];
+  const id = saveCombined({ name: lead.name, parts, detail: parts.map((x) => NAMES[kindOf(x)]).join(' · '), units: lead.units });
+  return openHref({ url: '/combined', id });
+}
+
+// A sticky note on a deal: kept on one of its reports (the lead's, when new).
+const memoOf = (d) => (d.all.find((x) => x.memo) || {}).memo || '';
+function saveMemo(d, text) {
+  const t = String(text || '').slice(0, 2000);
+  const holder = d.all.find((x) => x.memo) || d.lead;
+  d.all.forEach((x) => { if (x.id !== holder.id && x.memo) updateRecent(x.id, { memo: undefined }); });
+  updateRecent(holder.id, { memo: t.trim() ? t : undefined });
+}
+const Sticky = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V14l-6 6H5.5A1.5 1.5 0 0 1 4 18.5z" fill="#FDE68A" stroke="#B88A00" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 20v-4.5a1.5 1.5 0 0 1 1.5-1.5H20" fill="#FBD34D" stroke="#B88A00" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
+// The note itself: light yellow, saves as you type. Delete clears it.
+function MemoPad({ d, onClose, setRecent }) {
+  const [text, setText] = useState(() => memoOf(d));
+  const [state, setState] = useState('');
+  const timer = useRef(null);
+  const latest = useRef(text);
+  const flush = () => { clearTimeout(timer.current); saveMemo(d, latest.current); setState('Saved'); };
+  const change = (v) => { setText(v); latest.current = v; setState(''); clearTimeout(timer.current); timer.current = setTimeout(flush, 500); };
+  const close = () => { flush(); setRecent(listRecent()); onClose(); };
+  useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); saveMemo(d, latest.current); } }, []);
+  return (
+    <div className="dl-memo" role="dialog" aria-label={'Note on ' + d.lead.name} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
+      <textarea autoFocus value={text} onChange={(e) => change(e.target.value)} placeholder="A note to yourself…" maxLength={2000} rows={4} />
+      <div className="dl-memo-foot">
+        <span className="dl-memo-st" aria-live="polite">{state}</span>
+        {text ? <button type="button" className="dl-memo-del" onClick={() => { clearTimeout(timer.current); timer.current = null; latest.current = ''; saveMemo(d, ''); setRecent(listRecent()); onClose(); }}>Delete</button> : null}
+        <button type="button" className="dl-memo-done" onClick={close}>Done</button>
+      </div>
+    </div>
+  );
+}
+
 // Reports → deals. Same property name goes together; a Location X-Ray joins the deal whose address it matches.
-function toDeals(recent) {
+export function toDeals(recent) {
   const deals = new Map();
   const get = (key) => { if (!deals.has(key)) deals.set(key, { key, by: {}, all: [] }); return deals.get(key); };
   const put = (d, x) => { const k = kindOf(x); (d.by[k] = d.by[k] || []).push(x); d.all.push(x); };
@@ -153,6 +201,7 @@ function Hit({ label, value, q }) {
 const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
 
 export default function DealList({ recent, setRecent, onChat }) {
+  const [memoOpen, setMemoOpen] = useState(null);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
@@ -270,6 +319,8 @@ export default function DealList({ recent, setRecent, onChat }) {
           <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
+          {memoOf(d) || memoOpen === d.key ? <button type="button" className={'dl-sticky' + (memoOpen === d.key ? ' on' : '')} aria-label={'Note on ' + lead.name} title={memoOf(d) || 'Note'} onClick={() => setMemoOpen(memoOpen === d.key ? null : d.key)}><Sticky /></button> : null}
+          {memoOpen === d.key ? <MemoPad d={d} setRecent={setRecent} onClose={() => setMemoOpen(null)} /> : null}
           {d.starred ? <button type="button" className="recent-star on" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={() => star(d)}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}
           <button type="button" className={'dl-more' + (menu === d.key ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu === d.key} aria-label={'More for ' + lead.name} onClick={() => setMenu(menu === d.key ? null : d.key)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
@@ -278,6 +329,7 @@ export default function DealList({ recent, setRecent, onChat }) {
             <span className="dl-menu" role="menu">
               {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => navigate(addHref(d, x)))}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
               {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
+              <button type="button" role="menuitem" onClick={pick(() => setMemoOpen(d.key))}>{memoOf(d) ? 'Edit note' : 'Add a note'}</button>
               {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the combined report</button>
                 : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Combine these {have.length} reports</button> : null}
               {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}

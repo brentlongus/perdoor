@@ -144,3 +144,11 @@ export function removeNote(k, i) {
 }
 // Re-render when notes change anywhere on the page.
 export function onNotes(fn) { window.addEventListener(NOTES_EVT, fn); return () => window.removeEventListener(NOTES_EVT, fn); }
+
+// Is there a Location X-Ray saved for this street address? (Matched on the street part, like the home list does.)
+const normSt = (s) => String(s || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+export function hasLocationFor(address) {
+  const st = normSt(address);
+  if (!st) return false;
+  return listRecent().some((x) => x.title === 'Location X-Ray' && [x.name, ((x.sx || []).find(([l]) => l === 'Address') || [])[1], x.facts].some((v) => v && normSt(v) === st));
+}
