@@ -3541,3 +3541,21 @@ button.nx-item:hover { background: #F5F6F8; }
 .ask-notes .an-none { margin: 6px 0 0; font-size: 13.5px; color: #6B7280; }
 .ask-notes.an-empty { padding-bottom: 4px; }
 .ask-notes .an-edit { min-height: 0 !important; height: auto; padding: 0 4px; line-height: 22px; align-self: flex-start; }
+/* Floating split button: pen (write a note) | Ask. */
+.fab-split { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; align-items: stretch; border-radius: 999px; box-shadow: 0 0 0 2px #FFFFFF, 0 8px 22px rgba(15, 24, 48, .32); background: #1E3A8A; }
+.fab-split .ask-fab { position: static !important; box-shadow: none !important; border-radius: 0 999px 999px 0; padding-left: 14px; }
+.fab-split .ask-fab:hover { transform: none; }
+.fab-pen { display: inline-flex; align-items: center; justify-content: center; width: 46px; border: 0; border-radius: 999px 0 0 999px; background: #1E3A8A; color: #FFFFFF; cursor: pointer; position: relative; }
+.fab-pen::after { content: ''; position: absolute; right: 0; top: 10px; bottom: 10px; width: 1px; background: rgba(255, 255, 255, .3); }
+.fab-pen:hover, .fab-pen.on { background: #24449E; }
+.fab-note { position: absolute; right: 0; bottom: calc(100% + 12px); width: 300px; padding: 12px 14px 12px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px rgba(15, 24, 48, .18); }
+.fab-note-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+.fab-note-h button { border: 0; background: none; font-size: 20px; line-height: 1; color: #6B7280; cursor: pointer; padding: 0 2px; }
+.fab-note textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14.5px; line-height: 1.5; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.fab-note textarea:focus { outline: none; border-color: #9DB0DE; box-shadow: 0 0 0 3px rgba(30, 58, 138, .1); }
+.fab-note-f { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.fab-note-f span { flex: 1; font-size: 12px; color: #6B7280; }
+.fab-note-f .btn { height: 34px; padding: 0 16px; }
+@media (max-width: 760px) { .fab-split { right: 14px; bottom: 18px; } .fab-split .ask-fab { width: 46px !important; height: 48px !important; padding: 0 !important; border-radius: 0 999px 999px 0; } .fab-pen { width: 46px; } .fab-note { width: min(300px, calc(100vw - 28px)); } }
+@media (min-width: 1200px) { body.room-docked .fab-split { right: 404px; } }
+@media print { .fab-split { display: none !important; } }

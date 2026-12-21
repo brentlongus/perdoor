@@ -381,6 +381,19 @@ function applyOpts(view, o) {
 
 // The facts line, with the property address linked to Google Maps. Nothing is sent anywhere unless the reader clicks.
 // "2401 W Peoria Ave, Phoenix, AZ 85029" → the Location X-Ray with street and ZIP filled in.
+// The pen on the floating button: a small box to write a note without leaving your place. It lands in Notes.
+function QuickNote({ onSave, onClose }) {
+  const [t, setT] = useState('');
+  const [done, setDone] = useState(false);
+  const save = (e) => { e.preventDefault(); if (!t.trim()) return; onSave(t); setDone(true); };
+  return (
+    <form className="fab-note" onSubmit={save} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }} aria-label="Write a note">
+      <div className="fab-note-h"><strong>Note on this report</strong><button type="button" aria-label="Close" onClick={onClose}>×</button></div>
+      <textarea autoFocus value={t} onChange={(e) => setT(e.target.value)} placeholder="Write a note…" rows={4} maxLength={4000} />
+      <div className="fab-note-f"><span>Shows under Notes at the end of the report.</span><button type="submit" className="btn btn-primary" disabled={!t.trim()}>Save</button></div>
+    </form>
+  );
+}
 const locHref = (a) => { const zip = (String(a).match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || ''; const street = String(a).split(',')[0].trim(); return '/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip; };
 // The location map, with a Rings | Drive times switch when drive times are available.
 // Two maps: the drive-time areas (shown before the drive-time numbers), and the rings with nearby places.
@@ -497,6 +510,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const getRoom = GROUP_CHAT && noteKey && !sample && !(shared && !mine) ? async () => { const e = findRecent(noteKey); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(noteKey, { room: r }); setOwnRoom(r); return r; } : null;
   const openChat = sharedAsk ? (q) => { setFirstQ(typeof q === 'string' ? q : null); setChatId('shared'); } : chatFor ? (q) => { const id = chatFor(); if (id) { setFirstQ(typeof q === 'string' ? q : null); setChatId(id); } } : null;
   const askSolo = openChat && !sample && !embedded ? openChat : null;
+  const [noteOpen, setNoteOpen] = useState(false);
   // With the group chat open, every Ask goes to Ask perdoor in the chat, so the answer is shared.
   const inRoom = !embedded && !!activeRoom && roomOpen;
   const [roomDraft, setRoomDraft] = useState(null);
@@ -688,7 +702,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {embedded ? null : <PrintHeader title={view.title} />}
       {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your X-Rays</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your X-Rays.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
       {shared && !mine && attach ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Original files attached.</strong> The sender included the source documents with this report.</div> : null}
-      {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{srcFile ? <> · <button type="button" className="textlink xr-orig no-print" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}<span className="dtrack-meta-acts"><button type="button" className="textlink dtrack-write" onClick={() => window.dispatchEvent(new Event('perdoor:write-note'))}>+ Write a note</button>{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
+      {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{srcFile ? <> · <button type="button" className="textlink xr-orig no-print" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this deal</button></> : null}</span> : null}<span className="dtrack-meta-acts">{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
       <div className={embedded ? 'xr-headwrap' : 'xr-card' + (tracked ? ' xr-card-flow' : '')}>
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -886,7 +900,13 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
 
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
       {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} room={activeRoom} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
-      {askSolo && !inRoom && !chatId ? createPortal(<button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>, document.body) : null}
+      {askSolo && !inRoom && !chatId ? createPortal(noteKey && !(shared && !mine)
+        ? <div className="fab-split no-print">
+            {noteOpen ? <QuickNote onSave={(t) => { addOwnNote(noteKey, t); setNoteOpen(false); }} onClose={() => setNoteOpen(false)} /> : null}
+            <button type="button" className={'fab-pen' + (noteOpen ? ' on' : '')} onClick={() => setNoteOpen(!noteOpen)} aria-label="Write a note on this report" title="Write a note"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>
+            <button type="button" className="ask-fab" onClick={() => { setNoteOpen(false); openChat(); }} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>
+          </div>
+        : <button type="button" className="ask-fab no-print" onClick={() => openChat()} aria-label="Ask about this report"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>, document.body) : null}
       {onAsk && !openChat ? <>
         {askSeen ? <div hidden={!askOpen}><Ask kind={view.kind} onAsk={onAsk} onClose={() => setAskOpen(false)} /></div> : null}
         {!askOpen ? <p className="ask-link no-print"><button type="button" className="textlink" onClick={() => { setAskOpen(true); setAskSeen(true); }}>Ask a question about this document</button> <span>Answers come only from your file.</span></p> : null}
