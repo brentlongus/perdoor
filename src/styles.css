@@ -3515,3 +3515,14 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-memo-no { color: #6B5B14; }
 .dl-memo-ask button:hover { text-decoration: underline; }
 .dl-memo-ask span { white-space: nowrap; }
+/* Hover the sticky icon: the note shows as a small yellow tooltip. */
+.dl-sticky { position: relative; }
+.dl-sticky-tip { position: absolute; top: calc(100% + 6px); right: 0; z-index: 45; width: max-content; max-width: 240px; max-height: 160px; overflow: hidden; padding: 9px 12px; border-radius: 3px; background: #FFF8D6; border: 1px solid #F3E3A0; box-shadow: 0 6px 16px rgba(120, 90, 0, .12); font-size: 13px; font-weight: 400; line-height: 1.45; color: #3F3A26; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(-3px); transition: opacity .12s, transform .12s, visibility .12s; }
+.dl-sticky:hover .dl-sticky-tip, .dl-sticky:focus-visible .dl-sticky-tip { opacity: 1; visibility: visible; transform: none; transition-delay: .15s; }
+@media (hover: none) { .dl-sticky-tip { display: none; } }
+/* The doc tracker is its own box; the title area below it flows with the report. */
+.dtrack { margin: 0; padding: 16px 18px 14px; border: 1px solid var(--line); border-radius: 14px; background: #F8FAFD; }
+.xr-card.xr-card-flow { padding: 4px 0 0; border: 0; border-radius: 0; background: none; }
+@media (max-width: 600px) { .dtrack { padding: 14px 14px 12px; } .xr-card.xr-card-flow { padding: 0; } }
+.dtrack-meta-acts > *, .dtrack-meta-acts .price-inline, .dtrack-meta-acts .prep-line { margin: 0 !important; }
+.dtrack-meta .textlink, .dtrack-meta .price-inline, .dtrack-meta .prep-line, .dtrack-meta .xr-dates { min-height: 30px !important; }

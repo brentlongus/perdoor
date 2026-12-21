@@ -325,7 +325,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
-          {memoOf(d) || memoOpen === d.key ? <button type="button" className={'dl-sticky' + (memoOpen === d.key ? ' on' : '')} aria-label={'Note on ' + lead.name} title={memoOf(d) || 'Note'} onClick={() => setMemoOpen(memoOpen === d.key ? null : d.key)}><Sticky /></button> : null}
+          {memoOf(d) || memoOpen === d.key ? <button type="button" className={'dl-sticky' + (memoOpen === d.key ? ' on' : '')} aria-label={'Note on ' + lead.name} onClick={() => setMemoOpen(memoOpen === d.key ? null : d.key)}><Sticky />{memoOf(d) && memoOpen !== d.key ? <span className="dl-sticky-tip" role="tooltip">{memoOf(d)}</span> : null}</button> : null}
           {memoOpen === d.key ? <MemoPad d={d} setRecent={setRecent} onClose={() => setMemoOpen(null)} /> : null}
           {d.starred ? <button type="button" className="recent-star on" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={() => star(d)}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}
           <button type="button" className={'dl-more' + (menu === d.key ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu === d.key} aria-label={'More for ' + lead.name} onClick={() => setMenu(menu === d.key ? null : d.key)}>
