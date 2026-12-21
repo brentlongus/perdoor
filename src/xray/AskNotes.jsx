@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Close } from '../components/icons.jsx';
 
 // Source references like "(page 12)" or "(T12, line 8)" shown as small tags.
@@ -41,6 +41,8 @@ function NoteForm({ init = '', onSave, onCancel, label }) {
 export default function AskNotes({ notes, onRemove, onAdd, onEdit }) {
   const [writing, setWriting] = useState(false);
   const [editing, setEditing] = useState(-1);
+  // "+ Write a note" in the doc tracker opens the form here.
+  useEffect(() => { if (!onAdd) return undefined; const f = () => { setWriting(true); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }; window.addEventListener('perdoor:write-note', f); return () => window.removeEventListener('perdoor:write-note', f); }, [!!onAdd]);
   const list = notes || [];
   if (!list.length && !onAdd) return null;
   const anyAsk = list.some((n) => !isOwn(n));
