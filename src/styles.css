@@ -3526,3 +3526,18 @@ button.nx-item:hover { background: #F5F6F8; }
 @media (max-width: 600px) { .dtrack { padding: 14px 14px 12px; } .xr-card.xr-card-flow { padding: 0; } }
 .dtrack-meta-acts > *, .dtrack-meta-acts .price-inline, .dtrack-meta-acts .prep-line { margin: 0 !important; }
 .dtrack-meta .textlink, .dtrack-meta .price-inline, .dtrack-meta .prep-line, .dtrack-meta .xr-dates { min-height: 30px !important; }
+/* Notes: one section for Ask answers and your own notes. */
+.ask-notes .an-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ask-notes .an-write { font-size: 13.5px; font-weight: 600; }
+.ask-notes .an-qt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ask-notes .an-tag { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6B7280; }
+.ask-notes .an-own .an-tag { color: #8A6A00; }
+.ask-notes .an-own .an-n { background: #B88A00; }
+.ask-notes .an-edit { font-size: 13px; font-weight: 600; }
+.ask-notes .an-form { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+.ask-notes .an-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14.5px; line-height: 1.5; padding: 10px 12px; resize: vertical; }
+.ask-notes .an-form div { display: flex; align-items: center; gap: 14px; }
+.ask-notes li .an-form { margin-left: 32px; }
+.ask-notes .an-none { margin: 6px 0 0; font-size: 13.5px; color: #6B7280; }
+.ask-notes.an-empty { padding-bottom: 4px; }
+.ask-notes .an-edit { min-height: 0 !important; height: auto; padding: 0 4px; line-height: 22px; align-self: flex-start; }

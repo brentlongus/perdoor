@@ -7,7 +7,7 @@ import { DEFAULT_OPTIONS, loadOptions } from '../xray/options.js';
 import PreparedEdit from '../xray/PreparedEdit.jsx';
 import AddToDeal from '../xray/AddToDeal.jsx';
 import { Sliders, Chat } from '../components/icons.jsx';
-import { findRecent, updateRecent, staleParts, notesOf, onNotes, removeNote } from '../xray/recent.js';
+import { findRecent, updateRecent, staleParts, notesOf, onNotes, removeNote, addOwnNote, editNote } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
 import { savePdf, planPages, pdfWaitPage } from '../xray/pdf.js';
 import { linkProps, navigate } from '../lib/router.js';
@@ -247,7 +247,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         {activeRoom && roomOpen ? <RoomPanel onInvite={inviteFn} room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} onClose={() => setRoomOpen(false)}
           getCtx={chatId ? () => chatContext(chatId) : sharedAsk ? () => sharedContext(sharedAsk.key, sharedAsk.obj, sharedAsk.att) : null} /> : null}
         {activeRoom && !roomOpen ? <button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Group chat{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button> : null}
-        <AskNotes notes={notes} onRemove={chatId ? (i) => removeNote(chatId, i) : null} />
+        <AskNotes notes={notes} onRemove={chatId ? (i) => removeNote(chatId, i) : null} onAdd={chatId ? (t) => addOwnNote(chatId, t) : null} onEdit={chatId ? (i, t) => editNote(chatId, i, t) : null} />
         {attach ? <Attachments att={attach} /> : null}
         {(chatId || sharedAsk) && !chatOpen ? createPortal(<button type="button" className="ask-fab no-print" onClick={() => setChatOpen(true)} aria-label="Ask about these reports"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>, document.body) : null}
         {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}

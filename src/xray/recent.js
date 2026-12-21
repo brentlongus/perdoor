@@ -136,6 +136,21 @@ export function addNote(k, note) {
   if (ok) window.dispatchEvent(new Event(NOTES_EVT));
   return ok;
 }
+// A note in the person's own words (no question). own: true marks it as theirs, not from Ask.
+export function addOwnNote(k, text) {
+  const t = String(text || '').trim().slice(0, 4000);
+  if (!t) return false;
+  const ok = updateRecent(k, { notes: [...notesOf(k), { q: '', a: t, own: true, at: Date.now() }].slice(-30) });
+  if (ok) window.dispatchEvent(new Event(NOTES_EVT));
+  return ok;
+}
+export function editNote(k, i, text) {
+  const t = String(text || '').trim().slice(0, 4000);
+  const cur = notesOf(k);
+  const ok = updateRecent(k, { notes: t ? cur.map((n, j) => (j === i ? { ...n, a: t } : n)) : cur.filter((_, j) => j !== i) });
+  if (ok) window.dispatchEvent(new Event(NOTES_EVT));
+  return ok;
+}
 export function removeNote(k, i) {
   const cur = notesOf(k);
   const ok = updateRecent(k, { notes: cur.filter((_, j) => j !== i) });

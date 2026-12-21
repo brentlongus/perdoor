@@ -31,7 +31,7 @@ import AskChat from './AskChat.jsx';
 import { IDEAS } from './askChat.js';
 import AskNotes from './AskNotes.jsx';
 import { locationResources } from './resources.js';
-import { notesOf, onNotes, removeNote, findRecent, updateRecent } from './recent.js';
+import { notesOf, onNotes, removeNote, findRecent, updateRecent, addOwnNote, editNote } from './recent.js';
 import { getFile } from './fileStore.js';
 import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
@@ -896,7 +896,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {!embedded && activeRoom && roomOpen ? <RoomPanel onInvite={inviteFn} ideas={IDEAS[view.kind]} draft={roomDraft} room={activeRoom} feed={roomFeed} here={roomHere} docked={wide} attach={attach || null} focus={roomFocus} onFocus={openRoomOn} onClose={() => { setRoomOpen(false); setRoomFocus(null); }}
         getCtx={sharedAsk ? () => sharedContext(sharedAsk.key, sharedAsk.obj, sharedAsk.att) : noteKey ? () => chatContext(noteKey) : null} /> : null}
       {!embedded && activeRoom && !roomOpen ? createPortal(<button type="button" className="room-tab no-print" onClick={() => setRoomOpen(true)}><Chat size={16} color="#FFFFFF" />Group chat{roomFeed.items.length ? <b>{roomFeed.items.length}</b> : null}</button>, document.body) : null}
-      {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} />}
+      {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} onAdd={noteKey && !(shared && !mine) ? (t) => addOwnNote(noteKey, t) : null} onEdit={noteKey ? (i, t) => editNote(noteKey, i, t) : null} />}
       {attach && !embedded ? <Attachments att={attach} /> : null}
 
       {embedded ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>

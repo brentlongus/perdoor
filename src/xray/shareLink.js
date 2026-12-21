@@ -23,7 +23,7 @@ const slim = (v, k) => (typeof v === 'number' ? ((k === 'lat' || k === 'lng') ? 
 
 export async function makeShareUrl(type, data, opts, uw, notes) {
   const o = opts ? { summary: opts.summary, flags: opts.flags, tables: opts.tables, charts: opts.charts, perDoor: opts.perDoor, underwrite: opts.underwrite, mixPie: opts.mixPie, t12Basis: opts.t12Basis, preparedBy: opts.preparedBy || undefined, preparedFor: opts.preparedFor || undefined, myPrice: opts.myPrice || undefined } : undefined;
-  const json = new TextEncoder().encode(JSON.stringify({ v: 1, t: type, d: slim(data), o: slim(o), a: uw || undefined, n: notes && notes.length ? notes.map((x) => ({ q: x.q, a: x.a })) : undefined }));
+  const json = new TextEncoder().encode(JSON.stringify({ v: 1, t: type, d: slim(data), o: slim(o), a: uw || undefined, n: notes && notes.length ? notes.map((x) => ({ q: x.q, a: x.a, o: x.own ? 1 : undefined })) : undefined }));
   let code;
   if (typeof CompressionStream !== 'undefined') {
     try { code = 'z' + b64url(await pipe(json, new CompressionStream('deflate-raw'))); } catch (e) { code = null; }
@@ -41,7 +41,7 @@ export async function makeShareUrl(type, data, opts, uw, notes) {
 // A combined report: several X-Rays and the executive summary in one link.
 // parts: [{ type, data, opts, uw }]
 export async function makeCombinedShareUrl({ name, when, summary, parts, prepared, notes }) {
-  const obj = { nt: notes && notes.length ? notes.map((x) => ({ q: x.q, a: x.a })) : undefined, v: 1, t: 'combined', n: String(name || '').slice(0, 120), w: when || Date.now(), s: summary || undefined, pb: (prepared && prepared.by) || undefined, pf: (prepared && prepared.for) || undefined, nd: (prepared && prepared.noDisc) ? 1 : undefined, or: (prepared && Array.isArray(prepared.order) && prepared.order.length) ? prepared.order : undefined,
+  const obj = { nt: notes && notes.length ? notes.map((x) => ({ q: x.q, a: x.a, o: x.own ? 1 : undefined })) : undefined, v: 1, t: 'combined', n: String(name || '').slice(0, 120), w: when || Date.now(), s: summary || undefined, pb: (prepared && prepared.by) || undefined, pf: (prepared && prepared.for) || undefined, nd: (prepared && prepared.noDisc) ? 1 : undefined, or: (prepared && Array.isArray(prepared.order) && prepared.order.length) ? prepared.order : undefined,
     p: parts.map((x) => ({ t: x.type, d: slim(x.data), o: x.opts ? slim({ perDoor: x.opts.perDoor, tables: x.opts.tables, flags: x.opts.flags, summary: x.opts.summary, t12Basis: x.opts.t12Basis }) : undefined, a: x.uw || undefined })) };
   const json = new TextEncoder().encode(JSON.stringify(obj));
   let code;

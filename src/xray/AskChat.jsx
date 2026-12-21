@@ -148,7 +148,7 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
           {room && askName ? <input className="chat-who" value={who} onChange={(e) => { setWho(e.target.value); setMyName(e.target.value); }} placeholder="Your name, so others see who asked" aria-label="Your name" maxLength={40} /> : null}
           <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <label className="sr" htmlFor="chat-q">Your question</label>
-            <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={outOfSample ? 'No sample questions left' : ctx ? 'Ask a question…' : 'Opening…'} disabled={!ctx || outOfSample}
+            <textarea id="chat-q" ref={inRef} rows={1} maxLength={500} value={q} placeholder={outOfSample ? 'No sample questions left' : ctx ? (shared ? 'Ask a question…' : 'Ask a question, or “make a note that…”') : 'Opening…'} disabled={!ctx || outOfSample}
               onChange={(e) => { setQ(e.target.value); e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
             <button type="submit" className="chat-send" aria-label="Send" disabled={!ctx || busy || q.trim().length < 2}>
