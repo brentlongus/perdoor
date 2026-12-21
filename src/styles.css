@@ -3416,3 +3416,7 @@ button.nx-item:hover { background: #F5F6F8; }
 @media (max-width: 600px) { .feat-strip { grid-template-columns: 1fr !important; gap: 12px !important; padding: 36px 0 44px !important; } .feat { padding: 18px 18px 20px; } }
 /* Middle band matches the lighter hero. */
 .tools .ask-band { background: #2B4378 !important; box-shadow: 0 0 0 100vmax #2B4378 !important; }
+/* Feature cards: a small illustration across the top. */
+.feat .feat-ill { display: flex; align-items: center; justify-content: center; height: 96px; margin: -6px -6px 12px; border-radius: 10px; background: #F1F4FA; }
+.feat .feat-ill svg { max-width: 100%; height: auto; }
+.feat .feat-ill { align-self: stretch; width: auto; }
