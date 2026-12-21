@@ -23,7 +23,7 @@ function activityText(e) {
   return ['Account change', ''];
 }
 
-// Email it in: the person's private address for forwarding broker emails.
+// Email it in: the person's private address for forwarding emails with deal files.
 function MailIn() {
   const [info, setInfo] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -33,9 +33,9 @@ function MailIn() {
     <section className="acct-card" aria-label="Email it in">
       <strong>Email it in</strong>
       {info && info.ready && info.address ? <>
-        <p className="acct-line muted" style={{ margin: '4px 0 10px' }}>Forward a broker’s email with the OM, rent roll or T12 attached to your private address. The X-Ray shows up in Your X-Rays and we email you when it’s ready. Only email from your sign-in address is read, and files aren’t kept.</p>
+        <p className="acct-line muted" style={{ margin: '4px 0 10px' }}>Forward any email with an OM, rent roll or T12 attached to your private address. The X-Ray shows up in Your X-Rays and we email you when it’s ready. Only email from your sign-in address is read, and files aren’t kept.</p>
         <div className="mailin-row"><code className="nx-code">{info.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
-      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward a broker’s email and the X-Ray shows up in Your X-Rays.' : 'Loading…'}</p>}
+      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up in Your X-Rays.' : 'Loading…'}</p>}
     </section>
   );
 }
