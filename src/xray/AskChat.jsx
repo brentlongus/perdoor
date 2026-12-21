@@ -25,8 +25,11 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
   const [who, setWho] = useState(myName);
   const [askName] = useState(() => !myName());
   // shared: { key, name, title, obj, att } for someone who opened a shared link.
-  const entry = shared ? { name: shared.name, title: shared.title } : findRecent(id);
-  const key = shared ? shared.key : entry ? entry.id : id;
+  // Pin the saved entry's id when the chat opens: adding a note updates the report's link,
+  // so looking it up by the old link again would lose it after the first note.
+  const [pinned] = useState(() => (shared ? null : (findRecent(id) || {}).id || null));
+  const entry = shared ? { name: shared.name, title: shared.title } : findRecent(pinned || id);
+  const key = shared ? shared.key : pinned || (entry ? entry.id : id);
   const [ctx, setCtx] = useState(null);
   const [ctxErr, setCtxErr] = useState('');
   const [turns, setTurns] = useState(() => loadChat(key));
