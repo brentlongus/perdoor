@@ -3732,3 +3732,4 @@ button.nx-item:hover { background: #F5F6F8; }
 /* Flag count as plain gray text on the list. */
 .dl-row .recent-look { background: none !important; box-shadow: none !important; padding: 0 !important; height: auto; color: #6B7280 !important; font-size: 13px; font-weight: 500; text-decoration: underline; text-decoration-color: #D1D5DB; text-underline-offset: 3px; }
 .dl-row .recent-look:hover, .dl-row .recent-look:focus-visible { background: none !important; color: #111827 !important; text-decoration-color: #9CA3AF; }
+.dl-nameline .dl-name { font-weight: 700 !important; letter-spacing: -.01em; }
