@@ -3559,3 +3559,13 @@ button.nx-item:hover { background: #F5F6F8; }
 @media (max-width: 760px) { .fab-split { right: 14px; bottom: 18px; } .fab-split .ask-fab { width: 46px !important; height: 48px !important; padding: 0 !important; border-radius: 0 999px 999px 0; } .fab-pen { width: 46px; } .fab-note { width: min(300px, calc(100vw - 28px)); } }
 @media (min-width: 1200px) { body.room-docked .fab-split { right: 404px; } }
 @media print { .fab-split { display: none !important; } }
+/* Doc tracker: more room at the top. */
+.dtrack { padding: 20px 22px 16px; }
+.dtrack-head { margin-bottom: 12px; font-size: 13.5px; }
+.dtrack-row { gap: 10px; }
+.dtrack-t { padding: 11px 14px; }
+.dtrack-meta { margin-top: 14px; padding-top: 12px; }
+@media (max-width: 600px) { .dtrack { padding: 16px 16px 12px; } }
+.dtrack { padding-top: 22px !important; }
+.dtrack .dtrack-head { margin-bottom: 16px !important; }
+.dtrack .dtrack-meta { margin-top: 18px !important; padding-top: 14px !important; }
