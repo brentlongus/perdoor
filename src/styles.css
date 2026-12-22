@@ -3644,3 +3644,40 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-row.drop-on { border-color: #1E3A8A !important; background: #EEF2FA !important; box-shadow: 0 0 0 3px rgba(30, 58, 138, .18) !important; position: relative; z-index: 301; }
 .dl-row.drop-on::after { content: 'Drop to add'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); padding: 5px 12px; border-radius: 999px; background: #1E3A8A; color: #FFFFFF; font-size: 12.5px; font-weight: 700; }
 .dl-row.drop-on .dl-right, .dl-row.drop-on .dl-acts { visibility: hidden; }
+/* New deal drop zone at the top of Your deals. */
+.nxz { margin: 0 0 16px; padding: 6px; border: 1.5px dashed #B9C5DE; border-radius: 14px; background: #F8FAFD; transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.nxz-top { display: flex; align-items: center; gap: 10px; }
+.nxz-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 0; border-radius: 10px; background: none; font: inherit; text-align: left; cursor: pointer; color: #111827; }
+.nxz-main:hover { background: #EEF2FA; }
+.nxz-ic { width: 40px; height: 40px; flex: none; border-radius: 10px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.nxz-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nxz-txt strong { font-size: 15.5px; }
+.nxz-txt > span { font-size: 13.5px; color: #4B5563; }
+.nxz-txt u { color: #1E3A8A; font-weight: 600; text-decoration: none; }
+.nxz-main:hover .nxz-txt u { text-decoration: underline; }
+.nxz-side { display: flex; gap: 6px; padding-right: 8px; flex: none; }
+.nxz-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #D5DCEB; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1E3A8A; cursor: pointer; white-space: nowrap; }
+.nxz-chip:hover, .nxz-chip.on { border-color: #1E3A8A; background: #EEF2FA; }
+.nxz-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 8px 8px; padding-top: 10px; border-top: 1px solid #E6EAF3; font-size: 13.5px; color: #4B5563; }
+.nxz-row .field { flex: 1; min-width: 220px; height: 40px; }
+.nxz.drop-on { border-color: #1E3A8A; background: #EEF2FA; box-shadow: 0 0 0 3px rgba(30, 58, 138, .18); position: relative; z-index: 301; }
+@media (max-width: 640px) { .nxz-top { flex-wrap: wrap; } .nxz-side { padding: 0 8px 8px 68px; } .nxz-main { padding: 10px; } }
+/* New deal drop zone at the top of Your deals. */
+.nxz { margin: 0 0 16px; padding: 6px; border: 1.5px dashed #B9C5DE; border-radius: 14px; background: #F8FAFD; transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.nxz-top { display: flex; align-items: center; gap: 10px; }
+.nxz-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 0; border-radius: 10px; background: none; font: inherit; text-align: left; cursor: pointer; color: #111827; }
+.nxz-main:hover { background: #EEF2FA; }
+.nxz-ic { width: 40px; height: 40px; flex: none; border-radius: 10px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.nxz-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nxz-txt strong { font-size: 15.5px; }
+.nxz-txt > span { font-size: 13.5px; color: #4B5563; }
+.nxz-txt u { color: #1E3A8A; font-weight: 600; text-decoration: none; }
+.nxz-main:hover .nxz-txt u { text-decoration: underline; }
+.nxz-side { display: flex; gap: 6px; padding-right: 8px; flex: none; }
+.nxz-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #D5DCEB; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1E3A8A; cursor: pointer; white-space: nowrap; }
+.nxz-chip:hover, .nxz-chip.on { border-color: #1E3A8A; background: #EEF2FA; }
+.nxz-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 8px 8px; padding-top: 10px; border-top: 1px solid #E6EAF3; font-size: 13.5px; color: #4B5563; }
+.nxz-row .field { flex: 1; min-width: 220px; height: 40px; }
+.nxz.drop-on { border-color: #1E3A8A; background: #EEF2FA; box-shadow: 0 0 0 3px rgba(30, 58, 138, .18); position: relative; z-index: 301; }
+@media (max-width: 640px) { .nxz-top { flex-wrap: wrap; } .nxz-side { padding: 0 8px 8px 68px; } .nxz-main { padding: 10px; } }
+@media (max-width: 640px) { .nxz-top { flex-direction: column; align-items: stretch; gap: 4px; } .nxz-side { padding: 0 10px 8px 64px; } }

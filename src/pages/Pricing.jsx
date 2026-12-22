@@ -12,7 +12,7 @@ const ROWS = [
   ['Closer Look flags on unusual figures', true, true, true],
   ['Combine the OM, rent roll and T12 into one report', true, true, true],
   ['Excel, PDF and CSV downloads', true, true, true],
-  ['T12 underwriting, cases and loan sizing', true, true, true],
+  ['T12 cap rate values and loan sizing', true, true, true],
   ['Saved in your browser, private share links', true, true, true],
   ['Extra X-Rays', '$5 each', '$5 each', '$5 each'],
   ['Your firm’s name and logo on reports', false, false, 'Coming soon'],

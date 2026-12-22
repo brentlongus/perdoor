@@ -523,8 +523,8 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
   const [askOpen, setAskOpen] = useState(false);
   const [askSeen, setAskSeen] = useState(false);
-  // T12: one switch between the statement as reported and your underwriting of it.
-  const [mode, setMode] = useState(uwInit && uwInit.t12 ? 'uw' : 'rep');
+  // T12: shown as reported. Your own underwriting of it happens in the spreadsheet (the Excel download keeps those formulas).
+  const [mode, setMode] = useState('rep');
   const capOpen = mode === 'uw';
   const [repCapOpen, setRepCapOpen] = useState(false);
   const [t12uw, setT12uw] = useState(() => (uwInit && uwInit.t12 ? { ...t12UwDefaults(), ...uwInit.t12 } : t12UwDefaults()));
@@ -680,7 +680,8 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         uw: showUw ? { r: Number(uw.r) || 0, v: Number(uw.v) || 0, o: Number(uw.o) || 0, e: Number(uw.e) || 0, c: Number(uw.c) || 0, units: (raw.data.property || {}).units } : null,
         exec: view.kind === 'om' && opts.summary !== false ? view.exec : null,
         model: raw && raw.data && view.kind !== 'location' ? modelInputs([{ type: raw.type, data: raw.data }]) : null,
-        t12uw: capOn ? t12UwXlsx(raw.data, t12uw, capRange) : null,
+        // T12: the Excel download keeps an editable underwriting section (formulas) for working in the spreadsheet.
+        t12uw: raw && raw.type === 't12' ? t12UwXlsx(raw.data, capOn ? t12uw : t12UwDefaults(), capRange) : null,
         cap: repCapOn ? capGridRows(raw.data, capRange) : null,
         loan: lx ? { ltv: ltvRows(lx, loan).map((q) => ({ name: q.name, cap: q.cap })), noi: lx.noi, units: lx.units, base: lx.base, spread: lx.spread, io: !!loan.io, yrs: Number(loan.yrs) || 30, by: lx.by, d: Number(loan.d) || 0, y: Number(loan.y) || 0, cb: Number(String(loan.cb || '').replace(/[^0-9.]/g, '')) || 0, basisLabel: loanLabel, grid: { spreads: lg.rows.map((x) => x.s), mins: lg.mins } } : null,
       };
@@ -736,7 +737,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {adding && deal ? <AddToDeal have={deal.have()} onDone={deal.onDone} onClose={() => setAdding(false)} /> : null}
 
 
-      {view.kind === 't12' && raw ? (
+      {false && view.kind === 't12' && raw ? (
         <div className="xr-mode no-print" role="tablist" aria-label="View">
           {[['rep', 'As reported', 'The T12 as the file shows it'], ['uw', 'Your underwriting', 'Your adjustments, value and loan']].map(([k, l, sub]) => (
             <button key={k} type="button" role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} onClick={() => { if (k === 'uw' && mode !== 'uw' && !Object.keys(t12uw.vals || {}).length && ['t12', 't3', 't1'].includes(basis)) setT12uw({ ...t12uw, start: basis }); setMode(k); }}><strong>{l}</strong><small>{sub}</small></button>
@@ -884,7 +885,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         </Section> : null}
         <More>
         {raw ? (repCapOpen ? <CapGrid data={raw.data} range={capRange} onRange={setCapRange} onClose={() => setRepCapOpen(false)} />
-          : <button type="button" className="xr-expander no-print" onClick={() => setRepCapOpen(true)}><span><strong>Value at a range of cap rates</strong>The value grid on the reported NOI. To change lines, use Your underwriting.</span><em>Open</em></button>) : null}
+          : <button type="button" className="xr-expander no-print" onClick={() => setRepCapOpen(true)}><span><strong>Value at a range of cap rates</strong>The value grid on the reported NOI.</span><em>Open</em></button>) : null}
         {loanOpen ? <LoanSize noi={loanNoi} units={rawView.units} basisLabel={loanLabel} value={loan} onChange={setLoan} onRates={setLoanRates} onUnits={needUnits ? setUnitsIn : undefined} onClose={() => setLoanOpen(false)} />
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
         {opts.tables && view.trends && view.trends.length ? <Section title="Expense trends" note="The largest expense lines that move month to month. Change compares the last 3 months with the first 3.">
