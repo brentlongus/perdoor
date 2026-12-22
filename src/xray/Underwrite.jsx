@@ -58,7 +58,7 @@ export default function Underwrite({ data, value, onChange, defaults, onClose })
           {onClose ? <button type="button" className="textlink" style={{ fontSize: 13, minHeight: 32, color: 'var(--muted)' }} onClick={onClose}>Close</button> : null}
         </span>
       </div>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>Starts from the actual numbers in the OM. Change any of them to see your NOI and what the deal is worth at your cap rate. Taxes and other expenses are inside expenses per door.</p>
+      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>Starts from the actual numbers in the OM. Change any of them to see your NOI and what the property is worth at your cap rate. Taxes and other expenses are inside expenses per door.</p>
       <div className="uw-grid">
         {FIELDS.map(([k, l, pre, suf]) => (
           <label key={k} className="uw-f">

@@ -68,7 +68,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   }, [onFile, onFiles]);
 
   const banner = over && document.querySelector('.dl-row') ? (
-    <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this deal.</span></> : onZone ? <><strong>Drop to start a new deal</strong><span>OM, rent roll or T12</span></> : <><strong>Drop on a deal to add to it</strong><span>Or on New deal to start one.</span></>}</div></div>
+    <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this property.</span></> : onZone ? <><strong>Drop to start a new property</strong><span>OM, rent roll or T12</span></> : <><strong>Drop on a property to add to it</strong><span>Or on New property to start one.</span></>}</div></div>
   ) : null;
   // The New deal drop zone at the top of Your deals: drop or choose files; Location and Email it in sit beside it.
   if (zone) return (
@@ -77,7 +77,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
       <div className="nxz-top">
         <button type="button" className="nxz-main" onClick={() => { if (input.current) input.current.click(); }}>
           <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
-          <span className="nxz-txt"><strong>New deal</strong><span>Drop an OM, rent roll or T12 here, or <u>choose files</u></span></span>
+          <span className="nxz-txt"><strong>New property</strong><span>Drop an OM, rent roll or T12 here, or <u>choose files</u></span></span>
         </button>
         <span className="nxz-side">
           <button type="button" className={'nxz-chip' + (zmode === 'loc' ? ' on' : '')} aria-expanded={zmode === 'loc'} onClick={() => setZmode(zmode === 'loc' ? null : 'loc')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>Location</button>
@@ -133,7 +133,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
         </div>
       ) : null}
       {over && document.querySelector('.dl-row') ? (
-        <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this deal.</span></> : <><strong>Drop on a deal to add to it</strong><span>Or drop anywhere else to start a new deal.</span></>}</div></div>
+        <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this property.</span></> : <><strong>Drop on a property to add to it</strong><span>Or drop anywhere else to start a new property.</span></>}</div></div>
       ) : over ? <div className="nx-drop" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to run an X-Ray</strong><span>OM, rent roll or T12</span></div></div> : null}
     </div>
   );

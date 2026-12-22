@@ -146,7 +146,7 @@ export default function DealRun() {
   const Icon = ({ s }) => (s === 'done' ? <span className="dr-ic ok"><Check size={12} color="#FFFFFF" /></span> : s === 'fail' ? <span className="dr-ic bad"><Close size={11} color="#FFFFFF" /></span> : s === 'off' ? <span className="dr-ic off" /> : <span className="dr-ic spin" />);
   return (
     <main className="tool-main">
-      <section className="work dr" aria-live="polite" aria-label="Running your deal">
+      <section className="work dr" aria-live="polite" aria-label="Running your property">
         <div className="work-body">
           <span className="work-kicker">{busy ? 'Running' : 'Done'}</span>
           <h1 className="work-title">Your deal, {files.length} files</h1>
@@ -155,7 +155,7 @@ export default function DealRun() {
           {gate ? (
             <div className="dr-gate">
               <strong>{gate === 'signin' ? 'Sign in to run these X-Rays.' : 'You don’t have enough X-Rays left for every file.'}</strong>
-              <span>{gate === 'signin' ? 'Use your email; it takes a minute.' : 'This deal needs ' + files.length + ' X-Rays.'} <a className="textlink" {...linkProps(gate === 'signin' ? '/signin' : '/pricing')}>{gate === 'signin' ? 'Sign in' : 'See plans'}</a></span>
+              <span>{gate === 'signin' ? 'Use your email; it takes a minute.' : 'This property needs ' + files.length + ' X-Rays.'} <a className="textlink" {...linkProps(gate === 'signin' ? '/signin' : '/pricing')}>{gate === 'signin' ? 'Sign in' : 'See plans'}</a></span>
             </div>
           ) : null}
 
@@ -200,7 +200,7 @@ export default function DealRun() {
           {!busy && parts.length < 2 && !gate ? (
             <div className="dr-ask">
               <strong>{parts.length === 1 ? 'Only one report worked, so there’s nothing to combine.' : 'None of the files worked.'}</strong>
-              <span>{parts.length === 1 ? <>It’s saved in <a className="textlink" {...linkProps('/')}>Your deals</a>.</> : <>Try again above, or <a className="textlink" {...linkProps('/')}>go back</a>.</>}</span>
+              <span>{parts.length === 1 ? <>It’s saved in <a className="textlink" {...linkProps('/')}>Your properties</a>.</> : <>Try again above, or <a className="textlink" {...linkProps('/')}>go back</a>.</>}</span>
             </div>
           ) : null}
         </div>

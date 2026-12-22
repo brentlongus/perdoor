@@ -66,8 +66,8 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   const cur = adding || (hereKind === 'comb' ? 'sum' : hereKind);
 
   return (
-    <div className="dhead no-print" aria-label="This deal">
-      <div className="dh-kick">Deal</div>
+    <div className="dhead no-print" aria-label="This property">
+      <div className="dh-kick">Property</div>
       <h1 className="dh-name">{d.lead.name}</h1>
       <div className="dh-facts">
         {facts.join(' · ')}
@@ -76,17 +76,17 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
       <div className="dh-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Summary</button>
         {ORDER.map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty')} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this deal'}>
+          <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty')} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this property'}>
             <i className="dh-dot" aria-hidden="true" />{NAMES[k]}
           </button>
         ))}
       </div>
       {adding === 'sum' ? (
-        <div className="dh-pane"><strong>The summary builds itself</strong><span>Once this deal has two X-Rays, the Summary tab puts them together on one page, with a short read on the deal up top.</span></div>
+        <div className="dh-pane"><strong>The summary builds itself</strong><span>Once this property has two X-Rays, the Summary tab puts them together on one page, with a short read on the deal up top.</span></div>
       ) : adding === 'loc' ? (
-        <div className="dh-pane"><strong>Add a Location X-Ray to this deal</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Enter the property’s street address and ZIP code.'}</span><button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>{d.addr || address ? 'Run the Location X-Ray' : 'Enter the address'}</button></div>
+        <div className="dh-pane"><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Enter the property’s street address and ZIP code.'}</span><button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>{d.addr || address ? 'Run the Location X-Ray' : 'Enter the address'}</button></div>
       ) : adding ? (
-        <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this deal</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV · or drop it anywhere on this page" /></div>
+        <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this property</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV · or drop it anywhere on this page" /></div>
       ) : null}
       {meta && !adding ? <div className="dtrack-meta">{meta}</div> : null}
       {over ? <div className="nx-drop dh-over" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to add it to {d.lead.name}</strong><span>OM, rent roll or T12</span></div></div> : null}

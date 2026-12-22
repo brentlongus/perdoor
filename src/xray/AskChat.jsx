@@ -138,7 +138,7 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
             </div>
           )) : (
             <div className="chat-empty">
-              <p>Ask anything about this deal.</p>
+              <p>Ask anything about this property.</p>
               <ul className="chat-ideas">{ideasFor(ctx).map((t) => <li key={t}><button type="button" disabled={!ctx || busy} onClick={() => send(t)}><span>{t}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button></li>)}</ul>
             </div>
           )}

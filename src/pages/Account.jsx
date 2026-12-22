@@ -56,9 +56,9 @@ function MailIn() {
     <section className="acct-card" aria-label="Email it in">
       <strong>Email it in</strong>
       {info && info.ready && info.address ? <>
-        <p className="acct-line muted" style={{ margin: '4px 0 10px' }}>Forward any email with an OM, rent roll or T12 attached to your private address. The X-Ray shows up in Your deals and we email you when it’s ready. Only email from your sign-in address is read, and files aren’t kept.</p>
+        <p className="acct-line muted" style={{ margin: '4px 0 10px' }}>Forward any email with an OM, rent roll or T12 attached to your private address. The X-Ray shows up in Your properties and we email you when it’s ready. Only email from your sign-in address is read, and files aren’t kept.</p>
         <div className="mailin-row"><code className="nx-code">{info.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
-      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up in Your deals.' : 'Loading…'}</p>}
+      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up in Your properties.' : 'Loading…'}</p>}
     </section>
   );
 }
@@ -148,7 +148,7 @@ export default function Account({ search }) {
 
       <section className="acct-card" aria-label="Key date reminders">
         <label className="signin-check"><input type="checkbox" checked={a.remind !== false} onChange={(e) => setPrefs({ remind: e.target.checked }).catch(() => {})} /> Email me the day before a key date</label>
-        <p className="acct-line muted">Offer dates from OMs and any key dates you add to a deal.</p>
+        <p className="acct-line muted">Offer dates from OMs and any key dates you add to a property.</p>
       </section>
 
       {GROUP_CHAT ? <section className="acct-card" aria-label="Your name">

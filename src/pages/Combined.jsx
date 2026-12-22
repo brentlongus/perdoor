@@ -76,8 +76,8 @@ export default function Combined({ search }) {
   if (!entry || !Array.isArray(entry.parts)) {
     return (
       <main className="tool-main" style={{ paddingTop: 48 }}>
-        <h1 className="page-title">Deal report not found</h1>
-        <p className="page-blurb">Deal reports are saved in the browser where they were made. <a {...linkProps('/')}>Back to Your deals</a>.</p>
+        <h1 className="page-title">Property report not found</h1>
+        <p className="page-blurb">Property reports are saved in the browser where they were made. <a {...linkProps('/')}>Back to Your properties</a>.</p>
       </main>
     );
   }
@@ -114,7 +114,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
     const m = modelInputs(parts);
     const fmt = (v, f) => (v == null ? '' : f === 'pct' ? (Math.round(v * 10000) / 100).toFixed(2) + '%' : f === 'usd' ? '$' + Math.round(v).toLocaleString('en-US') : f === 'int' ? Math.round(v).toLocaleString('en-US') : String(v));
     const rows = [['Item', 'Value'], ...m.rows.filter((r) => r[2] != null && r[2] !== '').map((r) => [r[1], fmt(r[2], r[3])])];
-    await downloadXlsx(rows, { extras: { model: m }, filename: 'perdoor-combined-' + String(name || 'deal').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.xlsx', title: 'Deal report', name, facts: '' });
+    await downloadXlsx(rows, { extras: { model: m }, filename: 'perdoor-combined-' + String(name || 'deal').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.xlsx', title: 'Property report', name, facts: '' });
   };
   // Prepared by / for: on the cover of the combined report only.
   const [prep, setPrep] = useState({ by: (prepared0 && prepared0.by) || '', for: (prepared0 && prepared0.for) || '', noDisc: !!(prepared0 && prepared0.noDisc), order: (prepared0 && Array.isArray(prepared0.order) && prepared0.order) || null });
@@ -144,7 +144,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
     return () => { on = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canShare, parts, summary, name, when, prep, notesKey]);
-  useEffect(() => { document.title = 'Deal report · ' + name + ' · perdoor'; }, [name]);
+  useEffect(() => { document.title = 'Property report · ' + name + ' · perdoor'; }, [name]);
   // Table of contents, built from the sections each report actually shows.
   const [toc, setToc] = useState([]);
   useEffect(() => {
@@ -185,23 +185,23 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   return (
     <main className="tool-main">
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <PrintHeader title="Deal report" />
+        <PrintHeader title="Property report" />
         <div className="xr-topbar no-print">
-          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your deals</button>}</span>
+          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
           <div className="xr-tools">
             {/* Ask lives in the floating button. */}
             {onAdd && !(chatId && dealOf(chatId)) ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add an X-Ray</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
-            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Deal report · ' + name} text={'Deal report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
+            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Property report · ' + name} text={'Property report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
         {sharedNote ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared combined report.</strong> Someone sent you this. The original files aren’t included.</div> : null}
         {chatId && mine !== false ? <DealTrack entryKey={chatId} notes={notes.length} /> : null}
         <header className={'cmb-head' + (chatId && mine !== false && dealOf(chatId) ? ' cmb-head-flow' : '')}>
-          <span className="xr-kind">Deal report</span>
+          <span className="xr-kind">Property report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>
-          <span className="cmb-sub">{count || (parts ? parts.length : 0)} X-Rays · Made {made}{mine ? ' · Saved in Your deals' : ''}</span>
+          <span className="cmb-sub">{count || (parts ? parts.length : 0)} X-Rays · Made {made}{mine ? ' · Saved in Your properties' : ''}</span>
           {onPrepared ? <span className="cmb-prep"><PreparedEdit by={prep.by} forWho={prep.for} onChange={(v) => setPrepared({ ...prep, by: v.by, for: v.forWho })} /></span> : preparedLine ? <strong className="cmb-prep">{preparedLine}</strong> : null}
         </header>
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}

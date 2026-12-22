@@ -30,7 +30,7 @@ import { accountState, refreshAccount } from '../lib/account.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
 // The cases saved for the property behind this entry, for the switcher on the report.
-// "Add files to this deal" on a single report: the report plus the new ones become a combined report.
+// "Add files to this property" on a single report: the report plus the new ones become a combined report.
 export const dealFor = (getId) => ({
   have: () => { const e = findRecent(getId()); return e ? [{ id: e.id, url: e.url, title: e.title, name: e.name, units: e.units }] : []; },
   onDone: (more) => {
@@ -210,7 +210,7 @@ export default function XRay({ tool, sample }) {
           <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} prep={state.prep} expect={state.expect} />
           {state.docType !== 'location' && !(tool && tool.input === 'address') ? (
             <div className="add-more">
-              <DropZone compact onFile={addToDeal} onFiles={addToDeal} title="More files for this deal?" chip="Drop the OM, rent roll or T12 here. They run alongside this one and open together as one report." />
+              <DropZone compact onFile={addToDeal} onFiles={addToDeal} title="More files for this property?" chip="Drop the OM, rent roll or T12 here. They run alongside this one and open together as one report." />
             </div>
           ) : null}
           <SponsorCard slot="xrayWorking" deal={deal} />

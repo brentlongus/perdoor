@@ -5,7 +5,7 @@ import { Mail, Msg, LinkI, Check } from './icons.jsx';
 // "Tell a colleague" in the footer: a small menu to text, email or copy a link to perdoor.
 // Only a link to the site is shared, never a report or a file.
 const SITE = 'https://perdoor.com';
-const MSG = 'Check out perdoor: drop in an OM, rent roll or T12 and get a full deal report in 90 seconds.';
+const MSG = 'Check out perdoor: drop in an OM, rent roll or T12 and get a full property report in 90 seconds.';
 
 export default function TellMenu() {
   const [open, setOpen] = useState(false);

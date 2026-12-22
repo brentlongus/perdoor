@@ -317,7 +317,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {have.map((x) => <span key={x}><a className="dl-rep" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}{isNew(d.by[x][0], since) ? <i className="dl-new-dot" aria-label="new" /> : null}</a> · </span>)}
-            {d.by.comb ? <span><a className="dl-rep" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the deal report">Deal report</a> · </span> : null}
+            {d.by.comb ? <span><a className="dl-rep" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the property report">Property report</a> · </span> : null}
             {sub ? <span>{sub} · </span> : null}
             <span className="dl-when">{when(d.at)}</span>
           </span>
@@ -340,8 +340,8 @@ export default function DealList({ recent, setRecent, onChat }) {
               {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
               {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
               <button type="button" role="menuitem" onClick={pick(() => setMemoOpen(d.key))}>{memoOf(d) ? 'Edit note' : 'Add a note'}</button>
-              {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the deal report</button>
-                : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the deal report</button> : null}
+              {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the property report</button>
+                : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the property report</button> : null}
               {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}
               <span className="dl-menu-sep" />
               <button type="button" role="menuitem" onClick={pick(() => star(d))}>{d.starred ? 'Unstar' : 'Star to keep at the top'}</button>
@@ -370,7 +370,7 @@ export default function DealList({ recent, setRecent, onChat }) {
             {tab !== 'all' ? <span className="dl-q-chip">{NAMES[tab]}<button type="button" aria-label={'Show all report types'} onClick={() => setTab('all')}>×</button></span> : null}
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setQOpen(true)} onBlur={() => setTimeout(() => setQOpen(false), 150)}
               onKeyDown={(e) => { if (e.key === 'Backspace' && !q && tab !== 'all') setTab('all'); if (e.key === 'Escape') { setQ(''); setTab('all'); e.currentTarget.blur(); } }}
-              placeholder={tab !== 'all' ? 'Search ' + NAMES[tab] + ' reports' : 'Search your deals'} aria-label="Search your deals: names, addresses, cities, brokers, contacts and your questions, or a report type" />
+              placeholder={tab !== 'all' ? 'Search ' + NAMES[tab] + ' reports' : 'Search your properties'} aria-label="Search your properties: names, addresses, cities, brokers, contacts and your questions, or a report type" />
             {q || tab !== 'all' ? <button type="button" className="dl-q-clear" aria-label="Clear search" onClick={() => { setQ(''); setTab('all'); }}>Clear</button> : null}
           </div>
           {qOpen && tab === 'all' && !q && kindsHere.length > 1 ? (
@@ -381,7 +381,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           ) : null}
         </div>
       ) : null}
-      {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' deal matches' : ' deals match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'deal has' : 'deals have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
+      {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
       {list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
     </div>

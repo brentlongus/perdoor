@@ -89,8 +89,8 @@ export default function AddToDeal({ have, onDone, onClose }) {
 
   return (
     <section className="add-deal no-print" aria-label="Add an X-Ray">
-      <div className="add-deal-head"><strong>Add to this deal</strong><button type="button" className="textlink" onClick={onClose}>Close</button></div>
-      <DropZone compact onFile={addFiles} onFiles={addFiles} title="Drop the OM, rent roll or T12" chip="Each file runs as its own X-Ray, is saved to Your deals and joins this report." />
+      <div className="add-deal-head"><strong>Add to this property</strong><button type="button" className="textlink" onClick={onClose}>Close</button></div>
+      <DropZone compact onFile={addFiles} onFiles={addFiles} title="Drop the OM, rent roll or T12" chip="Each file runs as its own X-Ray, is saved to Your properties and joins this report." />
       {rows.length ? (
         <ul className="dr-list">
           {rows.map((r) => (
