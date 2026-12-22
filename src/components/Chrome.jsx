@@ -1,6 +1,7 @@
 import { FULL_FOOTER, TOUR } from '../lib/features.js';
 import { useEffect, useRef, useState } from 'react';
 import Wordmark from './Wordmark.jsx';
+import ProductMark from './ProductMark.jsx';
 import { Close, Lock } from './icons.jsx';
 import { linkProps } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
@@ -26,7 +27,7 @@ export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        <a className="wordmark-btn" aria-label="perdoor home" {...linkProps('/')}><Wordmark width={104} per="#111827" door="#1E3A8A" /></a>
+        <a className="wordmark-btn" aria-label="perdoor Underwrite home" {...linkProps('/')}><ProductMark width={104} /></a>
         <span className="spacer" />
         <FeedbackBtn />
         <AccountNav />
@@ -88,12 +89,11 @@ export function About({ onClose }) {
   );
   return (
     <Modal title="About perdoor" head={head} className="about about-clean" onClose={onClose}>
-      <h2 className="ab-title">About perdoor</h2>
-      <p className="ab-lead">Deal reports in 90 seconds. Drop in an OM, rent roll or T12 and get the numbers, the flags and the questions to ask, so you can get back to the deal.</p>
-      <ul className="ab-points">
-        <li><Lock size={15} color="#1E3A8A" /><span><strong>Private by design.</strong> Files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></span></li>
-        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></svg><span><strong>Made by perdoor Ventures,</strong> with 35+ years in multifamily finance, brokerage and investment. Inspired by great coffee and a love of digging into deals.</span></li>
-      </ul>
+      <div className="ab-kick">About perdoor</div>
+      <h2 className="ab-title">Tools for multifamily pros</h2>
+      <p className="ab-lead">perdoor makes simple, fast tools for the people who buy, sell, finance and run apartments.</p>
+      <div className="ab-prod on"><h3>perdoor Underwrite <span className="ab-live">Live</span></h3><p>Deal reports in 90 seconds. Drop in an OM, rent roll or T12 and get the numbers, the flags and the questions to ask. Private by design: files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
+      <div className="ab-prod dim"><h3>More tools <span className="ab-soon">Coming</span></h3><p>Built the same way: one job, done well, private by design.</p></div>
       <div className="ab-foot"><span><a {...linkProps('/help')} onClick={onClose}>Help</a> · <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>
   );

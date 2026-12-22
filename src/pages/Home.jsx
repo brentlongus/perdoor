@@ -1,6 +1,7 @@
 import Subscribe from '../components/Subscribe.jsx';
 import ToolGlyph from '../components/ToolGlyph.jsx';
 import Wordmark from '../components/Wordmark.jsx';
+import ProductMark from '../components/ProductMark.jsx';
 import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
@@ -163,14 +164,14 @@ export default function Home({ onFeedback }) {
     <main>
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
-      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><Wordmark width={104} per="#111827" door="#1E3A8A" label="perdoor" /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
+      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><ProductMark width={104} /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
-            {returning ? null : <div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div>}
+            {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Underwrite</span></div>}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Get the snapshot.&nbsp;Fast.</h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the full deal report in 90 seconds. <strong className="lede-strong">Your underwriting, supercharged.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>

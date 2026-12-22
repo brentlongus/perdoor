@@ -3569,3 +3569,24 @@ button.nx-item:hover { background: #F5F6F8; }
 .dtrack { padding-top: 22px !important; }
 .dtrack .dtrack-head { margin-bottom: 16px !important; }
 .dtrack .dtrack-meta { margin-top: 18px !important; padding-top: 14px !important; }
+/* perdoor | Underwrite lockup. */
+.pmark { display: inline-flex; align-items: center; gap: 10px; line-height: 1; }
+.pmark-sep { display: inline-block; width: 1px; }
+.pmark-name { font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.hero-lockup { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+.hero-lockup .hero-mark { margin-bottom: 0 !important; flex: 0 1 160px; }
+.hero-sep { width: 1px; height: 26px; background: rgba(255, 255, 255, .35); }
+.hero-prod { font-size: 24px; font-weight: 600; letter-spacing: -.02em; color: #D3DCF0; white-space: nowrap; }
+@media (max-width: 760px) { .hero-lockup { margin-bottom: 26px; gap: 11px; } .hero-lockup .hero-mark { flex-basis: 130px; } .hero-sep { height: 21px; } .hero-prod { font-size: 19px; } }
+.hero-compact .hero-lockup { margin-bottom: 18px; }
+/* About: the product family. */
+.about-clean .ab-kick { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1E3A8A; margin: 4px 0 4px; }
+.about-clean .ab-prod { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
+.about-clean .ab-prod.on { background: #F8FAFD; border-color: #C9D5F0; }
+.about-clean .ab-prod.dim { border-style: dashed; }
+.about-clean .ab-prod h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 8px; }
+.about-clean .ab-prod p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #4B5563; }
+.about-clean .ab-live, .about-clean .ab-soon { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; border-radius: 5px; padding: 2px 6px; }
+.about-clean .ab-live { color: #0F7B4B; background: #E6F6EE; }
+.about-clean .ab-soon { color: #6B7280; background: #F1F3F7; }
+.about-clean .ab-prod + .ab-foot, .about-clean .ab-prod.dim { margin-bottom: 18px; }
