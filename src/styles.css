@@ -3755,3 +3755,27 @@ section.recent:has(> .nxz) { row-gap: 0 !important; gap: 0 !important; }
 section.recent:has(> .nxz) > .rh-clean { margin-bottom: 16px !important; }
 section.recent:has(> .nxz) > .nxz { margin-bottom: 20px !important; }
 section.recent:has(> .nxz) > .nxz { margin-bottom: 28px !important; }
+/* Property report: a sticky "where am I" bar with jump links; each part opens with a banner; part tags on headings. */
+.cmb-jump { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -12px; padding: 10px 12px; background: rgba(255, 255, 255, .96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.cmb-here { font-size: 13.5px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cmb-here b { color: #111827; font-weight: 600; }
+.cmb-links { display: flex; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
+.cmb-links a { padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: #4B5563; text-decoration: none; white-space: nowrap; }
+.cmb-links a:hover { background: #F3F4F6; color: #111827; }
+.cmb-links a.on { background: #111827; color: #FFFFFF; }
+.cmb-banner { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 18px; padding: 16px 20px; border-radius: 12px; background: #F3F4F6; border-left: 4px solid #1E3A8A; }
+.cmb-banner-k { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #1E3A8A; }
+.cmb-banner strong { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #111827; }
+.cmb-banner-f { margin-left: auto; font-size: 13px; color: #6B7280; }
+.cmb-part .xr-headwrap .cmb-name, .cmb-part .xr-headwrap .xr-kind { display: none !important; }
+.cmb-part .xr-sec > h2::before { content: var(--part); color: #1E3A8A; }
+.cmb-part { scroll-margin-top: 70px; }
+.cmb-print-toc { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8; }
+@media print {
+  .cmb-jump { display: none !important; }
+  .cmb-part { break-before: page; }
+  .cmb-banner { break-after: avoid; }
+}
+@media (max-width: 640px) { .cmb-here { display: none; } .cmb-jump { justify-content: flex-start; } .cmb-banner strong { font-size: 18px; } .cmb-banner-f { margin-left: 0; width: 100%; } }
+@media print { .cmb-print-toc.print-only { display: block !important; } }
+.cmb-part { border-top: 0 !important; padding-top: 12px !important; }

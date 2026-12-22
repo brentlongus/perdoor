@@ -782,7 +782,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
         </div>
       ) : null}
 
-      {view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
+      {!embedded && view.kind === 'om' && opts.summary !== false && view.exec && view.exec.summary ? <Section title="Executive summary"><p className="ex-lead">{view.exec.summary}</p></Section> : null}
 
       {view.kind === 'om' && <>
         {opts.summary !== false && view.exec ? <ExecSummary x={view.exec} perDoor={opts.perDoor !== false} /> : null}

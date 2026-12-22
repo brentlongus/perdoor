@@ -27,6 +27,7 @@ import { newRoom, roomTag, useRoom, useHere } from '../xray/room.js';
 import { getFiles } from '../xray/fileStore.js';
 import Share from '../components/Share.jsx';
 import DealTrack from '../xray/DealTrack.jsx';
+import { lookItems } from '../xray/metrics.js';
 import { dealOf } from '../components/DealList.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
@@ -166,7 +167,17 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
     const t = setTimeout(() => { planPages(artRef.current).then((m) => { if (on && m) setPages(m); }).catch(() => {}); }, 400);
     return () => { on = false; clearTimeout(t); };
   }, [toc, summary && summary.text]);
-  const jump = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' }); };
+  // "You are here": the part nearest the top of the screen.
+  const [here, setHere] = useState('Summary');
+  useEffect(() => {
+    if (!parts) return undefined;
+    const ids = ['cmb-glance', ...parts.map((p) => p.id), 'ask-notes'];
+    const label = (id) => (id === 'cmb-glance' ? 'Summary' : id === 'ask-notes' ? 'Notes' : (() => { const p = parts.find((x) => x.id === id); return p ? SHORT[p.type] || p.view.title : ''; })());
+    const on = () => { let cur = 'cmb-glance'; ids.forEach((id) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 140) cur = id; }); setHere(label(cur)); };
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [parts]);
+  const jump = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); };
   useEffect(() => { document.body.toggleAttribute('data-result', true); return () => document.body.removeAttribute('data-result'); }, []);
   // Print the PDF itself, so the printed pages match the contents page numbers.
   const printPdf = async () => {
@@ -208,20 +219,20 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
           {prep.noDisc ? null : <p className="cmb-disc">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}
-          {toc.length ? <nav className="xr-sec keep cmb-toc" aria-label="Contents" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Contents</h2>
-            {/* Each line has a page column: the PDF fills it in with the page that section lands on. */}
-            <ol className="toc">
-              <li className="toc-row"><a href="#cmb-glance" onClick={jump('cmb-glance')}>At a glance</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for="cmb-glance">{pages["cmb-glance"] || ""}</span></li>
-              {summary || canWrite ? <li className="toc-row"><a href="#cmb-sum" onClick={jump('cmb-sum')}>Executive summary</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for="cmb-sum">{pages["cmb-sum"] || ""}</span></li> : null}
-              {toc.map((t) => (
-                <li key={t.id} className="toc-part">
-                  <div className="toc-row"><a href={'#' + t.id} onClick={jump(t.id)}><b>{t.title}</b> · {t.name}</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for={t.id}>{pages[t.id] || ""}</span></div>
-                  {t.subs.length ? <ol className="toc-subs">{t.subs.map((x) => <li key={x.id} className="toc-row"><a href={'#' + x.id} onClick={jump(x.id)}>{x.text}</a><i className="toc-dots" aria-hidden="true">{DOTS}</i><span className="toc-pg" data-for={x.id}>{pages[x.id] || ""}</span></li>)}</ol> : null}
-                </li>
-              ))}
-            </ol>
-          </nav> : null}
+          {/* Where to go: the parts only, no page numbers. On screen it sticks to the top and shows where you are; in print it's a short contents list. */}
+          <nav className="cmb-jump" aria-label="Jump to">
+            <span className="cmb-here"><b>{name}</b>{here ? <> · {here}</> : null}</span>
+            <span className="cmb-links">
+              <a href="#cmb-glance" className={here === 'Summary' ? 'on' : ''} onClick={jump('cmb-glance')}>Summary</a>
+              {parts.map((p) => <a key={p.id} href={'#' + p.id} className={here === (SHORT[p.type] || p.view.title) ? 'on' : ''} onClick={jump(p.id)}>{SHORT[p.type] || p.view.title}</a>)}
+              {notes.length ? <a href="#ask-notes" className={here === 'Notes' ? 'on' : ''} onClick={jump('ask-notes')}>Notes</a> : null}
+            </span>
+          </nav>
+          <ol className="cmb-print-toc print-only" aria-hidden="true">
+            <li>Summary</li>
+            {parts.map((p) => <li key={p.id}>{(SHORT[p.type] || p.view.title) + ' X-Ray'}</li>)}
+            {notes.length ? <li>Notes</li> : null}
+          </ol>
           <section id="cmb-glance" className="xr-sec keep" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>At a glance</h2>
             <div className="cmb-glance">
@@ -242,7 +253,12 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {summary && summary.text ? <p className="cmb-sum-src">Written by AI from the figures in the reports below. Check it against them.</p> : null}
           </section> : null}
           {parts.map((p) => (
-            <section key={p.id} id={p.id} className="cmb-part">
+            <section key={p.id} id={p.id} className="cmb-part" data-part={SHORT[p.type] || p.view.title} style={{ '--part': '"' + (SHORT[p.type] || p.view.title) + ' · "' }}>
+              <div className="cmb-banner">
+                <span className="cmb-banner-k">{(SHORT[p.type] || p.view.title) + ' X-Ray'}</span>
+                <strong>{p.view.name}</strong>
+                {(() => { const n = (lookItems(p.view) || []).length; return n ? <span className="cmb-banner-f">{n === 1 ? '1 flag' : n + ' flags'}</span> : null; })()}
+              </div>
               <Results embedded view={p.view} raw={{ type: p.type, data: p.data }} uwInit={p.uw} opts={p.opts} />
             </section>
           ))}
