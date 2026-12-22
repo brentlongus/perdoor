@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { setPendingDealKey } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
 import { inboxInfo } from '../xray/inbox.js';
@@ -11,6 +12,8 @@ export default function NewXray({ onFile, onFiles }) {
   const [open, setOpen] = useState(false);
   const [addr, setAddr] = useState('');
   const [over, setOver] = useState(false);
+  const [onCard, setOnCardState] = useState(null);
+  const setOnCard = (c) => { document.querySelectorAll('.dl-row.drop-on').forEach((el) => { if (!c || el.getAttribute('data-deal') !== c.key) el.classList.remove('drop-on'); }); if (c) { const el = document.querySelector('.dl-row[data-deal="' + CSS.escape(c.key) + '"]'); if (el) el.classList.add('drop-on'); } setOnCardState((p) => ((p && p.key) === (c && c.key) ? p : c)); };
   const { account } = useAccount();
   const [inbox, setInbox] = useState(null); // { address, ready } once the menu has opened
   const [copied, setCopied] = useState(false);
@@ -46,11 +49,20 @@ export default function NewXray({ onFile, onFiles }) {
     let n = 0;
     const has = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
     const enter = (e) => { if (!has(e)) return; e.preventDefault(); n += 1; setOver(true); };
-    const leave = (e) => { if (!has(e)) return; n = Math.max(0, n - 1); if (!n) setOver(false); };
+    const leave = (e) => { if (!has(e)) return; n = Math.max(0, n - 1); if (!n) { setOver(false); setOnCard(null); } };
     const overF = (e) => { if (has(e)) e.preventDefault(); };
-    const drop = (e) => { if (!has(e)) return; e.preventDefault(); n = 0; setOver(false); pick(e.dataTransfer.files); };
+    const drop = (e) => {
+      if (!has(e)) return; e.preventDefault(); n = 0; setOver(false); setOnCard(null);
+      // Dropped on a deal card: the file joins that deal.
+      const card = e.target && e.target.closest ? e.target.closest('[data-deal]') : null;
+      setPendingDealKey(card ? card.getAttribute('data-deal') : null);
+      pick(e.dataTransfer.files);
+    };
+    // Which card is under the file, so it can light up and the banner can say where it goes.
+    const move = (e) => { if (!has(e)) return; const card = e.target && e.target.closest ? e.target.closest('[data-deal]') : null; setOnCard(card ? { key: card.getAttribute('data-deal'), name: card.getAttribute('data-name') } : null); };
+    window.addEventListener('dragover', move);
     window.addEventListener('dragenter', enter); window.addEventListener('dragleave', leave); window.addEventListener('dragover', overF); window.addEventListener('drop', drop);
-    return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', overF); window.removeEventListener('drop', drop); };
+    return () => { window.removeEventListener('dragover', move); window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', overF); window.removeEventListener('drop', drop); };
   }, [onFile, onFiles]);
 
   return (
@@ -85,7 +97,9 @@ export default function NewXray({ onFile, onFiles }) {
           <p className="nx-tip">Tip: you can also drop files anywhere on this page.</p>
         </div>
       ) : null}
-      {over ? <div className="nx-drop" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to run an X-Ray</strong><span>OM, rent roll or T12</span></div></div> : null}
+      {over && document.querySelector('.dl-row') ? (
+        <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this deal.</span></> : <><strong>Drop on a deal to add to it</strong><span>Or drop anywhere else to start a new deal.</span></>}</div></div>
+      ) : over ? <div className="nx-drop" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to run an X-Ray</strong><span>OM, rent roll or T12</span></div></div> : null}
     </div>
   );
 }

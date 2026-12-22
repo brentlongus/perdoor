@@ -7,7 +7,7 @@ import { newFileKey, putFile } from '../xray/fileStore.js';
 import { saveRecent, saveCombined, openHref } from '../xray/recent.js';
 import { recallProp, rememberProp } from '../xray/props.js';
 import { loadOptions } from '../xray/options.js';
-import { takePendingDeal } from '../lib/pending.js';
+import { takePendingDeal, takePendingDealKey } from '../lib/pending.js';
 import { accountState, refreshAccount } from '../lib/account.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { trackUpload } from '../lib/track.js';
@@ -32,6 +32,7 @@ const placeOf = (addr) => {
 const PREPS = new WeakMap();
 
 export default function DealRun() {
+  const [dealKey] = useState(() => takePendingDealKey()); // dropped on a deal card: everything joins that deal
   const [pend] = useState(() => { const d = takePendingDeal(); return Array.isArray(d) ? { files: d, adopt: {} } : d || { files: [], adopt: {} }; });
   const files = pend.files;
   const adopt = pend.adopt || {};
@@ -58,7 +59,7 @@ export default function DealRun() {
     const fk = file ? newFileKey() : undefined;
     if (file) putFile(fk, file, PREPS.get(file));
     return makeShareUrl(type, data, opts).then((url) => {
-      const id = saveRecent({ url, fk, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
+      const id = saveRecent({ url, fk, deal: dealKey || undefined, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' });
       return { id, url, fk, name: v.name, title: v.title, units: (data.property || {}).units };
     });
   };

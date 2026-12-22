@@ -3603,3 +3603,44 @@ button.nx-item:hover { background: #F5F6F8; }
 /* New: arrived recently and not opened yet. */
 .dl-new { display: inline-flex; align-items: center; margin-left: 10px; height: 20px; padding: 0 8px; border-radius: 999px; background: #1E3A8A; color: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; }
 .dl-new-dot { display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: #2563EB; vertical-align: 2px; }
+/* Deal header with tabs (layout B). */
+.dhead { position: relative; margin: 0; padding: 0; border: 0; background: none; }
+.dh-kick { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6B7280; }
+.dh-name { margin: 4px 0 6px; font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.03em; color: var(--ink2, #111827); }
+.dh-facts { font-size: 14px; color: #4B5563; }
+.dh-notes { color: #1E3A8A; font-weight: 600; text-decoration: none; }
+.dh-notes:hover { text-decoration: underline; }
+.dh-tabs { display: flex; gap: 2px; margin-top: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.dh-tabs::-webkit-scrollbar { display: none; }
+.dh-tab { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 11px 16px 10px; border: 0; border-bottom: 2.5px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: #4B5563; cursor: pointer; white-space: nowrap; }
+.dh-tab:hover { color: #1E3A8A; }
+.dh-tab.on { color: #1E3A8A; border-bottom-color: #1E3A8A; }
+.dh-tab.empty { color: #9CA3AF; font-weight: 500; }
+.dh-tab.empty.on { color: #1E3A8A; }
+.dh-dot { width: 7px; height: 7px; border-radius: 50%; background: #1E3A8A; flex: none; }
+.dh-tab.empty .dh-dot { background: none; border: 1.5px solid #B9C3D8; }
+.dh-pane { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; padding: 30px 24px; border: 1.5px dashed #C9D2E4; border-radius: 14px; text-align: center; color: #4B5563; font-size: 14px; line-height: 1.55; }
+.dh-pane strong { color: #111827; font-size: 16.5px; }
+.dh-pane span { max-width: 520px; }
+.dh-pane .btn { margin-top: 6px; }
+.dh-pane.dh-drop { border: 0; padding: 0; align-items: stretch; text-align: left; }
+.dh-pane.dh-drop strong { text-align: center; }
+.dhead .dtrack-meta { margin-top: 14px; padding-top: 0; border-top: 0; }
+.dh-over { position: fixed; inset: 0; z-index: 90; }
+/* Under the deal header, the X-Ray's own title is the tab, so hide the repeat on screen (print keeps it). */
+@media screen {
+  .xr-card-flow .xr-kind, .xr-card-flow .xr-head h1, .xr-card-flow .xr-name { display: none !important; }
+  .cmb-head-flow .xr-kind, .cmb-head-flow h1 { display: none !important; }
+  .dh-adding .xr-result > :not(.xr-topbar):not(.dhead) { display: none !important; }
+  .dh-adding .fab-split, .dh-adding .ask-fab { display: none !important; }
+}
+@media (max-width: 600px) { .dh-name { font-size: 25px; } .dh-tab { padding: 10px 12px 9px; font-size: 14px; } .dh-pane { padding: 24px 16px; } }
+.dhead { margin-top: -14px; } .xr-result > .dhead + * { margin-top: -6px; }
+/* Drag a file over Your deals: a banner says where it goes; the card under it lights up. */
+.nx-drop.nx-drop-bar { background: rgba(15, 24, 48, .08); align-items: flex-start; padding-top: 18px; }
+.nx-drop.nx-drop-bar > div { flex-direction: row; gap: 10px; padding: 12px 22px; border: 0; border-radius: 999px; background: #1E3A8A; color: #FFFFFF; box-shadow: 0 10px 28px rgba(15, 24, 48, .25); }
+.nx-drop.nx-drop-bar strong { font-size: 15px; }
+.nx-drop.nx-drop-bar span { font-size: 14px; color: #C9D5F0; }
+.dl-row.drop-on { border-color: #1E3A8A !important; background: #EEF2FA !important; box-shadow: 0 0 0 3px rgba(30, 58, 138, .18) !important; position: relative; z-index: 301; }
+.dl-row.drop-on::after { content: 'Drop to add'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); padding: 5px 12px; border-radius: 999px; background: #1E3A8A; color: #FFFFFF; font-size: 12.5px; font-weight: 700; }
+.dl-row.drop-on .dl-right, .dl-row.drop-on .dl-acts { visibility: hidden; }

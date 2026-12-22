@@ -22,7 +22,7 @@ export const recentDetail = (v) => {
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
-import { takePending, setPendingDeal } from '../lib/pending.js';
+import { takePending, setPendingDeal, takePendingDealKey } from '../lib/pending.js';
 import { updateRecent } from '../xray/recent.js';
 import Gate from '../xray/Gate.jsx';
 import AddressForm from '../xray/AddressForm.jsx';
@@ -54,6 +54,7 @@ export function caseInfo(id) {
 
 export default function XRay({ tool, sample }) {
   const recentUrl = useRef(null); // id of this run's saved entry
+  const dealKey = useRef(takePendingDealKey()); // set when the run was started from a deal's tabs
   const [, setCasesTick] = useState(0);
   const pendingUnits = useRef('');
   const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true } : { step: 'upload' }));
@@ -107,7 +108,7 @@ export default function XRay({ tool, sample }) {
       setState({ step: 'done', at: Date.now(), view: v, raw: { type: 'location', data: out.data } });
       window.scrollTo(0, 0);
       recentUrl.current = null;
-      makeShareUrl('location', out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); }).catch(() => {});
+      makeShareUrl('location', out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, deal: dealKey.current || undefined, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       if (e && (e.code === 'signin' || e.code === 'upgrade')) { gateFile.current = q; setState({ step: 'gate', gate: e.code, fileName: label }); refreshAccount(); return; }
@@ -155,7 +156,7 @@ export default function XRay({ tool, sample }) {
       const v = buildView(out.type, out.data);
       recentUrl.current = null;
       const fk = newFileKey(); putFile(fk, file, prepared && !prepared.note ? prepared : null);
-      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, fk, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
+      makeShareUrl(out.type, out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, fk, deal: dealKey.current || undefined, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); if (pendingUnits.current) setRecentUnits(recentUrl.current, pendingUnits.current); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       if (e && (e.code === 'signin' || e.code === 'upgrade')) { gateFile.current = file; setState({ step: 'gate', gate: e.code, fileName: file.name }); refreshAccount(); return; }
@@ -166,6 +167,13 @@ export default function XRay({ tool, sample }) {
   // A file dropped on the home page arrives here.
   const hadFile = useRef(false);
   useEffect(() => { const f = takePending(); if (f) { hadFile.current = true; start(f); } /* eslint-disable-next-line */ }, []);
+  // From a deal's Location tab: the address is in the link, so run it right away.
+  useEffect(() => {
+    if (!dealKey.current || !tool || tool.input !== 'address') return;
+    const q = new URLSearchParams(window.location.search); const street = (q.get('street') || '').slice(0, 120); const zip = (q.get('zip') || '').replace(/\D/g, '').slice(0, 5);
+    if (street && zip.length === 5) start({ street, zip, name: street + ', ' + zip });
+    /* eslint-disable-next-line */
+  }, []);
 
   // The generic /x-ray page only exists to run a file dropped on the home page. Without one
   // (Back, refresh, "run another"), go to the home page, which has the drop zone.

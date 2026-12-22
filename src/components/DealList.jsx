@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import FlagList from './FlagList.jsx';
 import AskBadge from './AskBadge.jsx';
 import { Close } from './icons.jsx';
+import { setPendingDealKey } from '../lib/pending.js';
 import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit } from '../xray/recent.js';
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
@@ -114,12 +115,14 @@ export function toDeals(recent) {
   const get = (key) => { if (!deals.has(key)) deals.set(key, { key, by: {}, all: [] }); return deals.get(key); };
   const put = (d, x) => { const k = kindOf(x); (d.by[k] = d.by[k] || []).push(x); d.all.push(x); };
   const locs = [];
-  recent.forEach((x) => { if (kindOf(x) === 'loc') locs.push(x); else put(get('n:' + (norm(x.name) || x.id)), x); });
+  // x.deal: added from a deal's tabs, so it belongs there even if its file names the property differently.
+  recent.forEach((x) => { if (x.deal) return; if (kindOf(x) === 'loc') locs.push(x); else put(get('n:' + (norm(x.name) || x.id)), x); });
   locs.forEach((x) => {
     const st = streetOf(addrOf(x) || x.name);
     const home = st && [...deals.values()].find((d) => d.all.some((y) => streetOf(addrOf(y)) === st));
     put(home || get('l:' + (st || x.id)), x);
   });
+  recent.forEach((x) => { if (x.deal) put(get(x.deal), x); });
   return [...deals.values()].map((d) => {
     KINDS.concat('comb').forEach((k) => { if (d.by[k]) d.by[k].sort((a, b) => tOf(b) - tOf(a)); });
     const leadKind = ['om', 'rr', 't12', 'loc', 'comb'].find((k) => d.by[k]);
@@ -307,7 +310,7 @@ export default function DealList({ recent, setRecent, onChat }) {
     const go = (e, href) => { e.preventDefault(); e.stopPropagation(); window.location.assign(href); };
     const pick = (fn) => () => { setMenu(null); fn(); };
     return (
-      <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
+      <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
           <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>{d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
@@ -334,7 +337,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           </button>
           {menu === d.key ? (
             <span className="dl-menu" role="menu">
-              {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => navigate(addHref(d, x)))}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
+              {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
               {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
               <button type="button" role="menuitem" onClick={pick(() => setMemoOpen(d.key))}>{memoOf(d) ? 'Edit note' : 'Add a note'}</button>
               {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the deal report</button>

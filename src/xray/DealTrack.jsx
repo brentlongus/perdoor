@@ -1,50 +1,95 @@
 import { useEffect, useState } from 'react';
 import { dealOf, addHrefOf, combineDealHref, KINDS, NAMES, kindOf } from '../components/DealList.jsx';
+import DropZone from '../components/DropZone.jsx';
 import { openHref, RECENT_EVT, staleParts } from './recent.js';
+import { setPending, setPendingDealKey } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
 
-// "This deal": four tiles at the top of a report. Filled = in this deal (tap to open), dashed = tap to add.
-const HINT = { om: 'Add the file', rr: 'Add the file', t12: 'Add the file', loc: 'From the address' };
-const Check = () => <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const Plus = () => <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>;
+// The deal at the top of each of its X-Rays (and its summary): name, facts, then tabs.
+// Summary · OM · Rent Roll · T12 · Location. A filled tab opens that X-Ray; an empty tab is a drop zone.
+// Files dropped anywhere on the page are added to this deal.
+const ORDER = ['om', 'rr', 't12', 'loc'];
+const EMPTY = { om: 'the OM', rr: 'the rent roll', t12: 'the T12', loc: 'a Location X-Ray' };
+const units = (x) => {
+  if (!x) return '';
+  if (Number(x.units) > 0) return String(x.units);
+  const m = String([x.detail, x.facts].filter(Boolean).join(' ')).match(/(\d[\d,]*)\s*units/i);
+  if (m) return m[1];
+  const k = (x.keys || []).find(([l]) => /^units$/i.test(String(l)));
+  return k ? String(k[1]).replace(/[^\d,]/g, '') : '';
+};
+const cityOf = (addr) => { const p = String(addr || '').split(',').map((s) => s.trim()).filter(Boolean); if (p.length < 3) return ''; const st = (p[p.length - 1].match(/^([A-Z]{2})\b/) || [])[1] || ''; return p[p.length - 2] + (st ? ', ' + st : ''); };
 
 export default function DealTrack({ entryKey, address, notes = 0, meta = null }) {
   const [, setTick] = useState(0);
+  const [adding, setAdding] = useState(null); // an empty tab that's open: 'om' | 'rr' | 't12' | 'loc' | 'sum'
+  const [over, setOver] = useState(false);
   useEffect(() => { const f = () => setTick((n) => n + 1); window.addEventListener(RECENT_EVT, f); return () => window.removeEventListener(RECENT_EVT, f); }, []);
   const key = typeof entryKey === 'function' ? entryKey() : entryKey;
   const d = dealOf(key);
+
+  // An open empty tab replaces the report below it (until another tab is picked).
+  useEffect(() => { document.body.classList.toggle('dh-adding', !!adding); return () => document.body.classList.remove('dh-adding'); }, [adding]);
+
+  const addFile = (f) => { if (!f || !d) return; setPending(f); setPendingDealKey(d.key); navigate('/x-ray'); };
+  // Drop a file anywhere on the page: it joins this deal.
+  useEffect(() => {
+    if (!d) return undefined;
+    let n = 0;
+    const has = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
+    const enter = (e) => { if (!has(e)) return; e.preventDefault(); n += 1; setOver(true); };
+    const leave = (e) => { if (!has(e)) return; n = Math.max(0, n - 1); if (!n) setOver(false); };
+    const overF = (e) => { if (has(e)) e.preventDefault(); };
+    const drop = (e) => { if (!has(e)) return; e.preventDefault(); n = 0; setOver(false); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) addFile(f); };
+    window.addEventListener('dragenter', enter); window.addEventListener('dragleave', leave); window.addEventListener('dragover', overF); window.addEventListener('drop', drop);
+    return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', overF); window.removeEventListener('drop', drop); };
+    /* eslint-disable-next-line */
+  }, [d && d.key]);
+
   if (!d) return null;
   const here = d.all.find((x) => x.id === key || x.url === key);
-  const hereKind = here ? kindOf(here) : null;
+  const hereKind = here ? kindOf(here) : null; // 'comb' on the summary
   const have = KINDS.filter((k) => d.by[k]);
   const comb = d.by.comb && d.by.comb[0];
   const combFresh = comb && !staleParts(comb).length && (comb.parts || []).length === have.length;
-  const go = (href) => (href.startsWith('/combined') || href.includes('mine=1') ? window.location.assign(href) : navigate(href));
+  const go = (href) => window.location.assign(href);
+  const u = d.all.map(units).find(Boolean);
+  const where = cityOf(d.addr || address);
+  const facts = [u ? u + ' units' : '', where, have.length + ' of 4 X-Rays'].filter(Boolean);
+  const openSummary = () => { if (have.length < 2) { setAdding('sum'); return; } go(combFresh ? openHref(comb) : combineDealHref(d)); };
+  const tab = (k) => {
+    if (k === 'sum') return openSummary();
+    const x = d.by[k] && d.by[k][0];
+    if (x) { setAdding(null); if (k !== hereKind) go(openHref(x)); return; }
+    setAdding(k);
+  };
+  const cur = adding || (hereKind === 'comb' ? 'sum' : hereKind);
+
   return (
-    <div className="dtrack no-print" aria-label="Reports in this deal">
-      <div className="dtrack-head">
-        <span><b>This deal:</b> {have.length} of 4 X-Rays</span>
-        {have.length >= 2 ? (combFresh
-          ? <button type="button" className="dtrack-comb" onClick={() => go(openHref(comb))}>Open the deal report →</button>
-          : <button type="button" className="dtrack-comb" onClick={() => go(combineDealHref(d))}>Make the deal report →</button>) : null}
+    <div className="dhead no-print" aria-label="This deal">
+      <div className="dh-kick">Deal</div>
+      <h1 className="dh-name">{d.lead.name}</h1>
+      <div className="dh-facts">
+        {facts.join(' · ')}
+        {notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}
       </div>
-      <div className="dtrack-row">
-        {KINDS.map((k) => {
-          const x = d.by[k] && d.by[k][0];
-          const cur = k === hereKind;
-          return x
-            ? <button key={k} type="button" className={'dtrack-t on' + (cur ? ' cur' : '')} aria-current={cur ? 'page' : undefined} disabled={cur} onClick={() => go(openHref(x))}><i><Check /></i><span>{NAMES[k]}<small>{cur ? 'You’re here' : 'Open'}</small></span></button>
-            : <button key={k} type="button" className="dtrack-t" onClick={() => go(addHrefOf(d, k, address))}><i><Plus /></i><span>{NAMES[k]}<small>{HINT[k]}</small></span></button>;
-        })}
+      <div className="dh-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Summary</button>
+        {ORDER.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty')} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this deal'}>
+            <i className="dh-dot" aria-hidden="true" />{NAMES[k]}
+          </button>
+        ))}
       </div>
-      {notes ? (
-        <a className="dtrack-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
-          <span>This report has <b>{notes === 1 ? '1 note' : notes + ' notes'}</b></span>
-          <em>See {notes === 1 ? 'it' : 'them'} ↓</em>
-        </a>
+      {adding === 'sum' ? (
+        <div className="dh-pane"><strong>The summary builds itself</strong><span>Once this deal has two X-Rays, the Summary tab puts them together on one page, with a short read on the deal up top.</span></div>
+      ) : adding === 'loc' ? (
+        <div className="dh-pane"><strong>Add a Location X-Ray to this deal</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Enter the property’s street address and ZIP code.'}</span><button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>{d.addr || address ? 'Run the Location X-Ray' : 'Enter the address'}</button></div>
+      ) : adding ? (
+        <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this deal</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV · or drop it anywhere on this page" /></div>
       ) : null}
-      {meta ? <div className="dtrack-meta">{meta}</div> : null}
+      {meta && !adding ? <div className="dtrack-meta">{meta}</div> : null}
+      {over ? <div className="nx-drop dh-over" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to add it to {d.lead.name}</strong><span>OM, rent roll or T12</span></div></div> : null}
     </div>
   );
 }
