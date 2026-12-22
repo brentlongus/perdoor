@@ -3696,3 +3696,4 @@ button.nx-item:hover { background: #F5F6F8; }
 .acct-nav a.avatar.out:hover { color: #1E3A8A; border-color: #C9D5F0; }
 .acct-nav.dark a.avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
 .acct-nav.dark a.avatar.out { background: rgba(255, 255, 255, .12); color: #FFFFFF; border-color: rgba(255, 255, 255, .3); }
+.dl-new { background: #111827 !important; }
