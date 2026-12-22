@@ -3697,3 +3697,12 @@ button.nx-item:hover { background: #F5F6F8; }
 .acct-nav.dark a.avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
 .acct-nav.dark a.avatar.out { background: rgba(255, 255, 255, .12); color: #FFFFFF; border-color: rgba(255, 255, 255, .3); }
 .dl-new { background: #111827 !important; }
+.dl-new-dot { display: none !important; }
+/* Calmer list: navy only for actions; reports a property has are neutral chips with a navy check. */
+.dl-k.on { background: #F3F4F6 !important; border: 1px solid #E5E7EB !important; color: #111827 !important; font-weight: 600; }
+.dl-k.on svg { color: #1E3A8A; }
+.dl-k.on:hover { background: #E9ECF2 !important; border-color: #D5DCEB !important; color: #111827 !important; }
+.dl-row .fl-btn { background: #F3F4F6 !important; border-color: #E5E7EB !important; color: #4B5563 !important; }
+.dl-row .fl-btn svg { color: #6B7280 !important; }
+.dl-row .recent-look { background: #F3F4F6 !important; color: #4B5563 !important; box-shadow: inset 0 0 0 1px #E5E7EB !important; }
+.dl-row .recent-look:hover, .dl-row .recent-look:focus-visible { background: #E5E7EB !important; }
