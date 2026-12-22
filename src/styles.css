@@ -3681,3 +3681,11 @@ button.nx-item:hover { background: #F5F6F8; }
 .nxz.drop-on { border-color: #1E3A8A; background: #EEF2FA; box-shadow: 0 0 0 3px rgba(30, 58, 138, .18); position: relative; z-index: 301; }
 @media (max-width: 640px) { .nxz-top { flex-wrap: wrap; } .nxz-side { padding: 0 8px 8px 68px; } .nxz-main { padding: 10px; } }
 @media (max-width: 640px) { .nxz-top { flex-direction: column; align-items: stretch; gap: 4px; } .nxz-side { padding: 0 10px 8px 64px; } }
+/* Property card: which reports it has (filled) and which it doesn't (faint, click to add). */
+.dl-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.dl-k { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px dashed #C9D2E4; background: #FFFFFF; font: inherit; font-size: 12.5px; font-weight: 500; color: #9CA3AF; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.dl-k:hover { border-color: #1E3A8A; color: #1E3A8A; }
+.dl-k.on { border: 1px solid #1E3A8A; background: #1E3A8A; color: #FFFFFF; font-weight: 600; }
+.dl-k.on:hover { background: #24449E; color: #FFFFFF; }
+.dl-k.on .dl-new-dot { background: #93C5FD; margin-left: 2px; }
+.dl-k-sum { border: 1px solid #C9D5F0; background: #EEF2FA; color: #1E3A8A; font-weight: 600; }
