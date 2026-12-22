@@ -171,7 +171,7 @@ export default function Home({ onFeedback }) {
         {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
-            {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="#8E8A83" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Underwrite</span></div>}
+            {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Underwrite</span></div>}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Get the snapshot.&nbsp;Fast.</h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the full deal report in 90 seconds. <strong className="lede-strong">Your underwriting, supercharged.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
           </div>

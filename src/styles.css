@@ -3590,3 +3590,12 @@ button.nx-item:hover { background: #F5F6F8; }
 .about-clean .ab-live { color: #0F7B4B; background: #E6F6EE; }
 .about-clean .ab-soon { color: #6B7280; background: #F1F3F7; }
 .about-clean .ab-prod + .ab-foot, .about-clean .ab-prod.dim { margin-bottom: 18px; }
+/* Hero lockup on navy: soft white "per", white "door". */
+.hero-sep { background: rgba(255, 255, 255, .35) !important; }
+.hero-prod { color: rgba(255, 255, 255, .85) !important; }
+/* "Underwrite" quieter everywhere. */
+.pmark-name { font-weight: 500 !important; }
+.pmark { gap: 9px; }
+.hero-prod { font-size: 22px !important; font-weight: 500 !important; color: rgba(255, 255, 255, .7) !important; }
+.hero-sep { background: rgba(255, 255, 255, .28) !important; }
+@media (max-width: 760px) { .hero-prod { font-size: 18px !important; } }
