@@ -3599,3 +3599,4 @@ button.nx-item:hover { background: #F5F6F8; }
 .hero-prod { font-size: 22px !important; font-weight: 500 !important; color: rgba(255, 255, 255, .7) !important; }
 .hero-sep { background: rgba(255, 255, 255, .28) !important; }
 @media (max-width: 760px) { .hero-prod { font-size: 18px !important; } }
+.about-clean .about-photo { object-position: center 40%; }

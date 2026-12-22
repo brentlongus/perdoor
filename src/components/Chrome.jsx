@@ -84,7 +84,7 @@ export function Modal({ title, head, className = '', onClose, children }) {
 export function About({ onClose }) {
   const head = (
     <div className="about-top">
-      <img className="about-photo" src="/about-cup.webp" alt="A white coffee cup with the perdoor logo, on a sunlit wooden table" width="1120" height="630" />
+      <img className="about-photo" src="/about-building.webp" alt="Apartment building with balconies, in black and white" width="1120" height="737" />
     </div>
   );
   return (
