@@ -12,13 +12,26 @@ import { listRecent } from '../xray/recent.js';
 const hasRecent = () => { try { return listRecent().length > 0; } catch (e) { return false; } };
 
 // Pricing and sign-in links, shown only once paid plans are switched on.
+// The person's initials in a circle, top right. Links to their account page (signed out: a plain person icon).
+export function Avatar({ dark }) {
+  const { account } = useAccount();
+  const src = account ? String(account.name || account.email || '').trim() : '';
+  const words = src.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+  const ini = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '').slice(0, 2);
+  return (
+    <a className={'avatar' + (dark ? ' dark' : '') + (account ? '' : ' out')} {...linkProps('/account')} aria-label={account ? 'Your account' : 'Sign in'} title={account ? (account.name || account.email) : 'Sign in'}>
+      {account && ini ? ini.toUpperCase() : <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>}
+    </a>
+  );
+}
+
 export function AccountNav({ dark }) {
   const { paywall, account } = useAccount();
-  if (!paywall) return null;
   return (
     <nav className={'acct-nav' + (dark ? ' dark' : '')} aria-label="Account">
-      <a {...linkProps('/pricing')}>Pricing</a>
-      {account ? <a className="acct-pill" {...linkProps('/account')}>{account.plan === 'free' ? Math.max(0, account.left) + ' free left' : account.planName}</a> : <a className="acct-pill" {...linkProps('/signin')}>Sign in</a>}
+      {paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}
+      {paywall ? (account ? <a className="acct-pill" {...linkProps('/account')}>{account.plan === 'free' ? Math.max(0, account.left) + ' free left' : account.planName}</a> : null) : null}
+      <Avatar dark={dark} />
     </nav>
   );
 }

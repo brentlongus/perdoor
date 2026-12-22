@@ -3689,3 +3689,10 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-k.on:hover { background: #24449E; color: #FFFFFF; }
 .dl-k.on .dl-new-dot { background: #93C5FD; margin-left: 2px; }
 .dl-k-sum { border: 1px solid #C9D5F0; background: #EEF2FA; color: #1E3A8A; font-weight: 600; }
+/* Avatar, top right: initials in a navy circle; signed out, a person icon. */
+.acct-nav a.avatar { width: 36px; height: 36px; min-height: 0; padding: 0; margin-left: 6px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #1E3A8A; color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
+.acct-nav a.avatar:hover { background: #24449E; color: #FFFFFF; }
+.acct-nav a.avatar.out { background: #F1F4FA; color: #4B5563; border: 1px solid var(--line); }
+.acct-nav a.avatar.out:hover { color: #1E3A8A; border-color: #C9D5F0; }
+.acct-nav.dark a.avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+.acct-nav.dark a.avatar.out { background: rgba(255, 255, 255, .12); color: #FFFFFF; border-color: rgba(255, 255, 255, .3); }
