@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import FlagList from './FlagList.jsx';
 import AskBadge from './AskBadge.jsx';
 import { Close } from './icons.jsx';
@@ -224,6 +225,8 @@ const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).fi
 
 export default function DealList({ recent, setRecent, onChat }) {
   const [since] = useState(() => lastHomeVisit());
+  const [searchSlot, setSearchSlot] = useState(null);
+  useEffect(() => { setSearchSlot(document.getElementById('rh-search')); }, []);
   // Preview: ?demo=new marks the first two properties as new, for display only (nothing is saved).
   const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
   const [memoOpen, setMemoOpen] = useState(null);
@@ -381,10 +384,7 @@ export default function DealList({ recent, setRecent, onChat }) {
     );
   };
 
-  const starredList = list.filter((d) => d.starred), rest = list.filter((d) => !d.starred);
-  return (
-    <div className="dl">
-      {showBar ? (
+  const bar = (
         <div className="dl-bar dl-sbar">
           <div className={'dl-q' + (q || tab !== 'all' ? ' on' : '')} onMouseDown={(e) => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); const i = e.currentTarget.querySelector('input'); if (i) i.focus(); } }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -401,7 +401,12 @@ export default function DealList({ recent, setRecent, onChat }) {
             </div>
           ) : null}
         </div>
-      ) : null}
+  );
+  const starredList = list.filter((d) => d.starred), rest = list.filter((d) => !d.starred);
+  return (
+    <div className="dl">
+      {/* Search sits in the heading row (Your properties … search) when the page has a slot for it. */}
+      {showBar ? (searchSlot ? createPortal(<>{bar}</>, searchSlot) : bar) : null}
       {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
       {list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}

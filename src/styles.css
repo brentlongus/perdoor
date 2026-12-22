@@ -3733,3 +3733,25 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-row .recent-look { background: none !important; box-shadow: none !important; padding: 0 !important; height: auto; color: #6B7280 !important; font-size: 13px; font-weight: 500; text-decoration: underline; text-decoration-color: #D1D5DB; text-underline-offset: 3px; }
 .dl-row .recent-look:hover, .dl-row .recent-look:focus-visible { background: none !important; color: #111827 !important; text-decoration-color: #9CA3AF; }
 .dl-nameline .dl-name { font-weight: 700 !important; letter-spacing: -.01em; }
+/* Page rhythm: heading row (with search) → drop zone (16px) → properties (24px). */
+.rh-clean { align-items: center !important; margin-bottom: 16px !important; }
+.rh-right { display: flex; align-items: center; gap: 10px; }
+.rh-search .dl-bar { margin: 0 !important; border: 0 !important; }
+.rh-search .dl-q { flex: none !important; width: 300px; height: 40px; box-sizing: border-box; margin: 0 !important; border: 1px solid #E5E7EB !important; border-radius: 10px !important; box-shadow: none !important; background: #FFFFFF; }
+.rh-search .dl-q:focus-within { border-color: #9DB0DE !important; box-shadow: 0 0 0 3px rgba(30, 58, 138, .1) !important; }
+.rh-search .dl-bar { position: relative; }
+.rh-search .dl-q-menu { position: absolute; top: calc(100% + 6px); right: 0; left: auto; z-index: 30; }
+.nxz { margin-bottom: 24px !important; }
+@media (max-width: 760px) {
+  .rh-clean { flex-wrap: wrap; row-gap: 10px; }
+  .rh-right { width: 100%; }
+  .rh-search { flex: 1; }
+  .rh-search .dl-q { display: flex !important; width: 100%; }
+}
+.recent .dl { margin-top: 0 !important; padding-top: 0 !important; }
+.recent .dl > .dl-list { margin-top: 0 !important; }
+.recent .dl-list > .dl-row:first-child { padding-top: 6px !important; }
+section.recent:has(> .nxz) { row-gap: 0 !important; gap: 0 !important; }
+section.recent:has(> .nxz) > .rh-clean { margin-bottom: 16px !important; }
+section.recent:has(> .nxz) > .nxz { margin-bottom: 20px !important; }
+section.recent:has(> .nxz) > .nxz { margin-bottom: 28px !important; }
