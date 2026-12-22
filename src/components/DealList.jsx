@@ -211,6 +211,8 @@ const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).fi
 
 export default function DealList({ recent, setRecent, onChat }) {
   const [since] = useState(() => lastHomeVisit());
+  // Preview: ?demo=new marks the first two properties as new, for display only (nothing is saved).
+  const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
   const [memoOpen, setMemoOpen] = useState(null);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
@@ -265,6 +267,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   const count = (k) => (k === 'all' ? matched.length : matched.filter((d) => d.by[k]).length);
   const kind = tab !== 'all' ? tab : typedKind || 'all';
   const list = kind === 'all' ? matched : matched.filter((d) => d.by[kind]);
+  const demoKeys = demoNew ? list.slice(0, 2).map((d) => d.key) : [];
   const showBar = deals.length >= 3;
   const kindsHere = KINDS.filter((k) => deals.some((d) => d.by[k]));
 
@@ -313,7 +316,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>{d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>{(demoNew && demoKeys.includes(d.key)) || d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {sub ? <span>{sub} · </span> : null}
@@ -322,7 +325,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           {/* What's in this property: filled = has it (click to open), faint = missing (click to add). */}
           <span className="dl-kinds">
             {['om', 'rr', 't12', 'loc'].map((x) => d.by[x]
-              ? <a key={x} className="dl-k on" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>{NAMES[x]}{isNew(d.by[x][0], since) ? <i className="dl-new-dot" aria-label="new" /> : null}</a>
+              ? <a key={x} className="dl-k on" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>{NAMES[x]}{isNew(d.by[x][0], since) || (demoNew && demoKeys.includes(d.key) && d.by[x][0] === d.lead) ? <i className="dl-new-dot" aria-label="new" /> : null}</a>
               : <button key={x} type="button" className="dl-k" onClick={(e) => { e.stopPropagation(); setPendingDealKey(d.key); navigate(addHref(d, x)); }} title={'Add ' + (x === 'om' ? 'the OM' : x === 'loc' ? 'a Location X-Ray' : 'the ' + NAMES[x])}>+ {NAMES[x]}</button>)}
             {d.by.comb ? <a className="dl-k dl-k-sum" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the property report">Property report →</a> : null}
           </span>
