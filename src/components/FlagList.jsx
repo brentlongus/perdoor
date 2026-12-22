@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 const FLAG = <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>;
 
 // The flag-count badge on a Your X-Rays card. Hover (or tap) lists the Closer Look flags in that report.
-export default function FlagList({ count, items, load }) {
+export default function FlagList({ count, items, load, words = false }) {
   const ref = useRef(null);
   const [tip, setTip] = useState(null);
   const wasOpen = useRef(false);
@@ -45,7 +45,7 @@ export default function FlagList({ count, items, load }) {
         onPointerDown={(e) => { wasOpen.current = e.pointerType !== 'mouse' && !!tip; }}
         onFocus={show} onBlur={() => later()}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (wasOpen.current) hide(); else show(); wasOpen.current = false; }}>
-        {FLAG}{count}
+        {words ? (count === 1 ? '1 flag' : count + ' flags') : <>{FLAG}{count}</>}
       </span>
       {tip ? createPortal(
         <span ref={tipRef} role="tooltip" className={'look-tip flag-tip' + (tip.below ? ' below' : '') + (list.length > 5 ? ' many' : '')} style={{ left: tip.left, top: tip.top, width: tip.w, maxHeight: Math.min(tip.room, 440), '--ax': tip.arrow + 'px' }}

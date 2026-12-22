@@ -3715,3 +3715,20 @@ button.nx-item:hover { background: #F5F6F8; }
 .dl-row, .dl-row:first-child, .dl-row:last-child { border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: none !important; padding-left: 4px !important; padding-right: 4px !important; }
 .dl-row:last-child { border-bottom: 0 !important; }
 .dl-row:hover { box-shadow: none !important; background: #F8FAFD !important; }
+.dl-kinds { margin-top: 14px !important; }
+/* Polish: no type tile (the chips say what's there); badges and actions line up with the name. */
+.dl-row .dl-tile { display: none !important; }
+@media (min-width: 641px) { .dl-row { grid-template-columns: minmax(0, 1fr) auto 72px !important; align-items: start !important; } }
+@media (max-width: 640px) { .dl-row { grid-template-columns: minmax(0, 1fr) auto !important; } .dl-right { grid-column: 1 / span 2 !important; } .dl-acts { grid-column: 2 !important; } .dl-due-slot, .dl-flag { grid-column: auto !important; } }
+.dl-row .dl-right, .dl-row .dl-acts { align-self: start !important; padding-top: 1px; }
+.dl-nameline .dl-name { font-size: 16.5px; }
+@media (max-width: 640px) {
+  .dl-row { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto !important; padding: 16px 2px !important; row-gap: 10px !important; }
+  .dl-row .dl-main { grid-column: 1 !important; grid-row: 1 !important; padding-left: 0 !important; margin: 0 !important; }
+  .dl-row .dl-acts { grid-column: 2 !important; grid-row: 1 !important; position: static !important; }
+  .dl-row .dl-right { grid-column: 1 / -1 !important; grid-row: 2 !important; justify-content: flex-start !important; padding-top: 0 !important; }
+  .dl-row .dl-right:has(.dl-due-slot:empty):has(.dl-flag:empty) { display: none !important; }
+}
+/* Flag count as plain gray text on the list. */
+.dl-row .recent-look { background: none !important; box-shadow: none !important; padding: 0 !important; height: auto; color: #6B7280 !important; font-size: 13px; font-weight: 500; text-decoration: underline; text-decoration-color: #D1D5DB; text-underline-offset: 3px; }
+.dl-row .recent-look:hover, .dl-row .recent-look:focus-visible { background: none !important; color: #111827 !important; text-decoration-color: #9CA3AF; }

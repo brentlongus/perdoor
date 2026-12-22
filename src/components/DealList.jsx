@@ -109,6 +109,19 @@ function MemoPad({ d, onClose, setRecent }) {
   );
 }
 
+// One number for the gray line when the main report's own summary has none: asking price, NOI or occupancy.
+function keyFigure(d) {
+  const rows = d.all.flatMap((x) => (Array.isArray(x.keys) ? x.keys : []).concat(Array.isArray(x.sx) ? x.sx : []));
+  const find = (re) => { const r = rows.find(([l, v]) => re.test(String(l)) && v && /\d/.test(String(v))); return r ? String(r[1]).trim() : ''; };
+  const ask = find(/asking|list price|offering price|^price$/i);
+  if (ask) return ask + ' asking';
+  const noi = find(/\bNOI\b|net operating income/i);
+  if (noi) return 'NOI ' + noi;
+  const occ = find(/occup/i);
+  if (occ) return occ + (/%/.test(occ) ? ' occupied' : '');
+  return '';
+}
+
 // Reports → deals. Same property name goes together; a Location X-Ray joins the deal whose address it matches.
 export function toDeals(recent) {
   const deals = new Map();
@@ -306,7 +319,7 @@ export default function DealList({ recent, setRecent, onChat }) {
     const missing = k !== 'comb' ? KINDS.filter((x) => !d.by[x]) : [];
     const lk = looksOf(d);
     const units = unitsOf(lead) || d.all.map(unitsOf).find(Boolean);
-    const sub = String(lead.detail || '').replace(/^\s*[\d,]+ units(\s·\s)?/, '');
+    const sub = String(lead.detail || '').replace(/^\s*[\d,]+ units(\s·\s)?/, '') || keyFigure(d);
     const chats = k !== 'comb' ? loadChat(lead.id).length : 0;
     const next = nextDate(d.dates.filter((x) => x.at >= today0()));
     const stop = (e) => e.stopPropagation();
@@ -334,7 +347,7 @@ export default function DealList({ recent, setRecent, onChat }) {
         </div>
         <span className="dl-right" onClick={stop}>
           <span className="dl-due-slot"><DueBadge date={next} onEdit={() => setDating(dating === d.key ? null : d.key)} /></span>
-          <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
+          <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList words count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
           {memoOf(d) || memoOpen === d.key ? <button type="button" className={'dl-sticky' + (memoOpen === d.key ? ' on' : '')} aria-label={'Note on ' + lead.name} onClick={() => setMemoOpen(memoOpen === d.key ? null : d.key)}><Sticky />{memoOf(d) && memoOpen !== d.key ? <span className="dl-sticky-tip" role="tooltip">{memoOf(d)}</span> : null}</button> : null}
