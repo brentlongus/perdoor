@@ -31,7 +31,7 @@ import AskChat from './AskChat.jsx';
 import { IDEAS } from './askChat.js';
 import AskNotes from './AskNotes.jsx';
 import { locationResources } from './resources.js';
-import { notesOf, onNotes, removeNote, findRecent, updateRecent, addOwnNote, editNote } from './recent.js';
+import { notesOf, onNotes, removeNote, findRecent, updateRecent, addOwnNote, editNote, markSeen } from './recent.js';
 import { getFile } from './fileStore.js';
 import { lookItems, lookSlug } from './metrics.js';
 import Review from './Review.jsx';
@@ -481,6 +481,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatFor ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatFor ? 1 : 0]);
   const noteKey = chatFor ? chatFor() : null;
+  useEffect(() => { if (noteKey && !(shared && !mine)) markSeen(noteKey); }, [noteKey]);
   // Saved reports show the doc tracker; the run date, price and names move into it.
   const tracked = !embedded && !sample && !!chatFor && !(shared && !mine) && !!dealOf(chatFor());
   const notes = noteKey ? notesOf(noteKey) : givenNotes || [];

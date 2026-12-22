@@ -69,7 +69,10 @@ export function saveRecent(item) {
   const id = item.id || newId();
   const same = list.filter((x) => keyOf(x) === keyOf(item));
   const starred = !!(item.starred || same.some((x) => x.starred) || list.some((x) => x.starred && groupOf(x) === groupOf(item)));
-  write([{ ...item, id, starred, when: item.when || Date.now() }, ...list.filter((x) => keyOf(x) !== keyOf(item))]);
+  // seen: false marks something that arrived without you watching (emailed in); it shows as New until opened.
+  const prev = same[0];
+  const seen = item.seen !== undefined ? item.seen : item.via === 'email' ? false : prev && prev.seen === false ? false : Date.now();
+  write([{ ...item, id, starred, seen, when: item.when || Date.now() }, ...list.filter((x) => keyOf(x) !== keyOf(item))]);
   return id;
 }
 // Units the person typed (when the file didn't have them), kept with the saved run.
@@ -166,4 +169,26 @@ export function hasLocationFor(address) {
   const st = normSt(address);
   if (!st) return false;
   return listRecent().some((x) => x.title === 'Location X-Ray' && [x.name, ((x.sx || []).find(([l]) => l === 'Address') || [])[1], x.facts].some((v) => v && normSt(v) === st));
+}
+
+// "New" on the home page: arrived without being opened, within the last 48 hours, or since your last visit.
+const HOME_SEEN = 'perdoor.homeSeen';
+let prevVisit = null;
+// A visit = home page views less than 6 hours apart, so reloading doesn't clear New.
+export function lastHomeVisit() {
+  if (prevVisit !== null) return prevVisit;
+  try {
+    const now = Date.now();
+    const last = Number(localStorage.getItem(HOME_SEEN)) || 0;
+    let since = Number(localStorage.getItem(HOME_SEEN + '.since')) || 0;
+    if (now - last > 6 * 3600e3) { since = last; localStorage.setItem(HOME_SEEN + '.since', String(since)); }
+    localStorage.setItem(HOME_SEEN, String(now));
+    prevVisit = since;
+  } catch (e) { prevVisit = 0; }
+  return prevVisit;
+}
+export const isNew = (x, since) => !!x && x.seen === false && (Date.now() - (x.when || 0) < 48 * 3600e3 || (x.when || 0) > (since || 0));
+export function markSeen(k) {
+  const x = findRecent(k);
+  if (x && x.seen === false) updateRecent(x.id, { seen: Date.now() });
 }

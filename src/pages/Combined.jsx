@@ -7,7 +7,7 @@ import { DEFAULT_OPTIONS, loadOptions } from '../xray/options.js';
 import PreparedEdit from '../xray/PreparedEdit.jsx';
 import AddToDeal from '../xray/AddToDeal.jsx';
 import { Sliders, Chat } from '../components/icons.jsx';
-import { findRecent, updateRecent, staleParts, notesOf, onNotes, removeNote, addOwnNote, editNote } from '../xray/recent.js';
+import { findRecent, updateRecent, staleParts, notesOf, onNotes, removeNote, addOwnNote, editNote, markSeen } from '../xray/recent.js';
 import { runXray } from '../xray/client.js';
 import { savePdf, planPages, pdfWaitPage } from '../xray/pdf.js';
 import { linkProps, navigate } from '../lib/router.js';
@@ -102,6 +102,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   const getRoom = GROUP_CHAT && chatId && mine !== false ? async () => { const e = findRecent(chatId); if (e && e.room) { setOwnRoom(e.room); return e.room; } const r = await newRoom(); updateRecent(chatId, { room: r }); setOwnRoom(r); return r; } : null;
   const [, setNotesTick] = useState(0);
   useEffect(() => (chatId ? onNotes(() => setNotesTick((n) => n + 1)) : undefined), [chatId]);
+  useEffect(() => { if (chatId && mine !== false) markSeen(chatId); }, [chatId]);
   const notes = chatId ? notesOf(chatId) : givenNotes || [];
   const notesKey = JSON.stringify(notes);
   const [chatOpen, setChatOpen] = useState(false);

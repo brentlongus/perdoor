@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import FlagList from './FlagList.jsx';
 import AskBadge from './AskBadge.jsx';
 import { Close } from './icons.jsx';
-import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent } from '../xray/recent.js';
+import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit } from '../xray/recent.js';
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
 import { searchInfo } from '../xray/searchIndex.js';
@@ -207,6 +207,7 @@ function Hit({ label, value, q }) {
 const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
 
 export default function DealList({ recent, setRecent, onChat }) {
+  const [since] = useState(() => lastHomeVisit());
   const [memoOpen, setMemoOpen] = useState(null);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
@@ -309,10 +310,10 @@ export default function DealList({ recent, setRecent, onChat }) {
       <div key={d.key} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a></span>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>{d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
-            {have.map((x) => <span key={x}><a className="dl-rep" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}</a> · </span>)}
+            {have.map((x) => <span key={x}><a className="dl-rep" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}>{NAMES[x]}{isNew(d.by[x][0], since) ? <i className="dl-new-dot" aria-label="new" /> : null}</a> · </span>)}
             {d.by.comb ? <span><a className="dl-rep" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the deal report">Deal report</a> · </span> : null}
             {sub ? <span>{sub} · </span> : null}
             <span className="dl-when">{when(d.at)}</span>

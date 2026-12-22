@@ -33,20 +33,89 @@ const miles = (lat1, lon1, lat2, lon2) => {
 };
 export class LocError extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
 
-// 1. Address → point
-export async function geocode(street, zip) {
-  const u = new URL(GEOCODER() + '/geocoder/locations/address');
-  u.searchParams.set('street', street);
-  u.searchParams.set('zip', zip);
+// 1. Address → point. The Census geocoder is tried first (free, exact), but it only knows addresses in its
+// street ranges and misses new construction, rural routes, intersections and anything with a unit number.
+// So: clean the address, try Census two ways, then Geoapify (the key already used for nearby places), then
+// OpenStreetMap. A match must sit in the ZIP that was typed (or its first three digits, for edge cases).
+const NOMINATIM = () => env('NOMINATIM_BASE') || 'https://nominatim.openstreetmap.org';
+const STATES = { alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT', delaware: 'DE', 'district of columbia': 'DC', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY' };
+const stAbbr = (s) => { const t = String(s || '').trim(); return t.length === 2 ? t.toUpperCase() : STATES[t.toLowerCase()] || t; };
+// "123 Main St Apt 4, Phoenix, AZ 85029" → "123 Main St"; keeps the original too for services that like it whole.
+export function cleanStreet(raw) {
+  let s = String(raw || '').replace(/\s+/g, ' ').trim();
+  s = s.split(',')[0].trim();
+  s = s.replace(/\s*(?:#|\b(?:apt|apartment|unit|ste|suite|bldg|building|lot|spc|space|rm|room|fl|floor)\b\.?)\s*[\w-]+$/i, '').trim();
+  s = s.replace(/\b\d{5}(?:-\d{4})?$/, '').trim();
+  return s;
+}
+const zipOk = (got, want) => !want || !got || String(got).slice(0, 5) === want || String(got).slice(0, 3) === want.slice(0, 3);
+async function censusMatch(params) {
+  const u = new URL(GEOCODER() + (params.address ? '/geocoder/locations/onelineaddress' : '/geocoder/locations/address'));
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
   u.searchParams.set('benchmark', 'Public_AR_Current');
   u.searchParams.set('format', 'json');
-  const r = await timed(u.toString(), {}, 15000).catch(() => null);
-  if (!r || !r.ok) throw new LocError('The Census address service didn’t answer. Please try again in a minute.', 502);
+  const r = await timed(u.toString(), {}, 10000).catch(() => null);
+  if (!r || !r.ok) return { down: true };
   const j = await r.json().catch(() => null);
   const m = j && j.result && j.result.addressMatches && j.result.addressMatches[0];
-  if (!m || !m.coordinates) throw new LocError('We couldn’t find that address. Check the street number and ZIP code.');
+  if (!m || !m.coordinates) return null;
   const c = m.addressComponents || {};
-  return { lat: Number(m.coordinates.y), lng: Number(m.coordinates.x), matched: m.matchedAddress || '', city: c.city || '', state: c.state || '', zip: c.zip || zip };
+  return { lat: Number(m.coordinates.y), lng: Number(m.coordinates.x), matched: m.matchedAddress || '', city: c.city || '', state: c.state || '', zip: c.zip || params.zip || '', via: 'census' };
+}
+async function geoapifyMatch(text, zip) {
+  const key = env('GEOAPIFY_API_KEY') || env('GEOAPIF_API_KEY');
+  if (!key) return null;
+  const u = new URL(GEOAPIFY() + '/v1/geocode/search');
+  u.searchParams.set('text', text);
+  u.searchParams.set('filter', 'countrycode:us');
+  u.searchParams.set('format', 'json');
+  u.searchParams.set('limit', '5');
+  u.searchParams.set('apiKey', key);
+  const r = await timed(u.toString(), {}, 10000).catch(() => null);
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => null);
+  const list = (j && j.results) || [];
+  const ok = list.filter((x) => x && isFinite(x.lat) && isFinite(x.lon) && zipOk(x.postcode, zip) && !['country', 'state', 'county', 'postcode'].includes(x.result_type));
+  const m = ok.find((x) => ['building', 'amenity'].includes(x.result_type) || x.housenumber) || ok[0];
+  if (!m) return null;
+  return { lat: Number(m.lat), lng: Number(m.lon), matched: m.formatted || '', city: m.city || m.town || m.village || '', state: stAbbr(m.state_code || m.state), zip: m.postcode || zip, via: 'geoapify', approx: !(m.housenumber || ['building', 'amenity'].includes(m.result_type)) };
+}
+async function osmMatch(text, zip) {
+  const u = new URL(NOMINATIM() + '/search');
+  u.searchParams.set('q', text);
+  u.searchParams.set('countrycodes', 'us');
+  u.searchParams.set('format', 'jsonv2');
+  u.searchParams.set('addressdetails', '1');
+  u.searchParams.set('limit', '5');
+  const r = await timed(u.toString(), {}, 10000).catch(() => null);
+  if (!r || !r.ok) return null;
+  const list = await r.json().catch(() => null);
+  const ok = (Array.isArray(list) ? list : []).filter((x) => x && x.lat && x.lon && zipOk(x.address && x.address.postcode, zip));
+  const m = ok.find((x) => x.address && x.address.house_number) || ok[0];
+  if (!m) return null;
+  const a = m.address || {};
+  return { lat: Number(m.lat), lng: Number(m.lon), matched: m.display_name || '', city: a.city || a.town || a.village || a.hamlet || '', state: stAbbr(a['ISO3166-2-lvl4'] ? a['ISO3166-2-lvl4'].split('-')[1] : a.state), zip: a.postcode || zip, via: 'osm', approx: !a.house_number };
+}
+export async function geocode(street, zip) {
+  const raw = String(street || '').replace(/\s+/g, ' ').trim();
+  const c0 = cleanStreet(raw);
+  const st = /[a-z]{2}/i.test(c0) ? c0 : raw; // never clean an address down to just a number
+  let down = 0;
+  const tries = [
+    () => censusMatch({ street: st, zip }),
+    () => censusMatch({ address: st + ', ' + zip }),
+    () => geoapifyMatch(raw + (raw.includes(zip) ? '' : ', ' + zip), zip),
+    () => (st !== raw ? geoapifyMatch(st + ', ' + zip, zip) : null),
+    () => osmMatch(raw + (raw.includes(zip) ? '' : ' ' + zip), zip),
+    () => (st !== raw ? osmMatch(st + ' ' + zip, zip) : null),
+  ];
+  for (const t of tries) {
+    const m = await t();
+    if (m && m.down) { down++; continue; }
+    if (m) return m;
+  }
+  if (down >= 2) throw new LocError('The address services didn’t answer. Please try again in a minute.', 502);
+  throw new LocError('We couldn’t find that address. Check the street number and ZIP code, or try the nearest cross street.');
 }
 
 // 2. Block groups within the largest ring
@@ -492,7 +561,10 @@ export async function locationSnapshot(street, zip) {
     areas: drives.map((dv) => ({ min: dv.min, polys: dv.polys, ...sumArea(groups, rows, (g) => inPolys(g.lng, g.lat, dv.polys)), jobs: jobs && jobs.drive ? (jobs.drive.find((x) => x.min === dv.min) || {}).jobs ?? null : null })),
   } : null;
   return {
-    property: { name: pt.matched ? titleCase(pt.matched.split(',')[0]) : street, address: pt.matched ? niceAddress(pt.matched) : street + ' ' + zip },
+    // Census matches are standardized addresses; for the backup services, keep what was typed (they may only match the street).
+    property: pt.via === 'census' && pt.matched
+      ? { name: titleCase(pt.matched.split(',')[0]), address: niceAddress(pt.matched) }
+      : { name: cleanStreet(street) || street, address: (cleanStreet(street) || street) + (pt.city ? ', ' + pt.city : '') + (pt.state ? ', ' + pt.state : '') + ' ' + (pt.zip || zip) },
     input: { street, zip },
     point: { lat: pt.lat, lng: pt.lng },
     place: { city: pt.city, state: pt.state, zip: pt.zip || zip, ...about },
