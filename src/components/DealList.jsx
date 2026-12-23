@@ -450,7 +450,12 @@ export default function DealList({ recent, setRecent, onChat }) {
       {tagFilter ? <p className="dl-filter">Showing <button type="button" className="dl-tag on" onClick={() => setTagFilter('')} aria-label={'Stop showing only ' + tagFilter}>{tagFilter} <span aria-hidden="true">×</span></button><span className="dl-filter-n">{list.length} of {deals.length}</span></p> : null}
       {changing ? <ChangeAddress d={changing} onClose={() => setChanging(null)} /> : null}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
-      {list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
+      {list.length && starredList.length && rest.length ? <>
+        <h3 className="dl-group">Starred</h3>
+        <div className="dl-list">{starredList.map(row)}</div>
+        <h3 className="dl-group dl-group-rest">Other properties</h3>
+        <div className="dl-list">{rest.map(row)}</div>
+      </> : list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
     </div>
   );
 }

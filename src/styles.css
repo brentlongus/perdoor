@@ -4288,3 +4288,7 @@ form.addr.addr-one > .pf { grid-column: auto !important; }
   .xr-result > .dhead + .xr-card-flow, .xr-result > .dhead + * { margin-top: -18px !important; }
   .xr-result > .xr-card-flow + * { margin-top: -12px; }
 }
+
+/* Starred and other properties: a small label over each group, only when both have properties. */
+.dl-group { margin: 4px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #6B7280; }
+.dl-group-rest { margin-top: 8px; }
