@@ -4292,3 +4292,12 @@ form.addr.addr-one > .pf { grid-column: auto !important; }
 /* Starred and other properties: a small label over each group, only when both have properties. */
 .dl-group { margin: 4px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #6B7280; }
 .dl-group-rest { margin-top: 8px; }
+
+/* After a new report: the empty tabs glow twice and a short hint says more can be added here. */
+@keyframes dhGlow { 0%, 100% { background: transparent; color: #8A93A3; box-shadow: none; } 35%, 65% { background: #FFFFFF; color: #1E3A8A; box-shadow: 0 0 0 2px #93A8DC; } }
+.dh-band .dh-tab.empty.hl { animation: dhGlow 2.2s ease-in-out 2; }
+@keyframes dhHint { 0% { opacity: 0; transform: translateX(-4px); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.dh-band { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.dh-hint { font-size: 13px; font-weight: 600; color: #1E3A8A; animation: dhHint 4.5s ease both; }
+@media (prefers-reduced-motion: reduce) { .dh-band .dh-tab.empty.hl { animation: none; background: #FFFFFF; color: #1E3A8A; box-shadow: 0 0 0 2px #93A8DC; } .dh-hint { animation: none; } }
+@media (max-width: 640px) { .dh-hint { display: none; } }

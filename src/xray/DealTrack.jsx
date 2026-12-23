@@ -58,6 +58,18 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
     /* eslint-disable-next-line */
   }, [d && d.key]);
 
+  // Right after a new report lands, the empty tabs light up briefly: you can add more to this property here.
+  const [hl, setHl] = useState(false);
+  useEffect(() => {
+    if (!d) return undefined;
+    const h = d.all.find((x) => x.id === key || x.url === key);
+    if (!h || Array.isArray(h.parts) || Date.now() - (h.when || 0) > 180000 || !KINDS.some((k) => !d.by[k])) return undefined;
+    const sk = 'perdoor.hl.' + h.id;
+    try { if (sessionStorage.getItem(sk)) return undefined; } catch (e) { /* ignore */ }
+    const t0 = setTimeout(() => { try { sessionStorage.setItem(sk, '1'); } catch (e) { /* ignore */ } setHl(true); }, 700); const t1 = setTimeout(() => setHl(false), 5200);
+    return () => { clearTimeout(t0); clearTimeout(t1); };
+    /* eslint-disable-next-line */
+  }, [d && d.key, key]);
   if (!d) return null;
   const here = d.all.find((x) => x.id === key || x.url === key);
   const hereKind = here ? kindOf(here) : null; // 'comb' on the summary
@@ -85,11 +97,12 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
       <div className="dh-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long">&nbsp;Report</span></button>
         {[...ORDER.filter((k) => d.by[k]), ...ORDER.filter((k) => !d.by[k])].map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty')} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this property'}>
+          <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty' + (hl ? ' hl' : ''))} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this property'}>
             {d.by[k] ? '' : '+ '}{NAMES[k]}
           </button>
         ))}
       </div>
+      {hl ? <span className="dh-hint" aria-live="polite">Add more reports to this property</span> : null}
       </div>
       <div className="dh-kick">Property</div>
       <h1 className="dh-name">{d.lead.name}</h1>
