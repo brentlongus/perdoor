@@ -4,7 +4,7 @@ import FlagList from './FlagList.jsx';
 import AskBadge from './AskBadge.jsx';
 import { Close } from './icons.jsx';
 import { setPendingDealKey } from '../lib/pending.js';
-import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit } from '../xray/recent.js';
+import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit, dropOldNotes } from '../xray/recent.js';
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
 import { searchInfo } from '../xray/searchIndex.js';
@@ -73,14 +73,6 @@ export function combineDealHref(d) {
   return openHref({ url: '/combined', id });
 }
 
-// A sticky note on a deal: kept on one of its reports (the lead's, when new).
-const memoOf = (d) => (d.all.find((x) => x.memo) || {}).memo || '';
-function saveMemo(d, text) {
-  const t = String(text || '').slice(0, 2000);
-  const holder = d.all.find((x) => x.memo) || d.lead;
-  d.all.forEach((x) => { if (x.id !== holder.id && x.memo) updateRecent(x.id, { memo: undefined }); });
-  updateRecent(holder.id, { memo: t.trim() ? t : undefined });
-}
 // Tags: short labels you put on a property (LOI, Pass, Watching…), kept on one of its reports like the note was.
 const TAG_PRESETS = ['Active', 'Watching', 'LOI', 'Under contract', 'Pass'];
 export const tagsOf = (d) => (d.all.find((x) => Array.isArray(x.tags) && x.tags.length) || {}).tags || [];
@@ -110,34 +102,7 @@ function TagPad({ d, onClose, setRecent }) {
     </div>
   );
 }
-const Sticky = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5" fill="#FBD34D" /></svg>;
 // The note itself: light yellow, saves as you type. Delete clears it.
-function MemoPad({ d, onClose, setRecent }) {
-  const [text, setText] = useState(() => memoOf(d));
-  const [state, setState] = useState('');
-  const [asking, setAsking] = useState(false);
-  const timer = useRef(null);
-  const latest = useRef(text);
-  const flush = () => { clearTimeout(timer.current); saveMemo(d, latest.current); setState('Saved'); };
-  const change = (v) => { setText(v); latest.current = v; setState(''); clearTimeout(timer.current); timer.current = setTimeout(flush, 500); };
-  const close = () => { flush(); setRecent(listRecent()); onClose(); };
-  useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); saveMemo(d, latest.current); } }, []);
-  // Click anywhere else to close (it's already saved).
-  const box = useRef(null);
-  useEffect(() => { const f = (e) => { if (box.current && !box.current.contains(e.target) && !e.target.closest('.dl-sticky')) close(); }; document.addEventListener('mousedown', f); return () => document.removeEventListener('mousedown', f); });
-  const grow = (el) => { if (el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 220) + 'px'; } };
-  return (
-    <div ref={box} className="dl-memo" role="dialog" aria-label={'Note on ' + d.lead.name} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
-      <textarea ref={grow} autoFocus value={text} onChange={(e) => { change(e.target.value); grow(e.target); }} placeholder="A note to yourself…" maxLength={2000} rows={2} />
-      <span className="dl-memo-tools">
-        {text ? <button type="button" className="dl-memo-del" aria-label="Delete note" title="Delete note" onClick={() => setAsking(true)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button> : null}
-        <button type="button" className="dl-memo-x" aria-label="Close note" title="Close" onClick={close}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-      </span>
-      {asking ? <div className="dl-memo-ask" role="alertdialog" aria-label="Delete this note?"><span>Delete note?</span><button type="button" className="dl-memo-yes" autoFocus onClick={() => { clearTimeout(timer.current); timer.current = null; latest.current = ''; saveMemo(d, ''); setRecent(listRecent()); onClose(); }}>Delete</button><button type="button" className="dl-memo-no" onClick={() => setAsking(false)}>Cancel</button></div> : null}
-      <span className="sr-only" aria-live="polite">{state}</span>
-    </div>
-  );
-}
 
 // One number for the gray line when the main report's own summary has none: asking price, NOI or occupancy.
 // "Chandler, AZ" from an address like "1750 S Senate St, Chandler, AZ 85286" (nothing if the city isn't there).
@@ -270,8 +235,8 @@ export default function DealList({ recent, setRecent, onChat }) {
   const pickSort = (v) => { setSortBy(v); try { localStorage.setItem('perdoor.sort', v); } catch (e) { /* fine */ } };
   // Preview: ?demo=new marks the first two properties as new, for display only (nothing is saved).
   const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
-  const [memoOpen, setMemoOpen] = useState(null);
   const [tagOpen, setTagOpen] = useState(null);
+  useEffect(() => { if (dropOldNotes()) setRecent(listRecent()); /* eslint-disable-next-line */ }, []);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');

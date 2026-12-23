@@ -88,6 +88,13 @@ export function updateRecent(k, patch) {
   write(list.map((x) => (match(x, k) ? { ...x, ...patch, ...((patch.uw || '') !== (x.uw || '') ? { updated: Date.now() } : {}) } : x)));
   return true;
 }
+// The old sticky notes on properties were retired (tags took their place): clear any that are still saved.
+export function dropOldNotes() {
+  const list = listRecent();
+  if (!list.some((x) => x.memo !== undefined)) return false;
+  write(list.map((x) => { if (x.memo === undefined) return x; const { memo, ...rest } = x; return rest; }));
+  return true;
+}
 export const findRecent = (k) => listRecent().find((x) => match(x, k)) || null;
 export function findRecentByHash(hash) {
   if (!hash) return null;
