@@ -4052,3 +4052,21 @@ section.recent .dl .dl-list { margin-bottom: 48px !important; }
 .dl-sub .dl-when { white-space: nowrap; }
 .recent-head.rh-clean > .rh-right { margin-left: auto !important; }
 .recent-head.rh-clean > .rh-right { justify-content: flex-end; }
+section.recent .dl .dl-list > .dl-row { padding-left: 26px !important; }
+@media (max-width: 640px) { section.recent .dl .dl-list > .dl-row { padding-left: 18px !important; } }
+/* Wide screens: each card reads left to right in three columns: the property, its numbers, its reports. */
+@media (min-width: 1100px) {
+  section.recent .dl .dl-list > .dl-row { align-items: center !important; padding-top: 18px !important; padding-bottom: 18px !important; }
+  section.recent .dl .dl-row > .dl-main { display: grid !important; grid-template-columns: minmax(0, 1fr) 240px 300px; column-gap: 32px; row-gap: 6px; align-items: center; }
+  .dl-row > .dl-main > .dl-nameline { grid-column: 1; }
+  .dl-row > .dl-main > .dl-sub { grid-column: 2; margin: 0 !important; }
+  .dl-row > .dl-main > .dl-kinds { grid-column: 3; margin: 0 !important; justify-content: flex-start; flex-wrap: wrap; row-gap: 8px !important; }
+  .dl-row > .dl-main > .dl-kinds .dl-k-sum { margin-left: 0 !important; }
+  .dl-row > .dl-main > :not(.dl-nameline):not(.dl-sub):not(.dl-kinds) { grid-column: 1 / -1; }
+  .dl-units { display: block; margin-top: 3px; }
+  .dl-sep { display: none; }
+  .dl-tags { display: flex !important; margin: 7px 0 0 !important; }
+  .dl-sub .dl-fig { display: block; color: #111827; font-weight: 500; }
+  .dl-sub .dl-sep2 { display: none; }
+  .dl-sub { line-height: 1.55; }
+}
