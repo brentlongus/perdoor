@@ -3824,3 +3824,23 @@ section.recent:has(> .nxz) > .nxz { margin-bottom: 28px !important; }
 @media (max-width: 640px) { .dh-tabs { display: flex !important; } }
 @media (max-width: 640px) { .dh-tab { padding: 7px 9px !important; font-size: 13px !important; } .dh-tabs { padding: 3px; } }
 @media (max-width: 640px) { .dh-long { display: none; } }
+/* Files used, v2: a file tile, the name (opens the original), a quiet details line, and one clear way into the X-Ray. */
+.cmb-files ul { display: flex; flex-direction: column; gap: 8px; }
+.cmb-files li { display: flex !important; align-items: center !important; gap: 14px !important; padding: 12px 14px !important; border: 1px solid #E5E7EB !important; border-radius: 12px; background: #FFFFFF; flex-wrap: nowrap !important; }
+.cmb-files li:hover { border-color: #D1D5DB !important; }
+.cmb-file-ic { flex: none; width: 42px; height: 42px; border-radius: 9px; background: #F3F4F6; color: #111827; display: inline-flex; align-items: center; justify-content: center; }
+.cmb-file-ic b { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; }
+.cmb-file-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cmb-file-n { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: 15px !important; font-weight: 600 !important; color: #111827; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmb-file-n.is-link { cursor: pointer; }
+.cmb-file-n.is-link svg { flex: none; color: #9CA3AF; }
+.cmb-file-n.is-link:hover { color: #1E3A8A; text-decoration: underline; text-underline-offset: 3px; }
+.cmb-file-n.is-link:hover svg { color: #1E3A8A; }
+.cmb-file-m { font-size: 12.5px; color: #6B7280; }
+.cmb-file-go { flex: none; padding: 7px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px; font-weight: 600; color: #111827; text-decoration: none; white-space: nowrap; }
+.cmb-file-go:hover { border-color: #111827; background: #F9FAFB; }
+.cmb-files-prep { border-top: 0 !important; padding: 14px 2px 0 !important; align-items: center !important; }
+.cmb-files-prep-k { font-size: 13px; color: #6B7280; }
+@media (max-width: 640px) { .cmb-files li { flex-wrap: wrap !important; } .cmb-file-go { margin-left: 56px; } }
+@media print { .cmb-files li { border: 0 !important; border-bottom: 1px solid #E5E7EB !important; border-radius: 0; padding: 8px 0 !important; } }
+@media (max-width: 640px) { .cmb-file-main { flex: 1 1 calc(100% - 56px); } .cmb-file-go { margin-top: 2px; } }

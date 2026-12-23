@@ -103,25 +103,31 @@ function FilesUsed({ parts, prepared }) {
   }, [parts]);
   if (!parts || !parts.length) return null;
   const open = (f) => { const url = URL.createObjectURL(f.blob); if (/pdf/i.test(f.type || f.name || '')) window.open(url, '_blank', 'noopener'); else { const a = document.createElement('a'); a.href = url; a.download = f.name || 'original'; document.body.appendChild(a); a.click(); a.remove(); } };
+  const ext = (f) => { const m = /\.([a-z0-9]{2,5})$/i.exec((f && f.name) || ''); return m ? m[1].toUpperCase().replace('XLSX', 'XLS') : 'FILE'; };
+  const size = (f) => { const n = f && f.blob && f.blob.size; if (!n) return ''; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+  const day = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
   return (
     <section className="xr-sec cmb-files" aria-labelledby="cmb-files-h">
       <h2 id="cmb-files-h">Files used</h2>
       <ul>
         {parts.map((p) => {
-          const f = files[p.id]; const e = p.src ? findRecent(p.src) : null;
+          const f = files[p.id]; const e = p.src ? findRecent(p.src) : null; const kind = SHORT[p.type] || p.view.title; const loc = p.type === 'location';
+          const meta = [kind + (loc ? ' lookup' : ''), f ? ext(f) : '', size(f), e && e.when ? (loc ? 'Looked up ' : 'Added ') + day(e.when) : ''].filter(Boolean).join(' · ');
           return (
             <li key={p.id}>
-              <span className="cmb-file-k">{SHORT[p.type] || p.view.title}</span>
-              <span className="cmb-file-n">{f ? f.name : p.view.name}</span>
-              <span className="cmb-file-a no-print">
-                {f ? <button type="button" className="textlink" onClick={() => open(f)}>Original file</button> : null}
-                {e ? <a className="textlink" href={openHref(e)}>Open the {SHORT[p.type] || ''} X-Ray</a> : null}
+              <span className={'cmb-file-ic' + (loc ? ' is-loc' : '')} aria-hidden="true">
+                {loc ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg> : <b>{f ? ext(f) : kind}</b>}
               </span>
+              <span className="cmb-file-main">
+                {f ? <button type="button" className="cmb-file-n is-link" onClick={() => open(f)} title="Open the original file">{f.name}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></button> : <span className="cmb-file-n">{p.view.name}</span>}
+                <span className="cmb-file-m">{meta}</span>
+              </span>
+              {e ? <a className="cmb-file-go no-print" href={openHref(e)}>View {kind} X-Ray <span aria-hidden="true">→</span></a> : null}
             </li>
           );
         })}
       </ul>
-      {prepared ? <div className="cmb-files-prep no-print"><span className="cmb-file-k">Prepared</span>{prepared}</div> : null}
+      {prepared ? <div className="cmb-files-prep no-print"><span className="cmb-files-prep-k">Prepared by</span>{prepared}</div> : null}
     </section>
   );
 }
