@@ -25,7 +25,7 @@ const cityOf = (addr) => { const p = String(addr || '').split(',').map((s) => s.
 // The Location tab when the property's address isn't known yet: find it by address or name, then run.
 function LocFind({ dealKey }) {
   const find = useRef(null);
-  const go = () => { const r = find.current && find.current.submit(); if (r) { setPendingDealKey(dealKey); navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); } };
+  const go = async () => { const r = find.current && await find.current.submit(); if (r) { setPendingDealKey(dealKey); navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); } };
   return <form className="dh-locfind" onSubmit={(e) => { e.preventDefault(); go(); }}><PlaceFind ref={find} id="dhf" autoFocus onEnter={go} button={<button type="submit" className="btn btn-primary">Run the Location X-Ray</button>} /></form>;
 }
 export default function DealTrack({ entryKey, address, notes = 0, meta = null }) {

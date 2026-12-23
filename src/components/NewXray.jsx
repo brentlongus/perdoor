@@ -89,9 +89,9 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   // The New deal drop zone at the top of Your deals: drop or choose files; Location and Email it in sit beside it.
   if (zone) {
     const close = () => { setNm(false); setChosen([]); setGoMsg(''); setAddrMsg(''); };
-    const start = () => {
+    const start = async () => {
       if (chosen.length) { setPendingDealKey(null); const fs = chosen; close(); if (onFiles && fs.length > 1) onFiles(fs); else onFile(fs[0]); return; }
-      if (findRef.current && !findRef.current.isEmpty()) { const r = findRef.current.submit(); if (r) { close(); navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); } return; }
+      if (findRef.current && !findRef.current.isEmpty()) { const r = await findRef.current.submit(); if (r) { close(); navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); } return; }
       setGoMsg('Add a file or type an address to start.');
     };
     const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');

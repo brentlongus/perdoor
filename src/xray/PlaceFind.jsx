@@ -18,25 +18,31 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
   const [hl, setHl] = useState(-1);
   const [picked, setPicked] = useState(null);
   const [msg, setMsg] = useState('');
+  const [none, setNone] = useState(false); // searched and found nothing
   useEffect(() => {
-    if (disabled || picked) { setSugg([]); return undefined; }
+    if (disabled || picked) { setSugg([]); setNone(false); return undefined; }
     const q = addr.trim();
-    if (q.length < 3 || /\b\d{5}\s*$/.test(q)) { setSugg([]); return undefined; }
+    if (q.length < 3 || /\b\d{5}\s*$/.test(q)) { setSugg([]); setNone(false); return undefined; }
     let live = true;
     const t = setTimeout(() => {
       fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'places', q }) })
-        .then((r) => (r.ok ? r.json() : null)).then((j) => { if (live) { setSugg((j && j.places) || []); setHl(-1); } }).catch(() => {});
+        .then((r) => (r.ok ? r.json() : null)).then((j) => { if (live) { const l = (j && j.places) || []; setSugg(l); setNone(!l.length); setHl(-1); } }).catch(() => {});
     }, 350);
     return () => { live = false; clearTimeout(t); };
   }, [addr, disabled, picked]);
   const choose = (p) => { setPicked(p); setAddr([p.name, p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')); setSugg([]); setMsg(''); };
-  const submit = () => {
-    if (picked && picked.zip && (picked.street || picked.name)) return { street: picked.street || picked.name, zip: picked.zip };
+  const lookup = (q) => fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'places', q }) }).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.places) || []).catch(() => []);
+  const asRun = (p) => ({ street: p.street || p.name, zip: p.zip });
+  const submit = async () => {
+    if (picked && picked.zip && (picked.street || picked.name)) return asRun(picked);
     const { street, zip } = parseAddress(addr);
-    if (!/^\d+\s+\S/.test(street)) { setMsg(sugg.length ? 'Pick a match from the list, or type the full street address.' : 'Type a property name and pick it from the list, or the full street address with ZIP.'); return null; }
-    if (!zip) { setMsg('Add the 5-digit ZIP code at the end.'); return null; }
-    setMsg('');
-    return { street, zip };
+    if (/^\d+\s+\S/.test(street) && zip) { setMsg(''); return { street, zip }; }
+    // Not a full address: use the best match for what's typed (the list's first entry, or a fresh lookup).
+    const list = sugg.length ? sugg : (addr.trim().length >= 3 ? await lookup(addr.trim()) : []);
+    if (list.length) { choose(list[0]); return asRun(list[0]); }
+    if (/^\d+\s+\S/.test(street) && !zip) setMsg('Add the 5-digit ZIP code at the end.');
+    else setMsg('We couldn’t find that name. Try adding the city, or type the street address with ZIP.');
+    return null;
   };
   useImperativeHandle(ref, () => ({ submit, isEmpty: () => !addr.trim() }));
   return (
@@ -61,7 +67,7 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
                 </li>
               ))}
             </ul>
-          ) : null}
+          ) : none && !msg ? <span className="pf-none">No matches yet. Try adding the city, or type the street address with ZIP.</span> : null}
         </span>
         {button}
       </span>

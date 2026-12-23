@@ -5,7 +5,7 @@ import PlaceFind from './PlaceFind.jsx';
 export default function AddressForm({ onSubmit, initial }) {
   const find = useRef(null);
   const start = initial && (initial.street || initial.zip) ? [initial.street, initial.zip].filter(Boolean).join(', ') : '';
-  const go = () => { const r = find.current && find.current.submit(); if (r) onSubmit(r); };
+  const go = async () => { const r = find.current && await find.current.submit(); if (r) onSubmit(r); };
   return (
     <form className="addr addr-one" onSubmit={(e) => { e.preventDefault(); go(); }} aria-label="Property address">
       <label className="addr-f addr-street" htmlFor="addrf-in"><span>Address or property name</span></label>

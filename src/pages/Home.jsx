@@ -24,7 +24,7 @@ function SaveCloud() {
 // Look up an address or a property name for a Location X-Ray (same finder as the New property window).
 function AddrGo() {
   const find = useRef(null);
-  const go = () => { const r = find.current && find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); };
+  const go = async () => { const r = find.current && await find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); };
   return (
     <form className="addr-go addr-go-find" onSubmit={(e) => { e.preventDefault(); go(); }} role="search" aria-label="Look up an address or property">
       <PlaceFind ref={find} id="hgo" onEnter={go} button={<button type="submit" className="btn btn-primary">Go</button>} />
