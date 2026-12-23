@@ -20,10 +20,12 @@ export function propInfo({ entryKey, address, facts, units }) {
   return { address: addr, units: u };
 }
 
-export function stripProp(facts, address) {
+// Address-like: "2422 S Loop 336 W, Conroe, TX 77304" (street number, commas, state and ZIP).
+const looksLikeAddress = (t) => /^\d+\s+\S.*,.*\b[A-Z]{2}\b\s*\d{5}(-\d{4})?$/.test(t);
+export function stripProp(facts, ...addresses) {
   if (!facts) return '';
-  const a = String(address || '').trim().toLowerCase();
-  return String(facts).split(' · ').map((s) => s.trim()).filter((s) => s && !(a && s.toLowerCase() === a) && !/^[\d,]+\s*units$/i.test(s)).join(' · ');
+  const a = addresses.map((x) => String(x || '').trim().toLowerCase()).filter(Boolean);
+  return String(facts).split(' · ').map((t) => t.trim()).filter((t) => t && !a.includes(t.toLowerCase()) && !looksLikeAddress(t) && !/^[\d,]+\s*units$/i.test(t)).join(' · ');
 }
 
 export default function PropLine({ address, units, className = '', children }) {

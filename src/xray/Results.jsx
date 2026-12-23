@@ -578,7 +578,9 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
   const canRename = !!noteKey && !embedded && !sample && !(shared && !mine);
   const [nm, setNm] = useState(() => (canRename && (findRecent(noteKey) || {}).name) || '');
   const [renaming, setRenaming] = useState(false);
-  const shownName = (canRename && nm) || view.name;
+  // A Location X-Ray in a property is titled with the property's name, so the address isn't printed twice.
+  const dealName = view.kind === 'location' && chatFor && !embedded ? ((dealOf(chatFor()) || {}).lead || {}).name : '';
+  const shownName = (canRename && nm) || (dealName && dealName !== view.name ? dealName : '') || view.name;
   const saveName = (e) => { if (e) e.preventDefault(); const v = String(nm || '').trim().slice(0, 80) || view.name; setNm(v); updateRecent(noteKey, { name: v }); setRenaming(false); };
   // "p. 12" next to a figure opens the original PDF at that page, when this browser still has the file.
   const [srcPdf, setSrcPdf] = useState(null);
@@ -700,7 +702,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
     </div>
   );
   const prop = propInfo({ entryKey: !embedded && !sample && chatFor ? chatFor() : null, address: view.address, facts: view.facts, units: dealUnits });
-  const factsRest = stripProp(view.facts, prop.address || view.address);
+  const factsRest = stripProp(view.facts, prop.address, view.address);
   return (
     <article ref={artRef} onClick={openSrc} className={'xr-result' + (embedded ? ' xr-embedded' : '') + (srcPdf ? ' src-live' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {embedded ? null : <PrintHeader title={view.title} />}
