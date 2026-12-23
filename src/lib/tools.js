@@ -32,7 +32,7 @@ export const XRAYS = [
   },
   {
     id: 'loc', type: 'location', path: '/location-xray', name: 'Location X-Ray', main: 'Location', doc: 'address', docLong: 'property address', input: 'address',
-    blurb: 'Enter a street address and ZIP code and get a location snapshot: people, incomes, renters and home values nearby and within a 30-minute drive, plus major employers and the nearest retailers, grocery, hospitals and colleges.',
+    blurb: 'Enter an address or a property name and get a location snapshot: people, incomes, renters and home values nearby and within a 30-minute drive, plus major employers and the nearest retailers, grocery, hospitals and colleges.',
     tip: '',
     formula: 'Each ring adds up the Census block groups whose center falls inside it\nAverage income = total household income ÷ households\nMedians are averages of block-group medians, weighted by households',
     explain: 'We place the address with the Census Bureau’s geocoder, then add up the latest American Community Survey 5-year estimates for the block groups within 1, 3 and 5 miles and within a 10, 15 and 30 minute drive. Jobs come from the Census Bureau’s LEHD data, the ZIP home market from Realtor.com, and nearby retailers, grocery, hospitals and colleges from OpenStreetMap. Figures are estimates for comparing locations, not exact counts.',

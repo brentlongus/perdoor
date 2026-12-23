@@ -1,10 +1,11 @@
 import PropLine from './PropLine.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dealOf, addHrefOf, combineDealHref, KINDS, NAMES, kindOf } from '../components/DealList.jsx';
 import DropZone from '../components/DropZone.jsx';
 import { openHref, RECENT_EVT, staleParts } from './recent.js';
 import { setPending, setPendingDealKey } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
+import PlaceFind from './PlaceFind.jsx';
 
 // The deal at the top of each of its X-Rays (and its summary): name, facts, then tabs.
 // Summary · OM · Rent Roll · T12 · Location. A filled tab opens that X-Ray; an empty tab is a drop zone.
@@ -21,6 +22,12 @@ const units = (x) => {
 };
 const cityOf = (addr) => { const p = String(addr || '').split(',').map((s) => s.trim()).filter(Boolean); if (p.length < 3) return ''; const st = (p[p.length - 1].match(/^([A-Z]{2})\b/) || [])[1] || ''; return p[p.length - 2] + (st ? ', ' + st : ''); };
 
+// The Location tab when the property's address isn't known yet: find it by address or name, then run.
+function LocFind({ dealKey }) {
+  const find = useRef(null);
+  const go = () => { const r = find.current && find.current.submit(); if (r) { setPendingDealKey(dealKey); navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); } };
+  return <form className="dh-locfind" onSubmit={(e) => { e.preventDefault(); go(); }}><PlaceFind ref={find} id="dhf" autoFocus onEnter={go} button={<button type="submit" className="btn btn-primary">Run the Location X-Ray</button>} /></form>;
+}
 export default function DealTrack({ entryKey, address, notes = 0, meta = null }) {
   const [, setTick] = useState(0);
   const [adding, setAdding] = useState(null); // an empty tab that's open: 'om' | 'rr' | 't12' | 'loc' | 'sum'
@@ -85,9 +92,9 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
       {adding === 'sum' ? (
         <div className="dh-pane"><strong>The Combined Property Report builds itself</strong><span>Once this property has two X-Rays, this tab puts them together on one page, with a short read on the property up top.</span></div>
       ) : adding === 'loc' ? (
-        <div className="dh-pane"><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Enter the property’s street address and ZIP code.'}</span><button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>{d.addr || address ? 'Run the Location X-Ray' : 'Enter the address'}</button></div>
+        <div className="dh-pane"><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Type the street address with ZIP, or the property name and pick it from the list.'}</span>{d.addr || address ? <button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>Run the Location X-Ray</button> : <LocFind dealKey={d.key} />}</div>
       ) : adding ? (
-        <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this property</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV · or drop it anywhere on this page" /></div>
+        <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this property</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV" /></div>
       ) : null}
       {meta && !adding ? <div className="dtrack-meta">{meta}</div> : null}
       {over ? <div className="nx-drop dh-over" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to add it to {d.lead.name}</strong><span>OM, rent roll or T12</span></div></div> : null}

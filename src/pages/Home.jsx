@@ -8,6 +8,7 @@ import AskChat from '../xray/AskChat.jsx';
 import FlagList from '../components/FlagList.jsx';
 import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
+import PlaceFind from '../xray/PlaceFind.jsx';
 import NewXray from '../components/NewXray.jsx';
 import { pickUpInbox } from '../xray/inbox.js';
 import { roomCount, seenOf } from '../xray/room.js';
@@ -20,21 +21,13 @@ function SaveCloud() {
   return <button type="button" className="textlink save-cloud" disabled={busy} onClick={go} aria-describedby="save-cloud-tip">{busy ? 'Saving…' : err ? 'Try again' : 'Save to the cloud'}<span id="save-cloud-tip" role="tooltip" aria-hidden="true" className="sc-tip">Right now your X-Rays are saved only in this browser. Save them to your account to see them on your phone and other computers. Your original files stay on this device.</span></button>;
 }
 
-// Signed in: look up an address for a Location X-Ray, right under the drop box.
+// Look up an address or a property name for a Location X-Ray (same finder as the New property window).
 function AddrGo() {
-  const [v, setV] = useState('');
-  const go = (e) => {
-    e.preventDefault();
-    const a = v.trim(); if (a.length < 4) return;
-    const zip = (a.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || '';
-    const street = a.replace(/\b\d{5}(?:-\d{4})?\b(?!.*\b\d{5}\b)/, '').split(',')[0].trim();
-    navigate('/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip);
-  };
+  const find = useRef(null);
+  const go = () => { const r = find.current && find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); };
   return (
-    <form className="addr-go" onSubmit={go} role="search" aria-label="Look up an address">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Or look up an address, with ZIP" aria-label="Street address and ZIP code" maxLength={140} />
-      <button type="submit" className="btn btn-primary" disabled={v.trim().length < 4} aria-label="Go" title="Look up this address">Go</button>
+    <form className="addr-go addr-go-find" onSubmit={(e) => { e.preventDefault(); go(); }} role="search" aria-label="Look up an address or property">
+      <PlaceFind ref={find} id="hgo" onEnter={go} button={<button type="submit" className="btn btn-primary">Go</button>} />
     </form>
   );
 }
@@ -70,7 +63,7 @@ const chatCount = (id) => loadChat(id).length;
 import { XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { setPending, setPendingDeal } from '../lib/pending.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import HomeSponsor from '../components/HomeSponsor.jsx';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useAccount, setSync } from '../lib/account.js';
