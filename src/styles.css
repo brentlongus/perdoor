@@ -4103,3 +4103,5 @@ section.recent .dl .dl-list > .dl-row:hover .dl-photo-none { background: #E5E9F0
 @media (min-width: 1100px) {
   .dl-row > .dl-main > .dl-kinds { align-self: stretch; align-content: center; padding-left: 28px; border-left: 1px solid #DDE1E8; }
 }
+/* Files used: the tile shows a file-type icon. */
+.cmb-file-ic:not(.is-loc) { background: none !important; }

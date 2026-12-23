@@ -91,6 +91,22 @@ export default function Combined({ search }) {
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
 // Files used: each X-Ray in this report, its original file when this browser still has it, and a link to the X-Ray.
+// A file-type icon: a page with a folded corner and a colored label (PDF red, Excel green, CSV teal, other gray).
+const FILE_COLORS = { PDF: '#DC2626', XLS: '#16A34A', XLSX: '#16A34A', XLSM: '#16A34A', CSV: '#0F766E', DOC: '#2563EB', DOCX: '#2563EB' };
+function FileIcon({ ext }) {
+  const e = String(ext || '').toUpperCase();
+  const label = e === 'XLSX' || e === 'XLSM' ? 'XLS' : e === 'DOCX' ? 'DOC' : (e || 'FILE').slice(0, 4);
+  const c = FILE_COLORS[e] || '#6B7280';
+  return (
+    <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">
+      <path d="M4 2h18l8 8v26a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#FFFFFF" stroke="#CBD2DC" strokeWidth="1.5" />
+      <path d="M22 2v6a2 2 0 0 0 2 2h6" fill="#EEF1F5" stroke="#CBD2DC" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M8 15h14M8 19h18M8 23h12" stroke="#E3E7ED" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="0" y="26" width={label.length > 3 ? 30 : 26} height="11" rx="2.5" fill={c} />
+      <text x={label.length > 3 ? 15 : 13} y="34.2" textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontSize="7.5" fontWeight="800" fill="#FFFFFF" letterSpacing=".3">{label}</text>
+    </svg>
+  );
+}
 function FilesUsed({ parts, prepared }) {
   const [files, setFiles] = useState({});
   useEffect(() => {
@@ -116,7 +132,7 @@ function FilesUsed({ parts, prepared }) {
           return (
             <li key={p.id}>
               <span className={'cmb-file-ic' + (loc ? ' is-loc' : '')} aria-hidden="true">
-                {loc ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg> : <b>{f ? ext(f) : kind}</b>}
+                {loc ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg> : <FileIcon ext={f ? ext(f) : ''} />}
               </span>
               <span className="cmb-file-main">
                 {f ? <button type="button" className="cmb-file-n is-link" onClick={() => open(f)} title="Open the original file">{f.name}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></button> : <span className="cmb-file-n">{p.view.name}</span>}
