@@ -3962,3 +3962,7 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 .site-foot .foot-tell, .site-foot .foot-links .foot-tell, .site-foot .foot-share, .site-foot .tell-btn { color: #1E3A8A !important; border-left-color: #E5E7EB !important; }
 .site-foot [class*="sep"], .site-foot .foot-sep { border-color: #E5E7EB !important; background: #E5E7EB !important; }
 .site-foot .foot-tour { color: #111827 !important; }
+/* A little more room between the report names and before the Combined Property Report button. */
+.dl-kinds { column-gap: 20px !important; }
+.dl-k.dl-k-sum { margin-left: 10px !important; }
+@media (max-width: 640px) { .dl-kinds { column-gap: 16px !important; } .dl-k.dl-k-sum { margin-left: 0 !important; } }
