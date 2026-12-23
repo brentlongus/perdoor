@@ -3910,3 +3910,22 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 @media (max-width: 640px) { .recent-head.rh-clean { flex-wrap: nowrap !important; } .dl-k.dl-k-sum { margin-left: 0 !important; } }
 @media (max-width: 640px) { .rh-title { white-space: nowrap; } .rh-sortlbl { display: none; } }
 @media (max-width: 640px) { .recent-head.rh-clean { justify-content: space-between !important; } }
+/* Header search bar: grows out of the icon; results drop down under it. */
+.sb { position: relative; display: inline-flex; }
+.sb-pop { position: relative; }
+.sb-in { display: flex; align-items: center; gap: 8px; width: 340px; height: 38px; padding: 0 6px 0 12px; border: 1px solid #D1D5DB; border-radius: 10px; background: #FFFFFF; color: #6B7280; animation: sbGrow .16s ease-out; }
+.sb-in:focus-within { border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
+.sb-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14.5px; color: #111827; }
+.sb-in input::-webkit-search-cancel-button { display: none; }
+.sb-x { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 7px; background: none; color: #6B7280; cursor: pointer; }
+.sb-x:hover { background: #F3F4F6; color: #111827; }
+.sb-list { position: absolute; top: calc(100% + 6px); right: 0; width: 440px; max-height: 60vh; z-index: 120; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 18px 44px -12px rgba(15, 23, 42, .28); }
+@keyframes sbGrow { from { width: 38px; opacity: .4; } to { width: 340px; opacity: 1; } }
+@media (max-width: 640px) {
+  .sb.open { position: static; }
+  .sb.open .sb-pop { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 130; }
+  .sb.open .sb-in { width: 100%; animation: none; box-shadow: 0 8px 24px -8px rgba(15, 23, 42, .25); }
+  .sb-list { left: 0; right: 0; width: auto; }
+}
+@media (max-width: 640px) { .site-head-in, .home-head-in { position: relative; } }
+.recent-head.rh-clean .rh-right { margin-left: auto; }
