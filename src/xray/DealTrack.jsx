@@ -81,6 +81,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   return (
     <div className="dhead no-print" aria-label="This property">
       {changing ? <ChangeAddress d={d} onClose={() => setChanging(false)} /> : null}
+      <div className="dh-band">
       <div className="dh-kick">Property</div>
       <h1 className="dh-name">{d.lead.name}</h1>
       <PropLine className="dh-facts" built={builtLine ? 'built ' + builtLine : ''} address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}<span className="no-print">{addrLine || d.by.loc ? <> · <button type="button" className="prop-change" onClick={() => setChanging(true)}>Change address</button></> : null}</span></PropLine>
@@ -91,6 +92,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
             {d.by[k] ? '' : '+ '}{NAMES[k]}
           </button>
         ))}
+      </div>
       </div>
       {adding === 'sum' ? (
         <div className="dh-pane"><strong>The Combined Property Report builds itself</strong><span>Once this property has two X-Rays, this tab puts them together on one page, with a short read on the property up top.</span></div>

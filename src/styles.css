@@ -4202,3 +4202,15 @@ form.addr.addr-one > .pf { grid-column: auto !important; }
 .prop-change { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #1E3A8A; cursor: pointer; }
 .prop-change:hover { text-decoration: underline; text-underline-offset: 3px; }
 .modal.chg .nxm-lead strong { color: #111827; font-weight: 600; }
+
+/* Property header band: light gray, edge to edge, from the top of the page down to the tabs; the report below stays white. */
+@media screen {
+  .xr-result > .xr-topbar:has(+ .dhead) { margin-bottom: 0 !important; padding-bottom: 18px !important; border-bottom: 0 !important; background: #F7F8FA; box-shadow: 0 0 0 100vmax #F7F8FA; clip-path: inset(-100vmax -100vmax -72px -100vmax); }
+  body.is-report .dhead, .dhead { margin-top: -26px !important; }
+  @media (max-width: 640px) { body.is-report .dhead, .dhead { margin-top: -16px !important; } }
+  .dh-band { padding: 10px 0 20px; background: #F7F8FA; box-shadow: 0 0 0 100vmax #F7F8FA; clip-path: inset(0 -100vmax -1px -100vmax); position: relative; }
+  .dh-band::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: -1px; border-bottom: 1px solid #E5E7EB; }
+  .dh-band .dh-tabs { background: #E9ECF1 !important; }
+  .dh-band .dh-tab.empty { color: #8A93A3 !important; }
+  .dhead + * , .dhead > .dh-pane:first-of-type, .dhead > .dtrack-meta { margin-top: 18px !important; }
+}
