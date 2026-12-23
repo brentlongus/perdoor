@@ -29,6 +29,8 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   const d = dealOf(key);
 
   // An open empty tab replaces the report below it (until another tab is picked).
+  // Viewing a property's reports: the site header steps aside; the back link below takes you home.
+  useEffect(() => { document.body.classList.add('is-report'); return () => document.body.classList.remove('is-report'); }, []);
   useEffect(() => { document.body.classList.toggle('dh-adding', !!adding); return () => document.body.classList.remove('dh-adding'); }, [adding]);
 
   const addFile = (f) => { if (!f || !d) return; setPending(f); setPendingDealKey(d.key); navigate('/x-ray'); };
@@ -74,7 +76,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
         {notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}
       </div>
       <div className="dh-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long"> Report</span></button>
+        <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long">&nbsp;Report</span></button>
         {[...ORDER.filter((k) => d.by[k]), ...ORDER.filter((k) => !d.by[k])].map((k) => (
           <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty')} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this property'}>
             {d.by[k] ? '' : '+ '}{NAMES[k]}

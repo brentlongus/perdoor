@@ -3844,3 +3844,11 @@ section.recent:has(> .nxz) > .nxz { margin-bottom: 28px !important; }
 @media (max-width: 640px) { .cmb-files li { flex-wrap: wrap !important; } .cmb-file-go { margin-left: 56px; } }
 @media print { .cmb-files li { border: 0 !important; border-bottom: 1px solid #E5E7EB !important; border-radius: 0; padding: 8px 0 !important; } }
 @media (max-width: 640px) { .cmb-file-main { flex: 1 1 calc(100% - 56px); } .cmb-file-go { margin-top: 2px; } }
+/* Viewing a property's reports: no site header, just a back link above the property name. */
+body.is-report .site-head { display: none !important; }
+.dh-back { display: inline-flex; align-items: center; gap: 4px; margin-left: -2px; font-size: 13px; font-weight: 600; color: #6B7280; text-decoration: none; }
+.dh-back:hover { color: #111827; }
+/* Without the site header, the top bar leads the page; keep the space under it tight. */
+body.is-report .xr-topbar { margin-top: -12px; }
+body.is-report .dhead { margin-top: -18px; }
+.dh-tab { gap: 0 !important; }
