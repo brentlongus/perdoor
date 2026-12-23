@@ -4,6 +4,7 @@ import FlagList from './FlagList.jsx';
 import AskBadge from './AskBadge.jsx';
 import { Close } from './icons.jsx';
 import { setPendingDealKey } from '../lib/pending.js';
+import { thumbForDeal } from '../xray/thumbs.js';
 import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit, dropOldNotes } from '../xray/recent.js';
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
@@ -73,6 +74,21 @@ export function combineDealHref(d) {
   return openHref({ url: '/combined', id });
 }
 
+// The property's picture (OM cover or site aerial), when there is one.
+function Photo({ d }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let on = true;
+    const load = () => thumbForDeal(d).then((x) => { if (on) setSrc(x || ''); }).catch(() => {});
+    load();
+    const ids = new Set(d.all.map((x) => x.id));
+    const f = (e) => { if (e && ids.has(e.detail)) load(); };
+    window.addEventListener('perdoor:thumb', f);
+    return () => { on = false; window.removeEventListener('perdoor:thumb', f); };
+  }, [d.key, d.all.length]);
+  return src ? <span className="dl-photo"><img src={src} alt="" loading="lazy" /></span>
+    : <span className="dl-photo dl-photo-none" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V8l6-3v15" /><path d="M10 20V10l10 3v7" /><path d="M2 20h20" /><path d="M6.5 10.5h1M6.5 13.5h1M6.5 16.5h1M13 15h1M16.5 16h1" /></svg></span>;
+}
 // Tags: short labels you put on a property (LOI, Pass, Watching…), kept on one of its reports like the note was.
 const TAG_PRESETS = ['Active', 'Watching', 'LOI', 'Under contract', 'Pass'];
 export const tagsOf = (d) => (d.all.find((x) => Array.isArray(x.tags) && x.tags.length) || {}).tags || [];
@@ -340,6 +356,7 @@ export default function DealList({ recent, setRecent, onChat }) {
     return (
       <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
+        <Photo d={d} />
         <div className="dl-main">
           <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}</a>{d.starred ? <button type="button" className="recent-star on dl-star" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={(e) => { e.stopPropagation(); star(d); }}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}{units || cityOf(d) ? <span className="dl-units"><span className="dl-sep" aria-hidden="true"> · </span>{[units ? units + ' units' : '', cityOf(d)].filter(Boolean).join(' · ')}</span> : null}{tagsOf(d).length ? <span className="dl-tags">{tagsOf(d).map((t) => <button key={t} type="button" className={'dl-tag' + (tagFilter && tagFilter.toLowerCase() === t.toLowerCase() ? ' on' : '')} title={'Show only properties tagged ' + t} onClick={(e) => { e.stopPropagation(); setTagFilter(tagFilter.toLowerCase() === t.toLowerCase() ? '' : t); }}>{t}</button>)}</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}

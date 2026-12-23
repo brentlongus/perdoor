@@ -15,6 +15,8 @@ import Share from '../components/Share.jsx';
 import PreparedEdit from './PreparedEdit.jsx';
 import DealTrack from './DealTrack.jsx';
 import PropLine, { propInfo, stripProp, splitFacts, PageFootnote } from './PropLine.jsx';
+import { putThumb } from './thumbs.js';
+import { findRecent as findRecentT } from './recent.js';
 import { dealOf } from '../components/DealList.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
@@ -580,6 +582,12 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   const canRename = !!noteKey && !embedded && !sample && !(shared && !mine);
   const [nm, setNm] = useState(() => (canRename && (findRecent(noteKey) || {}).name) || '');
   const [renaming, setRenaming] = useState(false);
+  // A Location X-Ray's site aerial becomes the property's picture when it has no OM cover (a small version of the same image).
+  useEffect(() => {
+    if (embedded || view.kind !== 'location' || !chatFor || !view.maps || !view.maps.site) return;
+    const e = findRecentT(chatFor());
+    if (e && e.id) putThumb(e.id, { src: String(view.maps.site).replace(/\/\d+x\d+@2x\?/, '/240x180@2x?'), kind: 'aerial' });
+  }, [view.kind, view.maps && view.maps.site, chatFor ? chatFor() : '', !!(chatFor && findRecentT(chatFor()))]);
   // A Location X-Ray in a property is titled with the property's name, so the address isn't printed twice.
   const dealName = view.kind === 'location' && chatFor && !embedded ? ((dealOf(chatFor()) || {}).lead || {}).name : '';
   const shownName = (canRename && nm) || (dealName && dealName !== view.name ? dealName : '') || view.name;
