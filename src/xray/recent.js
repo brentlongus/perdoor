@@ -85,7 +85,9 @@ export function setRecentUnits(k, units) {
 export function updateRecent(k, patch) {
   const list = listRecent();
   if (!k || !list.some((x) => match(x, k))) return false;
-  write(list.map((x) => (match(x, k) ? { ...x, ...patch, ...((patch.uw || '') !== (x.uw || '') ? { updated: Date.now() } : {}) } : x)));
+  // Your own edits count as an update (Sort: Last updated); housekeeping like "seen" or loaded flags doesn't.
+  const mine = (x) => USER_EDITS.some((f) => f in patch && JSON.stringify(patch[f] ?? null) !== JSON.stringify(x[f] ?? null));
+  write(list.map((x) => (match(x, k) ? { ...x, ...patch, ...(mine(x) ? { updated: Date.now() } : {}) } : x)));
   return true;
 }
 // The old sticky notes on properties were retired (tags took their place): clear any that are still saved.
@@ -107,6 +109,7 @@ export const openHref = (x) => { try { const u = new URL(x.url, window.location.
 export function toggleStar(k) { const g = (findRecent(k) || {}); const on = !listRecent().some((x) => groupOf(x) === groupOf(g) && x.starred); return write(listRecent().map((x) => (groupOf(x) === groupOf(g) ? { ...x, starred: on } : x))); }
 export function removeRecent(k) { const gone = findRecent(k); const all = listRecent(); addGone(all.filter((x) => match(x, k) || (gone && groupOf(x) === groupOf(gone)))); return write(all.filter((x) => !match(x, k) && !(gone && groupOf(x) === groupOf(gone)))); }
 // Remove one saved report by its id (not its whole group), e.g. a Location X-Ray replaced by Change the address.
+const USER_EDITS = ['uw', 'notes', 'tags', 'keyDates', 'dueSet', 'name', 'prepared', 'units'];
 export function removeEntry(id) { const all = listRecent(); const gone = all.filter((x) => x.id === id); if (!gone.length) return false; addGone(gone); return write(all.filter((x) => x.id !== id)); }
 export function clearRecent() { addGone(listRecent()); try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } changed(); }
 

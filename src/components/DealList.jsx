@@ -430,12 +430,13 @@ export default function DealList({ recent, setRecent, onChat }) {
         </div>
   );
   const unitsN = (d) => Number(String(unitsOf(d.lead) || d.all.map(unitsOf).find(Boolean) || 0).replace(/[^\d]/g, '')) || 0;
-  const sorted = sortBy === 'name' ? list.slice().sort((a, b) => String(a.lead.name || '').localeCompare(String(b.lead.name || ''))) : sortBy === 'units' ? list.slice().sort((a, b) => unitsN(b) - unitsN(a)) : list;
+  const addedAt = (d) => Math.min(...d.all.map((x) => x.when || tOf(x)));
+  const sorted = sortBy === 'added' ? list.slice().sort((a, b) => addedAt(b) - addedAt(a)) : sortBy === 'name' ? list.slice().sort((a, b) => String(a.lead.name || '').localeCompare(String(b.lead.name || ''))) : sortBy === 'units' ? list.slice().sort((a, b) => unitsN(b) - unitsN(a)) : list;
   const starredList = sorted.filter((d) => d.starred), rest = sorted.filter((d) => !d.starred);
   const sortCtl = deals.length > 1 ? (
     <label className="rh-sortctl"><span className="rh-sortlbl">Sort</span>
       <select value={sortBy} onChange={(e) => pickSort(e.target.value)} aria-label="Sort your properties">
-        <option value="recent">Recent</option><option value="name">Name</option><option value="units">Units</option>
+        <option value="recent">Last updated</option><option value="added">Date added</option><option value="name">Name</option><option value="units">Units</option>
       </select>
     </label>
   ) : null;
