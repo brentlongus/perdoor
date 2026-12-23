@@ -11,6 +11,7 @@ const ACCEPT = 'application/pdf,.pdf,.xlsx,.xlsm,.xls,.csv';
 export default function NewXray({ onFile, onFiles, zone = false }) {
   const [open, setOpen] = useState(false);
   const [addr, setAddr] = useState('');
+  const [addrMsg, setAddrMsg] = useState('');
   const [over, setOver] = useState(false);
   const [onCard, setOnCardState] = useState(null);
   const setOnCard = (c) => { document.querySelectorAll('.dl-row.drop-on').forEach((el) => { if (!c || el.getAttribute('data-deal') !== c.key) el.classList.remove('drop-on'); }); if (c) { const el = document.querySelector('.dl-row[data-deal="' + CSS.escape(c.key) + '"]'); if (el) el.classList.add('drop-on'); } setOnCardState((p) => ((p && p.key) === (c && c.key) ? p : c)); };
@@ -31,9 +32,12 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   };
   const go = (e) => {
     e.preventDefault();
-    const a = addr.trim(); if (a.length < 4) return;
+    const a = addr.trim();
     const zip = (a.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || '';
     const street = a.replace(/\b\d{5}(?:-\d{4})?\b(?!.*\b\d{5}\b)/, '').split(',')[0].trim();
+    if (!/^\d+\s+\S/.test(street)) { setAddrMsg('Start with the street number, like 2422 S Loop 336 W, Conroe, TX 77304.'); return; }
+    if (!zip) { setAddrMsg('Add the 5-digit ZIP code at the end.'); return; }
+    setAddrMsg('');
     navigate('/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip);
   };
 
@@ -75,24 +79,26 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   ) : null;
   // The New deal drop zone at the top of Your deals: drop or choose files; Location and Email it in sit beside it.
   if (zone) return (
-    <div className={'nxz' + (over && onZone ? ' drop-on' : '')} data-zone="1" ref={box}>
+    <div className="nxz nxz-two" ref={box}>
       <input ref={input} type="file" accept={ACCEPT} multiple={!!onFiles} hidden onChange={(e) => pick(e.target.files)} />
-      <div className="nxz-top">
-        <button type="button" className="nxz-main" onClick={() => { if (input.current) input.current.click(); }}>
-          <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
-          <span className="nxz-txt"><strong>New property</strong><span><span className="nxz-desk">Drop an OM, rent roll or T12 here, or <u>choose files</u></span><span className="nxz-phone"><u>Choose an OM, rent roll or T12</u></span></span></span>
-        </button>
-        <span className="nxz-side">
-          <button type="button" className={'nxz-chip' + (zmode === 'loc' ? ' on' : '')} aria-expanded={zmode === 'loc'} onClick={() => setZmode(zmode === 'loc' ? null : 'loc')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>Location</button>
-          {account ? <button type="button" className={'nxz-chip' + (zmode === 'mail' ? ' on' : '')} aria-expanded={zmode === 'mail'} onClick={() => setZmode(zmode === 'mail' ? null : 'mail')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>Email it in</button> : null}
-        </span>
-      </div>
-      {zmode === 'loc' ? (
-        <form className="nxz-row" onSubmit={go}>
-          <input className="field" autoFocus value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Street address and ZIP" aria-label="Street address and ZIP code" maxLength={140} />
-          <button type="submit" className="btn btn-primary" disabled={addr.trim().length < 4}>Run the Location X-Ray</button>
+      <div className="nxz-doors">
+        <div className={'nxz-door nxz-files' + (over && onZone ? ' drop-on' : '')} data-zone="1">
+          <button type="button" className="nxz-main" onClick={() => { if (input.current) input.current.click(); }}>
+            <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
+            <span className="nxz-txt"><strong>Start from files</strong><span><span className="nxz-desk">Drop an OM, rent roll or T12 here, or <u>choose files</u></span><span className="nxz-phone"><u>Choose an OM, rent roll or T12</u></span></span></span>
+          </button>
+          <span className="nxz-side">{account ? <button type="button" className={'nxz-chip' + (zmode === 'mail' ? ' on' : '')} aria-expanded={zmode === 'mail'} onClick={() => setZmode(zmode === 'mail' ? null : 'mail')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>Email it in</button> : null}</span>
+        </div>
+        <form className="nxz-door nxz-addr" onSubmit={go} noValidate>
+          <strong className="nxz-addr-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>Start from an address</strong>
+          <span className="nxz-addr-row">
+            <input className="field" value={addr} onChange={(e) => { setAddr(e.target.value); if (addrMsg) setAddrMsg(''); }} placeholder="Street address, city, state and ZIP" aria-label="Street address with ZIP code" aria-describedby="nxz-addr-msg" maxLength={140} />
+            <button type="submit" className="btn btn-primary">Go</button>
+          </span>
+          <span id="nxz-addr-msg" className="nxz-addr-msg" aria-live="polite">{addrMsg}</span>
         </form>
-      ) : zmode === 'mail' ? (
+      </div>
+      {zmode === 'mail' ? (
         <div className="nxz-row nxz-mail">
           {inbox && inbox.ready && inbox.address
             ? <><span>Forward any email with an OM, rent roll or T12 attached to</span><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></>
