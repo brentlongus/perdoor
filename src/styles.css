@@ -3852,3 +3852,10 @@ body.is-report .site-head { display: none !important; }
 body.is-report .xr-topbar { margin-top: -12px; }
 body.is-report .dhead { margin-top: -18px; }
 .dh-tab { gap: 0 !important; }
+/* Home, signed in: less air above "Your properties", and a clear line between the drop zone and the list. */
+.tools.tools-compact { padding-top: 32px !important; }
+section.recent:has(> .nxz) { padding-top: 0 !important; }
+section.recent:has(> .nxz) > .recent-head.rh-clean { padding-top: 0 !important; }
+section.recent > .nxz { margin-bottom: 0 !important; }
+section.recent > .nxz ~ .dl { margin-top: 26px; padding-top: 14px; border-top: 1px solid #D1D5DB; }
+section.recent > .nxz ~ .dl > .dl-list { margin-top: 10px !important; }
