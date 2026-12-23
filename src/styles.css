@@ -4041,3 +4041,14 @@ button.dl-tag { border: 0; font: inherit; font-size: 11.5px; font-weight: 600; }
   .nxz-top .nxz-side { padding: 0 10px 0 0 !important; margin: 0 !important; }
   .nxz-top .nxz-chip { height: 32px; padding: 0 10px; }
 }
+/* Property cards: a very light gray card per property, small gaps, no dividing lines; no rule under the heading. */
+section.recent .dl .dl-list { display: flex !important; flex-direction: column !important; gap: 8px !important; margin-top: 14px !important; }
+section.recent .dl .dl-list > .dl-row { background: #F7F8FA !important; border: 0 !important; border-radius: 12px !important; padding: 16px 14px 14px 18px !important; box-shadow: none !important; }
+section.recent .dl .dl-list > .dl-row:hover, section.recent .dl .dl-list > .dl-row.menu-open { background: #F0F2F6 !important; }
+section.recent .dl .dl-list > .dl-row.drop-on, section.recent .dl .dl-list > .dl-row.nx-over { background: #EAF0FB !important; }
+.recent-head.rh-clean { border-bottom: 0 !important; padding-bottom: 0 !important; }
+@media (max-width: 640px) { section.recent .dl .dl-list > .dl-row { padding: 14px 12px 12px 14px !important; } }
+section.recent .dl .dl-list { margin-bottom: 48px !important; }
+.dl-sub .dl-when { white-space: nowrap; }
+.recent-head.rh-clean > .rh-right { margin-left: auto !important; }
+.recent-head.rh-clean > .rh-right { justify-content: flex-end; }
