@@ -74,7 +74,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
         {notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}
       </div>
       <div className="dh-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Summary</button>
+        <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined Report</button>
         {ORDER.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty')} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this property'}>
             <i className="dh-dot" aria-hidden="true" />{NAMES[k]}
@@ -82,7 +82,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
         ))}
       </div>
       {adding === 'sum' ? (
-        <div className="dh-pane"><strong>The summary builds itself</strong><span>Once this property has two X-Rays, the Summary tab puts them together on one page, with a short read on the deal up top.</span></div>
+        <div className="dh-pane"><strong>The Combined Property Report builds itself</strong><span>Once this property has two X-Rays, this tab puts them together on one page, with a short read on the property up top.</span></div>
       ) : adding === 'loc' ? (
         <div className="dh-pane"><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Enter the property’s street address and ZIP code.'}</span><button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>{d.addr || address ? 'Run the Location X-Ray' : 'Enter the address'}</button></div>
       ) : adding ? (

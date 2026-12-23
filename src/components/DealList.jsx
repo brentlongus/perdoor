@@ -343,7 +343,7 @@ export default function DealList({ recent, setRecent, onChat }) {
             {['om', 'rr', 't12', 'loc'].map((x) => d.by[x]
               ? <a key={x} className="dl-k on" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /></svg>{NAMES[x]}{isNew(d.by[x][0], since) || (demoNew && demoKeys.includes(d.key) && d.by[x][0] === d.lead) ? <i className="dl-new-dot" aria-label="new" /> : null}</a>
               : <button key={x} type="button" className="dl-k" onClick={(e) => { e.stopPropagation(); setPendingDealKey(d.key); navigate(addHref(d, x)); }} title={'Add ' + (x === 'om' ? 'the OM' : x === 'loc' ? 'a Location X-Ray' : 'the ' + NAMES[x])}>+ {NAMES[x]}</button>)}
-            {d.by.comb ? <a className="dl-k dl-k-sum" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the property report">Property report →</a> : null}
+            {d.by.comb ? <a className="dl-k dl-k-sum" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the Combined Property Report">Combined Property Report →</a> : null}
           </span>
           {qn && d.hit ? <Hit label={d.hit[0]} value={d.hit[1]} q={qn} /> : null}
           {dating === d.key ? <KeyDates d={d} setRecent={setRecent} onClose={() => setDating(null)} /> : null}
@@ -364,8 +364,8 @@ export default function DealList({ recent, setRecent, onChat }) {
               {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
               {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
               <button type="button" role="menuitem" onClick={pick(() => setMemoOpen(d.key))}>{memoOf(d) ? 'Edit note' : 'Add a note'}</button>
-              {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the property report</button>
-                : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the property report</button> : null}
+              {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the Combined Property Report</button>
+                : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the Combined Property Report</button> : null}
               {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}
               <span className="dl-menu-sep" />
               <button type="button" role="menuitem" onClick={pick(() => star(d))}>{d.starred ? 'Unstar' : 'Star to keep at the top'}</button>

@@ -1,6 +1,6 @@
 // Reads the small preview part of a share link (?p=...): type, property name, facts and two headline numbers.
 // The full summary stays after the "#", which never reaches the server.
-const TYPES = { om: 'OM X-Ray', rent_roll: 'Rent Roll X-Ray', t12: 'T12 X-Ray', location: 'Location X-Ray', combined: 'Property report' };
+const TYPES = { om: 'OM X-Ray', rent_roll: 'Rent Roll X-Ray', t12: 'T12 X-Ray', location: 'Location X-Ray', combined: 'Combined Property Report' };
 export function readPreview(p) {
   try {
     const s = Buffer.from(String(p || '').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');

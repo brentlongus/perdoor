@@ -3779,3 +3779,38 @@ section.recent:has(> .nxz) > .nxz { margin-bottom: 28px !important; }
 @media (max-width: 640px) { .cmb-here { display: none; } .cmb-jump { justify-content: flex-start; } .cmb-banner strong { font-size: 18px; } .cmb-banner-f { margin-left: 0; width: 100%; } }
 @media print { .cmb-print-toc.print-only { display: block !important; } }
 .cmb-part { border-top: 0 !important; padding-top: 12px !important; }
+/* Jump bar as tabs: the part you're in is black and underlined; the rest are gray. */
+.cmb-links { gap: 0 !important; }
+.cmb-links a { border-radius: 0 !important; padding: 8px 14px !important; color: #6B7280 !important; background: none !important; border-bottom: 2.5px solid transparent; }
+.cmb-links a:hover { color: #111827 !important; }
+.cmb-links a.on { color: #111827 !important; background: none !important; border-bottom-color: #111827; }
+.cmb-jump { padding-top: 4px !important; padding-bottom: 0 !important; }
+/* Each part's title: bold white on black. */
+.cmb-banner { background: #111827 !important; border-left: 0 !important; padding: 18px 22px !important; }
+.cmb-banner-k { color: #9CA3AF !important; }
+.cmb-banner strong { color: #FFFFFF !important; font-size: 21px !important; }
+.cmb-banner-f { color: #D1D5DB !important; }
+/* Files used. */
+.cmb-files ul { list-style: none; margin: 0; padding: 0; }
+.cmb-files li { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.cmb-files li:last-child { border-bottom: 0; }
+.cmb-file-k { flex: none; width: 82px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; }
+.cmb-file-n { flex: 1; min-width: 0; color: #111827; font-weight: 500; overflow-wrap: anywhere; }
+.cmb-file-a { display: inline-flex; gap: 16px; }
+.cmb-file-a .textlink { font-size: 13.5px; font-weight: 600; }
+@media print { .cmb-banner { background: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.cmb-files-prep { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 12px 0 0; margin-top: 2px; border-top: 1px solid var(--line); font-size: 14.5px; color: #111827; }
+.cmb-prep-edit { flex: 1; min-width: 0; }
+.cmb-prep-edit .prep-go { font-size: 13.5px; }
+/* In a property, the combined page's own header has nothing left to show on screen (the tracker above names the property). */
+@media screen { .cmb-head.cmb-head-flow { display: none !important; } }
+/* Inside a property the property tabs already sit at the top, so the section bar only appears, pinned, once you scroll past them. */
+.cmb-jump.cmb-jump-off { display: none !important; }
+.cmb-jump.cmb-jump-pin { position: fixed !important; top: 0; left: 0; right: 0; margin: 0 !important; padding: 4px max(16px, calc((100vw - 864px) / 2)) 0 !important; box-shadow: 0 6px 16px -10px rgba(15, 23, 42, .25); animation: cmbPin .18s ease-out; }
+@keyframes cmbPin { from { transform: translateY(-100%); } to { transform: none; } }
+.cmb-jump.cmb-jump-pin { background: #FFFFFF !important; backdrop-filter: none !important; }
+/* The report type is the headline of each part; the property name (same on every part) steps back. */
+.cmb-banner { align-items: center !important; gap: 4px 16px !important; }
+.cmb-banner-k { font-size: 24px !important; font-weight: 800 !important; letter-spacing: -.02em !important; text-transform: none !important; color: #FFFFFF !important; }
+.cmb-banner strong { font-size: 15px !important; font-weight: 500 !important; letter-spacing: 0 !important; color: #9CA3AF !important; }
+@media (max-width: 640px) { .cmb-banner-k { font-size: 21px !important; } .cmb-banner strong { width: 100%; } }

@@ -24,7 +24,8 @@ import { GROUP_CHAT } from '../lib/features.js';
 
 import { chatContext, sharedContext } from '../xray/askChat.js';
 import { newRoom, roomTag, useRoom, useHere } from '../xray/room.js';
-import { getFiles } from '../xray/fileStore.js';
+import { getFiles, getFile } from '../xray/fileStore.js';
+import { openHref } from '../xray/recent.js';
 import Share from '../components/Share.jsx';
 import DealTrack from '../xray/DealTrack.jsx';
 import { lookItems } from '../xray/metrics.js';
@@ -69,7 +70,7 @@ export default function Combined({ search }) {
   useEffect(() => {
     if (!entry || !Array.isArray(entry.parts)) return;
     let off = false;
-    Promise.all(entry.parts.map((p) => openPart(p.url).then((o) => ({ type: o.t, data: o.d, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } })).catch(() => null)))
+    Promise.all(entry.parts.map((p) => openPart(p.url).then((o) => ({ src: p.url, type: o.t, data: o.d, uw: o.a || null, opts: { ...DEFAULT_OPTIONS, ...(o.o || {}) } })).catch(() => null)))
       .then((list) => { if (off) return; setFailed(list.filter((x) => !x).length); setParts(list.filter(Boolean)); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -77,8 +78,8 @@ export default function Combined({ search }) {
   if (!entry || !Array.isArray(entry.parts)) {
     return (
       <main className="tool-main" style={{ paddingTop: 48 }}>
-        <h1 className="page-title">Property report not found</h1>
-        <p className="page-blurb">Property reports are saved in the browser where they were made. <a {...linkProps('/')}>Back to Your properties</a>.</p>
+        <h1 className="page-title">Combined Property Report not found</h1>
+        <p className="page-blurb">Combined Property Reports are saved in the browser where they were made. <a {...linkProps('/')}>Back to Your properties</a>.</p>
       </main>
     );
   }
@@ -89,6 +90,42 @@ export default function Combined({ search }) {
 
 // The combined report itself, for your own saved set or a shared link.
 // parts: [{ type, data, uw, opts }] (null while loading). canWrite: may write the summary if it's missing.
+// Files used: each X-Ray in this report, its original file when this browser still has it, and a link to the X-Ray.
+function FilesUsed({ parts, prepared }) {
+  const [files, setFiles] = useState({});
+  useEffect(() => {
+    let on = true;
+    (parts || []).forEach((p) => {
+      const e = p.src ? findRecent(p.src) : null;
+      if (e && e.fk) getFile(e.fk).then((f) => { if (on && f && f.blob) setFiles((m) => ({ ...m, [p.id]: f })); }).catch(() => {});
+    });
+    return () => { on = false; };
+  }, [parts]);
+  if (!parts || !parts.length) return null;
+  const open = (f) => { const url = URL.createObjectURL(f.blob); if (/pdf/i.test(f.type || f.name || '')) window.open(url, '_blank', 'noopener'); else { const a = document.createElement('a'); a.href = url; a.download = f.name || 'original'; document.body.appendChild(a); a.click(); a.remove(); } };
+  return (
+    <section className="xr-sec cmb-files" aria-labelledby="cmb-files-h">
+      <h2 id="cmb-files-h">Files used</h2>
+      <ul>
+        {parts.map((p) => {
+          const f = files[p.id]; const e = p.src ? findRecent(p.src) : null;
+          return (
+            <li key={p.id}>
+              <span className="cmb-file-k">{SHORT[p.type] || p.view.title}</span>
+              <span className="cmb-file-n">{f ? f.name : p.view.name}</span>
+              <span className="cmb-file-a no-print">
+                {f ? <button type="button" className="textlink" onClick={() => open(f)}>Original file</button> : null}
+                {e ? <a className="textlink" href={openHref(e)}>Open the {SHORT[p.type] || ''} X-Ray</a> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {prepared ? <div className="cmb-files-prep no-print"><span className="cmb-file-k">Prepared</span>{prepared}</div> : null}
+    </section>
+  );
+}
+
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
   const activeRoom = GROUP_CHAT ? sharedRoom || ownRoom : null;
@@ -145,7 +182,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
     return () => { on = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canShare, parts, summary, name, when, prep, notesKey]);
-  useEffect(() => { document.title = 'Property report · ' + name + ' · perdoor'; }, [name]);
+  useEffect(() => { document.title = 'Combined Property Report · ' + name + ' · perdoor'; }, [name]);
   // Table of contents, built from the sections each report actually shows.
   const [toc, setToc] = useState([]);
   useEffect(() => {
@@ -168,12 +205,13 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
     return () => { on = false; clearTimeout(t); };
   }, [toc, summary && summary.text]);
   // "You are here": the part nearest the top of the screen.
-  const [here, setHere] = useState('Summary');
+  const [here, setHere] = useState('Overview');
+  const [pinned, setPinned] = useState(false);
   useEffect(() => {
     if (!parts) return undefined;
     const ids = ['cmb-glance', ...parts.map((p) => p.id), 'ask-notes'];
-    const label = (id) => (id === 'cmb-glance' ? 'Summary' : id === 'ask-notes' ? 'Notes' : (() => { const p = parts.find((x) => x.id === id); return p ? SHORT[p.type] || p.view.title : ''; })());
-    const on = () => { let cur = 'cmb-glance'; ids.forEach((id) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 140) cur = id; }); setHere(label(cur)); };
+    const label = (id) => (id === 'cmb-glance' ? 'Overview' : id === 'ask-notes' ? 'Notes' : (() => { const p = parts.find((x) => x.id === id); return p ? SHORT[p.type] || p.view.title : ''; })());
+    const on = () => { const tabs = document.querySelector('.dh-tabs'); setPinned(!!tabs && tabs.getBoundingClientRect().bottom < 0); let cur = 'cmb-glance'; ids.forEach((id) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 140) cur = id; }); setHere(label(cur)); };
     on(); window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, [parts]);
@@ -196,40 +234,40 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   return (
     <main className="tool-main">
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <PrintHeader title="Property report" />
+        <PrintHeader title="Combined Property Report" />
         <div className="xr-topbar no-print">
           <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
           <div className="xr-tools">
             {/* Ask lives in the floating button. */}
             {onAdd && !(chatId && dealOf(chatId)) ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add an X-Ray</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
-            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Property report · ' + name} text={'Property report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
+            {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined Property Report · ' + name} text={'Combined Property Report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
         {sharedNote ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared combined report.</strong> Someone sent you this. The original files aren’t included.</div> : null}
         {chatId && mine !== false ? <DealTrack entryKey={chatId} notes={notes.length} /> : null}
         <header className={'cmb-head' + (chatId && mine !== false && dealOf(chatId) ? ' cmb-head-flow' : '')}>
-          <span className="xr-kind">Property report</span>
+          <span className="xr-kind">Combined Property Report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>
-          <span className="cmb-sub">{count || (parts ? parts.length : 0)} X-Rays · Made {made}{mine ? ' · Saved in Your properties' : ''}</span>
-          {onPrepared ? <span className="cmb-prep"><PreparedEdit by={prep.by} forWho={prep.for} onChange={(v) => setPrepared({ ...prep, by: v.by, for: v.forWho })} /></span> : preparedLine ? <strong className="cmb-prep">{preparedLine}</strong> : null}
+          <span className="cmb-sub print-only">{count || (parts ? parts.length : 0)} X-Rays · Made {made}</span>
+          {preparedLine ? <strong className={'cmb-prep' + (onPrepared ? ' print-only' : '')}>{preparedLine}</strong> : null}
         </header>
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
-          {prep.noDisc ? null : <p className="cmb-disc">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}
+          {prep.noDisc ? null : <p className="cmb-disc print-only">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}
           {/* Where to go: the parts only, no page numbers. On screen it sticks to the top and shows where you are; in print it's a short contents list. */}
-          <nav className="cmb-jump" aria-label="Jump to">
+          <nav className={'cmb-jump' + (chatId && mine !== false && dealOf(chatId) ? (pinned ? ' cmb-jump-pin' : ' cmb-jump-off') : '')} aria-label="Jump to">
             <span className="cmb-here"><b>{name}</b>{here ? <> · {here}</> : null}</span>
             <span className="cmb-links">
-              <a href="#cmb-glance" className={here === 'Summary' ? 'on' : ''} onClick={jump('cmb-glance')}>Summary</a>
+              <a href="#cmb-glance" className={here === 'Overview' ? 'on' : ''} onClick={jump('cmb-glance')}>Overview</a>
               {parts.map((p) => <a key={p.id} href={'#' + p.id} className={here === (SHORT[p.type] || p.view.title) ? 'on' : ''} onClick={jump(p.id)}>{SHORT[p.type] || p.view.title}</a>)}
               {notes.length ? <a href="#ask-notes" className={here === 'Notes' ? 'on' : ''} onClick={jump('ask-notes')}>Notes</a> : null}
             </span>
           </nav>
           <ol className="cmb-print-toc print-only" aria-hidden="true">
-            <li>Summary</li>
+            <li>Overview</li>
             {parts.map((p) => <li key={p.id}>{(SHORT[p.type] || p.view.title) + ' X-Ray'}</li>)}
             {notes.length ? <li>Notes</li> : null}
           </ol>
@@ -245,6 +283,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
               ))}
             </div>
           </section>
+          <FilesUsed parts={parts} prepared={onPrepared ? <span className="cmb-prep-edit"><PreparedEdit by={prep.by} forWho={prep.for} onChange={(v) => setPrepared({ ...prep, by: v.by, for: v.forWho })} /></span> : null} />
           {summary || canWrite ? <section id="cmb-sum" className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Executive summary</h2>
             {summary && summary.text ? <SummaryText text={summary.text} />
