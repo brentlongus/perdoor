@@ -16,6 +16,10 @@ function measure(doc) {
   doc.querySelectorAll('.toc-pg').forEach((n) => { n.textContent = ''; });
   const clone = doc.querySelector('.xr-result');
   if (!clone) return null;
+  // Inside a property the report's label and name are hidden on screen (the property header shows them); the PDF needs them back.
+  clone.querySelectorAll('.xr-card-flow .xr-kind, .xr-card-flow .xr-head h1, .xr-card-flow .xr-name').forEach((n) => { n.style.setProperty('display', n.tagName === 'H1' ? 'block' : 'inline-block', 'important'); });
+  const fnEls = [...clone.querySelectorAll('[data-fn]')];
+  fnEls.forEach((n) => { n.style.setProperty('display', 'none', 'important'); });
   clone.style.width = '900px'; clone.style.padding = '8px';
   const box = clone.getBoundingClientRect(), top = box.top, left = box.left;
   // A page's height, in the clone's pixels: a whole section kept together only when it is short,
@@ -25,11 +29,16 @@ function measure(doc) {
     const r = n.getBoundingClientRect();
     // A section heading stays with the start of what follows it (its first picture or rows, up to a third of a page).
     if (n.tagName === 'H2') {
-      const nx = n.nextElementSibling;
+      // A heading inside a header row (the Closer Look panel's, for one) goes with what follows the row.
+      const host = n.parentElement && /(^|\s|-)head(\s|$)/.test(n.parentElement.className) ? n.parentElement : n;
+      const nx = host.nextElementSibling;
       const f0 = nx && (nx.querySelector('figure, svg, .locmap, [role=row], li, p, tr, img') || nx);
       const first = f0 && f0.getBoundingClientRect().height < 4 ? nx : f0;
       const fb = first ? Math.min(first.getBoundingClientRect().bottom, r.bottom + pageH * 0.35) : r.bottom + 45;
-      return [(r.top - top) * SCALE, (Math.max(fb, r.bottom) - top) * SCALE];
+      // When the heading opens its section, keep from the section's own top edge (its border and padding too).
+      const sec = host.parentElement;
+      const t0 = sec && sec.firstElementChild === host && sec.classList.contains('xr-sec') ? Math.min(r.top, sec.getBoundingClientRect().top) : r.top;
+      return [(t0 - top) * SCALE, (Math.max(fb, r.bottom) - top) * SCALE];
     }
     return [(r.top - top) * SCALE, (r.bottom - top) * SCALE];
   }).filter(([a, b]) => b > a);
@@ -39,7 +48,8 @@ function measure(doc) {
     const r = n.getBoundingClientRect(), row = n.parentElement.getBoundingClientRect();
     return t ? { id: n.getAttribute('data-for'), x: (r.right - left) * SCALE, y0: (row.top - top) * SCALE, y1: (row.bottom - top) * SCALE, rx: (row.left - left) * SCALE, ty: (t.getBoundingClientRect().top - top) * SCALE, sub: !!n.closest('.toc-subs') } : null;
   }).filter(Boolean);
-  return { blocks, breaks, tocs, w: box.width * SCALE, h: clone.scrollHeight * SCALE };
+  const notes = fnEls.map((n) => { const c = n.closest('.cmb-part') || clone; const r = c.getBoundingClientRect(); return { a: (r.top - top) * SCALE, b: (r.bottom - top) * SCALE, text: n.getAttribute('data-fn') }; });
+  return { blocks, breaks, tocs, notes, w: box.width * SCALE, h: clone.scrollHeight * SCALE };
 }
 
 // Page breaks: as low as possible on each page, but moved up above anything that would be cut,
@@ -86,7 +96,7 @@ export async function planPages(el) {
 // With { open: true } it returns a link to the PDF instead of saving it (for printing).
 export async function savePdf(el, fileName, how) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
-  let m = { blocks: [], breaks: [], tocs: [] };
+  let m = { blocks: [], breaks: [], tocs: [], notes: [] };
   const canvas = await html2canvas(el, {
     scale: SCALE, backgroundColor: '#FFFFFF', useCORS: true, logging: false, windowWidth: 1000,
     ignoreElements: (n) => n.classList && n.classList.contains('no-print'),
@@ -114,6 +124,9 @@ export async function savePdf(el, fileName, how) {
       pdf.text(String(to), margin + t.x / pxPerPt, margin + (t.y1 - y) / pxPerPt - rowH * 0.2, { align: 'right' });
       pdf.link(margin + t.rx / pxPerPt, margin + (t.y0 - y) / pxPerPt, (t.x - t.rx) / pxPerPt, (t.y1 - t.y0) / pxPerPt, { pageNumber: to });
     });
+    // The page's footnote (where its figures come from), small, just above the footer line.
+    const fn = (m.notes || []).filter((n) => n.a <= y + 2 && n.b > y + 2).pop();
+    if (fn && fn.text) { pdf.setFontSize(7); pdf.setTextColor(110); pdf.text(pdf.splitTextToSize(fn.text, imgW)[0], margin, pageH - margin - 4); }
     pdf.setFontSize(8); pdf.setTextColor(120);
     // The web address and email at the foot of every page, both clickable.
     const fy = pageH - margin + 6;

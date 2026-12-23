@@ -59,6 +59,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   const u = d.all.map(units).find(Boolean);
   const where = cityOf(d.addr || address);
   const addrLine = d.addr || address || '';
+  const builtLine = (d.all.map((x) => (/\bbuilt (\d{4})\b/i.exec(String([x.facts, x.detail].filter(Boolean).join(' '))) || [])[1]).find(Boolean));
   const openSummary = () => { if (have.length < 2) { setAdding('sum'); return; } go(combFresh ? openHref(comb) : combineDealHref(d)); };
   const tab = (k) => {
     if (k === 'sum') return openSummary();
@@ -72,7 +73,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
     <div className="dhead no-print" aria-label="This property">
       <div className="dh-kick">Property</div>
       <h1 className="dh-name">{d.lead.name}</h1>
-      <PropLine className="dh-facts" address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}</PropLine>
+      <PropLine className="dh-facts" built={builtLine ? 'built ' + builtLine : ''} address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}</PropLine>
       <div className="dh-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long">&nbsp;Report</span></button>
         {[...ORDER.filter((k) => d.by[k]), ...ORDER.filter((k) => !d.by[k])].map((k) => (

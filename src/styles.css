@@ -3977,3 +3977,36 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 .dhead .prop-line.dh-facts { margin-top: 4px; }
 @media print { .prop-line { font-size: 11.5pt; color: #374151; } .prop-line .prop-addr { border-bottom: 0; } }
 .tools.tools-compact { padding-top: 46px !important; }
+/* Source and basis notes: a small footnote at the end of the report on screen, and at the bottom of each printed page. */
+.xr-footnote { margin: 0; padding-top: 10px; border-top: 1px solid #E5E7EB; font-size: 11.5px; line-height: 1.5; color: #6B7280; }
+@media print { .xr-footnote { display: none !important; } }
+.xr-case-now { margin-right: 12px; } .xr-dates:empty { display: none; }
+/* ---- Report polish ---- */
+/* 1. Inside a property the report's own header is empty on screen: take no room. */
+@media screen {
+  .xr-card-flow .xr-head { display: none !important; }
+  .xr-card-flow:not(:has(select, .units-inline, .xr-cases, .xr-roomctl)) { display: none !important; }
+}
+/* 2. Label / value rows line up on the first line of text. */
+.ex-dl > div { align-items: baseline; }
+.ex-dl dt { line-height: 1.45; }
+/* 3. No empty print-footer box on screen; the feedback link sits close to the end of the report. */
+@media screen { .xr-printfoot-wrap { display: none !important; } }
+.xr-result > .xr-issue { margin-top: -30px; }
+/* 4. "More detail" reads as a labeled divider row with Show / Hide on the right. */
+.xr-more-btn { align-self: stretch !important; justify-content: space-between !important; padding: 10px 0 !important; border: 0 !important; border-top: 1px solid #E5E7EB !important; border-bottom: 1px solid #E5E7EB !important; border-radius: 0 !important; background: none !important; }
+.xr-more-btn:hover { background: none !important; }
+.xr-more-l { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B7280; }
+.xr-more-a { margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+.xr-more-btn svg { color: var(--navy); }
+/* 8. Question tags all the same width, so the questions start in one column. */
+.flag-tag { font-size: 10.5px !important; }
+/* 9. Four at-a-glance cards sit 2 by 2. */
+.cmb-glance:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+/* 11–14. Print: headings stay with what follows; short tables and lists aren't split; the footer doesn't get a page of its own. */
+@media print {
+  .xr-sec > h2, .xr-sec h2, .cl-head, .ex h3 { break-after: avoid; page-break-after: avoid; }
+  table, [role="table"], .cmb-files ul, .cmb-glance, .rb-list, .xr-kpis { break-inside: avoid; page-break-inside: avoid; }
+  .xr-printfoot-wrap, .print-foot { break-before: avoid; page-break-before: avoid; }
+  .xr-result > .xr-printfoot-wrap { margin-top: -12px; }
+}

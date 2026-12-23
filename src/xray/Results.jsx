@@ -14,7 +14,7 @@ import { savePdf } from './pdf.js';
 import Share from '../components/Share.jsx';
 import PreparedEdit from './PreparedEdit.jsx';
 import DealTrack from './DealTrack.jsx';
-import PropLine, { propInfo, stripProp } from './PropLine.jsx';
+import PropLine, { propInfo, stripProp, splitFacts, PageFootnote } from './PropLine.jsx';
 import { dealOf } from '../components/DealList.jsx';
 import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
@@ -124,6 +124,8 @@ function Table({ head, rows, firstWidth = '1.6fr', label, nowrapHead }) {
   );
 }
 
+// A check's text often starts with its own title ("Repairs & maintenance: Jul '26 was…"); say the name once.
+const dropLead = (t, w) => { const a = String(t || '').trim(), b = String(w || ''); if (!a) return b; const re = new RegExp('^\\s*' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:.\u2013\u2014-]\\s*', 'i'); return re.test(b) ? b.replace(re, '').replace(/^./, (c) => c.toUpperCase()) : b; };
 // OM executive summary: the deal in the OM's own terms, condensed for a meeting.
 // "More detail": secondary sections, folded on screen. Print and the PDF always show them.
 function More({ children, label = 'More detail' }) {
@@ -132,7 +134,7 @@ function More({ children, label = 'More detail' }) {
   useEffect(() => { const on = (e) => { const b = bodyRef.current; if (b && e.detail && b.querySelector('#' + CSS.escape(e.detail))) setOpen(true); }; window.addEventListener('perdoor:reveal', on); return () => window.removeEventListener('perdoor:reveal', on); }, []);
   return (
     <div className={'xr-more' + (open ? ' open' : '')}>
-      <button type="button" className="xr-more-btn no-print" aria-expanded={open} onClick={() => setOpen(!open)}><span>{open ? 'Hide detail' : label}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      <button type="button" className="xr-more-btn no-print" aria-expanded={open} onClick={() => setOpen(!open)}><span className="xr-more-l">{label}</span><span className="xr-more-a">{open ? 'Hide' : 'Show'}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
       <div ref={bodyRef} className="xr-more-body" hidden={!open}>{children}</div>
     </div>
   );
@@ -184,7 +186,7 @@ function BottomLine({ view, looks }) {
   return (
     <section className="xr-sec xr-bottom" aria-label="Bottom line">
       <h2 className="xr-bottom-h">Bottom line{view.kind === 'location' ? <span className="xr-bottom-note">Within 3 miles</span> : null}</h2>
-      <ul>{lines.map((x, i) => <li key={i}>{typeof x === 'string' ? x : <><b>Check first:</b> {x.t ? x.t + '. ' : ''}{x.w}</>}</li>)}</ul>
+      <ul>{lines.map((x, i) => <li key={i}>{typeof x === 'string' ? x : <><b>Check first:</b> {x.t ? x.t + '. ' : ''}{dropLead(x.t, x.w)}</>}</li>)}</ul>
     </section>
   );
 }
@@ -338,7 +340,7 @@ function CloserLook({ items, onAsk, counts, onComment }) {
       <ol className="cl-list">
         {list.map((x, i) => (
           <li key={i}>
-            <span className="cl-txt">{x.t ? <b>{x.t}</b> : null}<span>{x.w}{x.p ? <span className="src-page">p. {x.p}</span> : null}</span></span>
+            <span className="cl-txt">{x.t ? <b>{x.t}</b> : null}<span>{dropLead(x.t, x.w)}{x.p ? <span className="src-page">p. {x.p}</span> : null}</span></span>
             <span className="cl-acts no-print">
               {x.to ? <button type="button" className="cl-go" onClick={() => go(x.to)}>Show</button> : null}
               {onAsk ? <button type="button" className="cl-go" onClick={() => onAsk('Tell me more about this: ' + (x.t ? x.t + ': ' : '') + x.w)}><Chat size={13} />Ask</button> : null}
@@ -361,7 +363,7 @@ function Flags({ items, onAsk, flag }) {
     <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
       {items.map((f, i) => (
         <li key={i} className={'flag-li' + (f.tag ? ' has-tag' : '')} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line)' : 'none', breakInside: 'avoid' }}>
-          {f.tag ? <span style={{ flex: '0 0 86px', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
+          {f.tag ? <span className="flag-tag" style={{ flex: '0 0 100px', boxSizing: 'border-box', whiteSpace: 'nowrap', textAlign: 'center', marginTop: 1, padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', background: f.tone === 'info' ? '#E8EEFB' : 'var(--warn-tag-bg)', color: f.tone === 'info' ? 'var(--navy)' : 'var(--warn-tag-fg)' }}>{f.tag}</span>
             : flag ? <span className="flag-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></span> : <span aria-hidden="true" style={{ flex: '0 0 8px', width: 8, height: 8, marginTop: 7, borderRadius: 99, background: 'var(--navy)' }} />}
           <span className="flag-txt" style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--body)' }}>{f.text}{f.page ? <span className="src-page" title={'From page ' + f.page + ' of the document'}>p. {f.page}</span> : null}</span>
           {onAsk && typeof f.text === 'string' ? <button type="button" className="flag-ask no-print" onClick={() => onAsk(flag ? 'Tell me more about this: ' + f.text : f.text)} aria-label={'Ask: ' + f.text}><Chat size={14} />Ask</button> : null}
@@ -475,7 +477,7 @@ function FactsText({ text, address }) {
   return <>{text.slice(0, i)}<a className="xr-map" href={href} target="_blank" rel="noopener noreferrer" title="Open in Google Maps">{address}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span className="sr-only"> (opens map in a new tab)</span></a>{text.slice(i + address.length)}</>;
 }
 
-export default function Results({ deal, embedded, view: givenView, opts: optsIn = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor, sharedAsk, notes: givenNotes, room: sharedRoom }) {
+export default function Results({ pageName, deal, embedded, view: givenView, opts: optsIn = DEFAULT_OPTIONS, onOpts, raw: givenRaw, sample, shared, onAgain, truncated, uwInit, onAsk, mine, canForward, dealUnits, unitsFrom, onUnitsChange, onRunUpdate, savedAtInit, runAt, cases, onSaveCopy, getFiles, attach, chatFor, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   // Sections are no longer customized: every report shows them all. Only the names and the T12 basis carry over.
   const opts = { ...DEFAULT_OPTIONS, t12Basis: optsIn.t12Basis || 't12', preparedBy: optsIn.preparedBy || '', preparedFor: optsIn.preparedFor || '', myPrice: Number(optsIn.myPrice) > 0 ? Number(optsIn.myPrice) : 0 };
   const [, setNotesTick] = useState(0);
@@ -702,19 +704,20 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
     </div>
   );
   const prop = propInfo({ entryKey: !embedded && !sample && chatFor ? chatFor() : null, address: view.address, facts: view.facts, units: dealUnits });
-  const factsRest = stripProp(view.facts, prop.address, view.address);
+  const { built, note: footNote } = splitFacts(stripProp(view.facts, prop.address, view.address));
+  const factsRest = '';
   return (
     <article ref={artRef} onClick={openSrc} className={'xr-result' + (embedded ? ' xr-embedded' : '') + (srcPdf ? ' src-live' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {embedded ? null : <PrintHeader title={view.title} />}
       {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your properties.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
       {shared && !mine && attach ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Original files attached.</strong> The sender included the source documents with this report.</div> : null}
-      {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{srcFile ? <span className="no-print"> · <button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}<span className="dtrack-meta-acts">{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
+      {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current}</b> : null}{srcFile ? <span className="no-print"><button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}<span className="dtrack-meta-acts">{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
       <div className={embedded ? 'xr-headwrap' : 'xr-card' + (tracked ? ' xr-card-flow' : '')}>
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           <span className="xr-kind">{view.title}{sample ? ' · Sample' : ''}</span>
           {embedded ? <h2 className="cmb-name">{view.name}</h2> : (renaming ? <form className="xr-rename no-print" onSubmit={saveName}><input className="field" autoFocus value={nm} maxLength={80} onChange={(e) => setNm(e.target.value)} aria-label="Report name" onKeyDown={(e) => { if (e.key === 'Escape') setRenaming(false); }} /><button type="submit" className="btn btn-primary">Save</button><button type="button" className="textlink" onClick={() => setRenaming(false)}>Cancel</button></form> : <h1 className="xr-name" style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{shownName}{canRename ? <button type="button" className="xr-rename-go no-print" aria-label="Rename this report" title="Rename" onClick={() => { setNm(shownName); setRenaming(true); }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button> : null}</h1>)}
-          {embedded ? null : <PropLine className={'xr-prop' + (tracked ? ' print-only' : '')} address={prop.address} units={prop.units} />}
+          {embedded ? null : <PropLine className={'xr-prop' + (tracked ? ' print-only' : '')} address={prop.address} units={prop.units} built={built || prop.built} />}
           {factsRest ? <span className="xr-facts-m">{factsRest}</span> : null}
         </div>
         {!embedded && !sample && (activeRoom || getRoom) ? <span className="xr-roomctl no-print">{activeRoom ? <>{roomHere.length ? <span className="xr-here">{roomHere.slice(0, 3).map((n) => <i key={n}>{String(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</i>)}<em>{roomHere.length} here</em></span> : null}{!roomOpen ? <button type="button" className="xr-roombtn" onClick={() => setRoomOpen(true)}>Group chat</button> : null}</> : null}</span> : null}
@@ -728,7 +731,7 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
           </span>
         ) : null}
         {view.kind === 't12' && raw ? <span className="xr-print-view">{capOpen ? 'Your underwriting' + (cases && cases.list.length > 1 ? ' · ' + cases.current : '') + ' (adjusted from the T12)' : 'As reported in the T12'}</span> : null}
-        {tracked ? <span className="print-only">{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{srcFile ? <span className="no-print"> · <button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}</span> : runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current} · </b> : null}Run {full(runAt)}{savedAt && savedAt - runAt > 60000 ? ' · Updated ' + stamp(savedAt) : ''}{srcFile ? <span className="no-print"> · <button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}
+        {tracked ? <span className="print-only">{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current}</b> : null}{srcFile ? <span className="no-print"><button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}</span> : runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current}</b> : null}{srcFile ? <span className="no-print"><button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}
         {tracked ? null : givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}
         {tracked ? (preparedLine ? <strong className="print-only">{preparedLine}</strong> : null) : onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}
       </div> : null}
@@ -926,7 +929,9 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} onAdd={noteKey && !(shared && !mine) ? (t) => addOwnNote(noteKey, t) : null} onEdit={noteKey ? (i, t) => editNote(noteKey, i, t) : null} />}
       {attach && !embedded ? <Attachments att={attach} /> : null}
 
-      {embedded ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
+      {footNote ? <p className="xr-footnote" data-fn={footNote}>{footNote}</p> : null}
+      <PageFootnote text={footNote} page={embedded ? pageName : ''} />
+      {embedded ? null : <div className="xr-printfoot-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
         <PrintFooter />
       </div>}
       {!embedded && !sample ? <ReportIssue kind={view.kind} figures={(view.kpis || []).map((k) => k.l).concat((view.compare || []).map((r) => r.label)).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 24)} /> : null}

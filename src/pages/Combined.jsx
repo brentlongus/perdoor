@@ -256,8 +256,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         <header className={'cmb-head' + (chatId && mine !== false && dealOf(chatId) ? ' cmb-head-flow' : '')}>
           <span className="xr-kind">Combined Property Report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>
-          {(() => { const v = parts && parts.map((p) => p.view); const pi = propInfo({ entryKey: chatId, address: v && (v.find((x) => x.address) || {}).address, facts: v && v.map((x) => x.facts || '').join(' · ') }); return <PropLine className="xr-prop cmb-prop" address={pi.address} units={pi.units} />; })()}
-          <span className="cmb-sub print-only">{count || (parts ? parts.length : 0)} X-Rays · Made {made}</span>
+          {(() => { const v = parts && parts.map((p) => p.view); const pi = propInfo({ entryKey: chatId, address: v && (v.find((x) => x.address) || {}).address, facts: v && v.map((x) => x.facts || '').join(' · ') }); return <PropLine className="xr-prop cmb-prop" address={pi.address} units={pi.units} built={pi.built} />; })()}
           {preparedLine ? <strong className={'cmb-prep' + (onPrepared ? ' print-only' : '')}>{preparedLine}</strong> : null}
         </header>
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
@@ -284,7 +283,6 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
               {parts.map((p) => (
                 <a key={p.id} className="cmb-card" href={'#' + p.id} onClick={(e) => { e.preventDefault(); const el = document.getElementById(p.id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' }); }}>
                   <span className="cmb-type">{SHORT[p.type] || p.view.title}</span>
-                  <strong>{p.view.name}</strong>
                   <dl>{(p.view.kpis || []).slice(0, 4).map((k) => <div key={k.l}><dt>{k.l}</dt><dd>{k.v}</dd></div>)}</dl>
                 </a>
               ))}
@@ -300,13 +298,13 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             {summary && summary.text ? <p className="cmb-sum-src">Written by AI from the figures in the reports below. Check it against them.</p> : null}
           </section> : null}
           {parts.map((p) => (
-            <section key={p.id} id={p.id} className="cmb-part" data-part={SHORT[p.type] || p.view.title} style={{ '--part': '"' + (SHORT[p.type] || p.view.title) + ' · "' }}>
+            <section key={p.id} id={p.id} className="cmb-part" data-part={SHORT[p.type] || p.view.title} style={{ '--part': '"' + (SHORT[p.type] || p.view.title) + ' · "', page: 'cmbp' + p.id.replace(/\D/g, '') }}>
               <div className="cmb-banner">
                 <span className="cmb-banner-k">{(SHORT[p.type] || p.view.title) + ' X-Ray'}</span>
-                <strong>{p.view.name}</strong>
+                <strong>{name}</strong>
                 {(() => { const n = (lookItems(p.view) || []).length; return n ? <span className="cmb-banner-f">{n === 1 ? '1 flag' : n + ' flags'}</span> : null; })()}
               </div>
-              <Results embedded view={p.view} raw={{ type: p.type, data: p.data }} uwInit={p.uw} opts={p.opts} />
+              <Results embedded pageName={'cmbp' + p.id.replace(/\D/g, '')} view={p.view} raw={{ type: p.type, data: p.data }} uwInit={p.uw} opts={p.opts} />
             </section>
           ))}
         </>}
@@ -319,7 +317,8 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         {(chatId || sharedAsk) && !chatOpen ? createPortal(<button type="button" className="ask-fab no-print" onClick={() => setChatOpen(true)} aria-label="Ask about these reports"><Chat size={18} color="#FFFFFF" /><span>Ask</span></button>, document.body) : null}
         {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
+        {/* Same page name as the last part, so the footer doesn't start a page of its own. */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid', page: parts && parts.length ? 'cmbp' + parts[parts.length - 1].id.replace(/\D/g, '') : undefined }}>
           <PrintFooter />
         </div>
       </article>
