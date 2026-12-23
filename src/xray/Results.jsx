@@ -20,7 +20,6 @@ import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
-import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
 import Look from '../components/Look.jsx';
@@ -926,7 +925,6 @@ export default function Results({ deal, embedded, view: givenView, opts: optsIn 
       {attach && !embedded ? <Attachments att={attach} /> : null}
 
       {embedded ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
-      <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)', breakInside: 'avoid' }}>{DISC_LEAD} {DISC_LEGAL}</p>
         <PrintFooter />
       </div>}
       {!embedded && !sample ? <ReportIssue kind={view.kind} figures={(view.kpis || []).map((k) => k.l).concat((view.compare || []).map((r) => r.label)).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 24)} /> : null}

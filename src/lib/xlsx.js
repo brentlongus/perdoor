@@ -423,14 +423,8 @@ export async function downloadXlsx(rows, { filename, title, name, facts, prepare
     }
   }
 
-  // Footer and disclaimer
-  r++;
-  merge(r);
-  ws.getCell(r, 1).value = DISC_LEAD + ' ' + DISC_LEGAL;
-  ws.getCell(r, 1).font = font({ size: 9, italic: true, color: { argb: MUTED } });
-  ws.getCell(r, 1).alignment = { wrapText: true };
-  ws.getRow(r).height = 28;
-  r++;
+  // Footer
+  r += 2;
   ws.getCell(r, 1).value = url ? { text: TAGLINE + ' · Open this report online', hyperlink: url } : { text: TAGLINE_WEB, hyperlink: 'https://perdoor.com' };
   ws.getCell(r, 1).font = font({ size: 9, color: { argb: NAVY }, underline: true });
 

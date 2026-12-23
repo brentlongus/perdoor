@@ -32,7 +32,6 @@ import DealTrack from '../xray/DealTrack.jsx';
 import { lookItems } from '../xray/metrics.js';
 import { dealOf } from '../components/DealList.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
-import { DISC_LEAD, DISC_LEGAL } from '../lib/disclaimer.js';
 import { slug } from '../lib/fmt.js';
 import { track } from '../lib/track.js';
 
@@ -321,7 +320,6 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         {chatOpen ? <AskChat id={chatId} shared={chatId ? null : sharedAsk} room={activeRoom} onClose={() => setChatOpen(false)} /> : null}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
-          <p className="xr-disc" style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted2)' }}>{DISC_LEAD} {DISC_LEGAL}</p>
           <PrintFooter />
         </div>
       </article>
