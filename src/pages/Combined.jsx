@@ -262,7 +262,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         {adding && onAdd ? <AddToDeal have={have || []} onDone={onAdd} onClose={() => setAdding(false)} /> : null}
         {!parts ? <p className="page-blurb">Putting the reports together…</p> : <>
           {failed ? <div role="note" className="xr-missing">{failed === 1 ? 'One report' : failed + ' reports'} couldn’t be opened and {failed === 1 ? 'is' : 'are'} left out.</div> : null}
-          {prep.noDisc ? null : <p className="cmb-disc print-only">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}
+          
           {/* Where to go: the parts only, no page numbers. On screen it sticks to the top and shows where you are; in print it's a short contents list. */}
           <nav className={'cmb-jump' + (chatId && mine !== false && dealOf(chatId) ? (pinned ? ' cmb-jump-pin' : ' cmb-jump-off') : '')} aria-label="Jump to">
             <span className="cmb-here"><b>{name}</b>{here ? <> · {here}</> : null}</span>
@@ -290,6 +290,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
             </div>
           </section>
           <FilesUsed parts={parts} prepared={onPrepared ? <span className="cmb-prep-edit"><PreparedEdit by={prep.by} forWho={prep.for} onChange={(v) => setPrepared({ ...prep, by: v.by, for: v.forWho })} /></span> : null} />
+          {prep.noDisc ? null : <p className="cmb-disc cmb-disc-end">This report is a starting point built from the files provided, not a replacement for your own underwriting, so confirm key figures against the source documents.</p>}
           {summary || canWrite ? <section id="cmb-sum" className="xr-sec keep cmb-sum" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>Executive summary</h2>
             {summary && summary.text ? <SummaryText text={summary.text} />

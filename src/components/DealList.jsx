@@ -111,7 +111,7 @@ function MemoPad({ d, onClose, setRecent }) {
 }
 
 // One number for the gray line when the main report's own summary has none: asking price, NOI or occupancy.
-function keyFigure(d) {
+export function keyFigure(d) {
   const rows = d.all.flatMap((x) => (Array.isArray(x.keys) ? x.keys : []).concat(Array.isArray(x.sx) ? x.sx : []));
   const find = (re) => { const r = rows.find(([l, v]) => re.test(String(l)) && v && /\d/.test(String(v))); return r ? String(r[1]).trim() : ''; };
   const ask = find(/asking|list price|offering price|^price$/i);
@@ -221,7 +221,7 @@ function Hit({ label, value, q }) {
   return <span className="dl-hit">Matched: {label !== 'Asked' ? label + ': ' : 'you asked “'}{from ? '…' : ''}{value.slice(from, i)}<mark>{value.slice(i, i + q.length)}</mark>{value.slice(i + q.length, end)}{label === 'Asked' ? '”' : ''}</span>;
 }
 
-const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
+export const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
 
 export default function DealList({ recent, setRecent, onChat }) {
   const [since] = useState(() => lastHomeVisit());
@@ -284,7 +284,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   const kind = tab !== 'all' ? tab : typedKind || 'all';
   const list = kind === 'all' ? matched : matched.filter((d) => d.by[kind]);
   const demoKeys = demoNew ? list.slice(0, 2).map((d) => d.key) : [];
-  const showBar = deals.length >= 3;
+  const showBar = false; // search now lives in the header (the search icon next to the avatar)
   const kindsHere = KINDS.filter((k) => deals.some((d) => d.by[k]));
 
   const star = (d) => { let out; if (d.starred) d.all.filter((x) => x.starred).forEach((x) => { out = toggleStar(x.id); }); else out = toggleStar(d.lead.id); if (out) setRecent(out); };

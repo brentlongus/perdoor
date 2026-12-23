@@ -7,6 +7,7 @@ import { linkProps } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
 import { navigate } from '../lib/router.js';
 import TellMenu from './TellMenu.jsx';
+import SearchBtn from './SearchModal.jsx';
 import { listRecent } from '../xray/recent.js';
 // Anyone with saved X-Rays (signed in or not) gets the tour link in the footer, not on the home page.
 const hasRecent = () => { try { return listRecent().length > 0; } catch (e) { return false; } };
@@ -31,6 +32,7 @@ export function AccountNav({ dark }) {
     <nav className={'acct-nav' + (dark ? ' dark' : '')} aria-label="Account">
       {paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}
       {paywall ? (account ? <a className="acct-pill" {...linkProps('/account')}>{account.plan === 'free' ? Math.max(0, account.left) + ' free left' : account.planName}</a> : null) : null}
+      {hasRecent() ? <SearchBtn dark={dark} /> : null}
       <Avatar dark={dark} />
     </nav>
   );

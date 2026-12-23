@@ -190,7 +190,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <NewXray zone onFile={onFile} onFiles={onFiles} /><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2><span className="rh-right"><span id="rh-search" className="rh-search" />{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
+            <NewXray zone onFile={onFile} onFiles={onFiles} /><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2><span className="rh-right">{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
             {combining ? <p className="recent-hint">Tick the reports to put together, then make one report from them. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
             {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your properties" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
