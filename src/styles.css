@@ -4159,3 +4159,14 @@ section.recent .dl .dl-list > .dl-row:hover .dl-photo-none { background: #E5E9F0
   .recent-head.rh-clean > .rh-right { flex-wrap: nowrap !important; gap: 12px !important; }
   .nxb-btn { padding: 0 14px !important; }
 }
+/* Address or property name: matches drop down under the box. */
+.nxm-find { position: relative; display: block; }
+.nxm-find .field { width: 100%; }
+.nxm-find .field::placeholder { color: #9CA3AF; }
+.nxm-sugg { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; list-style: none; margin: 0; padding: 4px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: 0 14px 34px -12px rgba(15, 23, 42, .28); max-height: 260px; overflow-y: auto; }
+.nxm-sugg li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+.nxm-sugg li svg { flex: none; margin-top: 3px; color: #1E3A8A; }
+.nxm-sugg li.on { background: #F3F4F6; }
+.nxm-sugg li span { display: flex; flex-direction: column; min-width: 0; }
+.nxm-sugg li strong { font-size: 14px; font-weight: 600; color: #111827; }
+.nxm-sugg li small { font-size: 12.5px; color: #6B7280; }

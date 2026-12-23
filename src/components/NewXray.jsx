@@ -24,6 +24,22 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   const [nm, setNm] = useState(false); // the New property window is open
   const [chosen, setChosen] = useState([]); // files picked in the window, run when Go is pressed
   const [goMsg, setGoMsg] = useState('');
+  const [sugg, setSugg] = useState([]); // place matches for what's typed in Address
+  const [hl, setHl] = useState(-1);
+  const [picked, setPicked] = useState(null); // a match the person chose
+  // Look up places as they type (a property name or part of an address), after a short pause.
+  useEffect(() => {
+    if (!nm || chosen.length || picked) { setSugg([]); return undefined; }
+    const q = addr.trim();
+    if (q.length < 3 || /\b\d{5}\s*$/.test(q)) { setSugg([]); return undefined; }
+    let live = true;
+    const t = setTimeout(() => {
+      fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'places', q }) })
+        .then((r) => (r.ok ? r.json() : null)).then((j) => { if (live) { setSugg((j && j.places) || []); setHl(-1); } }).catch(() => {});
+    }, 350);
+    return () => { live = false; clearTimeout(t); };
+  }, [addr, nm, chosen.length, picked]);
+  const choose = (p) => { setPicked(p); setAddr([p.name, p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')); setSugg([]); setAddrMsg(''); setGoMsg(''); };
   const chooseRef = useRef(null);
   chooseRef.current = nm ? (list) => { const fs = Array.from(list || []).filter(Boolean); if (fs.length) { setChosen((prev) => [...prev, ...fs].slice(0, 4)); setGoMsg(''); } } : null;
   useEffect(() => { if ((open || zmode === 'mail' || nm) && account && !inbox) inboxInfo(false).then(setInbox).catch(() => setInbox({ address: '', ready: false })); }, [open, zmode, nm, account, inbox]);
@@ -38,10 +54,11 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   };
   const go = (e) => {
     if (e) e.preventDefault();
+    if (picked && picked.zip && (picked.street || picked.name)) { navigate('/location-xray?street=' + encodeURIComponent(picked.street || picked.name) + '&zip=' + picked.zip); return; }
     const a = addr.trim();
     const zip = (a.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || '';
     const street = a.replace(/\b\d{5}(?:-\d{4})?\b(?!.*\b\d{5}\b)/, '').split(',')[0].trim();
-    if (!/^\d+\s+\S/.test(street)) { setAddrMsg('Start with the street number, like 2422 S Loop 336 W, Conroe, TX 77304.'); return; }
+    if (!/^\d+\s+\S/.test(street)) { setAddrMsg(sugg.length ? 'Pick a match from the list, or type the full street address.' : 'Type a property name and pick it from the list, or the full street address with ZIP.'); return; }
     if (!zip) { setAddrMsg('Add the 5-digit ZIP code at the end.'); return; }
     setAddrMsg('');
     navigate('/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip);
@@ -86,7 +103,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   ) : null;
   // The New deal drop zone at the top of Your deals: drop or choose files; Location and Email it in sit beside it.
   if (zone) {
-    const close = () => { setNm(false); setChosen([]); setGoMsg(''); setAddrMsg(''); };
+    const close = () => { setNm(false); setChosen([]); setGoMsg(''); setAddrMsg(''); setSugg([]); setPicked(null); };
     const start = () => {
       if (chosen.length) { setPendingDealKey(null); const fs = chosen; close(); if (onFiles && fs.length > 1) onFiles(fs); else onFile(fs[0]); return; }
       if (addr.trim()) { go(); return; }
@@ -99,7 +116,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
         <button type="button" className="btn btn-primary nxb-btn" onClick={() => setNm(true)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>New<span className="nxb-long">&nbsp;property</span></button>
         {nm ? (
           <Modal title="New property" className="nxm" onClose={close}>
-            <p className="nxm-lead">Start from the files you have, or from just the address.</p>
+            <p className="nxm-lead">Start from the files you have, or find the property by name or address.</p>
             <div className={'nxm-files' + (over && onZone ? ' drop-on' : '')} data-zone="1">
               <button type="button" className="nxm-pick" onClick={() => { if (input.current) input.current.click(); }}>
                 <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
@@ -109,8 +126,27 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
             </div>
             <div className="nxm-or" aria-hidden="true"><span>or</span></div>
             <label className="nxm-addr">
-              <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>Address</strong>
-              <input className="field" value={addr} onChange={(e) => { setAddr(e.target.value); if (addrMsg) setAddrMsg(''); if (goMsg) setGoMsg(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); start(); } }} placeholder="Street address, city, state and ZIP" aria-describedby="nxm-msg" maxLength={140} disabled={chosen.length > 0} />
+              <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>Address or property name</strong>
+              <span className="nxm-find">
+                <input className="field" value={addr} role="combobox" aria-expanded={sugg.length > 0} aria-controls="nxm-sugg" aria-autocomplete="list" onChange={(e) => { setAddr(e.target.value); setPicked(null); if (addrMsg) setAddrMsg(''); if (goMsg) setGoMsg(''); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' && sugg.length) { e.preventDefault(); setHl((h) => Math.min(sugg.length - 1, h + 1)); }
+                    else if (e.key === 'ArrowUp' && sugg.length) { e.preventDefault(); setHl((h) => Math.max(0, h - 1)); }
+                    else if (e.key === 'Enter') { e.preventDefault(); if (hl >= 0 && sugg[hl]) choose(sugg[hl]); else start(); }
+                    else if (e.key === 'Escape' && sugg.length) { e.stopPropagation(); setSugg([]); }
+                  }}
+                  placeholder="Elux at McQueen, Chandler  or  1750 S Senate St, Chandler, AZ 85286" aria-describedby="nxm-msg" maxLength={140} disabled={chosen.length > 0} />
+                {sugg.length ? (
+                  <ul id="nxm-sugg" className="nxm-sugg" role="listbox">
+                    {sugg.map((p, i) => (
+                      <li key={p.label} role="option" aria-selected={i === hl} className={i === hl ? 'on' : ''} onMouseDown={(e) => { e.preventDefault(); choose(p); }} onMouseEnter={() => setHl(i)}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                        <span><strong>{p.name || p.street}</strong><small>{[p.name ? p.street : '', p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</small></span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </span>
               {chosen.length ? <span className="nxm-hint">Files go first. Add the Location X-Ray from the property once it's made.</span> : null}
             </label>
             <span id="nxm-msg" className="nxz-addr-msg" aria-live="polite">{addrMsg || goMsg}</span>

@@ -80,6 +80,42 @@ async function geoapifyMatch(text, zip) {
   if (!m) return null;
   return { lat: Number(m.lat), lng: Number(m.lon), matched: m.formatted || '', city: m.city || m.town || m.village || '', state: stAbbr(m.state_code || m.state), zip: m.postcode || zip, via: 'geoapify', approx: !(m.housenumber || ['building', 'amenity'].includes(m.result_type)) };
 }
+// Place search for the New property window: a property name or a partial address → up to 6 US matches,
+// each with the name (if it's a named place), a street line, city, state and ZIP. Geoapify first, OpenStreetMap as backup.
+export async function placesFor(q) {
+  const text = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (text.length < 3) return [];
+  const out = [];
+  const add = (x) => { if (x.zip && (x.street || x.name) && !out.some((y) => y.label === x.label)) out.push(x); };
+  const key = env('GEOAPIFY_API_KEY') || env('GEOAPIF_API_KEY');
+  if (key) {
+    const u = new URL(GEOAPIFY() + '/v1/geocode/autocomplete');
+    u.searchParams.set('text', text); u.searchParams.set('filter', 'countrycode:us'); u.searchParams.set('format', 'json'); u.searchParams.set('limit', '6'); u.searchParams.set('apiKey', key);
+    const r = await timed(u.toString(), {}, 8000).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    ((j && j.results) || []).forEach((m) => {
+      if (['country', 'state', 'county', 'postcode', 'city'].includes(m.result_type)) return;
+      const street = [m.housenumber, m.street].filter(Boolean).join(' ');
+      const city = m.city || m.town || m.village || '', st = stAbbr(m.state_code || m.state), zip = String(m.postcode || '').slice(0, 5);
+      const name = m.name && m.name !== street ? m.name : '';
+      add({ name, street, city, state: st, zip, label: [name, street, city, [st, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') });
+    });
+  }
+  if (out.length < 3) {
+    const u = new URL(NOMINATIM() + '/search');
+    u.searchParams.set('q', text); u.searchParams.set('countrycodes', 'us'); u.searchParams.set('format', 'jsonv2'); u.searchParams.set('addressdetails', '1'); u.searchParams.set('limit', '6');
+    const r = await timed(u.toString(), {}, 8000).catch(() => null);
+    const list = r && r.ok ? await r.json().catch(() => null) : null;
+    (Array.isArray(list) ? list : []).forEach((m) => {
+      const a = m.address || {};
+      const street = [a.house_number, a.road].filter(Boolean).join(' ');
+      const city = a.city || a.town || a.village || a.hamlet || '', st = stAbbr(a['ISO3166-2-lvl4'] ? a['ISO3166-2-lvl4'].split('-')[1] : a.state), zip = String(a.postcode || '').slice(0, 5);
+      const name = m.name && m.name !== street && m.name !== a.road ? m.name : '';
+      add({ name, street, city, state: st, zip, label: [name, street, city, [st, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') });
+    });
+  }
+  return out.slice(0, 6);
+}
 async function osmMatch(text, zip) {
   const u = new URL(NOMINATIM() + '/search');
   u.searchParams.set('q', text);

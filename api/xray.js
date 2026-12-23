@@ -3,7 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
-import { locationSnapshot, aerialFor, LocError } from './_location.js';
+import { locationSnapshot, aerialFor, placesFor, LocError } from './_location.js';
 import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
@@ -27,6 +27,11 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? safeJson(req.body) : req.body;
   if (!body || typeof body !== 'object') return fail(res, 400, 'Nothing was uploaded.');
   const { name, kind, data, text, note, expect, mode, question } = body;
+  // Place search for the New property window (a property name or part of an address); no AI, not counted as an X-Ray.
+  if (mode === 'places') {
+    try { return res.status(200).json({ places: await placesFor(body.q) }); }
+    catch (e) { return res.status(200).json({ places: [] }); }
+  }
   // The site aerial for a property's picture: an address lookup and a map link, no AI, not counted as an X-Ray.
   if (mode === 'aerial') {
     const street = String(body.street || '').trim().slice(0, 120), zip = String(body.zip || '').replace(/[^0-9]/g, '').slice(0, 5);
