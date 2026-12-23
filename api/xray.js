@@ -3,7 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
-import { locationSnapshot, LocError } from './_location.js';
+import { locationSnapshot, aerialFor, LocError } from './_location.js';
 import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
@@ -27,6 +27,13 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? safeJson(req.body) : req.body;
   if (!body || typeof body !== 'object') return fail(res, 400, 'Nothing was uploaded.');
   const { name, kind, data, text, note, expect, mode, question } = body;
+  // The site aerial for a property's picture: an address lookup and a map link, no AI, not counted as an X-Ray.
+  if (mode === 'aerial') {
+    const street = String(body.street || '').trim().slice(0, 120), zip = String(body.zip || '').replace(/[^0-9]/g, '').slice(0, 5);
+    if (street.length < 4 || zip.length !== 5) return fail(res, 400, 'Need a street address and ZIP.');
+    try { return res.status(200).json({ url: await aerialFor(street, zip) }); }
+    catch (e) { return res.status(200).json({ url: '' }); }
+  }
   const askMode = mode === 'ask';
   const chatMode = mode === 'chat';
   const sumMode = mode === 'summary';

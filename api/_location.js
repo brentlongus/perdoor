@@ -548,6 +548,12 @@ function withEmployers(near, jobs) {
   return { ...rest, employers: [...centers, ...sites.sort((a, b) => a.mi - b.mi)].slice(0, 10) };
 }
 
+// Just the site aerial for an address (for the property's picture on Your properties): a small satellite view, no report.
+export async function aerialFor(street, zip) {
+  const pt = await geocode(street, zip);
+  const m = pt ? maps(pt, 0) : null;
+  return m && m.site ? m.site.replace(/\/\d+x\d+@2x\?/, '/240x180@2x?') : '';
+}
 export async function locationSnapshot(street, zip) {
   const pt = await geocode(street, zip);
   const [drives, near, about] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null), aboutPlace(pt).catch(() => ({}))]);

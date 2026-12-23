@@ -87,5 +87,29 @@ export async function thumbForDeal(d) {
     const t = await getThumb(x.id);
     if (t && t.src) return t.src;
   }
-  return '';
+  return aerialForAddress(d.addr);
+}
+
+// No cover and no Location X-Ray: look up the address once and keep a small site aerial for it.
+const asking = new Map();
+export function aerialForAddress(addr) {
+  const a = String(addr || '').trim();
+  const zip = (a.match(/\b(\d{5})(?:-\d{4})?\s*$/) || [])[1];
+  const street = a.split(',')[0].trim();
+  if (!zip || !/^\d+\s+\S/.test(street)) return Promise.resolve('');
+  const key = 'addr:' + street.toLowerCase().replace(/\s+/g, ' ') + '|' + zip;
+  if (asking.has(key)) return asking.get(key);
+  const p = (async () => {
+    const t = await getThumb(key);
+    if (t) return t.src || '';
+    try {
+      const r = await fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'aerial', street, zip }) });
+      const j = r.ok ? await r.json() : null;
+      const src = (j && j.url) || '';
+      if (r.ok) await putThumb(key, { src, kind: 'aerial' });
+      return src;
+    } catch (e) { return ''; }
+  })();
+  asking.set(key, p);
+  return p;
 }
