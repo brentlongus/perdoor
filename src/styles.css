@@ -3886,3 +3886,27 @@ section.recent > .nxz ~ .dl { margin-top: 4px; }
 .sm-row.on .sm-kinds i { background: #FFFFFF; }
 @media (max-width: 640px) { .sm-back { padding-top: 8vh; } .sm-kinds { display: none; } }
 .cmb-disc.cmb-disc-end { margin: 6px 0 0; font-size: 13px; color: #4B5563; border-left-color: #9CA3AF; background: #F9FAFB; }
+/* Your properties, polished: a dark rule under the title with a count and sort; quieter report chips; one clear way to the Combined Property Report. */
+.recent-head.rh-clean { padding-bottom: 12px !important; border-bottom: 1.5px solid #111827; }
+.rh-count { margin-left: 8px; font-size: 14px; font-weight: 500; color: #6B7280; letter-spacing: 0; }
+.rh-count:empty { display: none; }
+.rh-sortctl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6B7280; }
+.rh-sortctl select { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #111827; cursor: pointer; padding: 2px 2px; }
+section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !important; }
+.dl-units { color: #6B7280; font-weight: 400; }
+.dl-kinds { gap: 4px 14px !important; align-items: center; }
+.dl-k, .dl-k.on { height: auto !important; padding: 2px 0 !important; border: 0 !important; background: none !important; border-radius: 0 !important; font-size: 13px !important; }
+.dl-k.on { color: #374151 !important; font-weight: 600 !important; }
+.dl-k.on svg { color: #111827 !important; }
+.dl-k.on:hover { color: #111827 !important; text-decoration: underline; text-underline-offset: 3px; background: none !important; }
+.dl-k:not(.on):not(.dl-k-sum) { color: #9CA3AF !important; font-weight: 500 !important; }
+.dl-k:not(.on):not(.dl-k-sum):hover { color: #374151 !important; }
+.dl-k.dl-k-sum { margin-left: auto; padding: 6px 12px !important; border-radius: 7px !important; background: #111827 !important; color: #FFFFFF !important; font-weight: 600 !important; }
+.dl-k.dl-k-sum:hover { background: #374151 !important; text-decoration: none; }
+.dl-flag .recent-look { text-decoration: none !important; border-bottom: 0 !important; color: #6B7280; font-size: 12.5px; }
+.dl-flag .recent-look:hover { color: #111827; }
+@media (max-width: 640px) { .dl-k.dl-k-sum { margin-left: 0; } }
+.dl-k.dl-k-sum { margin-left: 6px !important; }
+@media (max-width: 640px) { .recent-head.rh-clean { flex-wrap: nowrap !important; } .dl-k.dl-k-sum { margin-left: 0 !important; } }
+@media (max-width: 640px) { .rh-title { white-space: nowrap; } .rh-sortlbl { display: none; } }
+@media (max-width: 640px) { .recent-head.rh-clean { justify-content: space-between !important; } }

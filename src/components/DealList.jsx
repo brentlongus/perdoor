@@ -111,6 +111,13 @@ function MemoPad({ d, onClose, setRecent }) {
 }
 
 // One number for the gray line when the main report's own summary has none: asking price, NOI or occupancy.
+// "Chandler, AZ" from an address like "1750 S Senate St, Chandler, AZ 85286" (nothing if the city isn't there).
+function cityOf(d) {
+  const a = String(d.addr || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (a.length < 3) return '';
+  const st = (a[2].match(/^[A-Za-z]{2}\b/) || [])[0];
+  return /\d/.test(a[1]) ? '' : a[1] + (st ? ', ' + st.toUpperCase() : '');
+}
 export function keyFigure(d) {
   const rows = d.all.flatMap((x) => (Array.isArray(x.keys) ? x.keys : []).concat(Array.isArray(x.sx) ? x.sx : []));
   const find = (re) => { const r = rows.find(([l, v]) => re.test(String(l)) && v && /\d/.test(String(v))); return r ? String(r[1]).trim() : ''; };
@@ -227,6 +234,11 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [since] = useState(() => lastHomeVisit());
   const [searchSlot, setSearchSlot] = useState(null);
   useEffect(() => { setSearchSlot(document.getElementById('rh-search')); }, []);
+  // The heading row (Your properties) holds the count and the sort control.
+  const [slots, setSlots] = useState({});
+  useEffect(() => { setSlots({ count: document.getElementById('rh-count'), sort: document.getElementById('rh-sort') }); }, []);
+  const [sortBy, setSortBy] = useState(() => { try { return localStorage.getItem('perdoor.sort') || 'recent'; } catch (e) { return 'recent'; } });
+  const pickSort = (v) => { setSortBy(v); try { localStorage.setItem('perdoor.sort', v); } catch (e) { /* fine */ } };
   // Preview: ?demo=new marks the first two properties as new, for display only (nothing is saved).
   const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
   const [memoOpen, setMemoOpen] = useState(null);
@@ -332,7 +344,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units ? <span className="dl-units"> – {units} units</span> : null}</a>{(demoNew && demoKeys.includes(d.key)) || d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units || cityOf(d) ? <span className="dl-units">{units ? ' · ' + units + ' units' : ''}{cityOf(d) ? ' · ' + cityOf(d) : ''}</span> : null}</a>{(demoNew && demoKeys.includes(d.key)) || d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {sub ? <span>{sub} · </span> : null}
@@ -402,11 +414,22 @@ export default function DealList({ recent, setRecent, onChat }) {
           ) : null}
         </div>
   );
-  const starredList = list.filter((d) => d.starred), rest = list.filter((d) => !d.starred);
+  const unitsN = (d) => Number(String(unitsOf(d.lead) || d.all.map(unitsOf).find(Boolean) || 0).replace(/[^\d]/g, '')) || 0;
+  const sorted = sortBy === 'name' ? list.slice().sort((a, b) => String(a.lead.name || '').localeCompare(String(b.lead.name || ''))) : sortBy === 'units' ? list.slice().sort((a, b) => unitsN(b) - unitsN(a)) : list;
+  const starredList = sorted.filter((d) => d.starred), rest = sorted.filter((d) => !d.starred);
+  const sortCtl = deals.length > 1 ? (
+    <label className="rh-sortctl"><span className="rh-sortlbl">Sort</span>
+      <select value={sortBy} onChange={(e) => pickSort(e.target.value)} aria-label="Sort your properties">
+        <option value="recent">Recent</option><option value="name">Name</option><option value="units">Units</option>
+      </select>
+    </label>
+  ) : null;
   return (
     <div className="dl">
       {/* Search sits in the heading row (Your properties … search) when the page has a slot for it. */}
       {showBar ? (searchSlot ? createPortal(<>{bar}</>, searchSlot) : bar) : null}
+      {slots.count && deals.length ? createPortal(<>{deals.length}</>, slots.count) : null}
+      {slots.sort && sortCtl ? createPortal(sortCtl, slots.sort) : null}
       {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
       {list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
