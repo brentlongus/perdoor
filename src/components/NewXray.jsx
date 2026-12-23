@@ -7,7 +7,7 @@ import { inboxInfo } from '../xray/inbox.js';
 const ACCEPT = 'application/pdf,.pdf,.xlsx,.xlsm,.xls,.csv';
 
 // Signed-in home: one "+" button for a new X-Ray. Its menu uploads files (OM, rent roll, T12) or looks up an
-// address for a Location X-Ray. Files can also be dropped anywhere on the page.
+// address for a Location X-Ray. Files can also be dropped on a property card to add them to it.
 export default function NewXray({ onFile, onFiles, zone = false }) {
   const [open, setOpen] = useState(false);
   const [addr, setAddr] = useState('');
@@ -46,7 +46,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
     return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', key); };
   }, [open]);
 
-  // Drop files anywhere on the page.
+  // Files can be dropped on the New property box (a new property) or on a property card (adds to it).
   useEffect(() => {
     let n = 0;
     const has = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
@@ -57,6 +57,9 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
       if (!has(e)) return; e.preventDefault(); n = 0; setOver(false); setOnCard(null); setOnZone(false);
       // Dropped on a deal card: the file joins that deal.
       const card = e.target && e.target.closest ? e.target.closest('[data-deal]') : null;
+      const zone = e.target && e.target.closest ? e.target.closest('[data-zone]') : null;
+      // Only the New property box and the property cards take files; a drop anywhere else does nothing.
+      if (!card && !zone) return;
       setPendingDealKey(card ? card.getAttribute('data-deal') : null);
       pick(e.dataTransfer.files);
     };
@@ -67,7 +70,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
     return () => { window.removeEventListener('dragover', move); window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', overF); window.removeEventListener('drop', drop); };
   }, [onFile, onFiles]);
 
-  const banner = over && document.querySelector('.dl-row') ? (
+  const banner = over && (onCard || onZone) ? (
     <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this property.</span></> : onZone ? <><strong>Drop to start a new property</strong><span>OM, rent roll or T12</span></> : <><strong>Drop on a property to add to it</strong><span>Or on New property to start one.</span></>}</div></div>
   ) : null;
   // The New deal drop zone at the top of Your deals: drop or choose files; Location and Email it in sit beside it.
@@ -129,7 +132,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
               </span>
             </div>
           ) : null}
-          <p className="nx-tip">Tip: you can also drop files anywhere on this page.</p>
+          
         </div>
       ) : null}
       {over && document.querySelector('.dl-row') ? (

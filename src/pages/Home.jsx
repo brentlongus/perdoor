@@ -190,7 +190,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2><span className="rh-right"><span id="rh-search" className="rh-search" />{account && !account.sync ? <SaveCloud /> : null}</span></div><NewXray zone onFile={onFile} onFiles={onFiles} />{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
+            <NewXray zone onFile={onFile} onFiles={onFiles} /><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2><span className="rh-right"><span id="rh-search" className="rh-search" />{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
             {combining ? <p className="recent-hint">Tick the reports to put together, then make one report from them. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
             {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your properties" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
@@ -237,7 +237,7 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
-        {!recent.length && compact ? <section className="recent" aria-label="Your properties"><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2></div><NewXray zone onFile={onFile} onFiles={onFiles} /><p className="recent-empty">Your reports will show here after you run one. Click New X-Ray, or drop a file anywhere on this page.</p></section> : null}
+        {!recent.length && compact ? <section className="recent" aria-label="Your properties"><NewXray zone onFile={onFile} onFiles={onFiles} /><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2></div><p className="recent-empty">Your reports will show here after you run one. Drop a file in the box above to get started.</p></section> : null}
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>

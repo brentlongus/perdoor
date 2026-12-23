@@ -7,7 +7,7 @@ import { navigate } from '../lib/router.js';
 
 // The deal at the top of each of its X-Rays (and its summary): name, facts, then tabs.
 // Summary · OM · Rent Roll · T12 · Location. A filled tab opens that X-Ray; an empty tab is a drop zone.
-// Files dropped anywhere on the page are added to this deal.
+// Files are added through the drop box on an empty tab; a drop elsewhere on the page is ignored.
 const ORDER = ['om', 'rr', 't12', 'loc'];
 const EMPTY = { om: 'the OM', rr: 'the rent roll', t12: 'the T12', loc: 'a Location X-Ray' };
 const units = (x) => {
@@ -34,15 +34,15 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   useEffect(() => { document.body.classList.toggle('dh-adding', !!adding); return () => document.body.classList.remove('dh-adding'); }, [adding]);
 
   const addFile = (f) => { if (!f || !d) return; setPending(f); setPendingDealKey(d.key); navigate('/x-ray'); };
-  // Drop a file anywhere on the page: it joins this deal.
+  // A file dropped elsewhere on the page is ignored (and kept from opening in the browser).
   useEffect(() => {
     if (!d) return undefined;
     let n = 0;
     const has = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
-    const enter = (e) => { if (!has(e)) return; e.preventDefault(); n += 1; setOver(true); };
+    const enter = (e) => { if (!has(e)) return; e.preventDefault(); n += 1; };
     const leave = (e) => { if (!has(e)) return; n = Math.max(0, n - 1); if (!n) setOver(false); };
     const overF = (e) => { if (has(e)) e.preventDefault(); };
-    const drop = (e) => { if (!has(e)) return; e.preventDefault(); n = 0; setOver(false); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) addFile(f); };
+    const drop = (e) => { if (!has(e)) return; e.preventDefault(); n = 0; setOver(false); }; // no page-wide drop: files go in the drop box on an empty tab
     window.addEventListener('dragenter', enter); window.addEventListener('dragleave', leave); window.addEventListener('dragover', overF); window.addEventListener('drop', drop);
     return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', overF); window.removeEventListener('drop', drop); };
     /* eslint-disable-next-line */

@@ -3857,5 +3857,6 @@ body.is-report .dhead { margin-top: -18px; }
 section.recent:has(> .nxz) { padding-top: 0 !important; }
 section.recent:has(> .nxz) > .recent-head.rh-clean { padding-top: 0 !important; }
 section.recent > .nxz { margin-bottom: 0 !important; }
-section.recent > .nxz ~ .dl { margin-top: 26px; padding-top: 14px; border-top: 1px solid #D1D5DB; }
-section.recent > .nxz ~ .dl > .dl-list { margin-top: 10px !important; }
+/* Drop zone first, then the list under its own heading. */
+section.recent > .nxz + .recent-head.rh-clean { margin-top: 10px !important; padding-top: 0 !important; }
+section.recent > .nxz ~ .dl { margin-top: 4px; }
