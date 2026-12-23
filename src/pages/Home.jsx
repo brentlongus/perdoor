@@ -1,5 +1,4 @@
 import Subscribe from '../components/Subscribe.jsx';
-import ToolGlyph from '../components/ToolGlyph.jsx';
 import Wordmark from '../components/Wordmark.jsx';
 import ProductMark from '../components/ProductMark.jsx';
 import DropZone from '../components/DropZone.jsx';
@@ -10,6 +9,7 @@ import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
 import PlaceFind from '../xray/PlaceFind.jsx';
 import NewXray from '../components/NewXray.jsx';
+import { HeroStart, HeroPreview, MiniReport, openSampleProperty } from '../components/HeroStart.jsx';
 import { pickUpInbox } from '../xray/inbox.js';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
@@ -159,22 +159,25 @@ export default function Home({ onFeedback }) {
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
       {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><ProductMark width={104} /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
       {compact ? null : <>
-      <section className={'hero' + (returning ? ' hero-compact hero-light' : '')} aria-label="Upload a document">
+      <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
             {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Underwrite</span></div>}
-            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Get the snapshot.&nbsp;Fast.</h1>}
-            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12. Get the full property report in 90 seconds. <strong className="lede-strong">Your underwriting, supercharged.</strong>{paywall ? ' Your first 3 X-Rays are free.' : ''}</p>}
+            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Underwrite any deal in&nbsp;90&nbsp;seconds.</h1>}
+            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12, or type an address. Get the full property report.</p>}
+            {returning ? null : <HeroStart onFile={onFile} onFiles={onFiles} />}
+            {returning ? null : <p className="hs-more"><button type="button" className="hs-sample" onClick={openSampleProperty}>No file handy? Open the sample property <Arrow size={13} /></button><span className="hs-free">{paywall ? 'Your first 3 X-Rays are free' : 'Free to try · No account needed'}</span></p>}
+            {returning ? null : <p className="priv hs-priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
           </div>
-          <div className="drop-col">
+          {returning ? null : <div className="drop-col hp-col"><HeroPreview /></div>}
+          {!returning ? null : <div className="drop-col">
             <div className="drop-card">
               <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title={returning ? 'Drop an OM, rent roll or T12' : 'Drop your files here'} chip="PDF, Excel or CSV" />
             </div>
             {returning ? <AddrGo /> : null}
-            {returning ? null : <p className="priv"><Lock size={14} color={returning ? '#6B7280' : '#D4DAE6'} /><span><strong>Private.</strong> Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
-          </div>
+          </div>}
         </div>
       </section>
       </>}
@@ -239,7 +242,7 @@ export default function Home({ onFeedback }) {
               <article key={t.id} className="pcard">
                 <div className="pcard-head"><span className="pcard-name"><b className="pcard-main">{t.main}</b> <span className="xr">X-Ray</span></span></div>
                 <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
-                  <ToolGlyph type={t.type} />
+                  <MiniReport type={t.type} />
                   <span className="pcard-sample">See a sample <Arrow size={13} /></span>
                 </a>
                 <div className="pcard-body">

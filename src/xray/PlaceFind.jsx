@@ -12,7 +12,7 @@ export function parseAddress(text) {
   const street = a.replace(/\b\d{5}(?:-\d{4})?\b(?!.*\b\d{5}\b)/, '').split(',')[0].trim();
   return { street, zip };
 }
-const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false, autoFocus = false, onEnter, onType, id = 'pf', className = '', button = null }, ref) {
+const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false, autoFocus = false, onEnter, onType, id = 'pf', className = '', button = null, placeholder = '' }, ref) {
   const [addr, setAddr] = useState(initial);
   const [sugg, setSugg] = useState([]);
   const [hl, setHl] = useState(-1);
@@ -50,7 +50,7 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
       <span className="pf-row">
         <span className="pf-find">
           <input className="field" value={addr} disabled={disabled} autoFocus={autoFocus} role="combobox" aria-expanded={sugg.length > 0} aria-controls={id + '-list'} aria-autocomplete="list" aria-describedby={id + '-msg'} aria-label="Address or property name" maxLength={140}
-            placeholder="Elux at McQueen, Chandler  or  1750 S Senate St, Chandler, AZ 85286"
+            placeholder={placeholder || "Elux at McQueen, Chandler  or  1750 S Senate St, Chandler, AZ 85286"}
             onChange={(e) => { setAddr(e.target.value); setPicked(null); if (msg) setMsg(''); if (onType) onType(); }}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown' && sugg.length) { e.preventDefault(); setHl((h) => Math.min(sugg.length - 1, h + 1)); }

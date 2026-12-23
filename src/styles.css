@@ -4206,11 +4206,85 @@ form.addr.addr-one > .pf { grid-column: auto !important; }
 /* Property header band: light gray, edge to edge, from the top of the page down to the tabs; the report below stays white. */
 @media screen {
   .xr-result > .xr-topbar:has(+ .dhead) { margin-bottom: 0 !important; padding-bottom: 18px !important; border-bottom: 0 !important; background: #F7F8FA; box-shadow: 0 0 0 100vmax #F7F8FA; clip-path: inset(-100vmax -100vmax -72px -100vmax); }
-  body.is-report .dhead, .dhead { margin-top: -26px !important; }
+  body.is-report .dhead, .dhead { margin-top: -34px !important; }
   @media (max-width: 640px) { body.is-report .dhead, .dhead { margin-top: -16px !important; } }
   .dh-band { padding: 10px 0 20px; background: #F7F8FA; box-shadow: 0 0 0 100vmax #F7F8FA; clip-path: inset(0 -100vmax -1px -100vmax); position: relative; }
   .dh-band::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: -1px; border-bottom: 1px solid #E5E7EB; }
   .dh-band .dh-tabs { background: #E9ECF1 !important; }
   .dh-band .dh-tab.empty { color: #8A93A3 !important; }
   .dhead + * , .dhead > .dh-pane:first-of-type, .dhead > .dtrack-meta { margin-top: 18px !important; }
+}
+/* New-visitor hero (option A): one start bar on the left, a live sample report on the right. */
+.hero-v2 .hero-copy { gap: 18px; }
+.hero-v2 h1 { font-size: 42px; }
+.hero-v2 .lede { font-size: 17px; }
+.hs-bar { position: relative; display: flex; align-items: center; gap: 8px; max-width: 520px; min-height: 56px; padding: 6px 6px 6px 6px; background: #FFFFFF; border: 2px solid transparent; border-radius: 12px; color: #111827; box-shadow: 0 18px 40px -24px rgba(0,0,0,.6); }
+.hs-bar.is-over { border: 2px dashed #1E3A8A; background: #EEF2FB; }
+.hs-file { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: none; height: 42px; padding: 0 14px; border-radius: 8px; background: #EEF2FB; color: #1E3A8A; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hs-file:hover { background: #E1E8F7; }
+.hs-file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hs-file:focus-within { outline: 2px solid #1E3A8A; outline-offset: 2px; }
+.hs-bar .pf { flex: 1; min-width: 0; position: static; display: block; }
+.hs-bar .pf-row { display: flex; align-items: center; gap: 8px; }
+.hs-bar .pf-find { flex: 1; min-width: 0; position: static; display: block; }
+.hs-bar input.field { flex: 1; min-width: 0; width: 100%; height: 42px; border: 0; outline: none; background: none; font: inherit; font-size: 15px; color: #111827; padding: 0 4px; box-shadow: none !important; border-radius: 0; }
+.hs-bar .hs-go { flex: none; height: 42px; padding: 0 22px !important; border-radius: 8px !important; font-size: 15px; }
+.hs-bar .pf-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; }
+.hs-bar .pf-msg:empty { display: none; }
+.hs-bar .pf-msg, .hs-bar .pf-none { position: absolute; left: 6px; top: calc(100% + 8px); font-size: 13px; color: #FDE68A; }
+.hs-over { flex: 1; text-align: center; font-weight: 600; color: #1E3A8A; }
+.hs-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 2px 0 0; font-size: 14px; color: #C9D2E4; }
+.hs-sample { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: #FFFFFF; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.4); }
+.hs-sample:hover { text-decoration-color: #FFFFFF; }
+.hs-free { color: #C9D2E4; }
+.hero-v2 .hs-priv { margin-top: 0; font-size: 13px; }
+.hp-col { display: flex; justify-content: flex-end; }
+.hp-card { width: 100%; max-width: 470px; background: #FFFFFF; color: #111827; border-radius: 14px; box-shadow: 0 30px 70px -30px rgba(0,0,0,.65); overflow: hidden; }
+.hp-top { display: flex; flex-direction: column; gap: 2px; padding: 18px 20px 14px; background: #F7F8FA; border-bottom: 1px solid #E5E7EB; }
+.hp-kick { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6B7280; }
+.hp-name { font-size: 19px; letter-spacing: -.02em; }
+.hp-facts { font-size: 13px; color: #4B5563; }
+.hp-tabs { display: flex; gap: 2px; margin: 12px 0 0; padding: 3px; border-radius: 9px; background: #E9ECF1; }
+.hp-top + .hp-tabs { margin-top: 0; }
+.hp-tab { flex: 1; padding: 6px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: #4B5563; cursor: pointer; }
+.hp-tab.on { background: #FFFFFF; color: #111827; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+.hp-body { margin: 14px 20px 0; padding: 12px 14px; border: 1px solid #E5E7EB; border-left: 3px solid #1E3A8A; border-radius: 0 10px 10px 0; min-height: 172px; }
+.hp-bl { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #111827; margin-bottom: 6px; }
+.hp-kpis { margin: 0; }
+.hp-kpis > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid #F1F3F6; font-size: 13.5px; }
+.hp-kpis > div:last-child { border-bottom: 0; }
+.hp-kpis dt { color: #4B5563; }
+.hp-kpis dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hp-flag { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #1E3A8A; }
+.hp-open { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 40px); margin: 14px 20px 18px; height: 40px; border: 1px solid #D1D5DB; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #1E3A8A; cursor: pointer; }
+.hp-open:hover { border-color: #1E3A8A; background: #F7F8FA; }
+@media (max-width: 900px) { .hp-col { justify-content: stretch; } .hp-card { max-width: none; } .hero-v2 h1 { font-size: 34px; } }
+@media (max-width: 640px) { .hero-v2 h1 { font-size: 30px; } .hs-file span { display: none; } .hs-file { padding: 0 12px; } .hs-bar .hs-go { padding: 0 16px !important; } }
+/* Report cards: a cropped piece of the real sample report in place of the icon drawing. */
+.pcard-prev .mr { display: flex; flex-direction: column; gap: 4px; margin: 0 auto 10px; padding: 10px 12px; max-width: 240px; background: #FFFFFF; border: 1px solid #E3E7EE; border-left: 3px solid #1E3A8A; border-radius: 0 8px 8px 0; text-align: left; transition: transform .2s; }
+.pcard-prev:hover .mr { transform: translateY(-2px); }
+.mr-bl { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #111827; }
+.mr-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #4B5563; }
+.mr-row b { color: #111827; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pcard-prev .pcard-sample { color: #1E3A8A; font-weight: 600; }
+.mr-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard-prev .mr { width: 100%; box-sizing: border-box; }
+@media screen {
+  .dhead .dh-band .dh-tabs { margin-top: 0 !important; }
+  .dh-band { padding: 2px 0 18px !important; }
+  .dhead .dh-band + .dh-kick { margin-top: 30px; }
+  @media (max-width: 640px) { .dh-band { padding: 0 0 14px !important; } .dhead .dh-band + .dh-kick { margin-top: 22px; } }
+}
+/* Below the property title: price/name links sit up beside the title on wide screens, and the report starts closer. */
+@media screen {
+  .xr-result > .dhead + .xr-card-flow, .xr-result > .dhead + * { margin-top: -26px !important; }
+  .xr-result > .xr-card-flow + * { margin-top: -18px; }
+  .dhead > .dtrack-meta { margin-top: 10px !important; }
+}
+@media screen and (min-width: 761px) {
+  .dhead > .dtrack-meta { position: absolute; right: 0; top: 86px; margin-top: 0 !important; }
+}
+@media screen and (max-width: 640px) {
+  .xr-result > .dhead + .xr-card-flow, .xr-result > .dhead + * { margin-top: -18px !important; }
+  .xr-result > .xr-card-flow + * { margin-top: -12px; }
 }
