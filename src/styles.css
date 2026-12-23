@@ -4099,3 +4099,7 @@ section.recent .dl .dl-list > .dl-row { padding-left: 26px !important; }
 }
 .dl-photo-none { display: inline-flex; align-items: center; justify-content: center; background: #ECEFF4 !important; color: #9CA3AF; }
 section.recent .dl .dl-list > .dl-row:hover .dl-photo-none { background: #E5E9F0 !important; }
+/* Wide screens: a thin line between the numbers and the reports. */
+@media (min-width: 1100px) {
+  .dl-row > .dl-main > .dl-kinds { align-self: stretch; align-content: center; padding-left: 28px; border-left: 1px solid #DDE1E8; }
+}
