@@ -81,6 +81,35 @@ function saveMemo(d, text) {
   d.all.forEach((x) => { if (x.id !== holder.id && x.memo) updateRecent(x.id, { memo: undefined }); });
   updateRecent(holder.id, { memo: t.trim() ? t : undefined });
 }
+// Tags: short labels you put on a property (LOI, Pass, Watching…), kept on one of its reports like the note was.
+const TAG_PRESETS = ['Active', 'Watching', 'LOI', 'Under contract', 'Pass'];
+export const tagsOf = (d) => (d.all.find((x) => Array.isArray(x.tags) && x.tags.length) || {}).tags || [];
+function saveTags(d, tags) {
+  const t = Array.from(new Set(tags.map((x) => String(x).trim().slice(0, 24)).filter(Boolean))).slice(0, 6);
+  const holder = d.all.find((x) => Array.isArray(x.tags) && x.tags.length) || d.lead;
+  d.all.forEach((x) => { if (x.id !== holder.id && x.tags) updateRecent(x.id, { tags: undefined }); });
+  updateRecent(holder.id, { tags: t.length ? t : undefined });
+}
+const allTags = () => { const seen = new Set(); listRecent().forEach((x) => (x.tags || []).forEach((t) => seen.add(t))); return Array.from(seen); };
+function TagPad({ d, onClose, setRecent }) {
+  const [tags, setTags] = useState(() => tagsOf(d));
+  const [q, setQ] = useState('');
+  const box = useRef(null);
+  const put = (next) => { setTags(next); saveTags(d, next); setRecent(listRecent()); };
+  const add = (t) => { const v = String(t || '').trim(); if (!v || tags.some((x) => x.toLowerCase() === v.toLowerCase())) { setQ(''); return; } put([...tags, v]); setQ(''); };
+  const drop = (t) => put(tags.filter((x) => x !== t));
+  useEffect(() => { const f = (e) => { if (box.current && !box.current.contains(e.target) && !e.target.closest('.dl-tagbtn')) onClose(); }; document.addEventListener('mousedown', f); return () => document.removeEventListener('mousedown', f); }, [onClose]);
+  useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [onClose]);
+  const ideas = Array.from(new Set([...allTags(), ...TAG_PRESETS])).filter((t) => !tags.some((x) => x.toLowerCase() === t.toLowerCase()) && (!q.trim() || t.toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 8);
+  return (
+    <div ref={box} className="dl-tagpad" role="dialog" aria-label={'Tags on ' + d.lead.name} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
+      <div className="dl-tagpad-head"><strong>Tags</strong><button type="button" className="dl-tagpad-x" aria-label="Close tags" onClick={onClose}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+      {tags.length ? <div className="dl-tagpad-on">{tags.map((t) => <span key={t} className="dl-tag">{t}<button type="button" aria-label={'Remove tag ' + t} onClick={() => drop(t)}>×</button></span>)}</div> : null}
+      {tags.length < 6 ? <input autoFocus value={q} maxLength={24} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(q); } }} placeholder="Type a tag and press Enter" aria-label="New tag" /> : <p className="dl-tagpad-max">Up to 6 tags.</p>}
+      {ideas.length && tags.length < 6 ? <div className="dl-tagpad-ideas">{ideas.map((t) => <button key={t} type="button" onClick={() => add(t)}>+ {t}</button>)}</div> : null}
+    </div>
+  );
+}
 const Sticky = ({ size = 14 }) => <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5" fill="#FBD34D" /></svg>;
 // The note itself: light yellow, saves as you type. Delete clears it.
 function MemoPad({ d, onClose, setRecent }) {
@@ -228,7 +257,7 @@ function Hit({ label, value, q }) {
   return <span className="dl-hit">Matched: {label !== 'Asked' ? label + ': ' : 'you asked “'}{from ? '…' : ''}{value.slice(from, i)}<mark>{value.slice(i, i + q.length)}</mark>{value.slice(i + q.length, end)}{label === 'Asked' ? '”' : ''}</span>;
 }
 
-export const fields = (x) => [['Name', x.name], ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
+export const fields = (x) => [['Name', x.name], ...(x.tags || []).map((t) => ['Tag', t]), ['Report', x.title], ...(x.sx || []).filter(([l]) => l !== 'Property'), ['Summary', x.detail], ['Property', x.facts], ...loadChat(x.id).map((t) => ['Asked', t && t.q])].filter(([, v]) => v).map(([l, v]) => [l, String(v)]);
 
 export default function DealList({ recent, setRecent, onChat }) {
   const [since] = useState(() => lastHomeVisit());
@@ -242,6 +271,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   // Preview: ?demo=new marks the first two properties as new, for display only (nothing is saved).
   const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
   const [memoOpen, setMemoOpen] = useState(null);
+  const [tagOpen, setTagOpen] = useState(null);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
@@ -344,7 +374,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units || cityOf(d) ? <span className="dl-units">{units ? ' · ' + units + ' units' : ''}{cityOf(d) ? ' · ' + cityOf(d) : ''}</span> : null}</a>{(demoNew && demoKeys.includes(d.key)) || d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units || cityOf(d) ? <span className="dl-units">{units ? ' · ' + units + ' units' : ''}{cityOf(d) ? ' · ' + cityOf(d) : ''}</span> : null}</a>{tagsOf(d).length ? <span className="dl-tags" onClick={(e) => { e.stopPropagation(); setTagOpen(d.key); }}>{tagsOf(d).map((t) => <span key={t} className="dl-tag dl-tagbtn" title="Edit tags">{t}</span>)}</span> : null}{(demoNew && demoKeys.includes(d.key)) || d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {sub ? <span>{sub} · </span> : null}
@@ -365,8 +395,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList words count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
-          {memoOf(d) || memoOpen === d.key ? <button type="button" className={'dl-sticky' + (memoOpen === d.key ? ' on' : '')} aria-label={'Note on ' + lead.name} onClick={() => setMemoOpen(memoOpen === d.key ? null : d.key)}><Sticky />{memoOf(d) && memoOpen !== d.key ? <span className="dl-sticky-tip" role="tooltip">{memoOf(d)}</span> : null}</button> : null}
-          {memoOpen === d.key ? <MemoPad d={d} setRecent={setRecent} onClose={() => setMemoOpen(null)} /> : null}
+          {tagOpen === d.key ? <TagPad d={d} setRecent={setRecent} onClose={() => setTagOpen(null)} /> : null}
           {d.starred ? <button type="button" className="recent-star on" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={() => star(d)}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}
           <button type="button" className={'dl-more' + (menu === d.key ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu === d.key} aria-label={'More for ' + lead.name} onClick={() => setMenu(menu === d.key ? null : d.key)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
@@ -375,7 +404,7 @@ export default function DealList({ recent, setRecent, onChat }) {
             <span className="dl-menu" role="menu">
               {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
               {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
-              <button type="button" role="menuitem" onClick={pick(() => setMemoOpen(d.key))}>{memoOf(d) ? 'Edit note' : 'Add a note'}</button>
+              <button type="button" role="menuitem" onClick={pick(() => setTagOpen(d.key))}>{tagsOf(d).length ? 'Edit tags' : 'Add a tag'}</button>
               {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the Combined Property Report</button>
                 : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the Combined Property Report</button> : null}
               {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}

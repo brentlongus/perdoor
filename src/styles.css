@@ -3929,3 +3929,23 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 }
 @media (max-width: 640px) { .site-head-in, .home-head-in { position: relative; } }
 .recent-head.rh-clean .rh-right { margin-left: auto; }
+/* Tags on a property: small yellow pills after the name; the ⋯ menu's "Add a tag" opens the tag pad. */
+.dl-tags { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: 10px; vertical-align: 2px; }
+.dl-tag { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 8px; border-radius: 999px; background: #FEF3C7; color: #78350F; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.dl-tag:hover { background: #FDE68A; }
+.dl-tag button { border: 0; background: none; padding: 0 0 0 2px; font: inherit; font-size: 13px; line-height: 1; color: #92400E; cursor: pointer; }
+.dl-acts { position: relative; }
+.dl-tagpad { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 280px; padding: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .28); display: flex; flex-direction: column; gap: 10px; cursor: default; }
+.dl-tagpad-head { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; color: #111827; }
+.dl-tagpad-x { border: 0; background: none; padding: 4px; color: #6B7280; cursor: pointer; border-radius: 6px; } .dl-tagpad-x:hover { background: #F3F4F6; color: #111827; }
+.dl-tagpad-on { display: flex; flex-wrap: wrap; gap: 6px; }
+.dl-tagpad input { height: 34px; padding: 0 10px; border: 1px solid #D1D5DB; border-radius: 8px; font: inherit; font-size: 13.5px; outline: 0; }
+.dl-tagpad input:focus { border-color: #111827; }
+.dl-tagpad-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.dl-tagpad-ideas button { height: 26px; padding: 0 9px; border: 1px dashed #D1D5DB; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 12px; color: #374151; cursor: pointer; }
+.dl-tagpad-ideas button:hover { border-style: solid; border-color: #111827; color: #111827; }
+.dl-tagpad-max { margin: 0; font-size: 12.5px; color: #6B7280; }
+@media (max-width: 640px) { .dl-tags { display: flex; margin: 6px 0 0; } .dl-tagpad { right: -8px; width: min(300px, calc(100vw - 32px)); } }
+.dl-tag { background: #FEF9C3 !important; color: #111827 !important; }
+.dl-tag:hover { background: #FEF08A !important; }
+.dl-tag button { color: #111827 !important; }
