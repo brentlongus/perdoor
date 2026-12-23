@@ -3,6 +3,7 @@ import { setPendingDealKey } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
 import { inboxInfo } from '../xray/inbox.js';
+import { Modal } from './Chrome.jsx';
 
 const ACCEPT = 'application/pdf,.pdf,.xlsx,.xlsm,.xls,.csv';
 
@@ -20,7 +21,12 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   const [copied, setCopied] = useState(false);
   const [zmode, setZmode] = useState(null); // zone: 'loc' | 'mail'
   const [onZone, setOnZone] = useState(false);
-  useEffect(() => { if ((open || zmode === 'mail') && account && !inbox) inboxInfo(false).then(setInbox).catch(() => setInbox({ address: '', ready: false })); }, [open, zmode, account, inbox]);
+  const [nm, setNm] = useState(false); // the New property window is open
+  const [chosen, setChosen] = useState([]); // files picked in the window, run when Go is pressed
+  const [goMsg, setGoMsg] = useState('');
+  const chooseRef = useRef(null);
+  chooseRef.current = nm ? (list) => { const fs = Array.from(list || []).filter(Boolean); if (fs.length) { setChosen((prev) => [...prev, ...fs].slice(0, 4)); setGoMsg(''); } } : null;
+  useEffect(() => { if ((open || zmode === 'mail' || nm) && account && !inbox) inboxInfo(false).then(setInbox).catch(() => setInbox({ address: '', ready: false })); }, [open, zmode, nm, account, inbox]);
   const copy = async () => { try { await navigator.clipboard.writeText(inbox.address); } catch (e) { /* ignore */ } setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const box = useRef(null);
   const input = useRef(null);
@@ -31,7 +37,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
     if (input.current) input.current.value = '';
   };
   const go = (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     const a = addr.trim();
     const zip = (a.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || '';
     const street = a.replace(/\b\d{5}(?:-\d{4})?\b(?!.*\b\d{5}\b)/, '').split(',')[0].trim();
@@ -64,6 +70,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
       const zone = e.target && e.target.closest ? e.target.closest('[data-zone]') : null;
       // Only the New property box and the property cards take files; a drop anywhere else does nothing.
       if (!card && !zone) return;
+      if (zone && chooseRef.current) { chooseRef.current(e.dataTransfer.files); return; }
       setPendingDealKey(card ? card.getAttribute('data-deal') : null);
       pick(e.dataTransfer.files);
     };
@@ -78,36 +85,52 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
     <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this property.</span></> : onZone ? <><strong>Drop to start a new property</strong><span>OM, rent roll or T12</span></> : <><strong>Drop on a property to add to it</strong><span>Or on New property to start one.</span></>}</div></div>
   ) : null;
   // The New deal drop zone at the top of Your deals: drop or choose files; Location and Email it in sit beside it.
-  if (zone) return (
-    <div className="nxz nxz-two" ref={box}>
-      <input ref={input} type="file" accept={ACCEPT} multiple={!!onFiles} hidden onChange={(e) => pick(e.target.files)} />
-      <div className="nxz-doors">
-        <div className={'nxz-door nxz-files' + (over && onZone ? ' drop-on' : '')} data-zone="1">
-          <button type="button" className="nxz-main" onClick={() => { if (input.current) input.current.click(); }}>
-            <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
-            <span className="nxz-txt"><strong>Start from files</strong><span><span className="nxz-desk">Drop an OM, rent roll or T12 here, or <u>choose files</u></span><span className="nxz-phone"><u>Choose an OM, rent roll or T12</u></span></span></span>
-          </button>
-          <span className="nxz-side">{account ? <button type="button" className={'nxz-chip' + (zmode === 'mail' ? ' on' : '')} aria-expanded={zmode === 'mail'} onClick={() => setZmode(zmode === 'mail' ? null : 'mail')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>Email it in</button> : null}</span>
-        </div>
-        <form className="nxz-door nxz-addr" onSubmit={go} noValidate>
-          <strong className="nxz-addr-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>Start from an address</strong>
-          <span className="nxz-addr-row">
-            <input className="field" value={addr} onChange={(e) => { setAddr(e.target.value); if (addrMsg) setAddrMsg(''); }} placeholder="Street address, city, state and ZIP" aria-label="Street address with ZIP code" aria-describedby="nxz-addr-msg" maxLength={140} />
-            <button type="submit" className="btn btn-primary">Go</button>
-          </span>
-          <span id="nxz-addr-msg" className="nxz-addr-msg" aria-live="polite">{addrMsg}</span>
-        </form>
+  if (zone) {
+    const close = () => { setNm(false); setChosen([]); setGoMsg(''); setAddrMsg(''); };
+    const start = () => {
+      if (chosen.length) { setPendingDealKey(null); const fs = chosen; close(); if (onFiles && fs.length > 1) onFiles(fs); else onFile(fs[0]); return; }
+      if (addr.trim()) { go(); return; }
+      setGoMsg('Add a file or type an address to start.');
+    };
+    const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+    return (
+      <div className="nxb" ref={box}>
+        <input ref={input} type="file" accept={ACCEPT} multiple={!!onFiles} hidden onChange={(e) => { if (nm) { chooseRef.current && chooseRef.current(e.target.files); e.target.value = ''; } else pick(e.target.files); }} />
+        <button type="button" className="btn btn-primary nxb-btn" onClick={() => setNm(true)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>New<span className="nxb-long">&nbsp;property</span></button>
+        {nm ? (
+          <Modal title="New property" className="nxm" onClose={close}>
+            <p className="nxm-lead">Start from the files you have, or from just the address.</p>
+            <div className={'nxm-files' + (over && onZone ? ' drop-on' : '')} data-zone="1">
+              <button type="button" className="nxm-pick" onClick={() => { if (input.current) input.current.click(); }}>
+                <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
+                <span className="nxz-txt"><strong>Files</strong><span><span className="nxz-desk">Drop an OM, rent roll or T12 here, or <u>choose files</u></span><span className="nxz-phone"><u>Choose an OM, rent roll or T12</u></span></span></span>
+              </button>
+              {chosen.length ? <ul className="nxm-list">{chosen.map((f, i) => <li key={i}><span className="nxm-fn">{f.name}</span><span className="nxm-fs">{kb(f.size || 0)}</span><button type="button" aria-label={'Remove ' + f.name} onClick={() => setChosen(chosen.filter((_, j) => j !== i))}>×</button></li>)}</ul> : null}
+            </div>
+            <div className="nxm-or" aria-hidden="true"><span>or</span></div>
+            <label className="nxm-addr">
+              <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>Address</strong>
+              <input className="field" value={addr} onChange={(e) => { setAddr(e.target.value); if (addrMsg) setAddrMsg(''); if (goMsg) setGoMsg(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); start(); } }} placeholder="Street address, city, state and ZIP" aria-describedby="nxm-msg" maxLength={140} disabled={chosen.length > 0} />
+              {chosen.length ? <span className="nxm-hint">Files go first. Add the Location X-Ray from the property once it's made.</span> : null}
+            </label>
+            <span id="nxm-msg" className="nxz-addr-msg" aria-live="polite">{addrMsg || goMsg}</span>
+            <div className="nxm-foot">
+              {account ? <button type="button" className="textlink nxm-mail" onClick={() => setZmode(zmode === 'mail' ? null : 'mail')}>Or email it in</button> : <span />}
+              <span className="nxm-acts"><button type="button" className="btn btn-ghost" onClick={close}>Cancel</button><button type="button" className="btn btn-primary" onClick={start}>Go</button></span>
+            </div>
+            {zmode === 'mail' ? (
+              <div className="nxz-row nxz-mail">
+                {inbox && inbox.ready && inbox.address
+                  ? <><span>Forward any email with an OM, rent roll or T12 attached to</span><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></>
+                  : <span>{inbox ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up here.' : 'Loading…'}</span>}
+              </div>
+            ) : null}
+          </Modal>
+        ) : null}
+        {banner}
       </div>
-      {zmode === 'mail' ? (
-        <div className="nxz-row nxz-mail">
-          {inbox && inbox.ready && inbox.address
-            ? <><span>Forward any email with an OM, rent roll or T12 attached to</span><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></>
-            : <span>{inbox ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up here.' : 'Loading…'}</span>}
-        </div>
-      ) : null}
-      {banner}
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="nx" ref={box}>
