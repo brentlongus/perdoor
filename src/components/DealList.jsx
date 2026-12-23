@@ -236,6 +236,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   // Preview: ?demo=new marks the first two properties as new, for display only (nothing is saved).
   const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
   const [tagOpen, setTagOpen] = useState(null);
+  const [tagFilter, setTagFilter] = useState('');
   useEffect(() => { if (dropOldNotes()) setRecent(listRecent()); /* eslint-disable-next-line */ }, []);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
@@ -289,7 +290,8 @@ export default function DealList({ recent, setRecent, onChat }) {
   const matched = qn ? deals.map((d) => { let hit = null; const ok = d.all.some((x) => fields(x).some(([l, v]) => { if (!v.toLowerCase().includes(qn)) return false; if (!hit && l !== 'Name') hit = [l, v]; return true; })); return ok ? { ...d, hit } : null; }).filter(Boolean) : deals;
   const count = (k) => (k === 'all' ? matched.length : matched.filter((d) => d.by[k]).length);
   const kind = tab !== 'all' ? tab : typedKind || 'all';
-  const list = kind === 'all' ? matched : matched.filter((d) => d.by[kind]);
+  const byKind = kind === 'all' ? matched : matched.filter((d) => d.by[kind]);
+  const list = tagFilter ? byKind.filter((d) => tagsOf(d).some((t) => t.toLowerCase() === tagFilter.toLowerCase())) : byKind;
   const demoKeys = demoNew ? list.slice(0, 2).map((d) => d.key) : [];
   const showBar = false; // search now lives in the header (the search icon next to the avatar)
   const kindsHere = KINDS.filter((k) => deals.some((d) => d.by[k]));
@@ -339,15 +341,16 @@ export default function DealList({ recent, setRecent, onChat }) {
       <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <div className="dl-main">
-          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}{units || cityOf(d) ? <span className="dl-units">{units ? ' · ' + units + ' units' : ''}{cityOf(d) ? ' · ' + cityOf(d) : ''}</span> : null}</a>{tagsOf(d).length ? <span className="dl-tags" onClick={(e) => { e.stopPropagation(); setTagOpen(d.key); }}>{tagsOf(d).map((t) => <span key={t} className="dl-tag dl-tagbtn" title="Edit tags">{t}</span>)}</span> : null}{(demoNew && demoKeys.includes(d.key)) || d.all.some((x) => isNew(x, since)) ? <span className="dl-new" title="Added recently and not opened yet">New</span> : null}</span>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{lead.name}</a>{d.starred ? <button type="button" className="recent-star on dl-star" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={(e) => { e.stopPropagation(); star(d); }}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}{units || cityOf(d) ? <span className="dl-units"><span className="dl-sep" aria-hidden="true"> · </span>{[units ? units + ' units' : '', cityOf(d)].filter(Boolean).join(' · ')}</span> : null}{tagsOf(d).length ? <span className="dl-tags">{tagsOf(d).map((t) => <button key={t} type="button" className={'dl-tag' + (tagFilter && tagFilter.toLowerCase() === t.toLowerCase() ? ' on' : '')} title={'Show only properties tagged ' + t} onClick={(e) => { e.stopPropagation(); setTagFilter(tagFilter.toLowerCase() === t.toLowerCase() ? '' : t); }}>{t}</button>)}</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {sub ? <span>{sub} · </span> : null}
+            {lk.n > 0 ? <span className="rb-flag dl-flag" onClick={stop}><FlagList words count={lk.n} items={lk.items} load={lk.load} /><span aria-hidden="true"> · </span></span> : null}
             <span className="dl-when">{when(d.at)}</span>
           </span>
           {/* What's in this property: filled = has it (click to open), faint = missing (click to add). */}
           <span className="dl-kinds">
-            {['om', 'rr', 't12', 'loc'].map((x) => d.by[x]
+            {['om', 'rr', 't12', 'loc'].every((x) => d.by[x]) ? <span className="dl-k on dl-all" title="OM, Rent Roll, T12 and Location"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /></svg>All 4 reports</span> : ['om', 'rr', 't12', 'loc'].map((x) => d.by[x]
               ? <a key={x} className="dl-k on" href={openHref(d.by[x][0])} onClick={(e) => go(e, openHref(d.by[x][0]))} title={'Open the ' + NAMES[x] + ' X-Ray'}><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /></svg>{NAMES[x]}{isNew(d.by[x][0], since) || (demoNew && demoKeys.includes(d.key) && d.by[x][0] === d.lead) ? <i className="dl-new-dot" aria-label="new" /> : null}</a>
               : <button key={x} type="button" className="dl-k" onClick={(e) => { e.stopPropagation(); setPendingDealKey(d.key); navigate(addHref(d, x)); }} title={'Add ' + (x === 'om' ? 'the OM' : x === 'loc' ? 'a Location X-Ray' : 'the ' + NAMES[x])}>+ {NAMES[x]}</button>)}
             {d.by.comb ? <a className="dl-k dl-k-sum" href={openHref(d.by.comb[0])} onClick={(e) => go(e, openHref(d.by.comb[0]))} title="Open the Combined Property Report">Combined Property Report →</a> : null}
@@ -357,11 +360,9 @@ export default function DealList({ recent, setRecent, onChat }) {
         </div>
         <span className="dl-right" onClick={stop}>
           <span className="dl-due-slot"><DueBadge date={next} onEdit={() => setDating(dating === d.key ? null : d.key)} /></span>
-          <span className="rb-flag dl-flag">{lk.n > 0 ? <FlagList words count={lk.n} items={lk.items} load={lk.load} /> : null}</span>
         </span>
         <span className="dl-acts" onClick={stop}>
           {tagOpen === d.key ? <TagPad d={d} setRecent={setRecent} onClose={() => setTagOpen(null)} /> : null}
-          {d.starred ? <button type="button" className="recent-star on" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={() => star(d)}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}
           <button type="button" className={'dl-more' + (menu === d.key ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu === d.key} aria-label={'More for ' + lead.name} onClick={() => setMenu(menu === d.key ? null : d.key)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
           </button>
@@ -425,6 +426,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       {slots.count && deals.length ? createPortal(<>{deals.length}</>, slots.count) : null}
       {slots.sort && sortCtl ? createPortal(sortCtl, slots.sort) : null}
       {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
+      {tagFilter ? <p className="dl-filter">Showing <button type="button" className="dl-tag on" onClick={() => setTagFilter('')} aria-label={'Stop showing only ' + tagFilter}>{tagFilter} <span aria-hidden="true">×</span></button><span className="dl-filter-n">{list.length} of {deals.length}</span></p> : null}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
       {list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
     </div>

@@ -227,7 +227,6 @@ export default function Home({ onFeedback }) {
             </div>
             </div>
             ))}
-            {canCombine && !combining ? <p className="rh-more"><button type="button" className="textlink recent-combine" onClick={() => setCombining(true)}>Combine reports</button></p> : null}
             {combining ? (
               <div className="recent-bar" role="toolbar" aria-label="Combine reports">
                 <span>{picked.length < 2 ? (picked.length ? '1 selected. Pick one more.' : 'Pick 2 or more reports.') : sure && mixed ? <>These look like different properties: {[...new Set(chosenNow.filter((x) => x.title !== 'Location X-Ray').map((x) => x.name))].join(' and ')}.</> : picked.length + ' selected'}</span>

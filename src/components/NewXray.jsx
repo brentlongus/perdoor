@@ -80,7 +80,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
       <div className="nxz-top">
         <button type="button" className="nxz-main" onClick={() => { if (input.current) input.current.click(); }}>
           <span className="nxz-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg></span>
-          <span className="nxz-txt"><strong>New property</strong><span>Drop an OM, rent roll or T12 here, or <u>choose files</u></span></span>
+          <span className="nxz-txt"><strong>New property</strong><span><span className="nxz-desk">Drop an OM, rent roll or T12 here, or <u>choose files</u></span><span className="nxz-phone"><u>Choose an OM, rent roll or T12</u></span></span></span>
         </button>
         <span className="nxz-side">
           <button type="button" className={'nxz-chip' + (zmode === 'loc' ? ' on' : '')} aria-expanded={zmode === 'loc'} onClick={() => setZmode(zmode === 'loc' ? null : 'loc')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>Location</button>

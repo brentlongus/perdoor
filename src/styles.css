@@ -4010,3 +4010,34 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
   .xr-printfoot-wrap, .print-foot { break-before: avoid; page-break-before: avoid; }
   .xr-result > .xr-printfoot-wrap { margin-top: -12px; }
 }
+/* Home list, round 3: star by the name, flags on the gray line, tighter rows, tag filter, "All 4 reports". */
+.dl-star { display: inline-flex; vertical-align: 1px; margin-left: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dl-kinds { margin-top: 10px !important; }
+.dl-sub .dl-flag { display: inline; }
+.dl-sub .dl-flag .recent-look { font-size: inherit !important; color: inherit !important; }
+.dl-sub .dl-flag .recent-look:hover { color: #111827 !important; text-decoration: underline; text-underline-offset: 3px; }
+button.dl-tag { border: 0; font: inherit; font-size: 11.5px; font-weight: 600; }
+.dl-tag.on { background: #111827 !important; color: #FFFFFF !important; }
+.dl-tag.on button, .dl-tag.on span { color: #FFFFFF !important; }
+.dl-filter { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13.5px; color: #6B7280; }
+.dl-filter-n { margin-left: 4px; }
+.dl-k.dl-all { cursor: default; }
+.dl-k.dl-all:hover { text-decoration: none !important; }
+.nxz-phone { display: none; }
+@media (max-width: 640px) {
+  .dl-units { display: block; margin-top: 2px; }
+  .dl-sep { display: none; }
+  .dl-tags { margin-top: 6px !important; }
+  .nxz-desk { display: none; }
+  .nxz-phone { display: inline; }
+  .nxz { flex-wrap: nowrap !important; align-items: center !important; }
+  .nxz-side { margin: 0 0 0 auto !important; flex: none; }
+}
+.dl-nameline .dl-star { position: static !important; width: auto !important; height: auto !important; margin: 0 2px 0 6px !important; transform: none !important; }
+.dl-sub .dl-flag .recent-look { font-weight: 400 !important; }
+@media (max-width: 640px) {
+  .nxz-top { flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; gap: 6px !important; }
+  .nxz-top .nxz-main { flex: 1; min-width: 0; }
+  .nxz-top .nxz-side { padding: 0 10px 0 0 !important; margin: 0 !important; }
+  .nxz-top .nxz-chip { height: 32px; padding: 0 10px; }
+}
