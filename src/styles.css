@@ -3976,3 +3976,4 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 .cmb-prop { display: block; margin: 0 0 6px; }
 .dhead .prop-line.dh-facts { margin-top: 4px; }
 @media print { .prop-line { font-size: 11.5pt; color: #374151; } .prop-line .prop-addr { border-bottom: 0; } }
+.tools.tools-compact { padding-top: 46px !important; }
