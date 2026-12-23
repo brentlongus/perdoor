@@ -1,3 +1,4 @@
+import PropLine, { propInfo } from '../xray/PropLine.jsx';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Results from '../xray/Results.jsx';
@@ -256,6 +257,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
         <header className={'cmb-head' + (chatId && mine !== false && dealOf(chatId) ? ' cmb-head-flow' : '')}>
           <span className="xr-kind">Combined Property Report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>
+          {(() => { const v = parts && parts.map((p) => p.view); const pi = propInfo({ entryKey: chatId, address: v && (v.find((x) => x.address) || {}).address, facts: v && v.map((x) => x.facts || '').join(' · ') }); return <PropLine className="xr-prop cmb-prop" address={pi.address} units={pi.units} />; })()}
           <span className="cmb-sub print-only">{count || (parts ? parts.length : 0)} X-Rays · Made {made}</span>
           {preparedLine ? <strong className={'cmb-prep' + (onPrepared ? ' print-only' : '')}>{preparedLine}</strong> : null}
         </header>

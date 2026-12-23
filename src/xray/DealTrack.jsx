@@ -1,3 +1,4 @@
+import PropLine from './PropLine.jsx';
 import { useEffect, useState } from 'react';
 import { dealOf, addHrefOf, combineDealHref, KINDS, NAMES, kindOf } from '../components/DealList.jsx';
 import DropZone from '../components/DropZone.jsx';
@@ -57,7 +58,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   const go = (href) => window.location.assign(href);
   const u = d.all.map(units).find(Boolean);
   const where = cityOf(d.addr || address);
-  const facts = [u ? u + ' units' : '', where, have.length + ' of 4 X-Rays'].filter(Boolean);
+  const addrLine = d.addr || address || '';
   const openSummary = () => { if (have.length < 2) { setAdding('sum'); return; } go(combFresh ? openHref(comb) : combineDealHref(d)); };
   const tab = (k) => {
     if (k === 'sum') return openSummary();
@@ -71,10 +72,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
     <div className="dhead no-print" aria-label="This property">
       <div className="dh-kick">Property</div>
       <h1 className="dh-name">{d.lead.name}</h1>
-      <div className="dh-facts">
-        {facts.join(' · ')}
-        {notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}
-      </div>
+      <PropLine className="dh-facts" address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}</PropLine>
       <div className="dh-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long">&nbsp;Report</span></button>
         {[...ORDER.filter((k) => d.by[k]), ...ORDER.filter((k) => !d.by[k])].map((k) => (

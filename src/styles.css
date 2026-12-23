@@ -3966,3 +3966,13 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 .dl-kinds { column-gap: 20px !important; }
 .dl-k.dl-k-sum { margin-left: 10px !important; }
 @media (max-width: 640px) { .dl-kinds { column-gap: 16px !important; } .dl-k.dl-k-sum { margin-left: 0 !important; } }
+/* Breathing room between the property facts and the tabs, on every property page. */
+.dhead .dh-tabs { margin-top: 18px !important; }
+/* The property line under every name: address · units, same look on screen and in print. */
+.prop-line { font-size: 14.5px; line-height: 1.5; color: #4B5563; }
+.prop-line .prop-addr { color: inherit; text-decoration: none; border-bottom: 1px dotted #9CA3AF; }
+.prop-line .prop-addr:hover { color: #111827; border-bottom-color: #111827; }
+.xr-prop { margin-top: 2px; }
+.cmb-prop { display: block; margin: 0 0 6px; }
+.dhead .prop-line.dh-facts { margin-top: 4px; }
+@media print { .prop-line { font-size: 11.5pt; color: #374151; } .prop-line .prop-addr { border-bottom: 0; } }
