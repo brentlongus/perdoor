@@ -5,6 +5,7 @@ import AskBadge from './AskBadge.jsx';
 import { Close } from './icons.jsx';
 import { setPendingDealKey } from '../lib/pending.js';
 import { thumbForDeal } from '../xray/thumbs.js';
+import ChangeAddress from '../xray/ChangeAddress.jsx';
 import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit, dropOldNotes } from '../xray/recent.js';
 import { openLink } from '../xray/shareLink.js';
 import { buildView, lookItems } from '../xray/metrics.js';
@@ -253,6 +254,7 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [demoNew] = useState(() => { try { const on = /[?&]demo=new\b/.test(window.location.search); if (on) sessionStorage.setItem('perdoor.demoNew', '1'); return on || sessionStorage.getItem('perdoor.demoNew') === '1'; } catch (e) { return false; } });
   const [tagOpen, setTagOpen] = useState(null);
   const [tagFilter, setTagFilter] = useState('');
+  const [changing, setChanging] = useState(null);
   useEffect(() => { if (dropOldNotes()) setRecent(listRecent()); /* eslint-disable-next-line */ }, []);
   const deals = useMemo(() => toDeals(recent), [recent]);
   const [tab, setTab] = useState('all');
@@ -388,6 +390,7 @@ export default function DealList({ recent, setRecent, onChat }) {
               {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
               {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
               <button type="button" role="menuitem" onClick={pick(() => setTagOpen(d.key))}>{tagsOf(d).length ? 'Edit tags' : 'Add a tag'}</button>
+              <button type="button" role="menuitem" onClick={pick(() => setChanging(d))}>Change the address</button>
               {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the Combined Property Report</button>
                 : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the Combined Property Report</button> : null}
               {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}
@@ -444,6 +447,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       {slots.sort && sortCtl ? createPortal(sortCtl, slots.sort) : null}
       {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {tagFilter ? <p className="dl-filter">Showing <button type="button" className="dl-tag on" onClick={() => setTagFilter('')} aria-label={'Stop showing only ' + tagFilter}>{tagFilter} <span aria-hidden="true">×</span></button><span className="dl-filter-n">{list.length} of {deals.length}</span></p> : null}
+      {changing ? <ChangeAddress d={changing} onClose={() => setChanging(null)} /> : null}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
       {list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
     </div>

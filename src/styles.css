@@ -4198,3 +4198,7 @@ form.addr.addr-one .pf-row > .btn { height: 46px; padding: 0 18px; }
 form.addr.addr-one > .addr-f { display: block !important; align-self: flex-start; text-align: left; grid-column: auto !important; }
 form.addr.addr-one > .pf { grid-column: auto !important; }
 .pf-none { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; padding: 10px 12px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: 0 14px 34px -12px rgba(15, 23, 42, .2); font-size: 13px; color: #6B7280; }
+/* Change address: a small link after the property's address. */
+.prop-change { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #1E3A8A; cursor: pointer; }
+.prop-change:hover { text-decoration: underline; text-underline-offset: 3px; }
+.modal.chg .nxm-lead strong { color: #111827; font-weight: 600; }

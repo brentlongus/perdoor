@@ -6,7 +6,7 @@ import SponsorCard from '../components/SponsorCard.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
 import { newFileKey, putFile, getFiles } from '../xray/fileStore.js';
-import { saveRecent, setRecentUnits, findRecent, listCases, openHref, saveCombined } from '../xray/recent.js';
+import { saveRecent, setRecentUnits, findRecent, listCases, openHref, saveCombined, removeEntry } from '../xray/recent.js';
 import { track, trackUpload } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
@@ -22,7 +22,7 @@ export const recentDetail = (v) => {
 import { SAMPLES } from '../xray/samples.js';
 import { byType, XRAYS } from '../lib/tools.js';
 import { linkProps, navigate } from '../lib/router.js';
-import { takePending, setPendingDeal, takePendingDealKey } from '../lib/pending.js';
+import { takePending, setPendingDeal, takePendingDealKey, takePendingReplace } from '../lib/pending.js';
 import { updateRecent } from '../xray/recent.js';
 import Gate from '../xray/Gate.jsx';
 import AddressForm from '../xray/AddressForm.jsx';
@@ -55,6 +55,7 @@ export function caseInfo(id) {
 export default function XRay({ tool, sample }) {
   const recentUrl = useRef(null); // id of this run's saved entry
   const dealKey = useRef(takePendingDealKey()); // set when the run was started from a deal's tabs
+  const replaceId = useRef(takePendingReplace()); // a Location X-Ray this run replaces (Change the address)
   const [, setCasesTick] = useState(0);
   const pendingUnits = useRef('');
   const [state, setState] = useState(() => (sample && tool ? { step: 'done', view: buildView(tool.type, SAMPLES[tool.type]), raw: { type: tool.type, data: SAMPLES[tool.type] }, sample: true } : { step: 'upload' }));
@@ -108,7 +109,7 @@ export default function XRay({ tool, sample }) {
       setState({ step: 'done', at: Date.now(), view: v, raw: { type: 'location', data: out.data } });
       window.scrollTo(0, 0);
       recentUrl.current = null;
-      makeShareUrl('location', out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, deal: dealKey.current || undefined, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); setCasesTick((n) => n + 1); }).catch(() => {});
+      makeShareUrl('location', out.data, opts).then((url) => { recentUrl.current = saveRecent({ url, deal: dealKey.current || undefined, name: v.name, title: v.title, detail: recentDetail(v), keys: (v.kpis || []).slice(0, 4).map((k) => [k.l, k.v]), facts: v.facts || '' }); if (replaceId.current) { const fresh = findRecent(recentUrl.current); if (!fresh || fresh.id !== replaceId.current) removeEntry(replaceId.current); replaceId.current = null; } setCasesTick((n) => n + 1); }).catch(() => {});
     } catch (e) {
       if (!live.current) return;
       if (e && (e.code === 'signin' || e.code === 'upgrade')) { gateFile.current = q; setState({ step: 'gate', gate: e.code, fileName: label }); refreshAccount(); return; }

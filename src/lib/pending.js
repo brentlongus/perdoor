@@ -10,3 +10,7 @@ export const takePendingDeal = () => { const f = pendingDeal; pendingDeal = null
 let pendingDealKey = null;
 export const setPendingDealKey = (k) => { pendingDealKey = k || null; };
 export const takePendingDealKey = () => { const k = pendingDealKey; pendingDealKey = null; return k; };
+// A Location X-Ray being replaced (Change the address): the new run takes its place in the property.
+let pendingReplace = null;
+export const setPendingReplace = (id) => { pendingReplace = id || null; };
+export const takePendingReplace = () => { const k = pendingReplace; pendingReplace = null; return k; };

@@ -98,7 +98,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
     return (
       <div className="nxb" ref={box}>
         <input ref={input} type="file" accept={ACCEPT} multiple={!!onFiles} hidden onChange={(e) => { if (nm) { chooseRef.current && chooseRef.current(e.target.files); e.target.value = ''; } else pick(e.target.files); }} />
-        <button type="button" className="btn btn-primary nxb-btn" onClick={() => setNm(true)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>New<span className="nxb-long">&nbsp;property</span></button>
+        <button type="button" className="btn btn-primary nxb-btn" onClick={() => setNm(true)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>New<span className="nxb-long"> property</span></span></button>
         {nm ? (
           <Modal title="New property" className="nxm" onClose={close}>
             <p className="nxm-lead">Start from the files you have, or find the property by name or address.</p>

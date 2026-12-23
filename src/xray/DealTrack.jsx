@@ -6,6 +6,7 @@ import { openHref, RECENT_EVT, staleParts } from './recent.js';
 import { setPending, setPendingDealKey } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
 import PlaceFind from './PlaceFind.jsx';
+import ChangeAddress from './ChangeAddress.jsx';
 
 // The deal at the top of each of its X-Rays (and its summary): name, facts, then tabs.
 // Summary · OM · Rent Roll · T12 · Location. A filled tab opens that X-Ray; an empty tab is a drop zone.
@@ -29,6 +30,7 @@ function LocFind({ dealKey }) {
   return <form className="dh-locfind" onSubmit={(e) => { e.preventDefault(); go(); }}><PlaceFind ref={find} id="dhf" autoFocus onEnter={go} button={<button type="submit" className="btn btn-primary">Run the Location X-Ray</button>} /></form>;
 }
 export default function DealTrack({ entryKey, address, notes = 0, meta = null }) {
+  const [changing, setChanging] = useState(false);
   const [, setTick] = useState(0);
   const [adding, setAdding] = useState(null); // an empty tab that's open: 'om' | 'rr' | 't12' | 'loc' | 'sum'
   const [over, setOver] = useState(false);
@@ -78,9 +80,10 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
 
   return (
     <div className="dhead no-print" aria-label="This property">
+      {changing ? <ChangeAddress d={d} onClose={() => setChanging(false)} /> : null}
       <div className="dh-kick">Property</div>
       <h1 className="dh-name">{d.lead.name}</h1>
-      <PropLine className="dh-facts" built={builtLine ? 'built ' + builtLine : ''} address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}</PropLine>
+      <PropLine className="dh-facts" built={builtLine ? 'built ' + builtLine : ''} address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}<span className="no-print">{addrLine || d.by.loc ? <> · <button type="button" className="prop-change" onClick={() => setChanging(true)}>Change address</button></> : null}</span></PropLine>
       <div className="dh-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long">&nbsp;Report</span></button>
         {[...ORDER.filter((k) => d.by[k]), ...ORDER.filter((k) => !d.by[k])].map((k) => (

@@ -106,6 +106,8 @@ export const listCases = (title, name) => listRecent().filter((x) => groupOf(x) 
 export const openHref = (x) => { try { const u = new URL(x.url, window.location.origin); u.searchParams.set('mine', '1'); u.searchParams.set('e', x.id); return u.pathname + u.search + u.hash; } catch (e) { return x.url; } };
 export function toggleStar(k) { const g = (findRecent(k) || {}); const on = !listRecent().some((x) => groupOf(x) === groupOf(g) && x.starred); return write(listRecent().map((x) => (groupOf(x) === groupOf(g) ? { ...x, starred: on } : x))); }
 export function removeRecent(k) { const gone = findRecent(k); const all = listRecent(); addGone(all.filter((x) => match(x, k) || (gone && groupOf(x) === groupOf(gone)))); return write(all.filter((x) => !match(x, k) && !(gone && groupOf(x) === groupOf(gone)))); }
+// Remove one saved report by its id (not its whole group), e.g. a Location X-Ray replaced by Change the address.
+export function removeEntry(id) { const all = listRecent(); const gone = all.filter((x) => x.id === id); if (!gone.length) return false; addGone(gone); return write(all.filter((x) => x.id !== id)); }
 export function clearRecent() { addGone(listRecent()); try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } changed(); }
 
 // Save a combined set without replacing an earlier one for the same property: a second set gets the date
