@@ -73,6 +73,9 @@ export function saveRecent(item) {
   const prev = same[0];
   const seen = item.seen !== undefined ? item.seen : item.via === 'email' ? false : prev && prev.seen === false ? false : Date.now();
   write([{ ...item, id, starred, seen, when: item.when || Date.now() }, ...list.filter((x) => keyOf(x) !== keyOf(item))]);
+  // Back on Your properties, a short note confirms what was just saved and where.
+  if (item.via !== 'email') { try { sessionStorage.setItem('perdoor.added', JSON.stringify({ id, at: Date.now() })); } catch (e) { /* fine */ } }
+  if (typeof window !== 'undefined') import('./thumbs.js').then((m) => m.warmThumb(id)).catch(() => {});
   return id;
 }
 // Units the person typed (when the file didn't have them), kept with the saved run.

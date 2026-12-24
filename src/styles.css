@@ -4307,3 +4307,52 @@ form.addr.addr-one > .pf { grid-column: auto !important; }
 .dl-k:not(.on):not(.dl-k-sum) { color: #6B7280 !important; }
 .dl-k:not(.on):not(.dl-k-sum):hover { color: #1E3A8A !important; }
 @media (min-width: 1100px) { .dl-kinds { column-gap: 16px !important; } }
+
+/* Title area: name and address on the left, the file and your own links in a column on the right. */
+@media screen {
+  .dh-title { display: flex; align-items: flex-start; gap: 12px 32px; margin-top: 30px; }
+  .dh-tl { flex: 1; min-width: 0; }
+  .dh-tl .dh-name { margin-top: 0 !important; }
+  .dhead > .dh-title > .dtrack-meta.dh-side { position: static !important; flex: none; max-width: 42%; margin: 4px 0 0 !important; padding: 0 !important; border: 0 !important; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .dh-side .xr-dates, .dh-side .dtrack-meta-acts { margin: 0 !important; justify-content: flex-end; }
+  .dh-side .xr-dates:empty { display: none; }
+  @media (max-width: 640px) {
+    .dh-title { flex-direction: column; margin-top: 22px; gap: 6px; }
+    .dhead > .dh-title > .dtrack-meta.dh-side { max-width: none; align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 0 16px; margin-top: 2px !important; }
+  }
+}
+
+/* Report tabs: the same bold navy plus as the property cards on tabs not added yet. */
+.dh-tab.empty .dl-plus { margin-right: 4px; }
+.dh-band .dh-tab.empty { color: #6B7280 !important; }
+
+/* Footer: no logo (the header carries it); just a quiet copyright line. */
+.foot-copy.foot-copy-only { padding-left: 0 !important; margin-left: 0 !important; border-left: 0 !important; font-size: 13px; color: #6B7280; }
+
+/* "Saved" note on Your properties after a report is added, and a brief ring on that card. */
+@keyframes dlToastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.dl-toast { position: fixed; left: 50%; bottom: 28px; z-index: 80; display: inline-flex; align-items: center; gap: 10px; width: max-content; max-width: min(560px, calc(100vw - 32px)); padding: 12px 12px 12px 14px; border-radius: 10px; background: #111827; color: #FFFFFF; font-size: 14px; font-weight: 500; box-shadow: 0 14px 34px -12px rgba(0,0,0,.45); transform: translateX(-50%); animation: dlToastIn .25s ease-out both; }
+.dl-toast-ok { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: #16A34A; color: #FFFFFF; }
+.dl-toast-x { flex: none; margin-left: 4px; padding: 0 6px; border: 0; background: none; color: #9CA3AF; font-size: 18px; line-height: 1; cursor: pointer; }
+.dl-toast-x:hover { color: #FFFFFF; }
+@keyframes dlRing { 0% { outline-color: rgba(147,168,220,0); } 15%, 75% { outline-color: #93A8DC; } 100% { outline-color: rgba(147,168,220,0); } }
+section.recent .dl .dl-list > .dl-row.just-added { outline: 2px solid rgba(147,168,220,0); outline-offset: 0; animation: dlRing 4s ease both; }
+@media (prefers-reduced-motion: reduce) { .dl-toast { animation: none; } section.recent .dl .dl-list > .dl-row.just-added { animation: none; outline: 2px solid #93A8DC; } }
+/* Long names and addresses wrap inside the first column instead of running into the middle one. */
+@media (min-width: 1100px) {
+  .dl-row > .dl-main > .dl-nameline { min-width: 0; max-width: 100%; }
+  .dl-row > .dl-main > .dl-nameline .dl-name { white-space: normal !important; overflow-wrap: anywhere; min-width: 0; }
+  .dl-row > .dl-main > .dl-nameline > * { min-width: 0; }
+  .dl-row > .dl-main > .dl-sub { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media screen { .dh-side .textlink, .dh-side .price-inline, .dh-side .prep-line, .dh-side .xr-dates { min-height: 26px !important; } }
+
+/* Combined Property Report: its own button at the right of the control panel, not one of the report tabs. */
+.dh-comb { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 1px solid #CBD2DE; border-radius: 9px; background: #FFFFFF; font: inherit; font-size: 13.5px; font-weight: 600; color: #1E3A8A; cursor: pointer; white-space: nowrap; }
+.dh-comb:hover { border-color: #1E3A8A; }
+.dh-comb .dh-comb-n { padding-left: 8px; border-left: 1px solid #DDE2EA; font-weight: 500; color: #6B7280; }
+.dh-comb.on { background: #1E3A8A; border-color: #1E3A8A; color: #FFFFFF; }
+.dh-comb.on .dh-comb-n { color: #C9D2E4; border-left-color: rgba(255,255,255,.3); }
+.dh-comb.empty:not(.on) { color: #6B7280; }
+@media (max-width: 640px) { .dh-comb { margin-left: 0; height: 34px; padding: 0 12px; font-size: 13px; } }

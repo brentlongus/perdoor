@@ -87,7 +87,7 @@ function Photo({ d }) {
     window.addEventListener('perdoor:thumb', f);
     return () => { on = false; window.removeEventListener('perdoor:thumb', f); };
   }, [d.key, d.all.length]);
-  return src ? <span className="dl-photo"><img src={src} alt="" loading="lazy" /></span>
+  return src ? <span className="dl-photo"><img src={src} alt="" /></span>
     : <span className="dl-photo dl-photo-none" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V8l6-3v15" /><path d="M10 20V10l10 3v7" /><path d="M2 20h20" /><path d="M6.5 10.5h1M6.5 13.5h1M6.5 16.5h1M13 15h1M16.5 16h1" /></svg></span>;
 }
 // Tags: short labels you put on a property (LOI, Pass, Watching…), kept on one of its reports like the note was.
@@ -343,6 +343,24 @@ export default function DealList({ recent, setRecent, onChat }) {
     return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
+  // Just saved a report? Say so, and point at the card it went to.
+  const [added, setAdded] = useState(null);
+  useEffect(() => {
+    let a = null;
+    try { a = JSON.parse(sessionStorage.getItem('perdoor.added') || 'null'); } catch (e) { a = null; }
+    if (!a || Date.now() - a.at > 15 * 60000 || (a.shownAt && Date.now() - a.shownAt > 6000)) return undefined;
+    const dd = deals.find((x) => x.all.some((e) => e.id === a.id || e.url === a.id));
+    if (!dd) return undefined;
+    if (!a.shownAt) { a.shownAt = Date.now(); try { sessionStorage.setItem('perdoor.added', JSON.stringify(a)); } catch (e) { /* fine */ } }
+    const e = dd.all.find((x) => x.id === a.id || x.url === a.id) || dd.lead;
+    const what = String(e.title || 'Report').replace(/Combined Property Report/, 'Combined report');
+    setAdded({ key: dd.key, text: dd.all.length === 1 ? 'Saved as a new property: ' + (dd.lead.name || 'Untitled') : what + ' added to ' + (dd.lead.name || 'this property') });
+    const el = document.querySelector('[data-deal="' + (window.CSS && CSS.escape ? CSS.escape(dd.key) : dd.key) + '"]');
+    if (el) { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (er) { /* fine */ } }
+    const t = setTimeout(() => { setAdded(null); try { sessionStorage.removeItem('perdoor.added'); } catch (er) { /* fine */ } }, 5000);
+    return () => clearTimeout(t);
+    /* eslint-disable-next-line */
+  }, []);
   const row = (d) => {
     const lead = d.lead, k = d.leadKind, open = () => window.location.assign(openHref(lead));
     const have = KINDS.filter((x) => d.by[x]);
@@ -356,7 +374,7 @@ export default function DealList({ recent, setRecent, onChat }) {
     const go = (e, href) => { e.preventDefault(); e.stopPropagation(); window.location.assign(href); };
     const pick = (fn) => () => { setMenu(null); fn(); };
     return (
-      <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
+      <div key={d.key} data-deal={d.key} data-name={lead.name} className={'dl-row' + (added && added.key === d.key ? ' just-added' : '') + (confirming === d.key ? ' confirming' : '') + (menu === d.key ? ' menu-open' : '')} onClick={open}>
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <Photo d={d} />
         <div className="dl-main">
@@ -448,6 +466,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       {slots.sort && sortCtl ? createPortal(sortCtl, slots.sort) : null}
       {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {tagFilter ? <p className="dl-filter">Showing <button type="button" className="dl-tag on" onClick={() => setTagFilter('')} aria-label={'Stop showing only ' + tagFilter}>{tagFilter} <span aria-hidden="true">×</span></button><span className="dl-filter-n">{list.length} of {deals.length}</span></p> : null}
+      {added ? <div className="dl-toast" role="status" aria-live="polite"><span className="dl-toast-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>{added.text}<button type="button" className="dl-toast-x" aria-label="Dismiss" onClick={() => { setAdded(null); try { sessionStorage.removeItem('perdoor.added'); } catch (e) { /* fine */ } }}>×</button></div> : null}
       {changing ? <ChangeAddress d={changing} onClose={() => setChanging(null)} /> : null}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
       {list.length && starredList.length && rest.length ? <>

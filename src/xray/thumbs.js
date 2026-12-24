@@ -113,3 +113,18 @@ export function aerialForAddress(addr) {
   asking.set(key, p);
   return p;
 }
+
+// Right after a report is saved: work out the property's picture in the background and load the image,
+// so it's already there when you go back to Your properties.
+export function warmThumb(idOrUrl) {
+  if (!idOrUrl) return;
+  setTimeout(async () => {
+    try {
+      const [{ toDeals }, { listRecent }] = await Promise.all([import('../components/DealList.jsx'), import('./recent.js')]);
+      const d = toDeals(listRecent()).find((x) => x.all.some((e) => e.id === idOrUrl || e.url === idOrUrl));
+      if (!d) return;
+      const src = await thumbForDeal(d);
+      if (src && /^https?:/.test(src)) { const im = new Image(); im.decoding = 'async'; im.src = src; }
+    } catch (e) { /* fine: the card loads it later */ }
+  }, 1500);
+}

@@ -59,8 +59,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
     <footer className={'site-foot no-print' + (inner ? ' inner' : '')}>
       <div className="wrap site-foot-in">
         <span className="foot-brand">
-          <span className="foot-mark"><ProductMark width={88} /></span>
-          <span className="foot-copy">© {new Date().getFullYear()}</span>
+          <span className="foot-copy foot-copy-only">© {new Date().getFullYear()} perdoor</span>
         </span>
         <nav className="foot-links" aria-label="Site">
           {TOUR && (account || hasRecent()) ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<button type="button" onClick={onAbout}>About</button><a {...linkProps('/help')}>Help</a>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}

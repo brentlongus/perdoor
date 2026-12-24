@@ -95,18 +95,26 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
       {changing ? <ChangeAddress d={d} onClose={() => setChanging(false)} /> : null}
       <div className="dh-band">
       <div className="dh-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={cur === 'sum'} className={'dh-tab' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')}>Combined<span className="dh-long">&nbsp;Report</span></button>
         {[...ORDER.filter((k) => d.by[k]), ...ORDER.filter((k) => !d.by[k])].map((k) => (
           <button key={k} type="button" role="tab" aria-selected={cur === k} className={'dh-tab' + (cur === k ? ' on' : '') + (d.by[k] ? '' : ' empty' + (hl ? ' hl' : ''))} onClick={() => tab(k)} title={d.by[k] ? 'Open the ' + NAMES[k] + ' X-Ray' : 'Add ' + EMPTY[k] + ' to this property'}>
-            {d.by[k] ? '' : '+ '}{NAMES[k]}
+            {d.by[k] ? '' : <span className="dl-plus" aria-hidden="true">+</span>}{NAMES[k]}
           </button>
         ))}
       </div>
       {hl ? <span className="dh-hint" aria-live="polite">Add more reports to this property</span> : null}
+      {/* The combined report pulls the reports together, so it's its own button, apart from the tabs. */}
+      <button type="button" aria-pressed={cur === 'sum'} className={'dh-comb' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')} title="The Combined Property Report puts this property's reports together on one page">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z" /><path d="M4 12l8 4 8-4" /><path d="M4 16l8 4 8-4" /></svg>
+        <span>Combined<span className="dh-long"> Property Report</span></span><span className="dh-comb-n">{have.length} of 4</span>
+      </button>
       </div>
-      <div className="dh-kick">Property</div>
+      <div className="dh-title">
+        <div className="dh-tl">
       <h1 className="dh-name">{d.lead.name}</h1>
       <PropLine className="dh-facts" built={builtLine ? 'built ' + builtLine : ''} address={addrLine} units={u ? Number(String(u).replace(/[^\d]/g, '')).toLocaleString('en-US') : ''}>{notes ? <> · <a className="dh-notes" href="#ask-notes" onClick={(e) => { e.preventDefault(); setAdding(null); setTimeout(() => { const el = document.getElementById('ask-notes'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }}>{notes === 1 ? '1 note' : notes + ' notes'}</a></> : null}<span className="no-print">{addrLine || d.by.loc ? <> · <button type="button" className="prop-change" onClick={() => setChanging(true)}>Change address</button></> : null}</span></PropLine>
+        </div>
+        {meta && !adding ? <div className="dtrack-meta dh-side">{meta}</div> : null}
+      </div>
       {adding === 'sum' ? (
         <div className="dh-pane"><strong>The Combined Property Report builds itself</strong><span>Once this property has two X-Rays, this tab puts them together on one page, with a short read on the property up top.</span></div>
       ) : adding === 'loc' ? (
@@ -114,7 +122,6 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
       ) : adding ? (
         <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this property</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV" /></div>
       ) : null}
-      {meta && !adding ? <div className="dtrack-meta">{meta}</div> : null}
       {over ? <div className="nx-drop dh-over" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to add it to {d.lead.name}</strong><span>OM, rent roll or T12</span></div></div> : null}
     </div>
   );
