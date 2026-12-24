@@ -165,7 +165,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Underwrite</span></div>}
-            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any deal in<h1>Underwrite any deal in&nbsp;90&nbsp;seconds.</h1>nbsp;90<h1>Underwrite any deal in&nbsp;90&nbsp;seconds.</h1>nbsp;seconds.</h1>}
+            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any deal in&nbsp;90&nbsp;seconds.</h1>}
             {returning ? null : <p className="lede">Drop in an OM, rent roll or T12, or type an address. Get the full property report.</p>}
             {returning ? null : <HeroStart onFile={onFile} onFiles={onFiles} />}
             {returning ? null : <p className="hs-more"><button type="button" className="hs-sample" onClick={openSampleProperty}>No file handy? Open the sample property <Arrow size={13} /></button><span className="hs-free">{paywall ? 'Your first 3 X-Rays are free' : 'Free to try · No account needed'}</span></p>}
