@@ -4399,3 +4399,15 @@ button.dl-due:not(.past):hover { background: #B91C1C !important; filter: none; }
   .dl-row > .dl-main > .dl-kinds .dl-k-sum { margin-left: 0 !important; }
   .dl-nameline .dl-name + .dl-star, .dl-nameline .dl-star { flex: none; }
 }
+/* Less space between the header and "Your properties". */
+section.wrap.tools.tools-compact { padding-top: 18px !important; }
+@media (max-width: 640px) { section.wrap.tools.tools-compact { padding-top: 10px !important; } }
+/* Phones: the heading row fits the screen (title, sort, New) without running off the right edge. */
+@media (max-width: 640px) {
+  .recent-head.rh-clean { gap: 10px !important; }
+  .recent-head.rh-clean h2, .recent-head.rh-clean .rh-title { font-size: 20px !important; white-space: nowrap; }
+  .recent-head.rh-clean .rh-right { gap: 8px !important; min-width: 0; flex-shrink: 1; }
+  .recent-head.rh-clean .rh-sortctl select { font-size: 13px !important; max-width: 118px; }
+  .recent-head.rh-clean .nx-btn, .recent-head.rh-clean .btn-primary { padding: 0 12px !important; height: 38px; flex: none; }
+}
+@media (max-width: 640px) { .recent-head.rh-clean > .rh-right { margin-left: auto !important; padding-left: 10px; } }
