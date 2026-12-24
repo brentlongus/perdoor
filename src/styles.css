@@ -4301,3 +4301,9 @@ form.addr.addr-one > .pf { grid-column: auto !important; }
 .dh-hint { font-size: 13px; font-weight: 600; color: #1E3A8A; animation: dhHint 4.5s ease both; }
 @media (prefers-reduced-motion: reduce) { .dh-band .dh-tab.empty.hl { animation: none; background: #FFFFFF; color: #1E3A8A; box-shadow: 0 0 0 2px #93A8DC; } .dh-hint { animation: none; } }
 @media (max-width: 640px) { .dh-hint { display: none; } }
+
+/* Missing reports on the cards: a heavier navy plus so they're noticed; the label stays quiet. */
+.dl-plus { display: inline-block; margin-right: 2px; font-size: 14px; font-weight: 700; line-height: 1; color: #1E3A8A; }
+.dl-k:not(.on):not(.dl-k-sum) { color: #6B7280 !important; }
+.dl-k:not(.on):not(.dl-k-sum):hover { color: #1E3A8A !important; }
+@media (min-width: 1100px) { .dl-kinds { column-gap: 16px !important; } }
