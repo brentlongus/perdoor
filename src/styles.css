@@ -4356,3 +4356,35 @@ section.recent .dl .dl-list > .dl-row.just-added { outline: 2px solid rgba(147,1
 .dh-comb.on .dh-comb-n { color: #C9D2E4; border-left-color: rgba(255,255,255,.3); }
 .dh-comb.empty:not(.on) { color: #6B7280; }
 @media (max-width: 640px) { .dh-comb { margin-left: 0; height: 34px; padding: 0 12px; font-size: 13px; } }
+/* Due date pills: white on red so they stand out; a date that has passed stays quiet gray. */
+.dl-due:not(.past), .dl-due.near, .dl-due.soon { background: #DC2626 !important; color: #FFFFFF !important; }
+button.dl-due:not(.past):hover { background: #B91C1C !important; filter: none; }
+.dl-due.past { background: #F2F4F8 !important; color: #9CA3AF !important; }
+/* Wide screens: a fixed slot for the due pill so every card's columns line up, pill or not. */
+@media (min-width: 1100px) {
+  section.recent .dl .dl-list > .dl-row > .dl-right { align-self: center !important; justify-content: flex-end; }
+}
+
+/* Wide cards: more room for the name; the figures and reports columns size to fit. */
+@media (min-width: 1100px) {
+  section.recent .dl .dl-row > .dl-main { grid-template-columns: minmax(0, 1fr) 210px auto !important; column-gap: 28px !important; }
+}
+
+/* Wide cards: the due pill sits under the report links, so the name keeps its room. */
+.dl-due-wide { display: none; }
+@media (min-width: 1100px) {
+  section.recent .dl .dl-list > .dl-row > .dl-right { display: none !important; }
+  section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 76px minmax(0, 1fr) 48px !important; }
+  .dl-row > .dl-main > .dl-due-wide { display: flex; grid-column: 3 !important; grid-row: 2; margin-top: 2px; }
+  .dl-row > .dl-main > .dl-kinds { grid-row: 1; }
+}
+@media (min-width: 1100px) { .dl-row > .dl-main > .dl-due-wide { padding-left: 28px; border-left: 1px solid #DDE1E8; align-self: stretch; margin-top: -6px !important; padding-top: 8px; } }
+
+/* Place finder: a small spinner in the box and a "Searching…" line while a lookup is out. */
+@keyframes pfSpin { to { transform: rotate(360deg); } }
+.pf-find { position: relative; }
+.pf-spin { display: inline-block; flex: none; width: 14px; height: 14px; border: 2px solid #C7D0E2; border-top-color: #1E3A8A; border-radius: 50%; animation: pfSpin .7s linear infinite; }
+.pf-spin-in { position: absolute; right: 12px; top: 50%; margin-top: -7px; pointer-events: none; }
+.pf-busy { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: 0 12px 28px -14px rgba(16,24,40,.25); font-size: 14px; color: #4B5563; text-align: left; }
+.pf.is-busy .btn-primary { opacity: .85; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .pf-spin { animation-duration: 2s; } }

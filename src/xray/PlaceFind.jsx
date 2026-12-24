@@ -19,16 +19,18 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
   const [picked, setPicked] = useState(null);
   const [msg, setMsg] = useState('');
   const [none, setNone] = useState(false); // searched and found nothing
+  const [busy, setBusy] = useState(false); // looking places up: shows "Searching…" so a slow answer doesn't feel stuck
   useEffect(() => {
     if (disabled || picked) { setSugg([]); setNone(false); return undefined; }
     const q = addr.trim();
     if (q.length < 3 || /\b\d{5}\s*$/.test(q)) { setSugg([]); setNone(false); return undefined; }
     let live = true;
     const t = setTimeout(() => {
+      setBusy(true);
       fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'places', q }) })
-        .then((r) => (r.ok ? r.json() : null)).then((j) => { if (live) { const l = (j && j.places) || []; setSugg(l); setNone(!l.length); setHl(-1); } }).catch(() => {});
+        .then((r) => (r.ok ? r.json() : null)).then((j) => { if (live) { const l = (j && j.places) || []; setSugg(l); setNone(!l.length); setHl(-1); } }).catch(() => {}).finally(() => { if (live) setBusy(false); });
     }, 350);
-    return () => { live = false; clearTimeout(t); };
+    return () => { live = false; clearTimeout(t); setBusy(false); };
   }, [addr, disabled, picked]);
   const choose = (p) => { setPicked(p); setAddr([p.name, p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')); setSugg([]); setMsg(''); };
   const lookup = (q) => fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'places', q }) }).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.places) || []).catch(() => []);
@@ -38,7 +40,8 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
     const { street, zip } = parseAddress(addr);
     if (/^\d+\s+\S/.test(street) && zip) { setMsg(''); return { street, zip }; }
     // Not a full address: use the best match for what's typed (the list's first entry, or a fresh lookup).
-    const list = sugg.length ? sugg : (addr.trim().length >= 3 ? await lookup(addr.trim()) : []);
+    let list = sugg;
+    if (!list.length && addr.trim().length >= 3) { setBusy(true); setMsg(''); try { list = await lookup(addr.trim()); } finally { setBusy(false); } }
     if (list.length) { choose(list[0]); return asRun(list[0]); }
     if (/^\d+\s+\S/.test(street) && !zip) setMsg('Add the 5-digit ZIP code at the end.');
     else setMsg('We couldn’t find that name. Try adding the city, or type the street address with ZIP.');
@@ -46,7 +49,7 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
   };
   useImperativeHandle(ref, () => ({ submit, isEmpty: () => !addr.trim() }));
   return (
-    <span className={'pf ' + className}>
+    <span className={'pf ' + className + (busy ? ' is-busy' : '')} aria-busy={busy}>
       <span className="pf-row">
         <span className="pf-find">
           <input className="field" value={addr} disabled={disabled} autoFocus={autoFocus} role="combobox" aria-expanded={sugg.length > 0} aria-controls={id + '-list'} aria-autocomplete="list" aria-describedby={id + '-msg'} aria-label="Address or property name" maxLength={140}
@@ -58,7 +61,8 @@ const PlaceFind = forwardRef(function PlaceFind({ initial = '', disabled = false
               else if (e.key === 'Enter') { e.preventDefault(); if (hl >= 0 && sugg[hl]) choose(sugg[hl]); else if (onEnter) onEnter(); }
               else if (e.key === 'Escape' && sugg.length) { e.stopPropagation(); setSugg([]); }
             }} />
-          {sugg.length ? (
+          {busy ? <span className="pf-spin pf-spin-in" aria-hidden="true" /> : null}
+          {busy && !sugg.length ? <span className="pf-busy" role="status"><span className="pf-spin" aria-hidden="true" />Searching for that place…</span> : sugg.length ? (
             <ul id={id + '-list'} className="pf-list" role="listbox">
               {sugg.map((p, i) => (
                 <li key={p.label + i} role="option" aria-selected={i === hl} className={i === hl ? 'on' : ''} onMouseDown={(e) => { e.preventDefault(); choose(p); }} onMouseEnter={() => setHl(i)}>
