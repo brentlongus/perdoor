@@ -22,6 +22,7 @@ import { makeShareUrl } from './shareLink.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
+import { whatsMissing } from './missing.js';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
 import Look from '../components/Look.jsx';
@@ -48,6 +49,38 @@ import { downloadCsv, slug, usd, pct, signed } from '../lib/fmt.js';
 import { byType } from '../lib/tools.js';
 
 const H = ({ children }) => <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink2)' }}>{children}</h2>;
+// Text the other sections already raise (Questions to ask, Figures to confirm, Closer Look, flags), so What's missing doesn't repeat it.
+const coveredText = (view, raw) => {
+  const bits = [];
+  (view.questions || []).forEach((q) => bits.push(q.text));
+  (view.checks || []).forEach((c) => bits.push(typeof c === 'string' ? c : ''));
+  (view.notes || []).forEach((n) => bits.push((n && (n.text || '')) + ' ' + (n && (n.act || ''))));
+  ((raw && raw.data && raw.data.flags) || []).forEach((f) => bits.push(f && f.text));
+  return bits.filter(Boolean).join(' ');
+};
+
+// What's missing: what this document doesn't give you, and what to ask for next.
+function WhatsMissing({ kind, data, covered, embedded }) {
+  const m = whatsMissing(kind, data, covered);
+  if (!m || (!m.items.length && (embedded || !m.next.length))) return null;
+  const loc = kind === 'location';
+  return (
+    <Section title="What’s missing" note={loc ? 'A location report covers the area, not the deal. These are the usual next things to research.' : 'Only what isn’t in the document. Figures that are here but look off are under Questions to ask and Closer Look. Anything that depends on a missing item is left out rather than guessed.'}>
+      <div className="wm">
+        <div className="wm-col">
+          <h4 className="wm-h">{loc ? 'Not covered here' : 'Not in this ' + m.doc}</h4>
+          {m.items.length ? <ul className="wm-list">{m.items.map((x) => <li key={x.label}><span className="wm-dot" aria-hidden="true" /><span><strong>{x.label}</strong> {x.why}</span></li>)}</ul>
+            : <p className="wm-none">Nothing key is missing from this {m.doc}.</p>}
+        </div>
+        {!embedded && m.next.length ? <div className="wm-col wm-next">
+          <h4 className="wm-h">Ask for next</h4>
+          <ul className="wm-docs">{m.next.map((n) => <li key={n}><span className="wm-box" aria-hidden="true" />{n}</li>)}</ul>
+        </div> : null}
+      </div>
+    </Section>
+  );
+}
+
 const Section = ({ title, children, note, keep }) => (
   <section className={'xr-sec' + (keep ? ' keep' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     {title ? <H>{title}</H> : null}{children}{note ? <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted2)' }}>{note}</p> : null}
@@ -790,7 +823,6 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
         return k;
       })() : view.kpis} kind={view.kind} />
       {opts.flags && view.kind !== 'location' ? <CloserLook items={lookList} onAsk={!embedded && activeRoom ? null : askHere} counts={flagCounts} onComment={!embedded && activeRoom ? openRoomOn : null} /> : null}
-      {view.missing && view.missing.length ? <p className="xr-missing"><strong>Not found in this {view.kind === 'om' ? 'OM' : view.kind === 't12' ? 'T12' : 'rent roll'}:</strong> {view.missing.join(', ')}. Anything that depends on {view.missing.length === 1 ? 'it' : 'these'} is left out rather than guessed.</p> : null}
       {view.checks && view.checks.length ? (
         <div className="xr-checks" role="note" aria-label="Figures to confirm">
           <strong>Figures to confirm</strong>
@@ -915,6 +947,7 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
           : <button type="button" className="xr-expander no-print" onClick={() => setLoanOpen(true)}><span><strong>Loan sizing at today’s rates</strong>See the loan this NOI supports at a spread over today’s 10-year Treasury.</span><em>Open</em></button>}
       </>}
 
+      {opts.flags !== false ? <WhatsMissing kind={view.kind} data={raw ? raw.data : null} covered={coveredText(view, raw)} embedded={embedded} /> : null}
       {view.kind === 'om' && opts.summary !== false && view.exec ? <OfferBlock x={view.exec} /> : null}
       {chatId ? <AskChat id={chatId === 'shared' ? null : chatId} shared={chatId === 'shared' ? sharedAsk : null} initial={firstQ} room={activeRoom} onClose={() => { setChatId(null); setFirstQ(null); }} /> : null}
       {askSolo && !inRoom && !chatId ? createPortal(noteKey && !(shared && !mine)

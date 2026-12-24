@@ -4411,3 +4411,18 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
   .recent-head.rh-clean .nx-btn, .recent-head.rh-clean .btn-primary { padding: 0 12px !important; height: 38px; flex: none; }
 }
 @media (max-width: 640px) { .recent-head.rh-clean > .rh-right { margin-left: auto !important; padding-left: 10px; } }
+
+/* What's missing: absences on the left, the documents to ask for next on the right. */
+.wm { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 36px; }
+.wm-h { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #111827; }
+.wm-list, .wm-docs { margin: 0; padding: 0; list-style: none; }
+.wm-list li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #EEF0F4; font-size: 14px; line-height: 1.45; color: #4B5563; }
+.wm-list li:last-child { border-bottom: 0; }
+.wm-list strong { color: #111827; font-weight: 600; margin-right: 4px; }
+.wm-dot { flex: none; width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: #DC2626; }
+.wm-next { padding: 14px 16px; background: #F7F8FA; border-radius: 10px; align-self: start; }
+.wm-docs li { display: flex; align-items: center; gap: 9px; padding: 5px 0; font-size: 14px; color: #111827; }
+.wm-box { flex: none; width: 13px; height: 13px; border: 1.5px solid #9CA3AF; border-radius: 3px; }
+.wm-none { margin: 0; font-size: 14px; color: #4B5563; }
+@media (max-width: 760px) { .wm { grid-template-columns: 1fr; } }
+@media print { .wm { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .wm-next { background: none; border: 1px solid #E5E7EB; } }
