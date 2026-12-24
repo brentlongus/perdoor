@@ -24,7 +24,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor Underwrite · Property reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined Property Report · perdoor', '/deal': 'Running your property · perdoor' };
+const TITLES = { '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor Screen · Property reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined Property Report · perdoor', '/deal': 'Running your property · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -37,7 +37,7 @@ export default function App() {
   const [, setSponsorsReady] = useState(0);
   useEffect(() => { loadSponsors().then(() => setSponsorsReady((n) => n + 1)); if (!/^\/admin/.test(path)) trackVisit(); /* eslint-disable-next-line */ }, []);
 
-  useEffect(() => { document.title = tool ? tool.name + ' · perdoor Underwrite' : TITLES[path] || (isHome || isXray || /^\/r(\/|$)/.test(path) || ['/r', '/your-data', '/faq', '/help', '/deal', '/combined', '/pricing', '/account', '/preview-checkout', '/signin'].includes(path) ? 'perdoor' : 'Page not found · perdoor'); }, [path, tool]);
+  useEffect(() => { document.title = tool ? tool.name + ' · perdoor Screen' : TITLES[path] || (isHome || isXray || /^\/r(\/|$)/.test(path) || ['/r', '/your-data', '/faq', '/help', '/deal', '/combined', '/pricing', '/account', '/preview-checkout', '/signin'].includes(path) ? 'perdoor' : 'Page not found · perdoor'); }, [path, tool]);
 
   // The Privacy page opens the disclaimer (it left the footer for launch).
   useEffect(() => { const on = () => setModal('disc'); window.addEventListener('perdoor:disclaimer', on); return () => window.removeEventListener('perdoor:disclaimer', on); }, []);

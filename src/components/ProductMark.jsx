@@ -1,7 +1,7 @@
 import Wordmark from './Wordmark.jsx';
 
-// The company logo with the product beside it: "perdoor | Underwrite".
-export const PRODUCT = 'Underwrite';
+// The company logo with the product beside it: "perdoor | Screen".
+export const PRODUCT = 'Screen';
 export default function ProductMark({ width = 104, per = '#111827', door = '#1E3A8A', name = '#6B7280', line = '#D5DCEB', size }) {
   const fs = size || Math.round(Number(width) * 0.15);
   return (

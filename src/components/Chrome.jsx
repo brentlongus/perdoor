@@ -42,7 +42,7 @@ export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        <a className="wordmark-btn" aria-label="perdoor Underwrite home" {...linkProps('/')}><ProductMark width={104} /></a>
+        <a className="wordmark-btn" aria-label="perdoor Screen home" {...linkProps('/')}><ProductMark width={104} /></a>
         <span className="spacer" />
         <FeedbackBtn />
         <AccountNav />
@@ -106,7 +106,7 @@ export function About({ onClose }) {
       <div className="ab-kick">About perdoor</div>
       <h2 className="ab-title">Tools for multifamily pros</h2>
       <p className="ab-lead">perdoor makes simple, fast tools and platforms for the people who buy, sell, finance and run apartments.</p>
-      <div className="ab-prod on"><h3>perdoor Underwrite <span className="ab-live">Live</span></h3><p>Property reports in 90 seconds. Drop in an OM, rent roll or T12 and get the numbers, the flags and the questions to ask. Private by design: files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
+      <div className="ab-prod on"><h3>perdoor Screen <span className="ab-live">Live</span></h3><p>Property reports in 90 seconds. Drop in an OM, rent roll or T12 and get the numbers, the flags and the questions to ask. Private by design: files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
       <div className="ab-prod dim"><h3>More coming soon</h3></div>
       <div className="ab-foot"><span><a {...linkProps('/help')} onClick={onClose}>Help</a> · <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></span><button type="button" className="btn btn-primary" onClick={onClose}>Done</button></div>
     </Modal>

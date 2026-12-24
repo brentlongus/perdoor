@@ -3569,7 +3569,7 @@ button.nx-item:hover { background: #F5F6F8; }
 .dtrack { padding-top: 22px !important; }
 .dtrack .dtrack-head { margin-bottom: 16px !important; }
 .dtrack .dtrack-meta { margin-top: 18px !important; padding-top: 14px !important; }
-/* perdoor | Underwrite lockup. */
+/* perdoor | Screen lockup. */
 .pmark { display: inline-flex; align-items: center; gap: 10px; line-height: 1; }
 .pmark-sep { display: inline-block; width: 1px; }
 .pmark-name { font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
@@ -3593,7 +3593,7 @@ button.nx-item:hover { background: #F5F6F8; }
 /* Hero lockup on navy: soft white "per", white "door". */
 .hero-sep { background: rgba(255, 255, 255, .35) !important; }
 .hero-prod { color: rgba(255, 255, 255, .85) !important; }
-/* "Underwrite" quieter everywhere. */
+/* The product name quieter everywhere. */
 .pmark-name { font-weight: 500 !important; }
 .pmark { gap: 9px; }
 .hero-prod { font-size: 22px !important; font-weight: 500 !important; color: rgba(255, 255, 255, .7) !important; }
@@ -3952,7 +3952,7 @@ section.recent > .nxz ~ .dl > .dl-list .dl-row:first-child { border-top: 0 !impo
 /* Combined Property Report button, lighter: outlined, not filled. */
 .dl-k.dl-k-sum { padding: 4px 10px !important; background: #FFFFFF !important; border: 1px solid #D1D5DB !important; color: #111827 !important; font-weight: 600 !important; }
 .dl-k.dl-k-sum:hover { background: #F9FAFB !important; border-color: #111827 !important; color: #111827 !important; }
-/* Light footer: matches the header (white, thin line), gray links; the same perdoor | Underwrite mark as the header. */
+/* Light footer: matches the header (white, thin line), gray links; the same perdoor | Screen mark as the header. */
 .site-foot { background: #FFFFFF !important; border-top: 1px solid #E5E7EB !important; color: #6B7280 !important; }
 .site-foot a, .site-foot button { color: #4B5563 !important; }
 .site-foot a:hover, .site-foot button:hover { color: #111827 !important; }
