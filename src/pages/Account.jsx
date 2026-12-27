@@ -5,6 +5,7 @@ import SignInForm from '../components/SignInForm.jsx';
 import { Check, Spinner } from '../components/icons.jsx';
 import { useAccount, refreshAccount, billing, signOut, setMarketing, setSync, setPrefs, getActivity, PRICES } from '../lib/account.js';
 import { pullNow } from '../lib/sync.js';
+import VaultCard from '../components/VaultCard.jsx';
 import { navigate, linkProps } from '../lib/router.js';
 
 const fmtDate = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
@@ -137,10 +138,12 @@ export default function Account({ search }) {
       <section className="acct-card" aria-label="Your X-Rays on other devices">
         <label className="signin-check"><input type="checkbox" checked={!!a.sync} disabled={syncBusy} onChange={(e) => toggleSync(e.target.checked)} /> Keep my X-Rays in my account</label>
         <p className="acct-line muted">{a.sync
-          ? 'Your X-Rays show on any device where you sign in. Your account keeps the reports, your underwriting and notes, but never your original files. Turn this off to delete that copy.'
-          : 'Off: your X-Rays stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes, but never your original files.'}</p>
+          ? 'Your X-Rays show on any device where you sign in. Your account keeps the reports, your underwriting and notes. Original files are kept only if you turn that on below. Turn this off to delete that copy.'
+          : 'Off: your X-Rays stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes. Original files are kept only if you turn that on below.'}</p>
         {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
       </section>
+
+      <VaultCard />
 
       <ReportDefaults a={a} />
 

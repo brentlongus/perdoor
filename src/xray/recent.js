@@ -61,7 +61,13 @@ const changed = () => { try { window.dispatchEvent(new Event(RECENT_EVT)); } cat
 // Removed entries, remembered for a while so another device's copy doesn't bring them back.
 const GONE = 'perdoor.recentGone';
 export const listGone = () => { try { const a = JSON.parse(localStorage.getItem(GONE) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-const addGone = (items) => { if (!items.length) return; const at = Date.now(); const next = [...listGone().filter((g) => at - g.at < 90 * 864e5), ...items.map((x) => ({ k: keyOf(x), at }))].slice(-200); try { localStorage.setItem(GONE, JSON.stringify(next)); } catch (e) { /* ignore */ } };
+// Removed reports take their kept files (in the vault) with them, once no other report uses the same file.
+const dropKept = (items) => {
+  const fks = items.map((x) => x.fk).filter(Boolean);
+  if (!fks.length || typeof window === 'undefined') return;
+  setTimeout(() => { const still = new Set(listRecent().map((x) => x.fk)); const drop = fks.filter((f) => !still.has(f)); if (drop.length) import('./vault.js').then((v) => v.vaultIsOn() && v.vaultDelete(drop)).catch(() => {}); }, 500);
+};
+const addGone = (items) => { if (!items.length) return; dropKept(items); const at = Date.now(); const next = [...listGone().filter((g) => at - g.at < 90 * 864e5), ...items.map((x) => ({ k: keyOf(x), at }))].slice(-200); try { localStorage.setItem(GONE, JSON.stringify(next)); } catch (e) { /* ignore */ } };
 export { keyOf };
 const match = (x, k) => !!k && (x.id === k || x.url === k);
 export function saveRecent(item) {
@@ -75,6 +81,7 @@ export function saveRecent(item) {
   write([{ ...item, id, starred, seen, when: item.when || Date.now() }, ...list.filter((x) => keyOf(x) !== keyOf(item))]);
   // Back on Your properties, a short note confirms what was just saved and where.
   if (item.via !== 'email') { try { sessionStorage.setItem('perdoor.added', JSON.stringify({ id, at: Date.now() })); } catch (e) { /* fine */ } }
+  if (typeof window !== 'undefined' && item.fk) import('./vault.js').then((v) => v.autoKeep({ ...item, id })).catch(() => {});
   if (typeof window !== 'undefined') import('./thumbs.js').then((m) => m.warmThumb(id)).catch(() => {});
   return id;
 }

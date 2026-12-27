@@ -34,9 +34,20 @@ export async function putFile(fk, file, prep) {
     return true;
   } catch (e) { return false; }
 }
-export async function getFile(fk) {
+export async function getLocalFile(fk) {
   if (!fk) return null;
   try { return await tx('readonly', (s, set) => { const r = s.get(fk); r.onsuccess = () => set(r.result || null); }); } catch (e) { return null; }
+}
+// This browser's copy, or, when the person keeps files in their account, the kept copy (then saved here too).
+export async function getFile(fk) {
+  const f = await getLocalFile(fk);
+  if (f || !fk) return f;
+  try {
+    const v = await import('./vault.js');
+    const got = await v.fetchVaultFile(fk);
+    if (got && got.blob) { putFile(fk, new File([got.blob], got.name || 'original', { type: got.type || got.blob.type })).catch(() => {}); return got; }
+  } catch (e) { /* not kept */ }
+  return null;
 }
 // Files for several keys, skipping any that are gone.
 export async function getFiles(keys) {

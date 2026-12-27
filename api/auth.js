@@ -9,10 +9,13 @@
 // POST {action:'activity'}               → { activity }
 // POST {action:'reports'}                → { reports: { list, gone, at } | null }   (only when sync is on)
 // POST {action:'reports', put:{list,gone}} → { ok }
+// POST {action:'vault', op:'status'|'on'|'off'|'key'|'list'|'add'|'del'|'clear'} → the file vault (_vault.js)
+// POST {type:'blob.generate-client-token', ...} → an upload token for the vault (Vercel Blob client upload)
 // POST {action:'signout'}
 // POST {action:'subscribe', email, src} → { ok }   (newsletter sign-up; also added to the Resend audience when RESEND_AUDIENCE_ID is set)
 import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
+import { vaultAction, vaultUploadToken, vaultReady } from './_vault.js';
 import { inboxAddress, takeInbox, inboundReady } from './_inbound.js';
 import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf } from './_account.js';
 
@@ -104,6 +107,12 @@ export default async function handler(req, res) {
 
   const a = await accountFromReq(req);
   if (!a) return res.status(401).json({ error: 'signin' });
+  // The file vault (see _vault.js). Vercel Blob's upload flow posts {type:'blob.generate-client-token', ...}.
+  if (b.type === 'blob.generate-client-token' || b.type === 'blob.upload-completed') {
+    if (!vaultReady()) return res.status(503).json({ error: 'File storage isn’t set up yet.' });
+    try { return res.status(200).json(await vaultUploadToken(req, b, a)); } catch (e) { return res.status(400).json({ error: String((e && e.message) || 'Upload refused.') }); }
+  }
+  if (b.action === 'vault') { const [code, json] = await vaultAction(a, b, setFields); return res.status(code).json(json); }
   if (b.action === 'prefs') {
     const f = {};
     if (typeof b.mkt === 'boolean') f.mkt = b.mkt ? '1' : '0';

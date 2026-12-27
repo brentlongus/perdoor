@@ -24,7 +24,7 @@ const FAQ = [
   ['Do unused X-Rays roll over?', 'Monthly X-Rays reset each month on the day your plan started. Single X-Rays you buy for $5 never expire, and are used only after your monthly X-Rays run out.'],
   ['Do I need a password?', 'No. Enter your email and we send you a sign-in link and code. Your X-Rays are saved in your browser, and you can choose to keep them in your account so they show on your other devices.'],
   ['Can I cancel or change plans?', 'Yes, anytime from your account. You keep your plan until the end of the period you paid for.'],
-  ['Is my file stored?', 'No. Your file is read once to build your X-Ray, then deleted. It’s never stored or used to train AI. Your account holds your email, your plan, a count of X-Rays and a short activity list (report type and date only). Your reports are kept in your account only if you turn that on.'],
+  ['Is my file stored?', 'No. Your file is read once to build your X-Ray, then deleted. It’s never used to train AI, and it isn’t stored unless you turn on “Keep my original files”, which keeps it in your account, encrypted and visible only to you. Your account holds your email, your plan, a count of X-Rays and a short activity list (report type and date only). Your reports are kept in your account only if you turn that on.'],
   ['Who bills me?', 'perdoor Ventures, through Stripe. Card details go straight to Stripe and never touch perdoor.'],
 ];
 

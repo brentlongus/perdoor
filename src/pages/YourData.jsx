@@ -14,7 +14,8 @@ const STEPS = [
 ];
 const ROWS = [
   ['Your uploaded file', 'Not stored by perdoor', 'Read once to build your summary, then discarded. A copy stays in this browser with your saved report, so you can attach it when sharing if you choose'],
-  ['Your report', 'In this browser', 'Saved in your recent X-Rays on this device. perdoor has no copy unless you sign in and turn on “Keep my X-Rays in my account”, so they show on your other devices. Your original files are never kept there'],
+  ['Kept original files', 'Only if you turn it on', 'With “Keep my original files in my account” on, each file is encrypted in your browser with your account’s own key before it’s uploaded, so storage holds only scrambled bytes. Only you, signed in, can open them. Up to 1 GB. Delete one from Original files, or all of them in your account, anytime'],
+  ['Your report', 'In this browser', 'Saved in your recent X-Rays on this device. perdoor has no copy unless you sign in and turn on “Keep my X-Rays in my account”, so they show on your other devices. Original files are kept only if you also turn on “Keep my original files”'],
   ['Your account', 'Only if you sign in', 'Your email, your plan, how many X-Rays you’ve used and a short activity list: the type of report and the date, never the property or figures'],
   ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
   ['Attached files', 'Encrypted, 30 days', 'Only if you switch on “Include the original files” when sharing. Scrambled in your browser with a key that stays in the link, so perdoor can’t read them. Deleted after 30 days, or right away if you switch it off'],
