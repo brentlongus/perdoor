@@ -389,7 +389,7 @@ export default function DealList({ recent, setRecent, onChat }) {
         <span className="dl-tile" data-k={k} title={NAMES[k]}><KindIcon k={k} size={20} /></span>
         <Photo d={d} />
         <div className="dl-main">
-          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{String(lead.name || '').replace(/,\s*\d{5}(?:-\d{4})?\s*$/, '')}</a>{d.starred ? <button type="button" className="recent-star on dl-star" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={(e) => { e.stopPropagation(); star(d); }}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}{units || cityOf(d) ? <span className="dl-units"><span className="dl-sep" aria-hidden="true"> · </span>{[units ? units + ' units' : '', cityOf(d)].filter(Boolean).join(' · ')}</span> : null}{tagsOf(d).length ? <span className="dl-tags">{tagsOf(d).map((t) => <button key={t} type="button" className={'dl-tag' + (tagFilter && tagFilter.toLowerCase() === t.toLowerCase() ? ' on' : '')} title={'Show only properties tagged ' + t} onClick={(e) => { e.stopPropagation(); setTagFilter(tagFilter.toLowerCase() === t.toLowerCase() ? '' : t); }}>{t}</button>)}</span> : null}</span>
+          <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{String(lead.name || '').replace(/,\s*\d{5}(?:-\d{4})?\s*$/, '')}</a>{units || cityOf(d) ? <span className="dl-units"><span className="dl-sep" aria-hidden="true"> · </span>{[units ? units + ' units' : '', cityOf(d)].filter(Boolean).join(' · ')}</span> : null}{tagsOf(d).length ? <span className="dl-tags">{tagsOf(d).map((t) => <button key={t} type="button" className={'dl-tag' + (tagFilter && tagFilter.toLowerCase() === t.toLowerCase() ? ' on' : '')} title={'Show only properties tagged ' + t} onClick={(e) => { e.stopPropagation(); setTagFilter(tagFilter.toLowerCase() === t.toLowerCase() ? '' : t); }}>{t}</button>)}</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
             {sub ? <span className="dl-fig">{figParts(sub)}<span className="dl-sep2"> · </span></span> : null}
@@ -412,6 +412,10 @@ export default function DealList({ recent, setRecent, onChat }) {
         </span>
         <span className="dl-acts" onClick={stop}>
           {tagOpen === d.key ? <TagPad d={d} setRecent={setRecent} onClose={() => setTagOpen(null)} /> : null}
+          {/* Star: one click to keep a property at the top. Solid when starred; a faint outline on hover otherwise. */}
+          <button type="button" className={'dl-starbtn' + (d.starred ? ' on' : '')} aria-pressed={!!d.starred} aria-label={(d.starred ? 'Unstar ' : 'Star ') + lead.name} title={d.starred ? 'Starred: kept at the top. Click to unstar.' : 'Star to keep at the top'} onClick={() => star(d)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={d.starred ? '#1E3A8A' : 'none'} stroke={d.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          </button>
           <button type="button" className={'dl-more' + (menu === d.key ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu === d.key} aria-label={'More for ' + lead.name} onClick={() => setMenu(menu === d.key ? null : d.key)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
           </button>
