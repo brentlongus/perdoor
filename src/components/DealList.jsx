@@ -143,6 +143,15 @@ export function keyFigure(d) {
 }
 
 // Reports → deals. Same property name goes together; a Location X-Ray joins the deal whose address it matches.
+// "Population, 3 miles 82,413" → a quiet label and a stronger number, so the property name stays the loudest thing on the card.
+function figParts(sub) {
+  const m = /^(.*\D)\s+([$]?[\d][\d,.]*\s?(?:%|[KMB])?)$/.exec(String(sub));
+  if (m) return <><span className="dl-fig-l">{m[1]}</span> <b className="dl-fig-v">{m[2]}</b></>;
+  // "$14,500,000 · $164,773 per door": the first figure strong, the rest quiet.
+  const parts = String(sub).split(' · ');
+  return parts.length > 1 ? <><b className="dl-fig-v">{parts[0]}</b> <span className="dl-fig-l">{parts.slice(1).join(' · ')}</span></> : <b className="dl-fig-v">{sub}</b>;
+}
+
 export function toDeals(recent) {
   const deals = new Map();
   const get = (key) => { if (!deals.has(key)) deals.set(key, { key, by: {}, all: [] }); return deals.get(key); };
@@ -383,7 +392,7 @@ export default function DealList({ recent, setRecent, onChat }) {
           <span className="dl-nameline"><a className="dl-name" href={openHref(lead)} onClick={(e) => go(e, openHref(lead))}>{String(lead.name || '').replace(/,\s*\d{5}(?:-\d{4})?\s*$/, '')}</a>{d.starred ? <button type="button" className="recent-star on dl-star" aria-pressed="true" aria-label={'Unstar ' + lead.name} title="Starred: kept at the front. Click to unstar." onClick={(e) => { e.stopPropagation(); star(d); }}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill="#1E3A8A" stroke="#1E3A8A" strokeWidth="1.8" strokeLinejoin="round" /></svg></button> : null}{units || cityOf(d) ? <span className="dl-units"><span className="dl-sep" aria-hidden="true"> · </span>{[units ? units + ' units' : '', cityOf(d)].filter(Boolean).join(' · ')}</span> : null}{tagsOf(d).length ? <span className="dl-tags">{tagsOf(d).map((t) => <button key={t} type="button" className={'dl-tag' + (tagFilter && tagFilter.toLowerCase() === t.toLowerCase() ? ' on' : '')} title={'Show only properties tagged ' + t} onClick={(e) => { e.stopPropagation(); setTagFilter(tagFilter.toLowerCase() === t.toLowerCase() ? '' : t); }}>{t}</button>)}</span> : null}</span>
           {/* One gray line: the reports (each opens), the summary, and when. */}
           <span className="dl-sub">
-            {sub ? <span className="dl-fig">{sub}<span className="dl-sep2"> · </span></span> : null}
+            {sub ? <span className="dl-fig">{figParts(sub)}<span className="dl-sep2"> · </span></span> : null}
             {lk.n > 0 ? <span className="rb-flag dl-flag" onClick={stop}><FlagList words count={lk.n} items={lk.items} load={lk.load} /><span aria-hidden="true"> · </span></span> : null}
             <span className="dl-when">{when(d.at)}</span>
           </span>

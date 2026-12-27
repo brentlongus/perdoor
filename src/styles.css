@@ -4542,3 +4542,12 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 .dh-drop { display: flex; flex-direction: column; }
 @media (max-width: 640px) { .dh-pane .dh-multi-note { border-radius: 12px; font-size: 13px; padding: 9px 12px; } }
 .dh-pane .dh-multi-note strong { color: #1E3A8A !important; } .dh-pane .dh-multi-note { max-width: 640px; }
+
+/* Card hierarchy: the property name first, then city and tags, then the figures, then the report links. */
+section.recent .dl .dl-row .dl-name { font-size: 18.5px !important; font-weight: 700 !important; letter-spacing: -0.015em; color: #0B1220 !important; text-decoration: none; transition: color .15s; }
+section.recent .dl .dl-row .dl-name:hover { color: #1E3A8A !important; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+section.recent .dl .dl-row .dl-units { font-size: 13.5px !important; color: #7A8494 !important; }
+.dl-sub .dl-fig { font-weight: 400 !important; }
+.dl-fig-l { font-size: 13px; color: #6B7280; }
+.dl-fig-v { font-size: 14.5px; font-weight: 600; color: #111827; font-variant-numeric: tabular-nums; }
+section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF !important; }
