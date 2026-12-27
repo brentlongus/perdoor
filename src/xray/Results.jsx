@@ -434,14 +434,14 @@ function QuickNote({ onSave, onClose }) {
 const locHref = (a) => { const zip = (String(a).match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/) || [])[1] || ''; const street = String(a).split(',')[0].trim(); return '/location-xray?street=' + encodeURIComponent(street) + '&zip=' + zip; };
 // The location map, with a Rings | Drive times switch when drive times are available.
 // Two maps: the drive-time areas (shown before the drive-time numbers), and the rings with nearby places.
-function DriveMap({ view }) {
+function DriveMap({ view, hotArea, onArea }) {
   const dv = view.drive;
   return (
     <>
-      <LocMap point={view.point} groups={(view.near || []).filter((g) => g.key === 'employers')} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} areaInfo={infoBy(dv, dv.areas.map((a) => a.min), INFO_ROWS)} />
+      <LocMap point={view.point} groups={(view.near || []).filter((g) => g.key === 'employers')} base={view.maps && view.maps.drive} drive={{ mi: dv.mi, areas: dv.areas }} areaInfo={infoBy(dv, dv.areas.map((a) => a.min), INFO_ROWS)} hotArea={hotArea} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
-        {dv.areas.map((a) => <span key={a.min}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.6 : a.min <= 15 ? 0.42 : 0.28 }} />{a.min} min drive</span>)}
+        {dv.areas.map((a) => <span key={a.min} className={'loc-key' + (hotArea === a.min ? ' on' : '')} onMouseEnter={() => onArea && onArea(a.min)} onMouseLeave={() => onArea && onArea(null)}><i className="sq" style={{ background: DRIVE_COLORS[a.min], opacity: a.min <= 10 ? 0.6 : a.min <= 15 ? 0.42 : 0.28 }} />{a.min} min drive</span>)}
       </div>
       <ChartSrc>Drive-time areas from Geoapify (OpenStreetMap roads, no traffic){view.maps && view.maps.drive ? ' over a base map © Mapbox, © OpenStreetMap' : ''}.</ChartSrc>
     </>
@@ -452,14 +452,13 @@ function DriveMap({ view }) {
 const infoBy = (tbl, keys, pick) => { if (!tbl || !tbl.rows) return null; const o = {}; keys.forEach((k, i) => { o[k] = tbl.rows.filter((r) => pick.test(String(r[0]))).map((r) => [r[0], r[i + 1]]); }); return o; };
 const INFO_ROWS = /^(Population|Households|Median household income|Renter|Median gross rent|Jobs)/;
 
-function LocView({ view, hot, onHot }) {
+function LocView({ view, hot, onHot, hotGroup, onGroup, hotRing }) {
   return (
     <>
-      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} hot={hot} onHot={onHot} ringInfo={infoBy(view.demo, [1, 3, 5], INFO_ROWS)} />
+      <LocMap point={view.point} groups={view.near} base={view.maps && view.maps.rings} hot={hot} onHot={onHot} hotGroup={hotGroup} hotRing={hotRing} ringInfo={infoBy(view.demo, [1, 3, 5], INFO_ROWS)} />
       <div className="loc-legend">
         <span><i style={{ background: '#0F172A' }} />Property</span>
-        {(view.near || []).map((g) => <span key={g.key}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
-        {view.address ? <a className="textlink no-print" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(view.address)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a> : null}
+        {(view.near || []).map((g) => <span key={g.key} className={'loc-key' + (hotGroup === g.key ? ' on' : '')} onMouseEnter={() => onGroup && onGroup(g.key)} onMouseLeave={() => onGroup && onGroup(null)}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</span>)}
       </div>
       <ChartSrc>Rings of 1, 3 and 5 miles drawn to scale from the address{view.maps && view.maps.rings ? ' over a base map © Mapbox, © OpenStreetMap' : ''}. Places from OpenStreetMap; numbers match the list below. Where dots would overlap they’re spread apart, with a line to the true spot.</ChartSrc>
     </>
@@ -555,6 +554,11 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   const askHere = inRoom ? (q) => { setRoomDraft({ text: typeof q === 'string' ? q : '', k: Date.now() }); setRoomOpen(true); } : askSolo;
   const [custom, setCustom] = useState(false);
   const [hotN, setHotN] = useState(null);
+  // Location maps: a hovered category, ring (miles) or drive-time area (minutes) lights up on the map.
+  const [hotGroup, setHotGroup] = useState(null);
+  const [hotRing, setHotRing] = useState(null);
+  const [hotArea, setHotArea] = useState(null);
+  const colHover = (set) => ({ onMouseOver: (e) => { const th = e.target.closest && e.target.closest('[role="columnheader"]'); if (!th) return; const i = Array.prototype.indexOf.call(th.parentElement.children, th); const n = parseFloat(th.textContent); set(Number.isFinite(n) && i > 0 ? n : null); }, onMouseLeave: () => set(null) });
   const [adding, setAdding] = useState(false);
   const { tipFor: indTip, boxProps: indBox, tipEl: indEl } = useTip(); // the nearby place under the pointer, on the map or in the list
   const [uwOpen, setUwOpen] = useState(!!(uwInit && !uwInit.t12));
@@ -853,10 +857,10 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
           <ChartSrc>Imagery © Mapbox, © OpenStreetMap and imagery partners. The pin marks the address.</ChartSrc>
         </Section> : null}
         <Section title="Demographics" note={'US Census Bureau, American Community Survey ' + view.vint + ' 5-year estimates. Each ring adds up the Census block groups whose center falls inside it. Medians are household-weighted averages of block-group medians.'}>
-          <Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} />
+          <div className="col-hover" {...colHover(setHotRing)}><Table label="Demographics by ring" head={view.demo.head} firstWidth="1.6fr" rows={view.demo.rows.map((r) => ({ cells: r }))} /></div>
         </Section>
         {view.jobs ? <Section title="Jobs nearby" note={'US Census Bureau, LEHD Origin-Destination Employment Statistics ' + view.jobs.year + ': jobs located in the Census block groups whose center falls inside each ring.'}>
-          <Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} />
+          <div className="col-hover" {...colHover(setHotRing)}><Table label="Jobs by ring" head={view.jobs.head} firstWidth="1.6fr" rows={view.jobs.rows.map((r) => ({ cells: r }))} /></div>
           {view.jobs.top.length ? <div className="loc-ind" {...indBox}>{indEl}
             <h3>Largest industries within 3 miles</h3>
             {view.jobs.top.map((x) => (
@@ -865,17 +869,17 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
           </div> : null}
         </Section> : null}
         {view.drive ? <Section title="Drive times" note={'Areas reachable by car in 10, 15 and 30 minutes without traffic (Geoapify, OpenStreetMap roads). Census figures add up the block groups whose center falls inside each area.'}>
-          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} /></div> : null}
-          <Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} />
+          {view.drive.mi && view.drive.areas ? <div className="keep"><DriveMap view={view} hotArea={hotArea} onArea={setHotArea} /></div> : null}
+          <div className="col-hover" {...colHover(setHotArea)}><Table label="Drive-time areas" head={view.drive.head} firstWidth="1.6fr" rows={view.drive.rows.map((r) => ({ cells: r }))} /></div>
         </Section> : null}
         <Section title="What’s nearby" keep>
-          <LocView view={view} hot={hotN} onHot={setHotN} />
+          <LocView view={view} hot={hotN} onHot={setHotN} hotGroup={hotGroup} onGroup={setHotGroup} hotRing={hotRing} />
         </Section>
         {view.near ? <Section note="Nearest locations from OpenStreetMap, straight-line distance. Coverage can be thin in newer areas. Job centers are the areas with the most jobs within the drive-time area (US Census Bureau, LEHD), named after a nearby employer site when there is one.">
           <div className="loc-near">
             {view.near.map((g) => (
               <div key={g.key} className="loc-group">
-                <h3><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</h3>
+                <h3 className={'loc-cat' + (hotGroup === g.key ? ' on' : '')} onMouseEnter={() => setHotGroup(g.key)} onMouseLeave={() => setHotGroup(null)}><i style={{ background: PLACE_COLORS[g.key] }} />{g.label}</h3>
                 <ol>{g.items.map((x) => (
                   <li key={x.n} className={hotN === x.n ? 'hot' : ''} style={hotN === x.n ? { background: PLACE_COLORS[g.key] + '26' } : undefined} onMouseEnter={() => setHotN(x.n)} onMouseLeave={() => setHotN(null)}><b className="loc-n" style={{ background: PLACE_COLORS[g.key] }}>{x.n}</b><span className="loc-name">{x.name}{x.addr ? <small>{x.addr}</small> : null}</span><span className="loc-mi">{x.mi.toFixed(1)} mi</span></li>
                 ))}</ol>

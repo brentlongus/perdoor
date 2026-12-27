@@ -6,7 +6,8 @@ export const PLACE_COLORS = { retail: '#1E3A8A', grocery: '#15803D', health: '#B
 export const DRIVE_COLORS = { 10: '#1E3A8A', 15: '#3B5BBF', 20: '#7C93D6', 30: '#7C93D6' };
 
 // `drive` switches the map to drive-time areas: { mi: miles from center to the edge of the view, areas: [{ min, polys }] }.
-export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, shade, hot, onHot, areaInfo, ringInfo }) {
+// hotGroup, hotRing and hotArea light up a category's dots, one ring, or one drive-time area (hovered elsewhere on the page).
+export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, shade, hot, onHot, areaInfo, ringInfo, hotGroup, hotRing, hotArea }) {
   const { boxProps, tipFor, tipEl } = useTip();
   const W = 640, H = 420, cx = W / 2, cy = H / 2, R = 190;
   const maxMi = drive ? drive.mi : Math.max(...rings);
@@ -17,7 +18,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
     const dx = (x.lng - point.lng) * 69.17 * cos, dy = (x.lat - point.lat) * 69.0;
     if (drive ? Math.abs(dx * s) > W / 2 - 10 || Math.abs(dy * s) > H / 2 - 10 : Math.hypot(dx, dy) > maxMi * 1.04) continue;
     const px = cx + dx * s, py = cy - dy * s;
-    pts.push({ n: x.n, x: px, y: py, x0: px, y0: py, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name, kind: g.label, mi: x.mi, addr: x.addr });
+    pts.push({ n: x.n, g: g.key, x: px, y: py, x0: px, y0: py, c: PLACE_COLORS[g.key] || '#1E3A8A', name: x.name, kind: g.label, mi: x.mi, addr: x.addr });
   }
   // Spread dots that would overlap (and keep them off the property marker); a thin line points
   // back to each one's true spot.
@@ -68,7 +69,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
       {drive ? drive.areas.slice().reverse().map((a) => (
         <path key={'d' + a.min} fillRule="evenodd"
           d={a.polys.map((ring) => ring.map(([x, y], i) => (i ? 'L' : 'M') + (cx + (x - point.lng) * 69.17 * cos * s).toFixed(1) + ' ' + (cy - (y - point.lat) * 69.0 * s).toFixed(1)).join(' ') + ' Z').join(' ')}
-          fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={a.min <= 10 ? 0.22 : a.min <= 15 ? 0.14 : 0.09} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth="1.6" strokeOpacity="0.85"
+          fill={DRIVE_COLORS[a.min] || '#1E3A8A'} fillOpacity={hotArea ? (hotArea === a.min ? 0.4 : 0.03) : a.min <= 10 ? 0.22 : a.min <= 15 ? 0.14 : 0.09} stroke={DRIVE_COLORS[a.min] || '#1E3A8A'} strokeWidth={hotArea === a.min ? 3.2 : 1.6} strokeOpacity={hotArea && hotArea !== a.min ? 0.35 : 0.85} style={{ transition: 'fill-opacity .2s, stroke-width .2s' }}
           {...(areaInfo && areaInfo[a.min] ? tipFor('Within a ' + a.min + ' minute drive', areaInfo[a.min]) : {})} />
       )) : null}
       {/* Drive-time shading under the rings: darker the closer it is by car. Areas run past the frame. */}
@@ -78,7 +79,7 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
       )) : null}
       {drive ? null : rings.slice().reverse().map((mi, i) => (
         <g key={mi}>
-          <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={shade ? 0 : base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={base ? 0.7 : 0.35} strokeWidth={base ? 1.6 : 1.2} strokeDasharray={mi === maxMi ? '0' : '5 4'} {...(ringInfo && ringInfo[mi] ? tipFor('Within ' + mi + (mi === 1 ? ' mile' : ' miles'), ringInfo[mi]) : {})} />
+          <circle cx={cx} cy={cy} r={mi * s} fill="#1E3A8A" fillOpacity={hotRing ? (hotRing === mi ? 0.22 : 0.01) : shade ? 0 : base ? 0.05 : [0.04, 0.07, 0.1][i] || 0.05} stroke="#1E3A8A" strokeOpacity={hotRing === mi ? 1 : base ? 0.7 : 0.35} strokeWidth={hotRing === mi ? 3.2 : base ? 1.6 : 1.2} style={{ transition: 'fill-opacity .2s, stroke-width .2s' }} strokeDasharray={mi === maxMi ? '0' : '5 4'} {...(ringInfo && ringInfo[mi] ? tipFor('Within ' + mi + (mi === 1 ? ' mile' : ' miles'), ringInfo[mi]) : {})} />
         </g>
       ))}
       {pts.map((p) => (Math.hypot(p.x - p.x0, p.y - p.y0) > 4 ? (
@@ -87,8 +88,8 @@ export default function LocMap({ point, groups, rings = [1, 3, 5], base, drive, 
           <circle cx={p.x0} cy={p.y0} r="2.6" fill={p.c} stroke="#FFFFFF" strokeWidth="1" />
         </g>) : null))}
       {pts.map((p) => (
-        <g key={p.n} className={'locmap-dot' + (hot === p.n ? ' hot' : '')} {...(() => { const t = tipFor(p.n + '. ' + p.name, [['Type', p.kind], Number.isFinite(p.mi) ? ['Distance', p.mi.toFixed(1) + ' mi'] : null, p.addr ? ['Address', p.addr] : null]); return { ...t, onPointerEnter: (e) => { t.onPointerEnter(e); if (onHot) onHot(p.n); }, onPointerLeave: () => { t.onPointerLeave(); if (onHot) onHot(null); } }; })()} style={{ cursor: 'pointer' }}>
-          <circle cx={p.x} cy={p.y} r={hot === p.n ? 11 : 8.6} fill={p.c} stroke={hot === p.n ? '#0F172A' : '#FFFFFF'} strokeWidth={hot === p.n ? 2 : 1.5} />
+        <g key={p.n} className={'locmap-dot' + (hot === p.n ? ' hot' : '') + (hotGroup === p.g ? ' grp' : hotGroup ? ' dim' : '')} {...(() => { const t = tipFor(p.n + '. ' + p.name, [['Type', p.kind], Number.isFinite(p.mi) ? ['Distance', p.mi.toFixed(1) + ' mi'] : null, p.addr ? ['Address', p.addr] : null]); return { ...t, onPointerEnter: (e) => { t.onPointerEnter(e); if (onHot) onHot(p.n); }, onPointerLeave: () => { t.onPointerLeave(); if (onHot) onHot(null); } }; })()} style={{ cursor: 'pointer' }}>
+          <circle cx={p.x} cy={p.y} r={hot === p.n ? 11 : hotGroup === p.g ? 10.4 : 8.6} fill={p.c} stroke={hot === p.n ? '#0F172A' : '#FFFFFF'} strokeWidth={hot === p.n ? 2 : 1.5} />
           <text x={p.x} y={p.y + 3.3} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">{p.n}</text>
         </g>
       ))}

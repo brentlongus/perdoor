@@ -4426,3 +4426,37 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 .wm-none { margin: 0; font-size: 14px; color: #4B5563; }
 @media (max-width: 760px) { .wm { grid-template-columns: 1fr; } }
 @media print { .wm { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .wm-next { background: none; border: 1px solid #E5E7EB; } }
+
+/* Location: hovering a category, a legend key or a table's ring/drive-time column lights it up on the map. */
+.loc-cat, .loc-key { cursor: default; border-radius: 6px; transition: background .15s; }
+.loc-cat.on { background: #EEF2FB; }
+.loc-key { padding: 2px 6px; margin: -2px -6px; }
+.loc-key.on { background: #EEF2FB; }
+.col-hover [role="columnheader"]:not(:first-child) { cursor: default; border-radius: 6px; transition: background .15s, color .15s; }
+.col-hover [role="columnheader"]:not(:first-child):hover { background: #E3E9F7 !important; color: #1E3A8A !important; }
+.locmap-dot { transition: opacity .2s; }
+.locmap-dot.dim { opacity: .16; }
+
+/* Report tabs: a quiet check on reports this property already has. */
+.dh-tab .dh-ok { margin-right: 5px; vertical-align: -1px; color: #16A34A; opacity: .8; }
+.dh-tab.on .dh-ok { opacity: 1; }
+/* Rename: a small pencil beside the property name, clearer on hover. */
+.dh-rename { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-left: 8px; vertical-align: 3px; padding: 0; border: 0; border-radius: 7px; background: none; color: #9CA3AF; cursor: pointer; }
+.dh-name:hover .dh-rename, .dh-rename:focus-visible { color: #1E3A8A; background: #EEF2FB; }
+.rn-err { min-height: 18px; margin: 6px 0 0; font-size: 13px; color: #B91C1C; }
+
+/* The i beside Combined: a three-step note on how the combined report works. */
+.dh-how-wrap { position: relative; display: inline-flex; }
+.dh-how { width: 22px; height: 22px; padding: 0; border: 1px solid #CBD2DE; border-radius: 50%; background: #FFFFFF; font: inherit; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 13px; font-weight: 700; line-height: 1; color: #1E3A8A; cursor: pointer; }
+.dh-how:hover, .dh-how.on { border-color: #1E3A8A; background: #EEF2FB; }
+.dh-howpop { position: fixed; z-index: 90; width: 340px; max-width: calc(100vw - 32px); padding: 14px 16px 6px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(16,24,40,.3); text-align: left; }
+.dh-howpop-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #111827; }
+.dh-howpop-h button { padding: 0 4px; border: 0; background: none; font-size: 18px; line-height: 1; color: #9CA3AF; cursor: pointer; }
+.dh-howpop ol { margin: 0; padding: 0; list-style: none; }
+.dh-howpop li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #F1F3F6; font-size: 13.5px; line-height: 1.45; color: #4B5563; }
+.dh-howpop li b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #1E3A8A; color: #FFFFFF; font-size: 11.5px; }
+.dh-howpop li strong { color: #111827; }
+
+/* A little more room between the gray control panel and the property title. */
+@media screen { .dh-title { margin-top: 40px !important; } }
+@media screen and (max-width: 640px) { .dh-title { margin-top: 28px !important; } }
