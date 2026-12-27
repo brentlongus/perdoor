@@ -111,8 +111,8 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
         ])}
         <button type="button" aria-current={cur === 'sum' ? 'page' : undefined} className={'dh-step dh-step-comb' + (have.length >= 2 ? ' ready' : ' locked') + (cur === 'sum' ? ' on' : '')} onClick={() => tab('sum')} title={have.length >= 2 ? 'Open the Combined Property Report: all of this property\'s reports on one page' : 'The Combined Property Report unlocks once the property has two reports'}>
           <span className="dh-dot" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4l8 4-8 4-8-4z" /><path d="M4 12l8 4 8-4" /><path d="M4 16l8 4 8-4" /></svg></span>
-          <span className="dh-lab">Combined</span>
-          <span className="dh-sub">{have.length >= 2 ? have.length + ' of 4 reports' : 'at 2 reports'}</span>
+          <span className="dh-lab">Combined report</span>
+          <span className="dh-sub">{have.length >= 2 ? have.length + ' of 4 reports' : 'Available at 2 or more reports'}</span>
         </button>
       </nav>
       {hl ? <span className="dh-hint" aria-live="polite">Add more reports to this property</span> : null}
