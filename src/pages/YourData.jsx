@@ -40,7 +40,7 @@ export default function YourData() {
       <button type="button" className="xr-back" onClick={goBack}><Back size={20} />Back</button>
       <p className="xr-kind">Privacy and your data</p>
       <h1 className="page-title" style={{ marginTop: 6 }}>What happens to your file</h1>
-      <p className="page-blurb">Offering memorandums, rent rolls and T12s are often confidential. perdoor is built so that it never keeps them, and keeps as little else as possible.</p>
+      <p className="page-blurb">Offering memorandums, rent rolls and T12s are often confidential. perdoor is built so that it never keeps them unless you ask it to, and keeps as little else as possible.</p>
 
       <ol className="yd-steps">{STEPS.map(([t, d], i) => <li key={t}><b>{i + 1}</b><div><strong>{t}</strong><span>{d}</span></div></li>)}</ol>
 

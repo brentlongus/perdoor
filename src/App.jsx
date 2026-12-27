@@ -12,6 +12,7 @@ import Account from './pages/Account.jsx';
 import SignIn from './pages/SignIn.jsx';
 import PreviewCheckout from './pages/PreviewCheckout.jsx';
 import Welcome from './components/Welcome.jsx';
+import Terms from './pages/Terms.jsx';
 import { useAccount, stopPreview, restartPreview } from './lib/account.js';
 import { startSync } from './lib/sync.js';
 
@@ -25,7 +26,7 @@ import { lazy, Suspense } from 'react';
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 sponsorPreview();
 
-const TITLES = { '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor Screen · Property reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined Property Report · perdoor', '/deal': 'Running your property · perdoor' };
+const TITLES = { '/terms': 'Terms · perdoor', '/help': 'Help · perdoor', '/faq': 'Help · perdoor', '/pricing': 'Pricing · perdoor', '/account': 'Your account · perdoor', '/signin': 'Sign in · perdoor', '/': 'perdoor Screen · Property reports in 90 seconds', '/x-ray': 'X-Ray a deal · perdoor', '/your-data': 'Privacy · perdoor', '/faq': 'How perdoor works · FAQ · perdoor', '/combined': 'Combined Property Report · perdoor', '/deal': 'Running your property · perdoor' };
 
 export default function App() {
   const { path, search } = useLocation();
@@ -56,6 +57,7 @@ export default function App() {
         : path === '/deal' ? <DealRun />
         : path === '/combined' ? <Combined key={search.toString()} search={search} />
         : path === '/pricing' ? <Pricing />
+        : path === '/terms' ? <Terms />
         : path === '/account' ? <Account search={search} />
         : path === '/preview-checkout' ? <PreviewCheckout search={search} />
         : path === '/signin' ? <SignIn key={search.get('t') || 'form'} search={search} />

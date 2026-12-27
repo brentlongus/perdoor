@@ -1,7 +1,7 @@
 {
   "name": "perdoor",
   "short_name": "perdoor",
-  "description": "Free AI X-Rays of OMs, rent rolls and T12s for multifamily pros.",
+  "description": "perdoor Screen: screen any apartment deal in 90 seconds. OM, rent roll, T12 and location reports.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0B1220",
