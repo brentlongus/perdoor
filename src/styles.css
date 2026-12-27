@@ -4631,3 +4631,8 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .tm { display: grid; gap: 18px; margin-top: 24px; }
 .tm h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #111827; }
 .tm p { margin: 0; font-size: 15px; line-height: 1.6; color: #374151; }
+/* "Saved · 2:47 PM" sits at the top right of the report (the top line's right end), away from the back button. */
+@media screen {
+  .xr-topbar:has(+ .dhead), .xr-result > .xr-topbar { position: relative; }
+  .xr-topbar:has(.xr-tools-slot:empty) .xr-saved { position: absolute; right: 0; top: calc(50% - 9px); transform: translateY(-50%); margin: 0 !important; padding-left: 0 !important; border-left: 0 !important; }
+}
