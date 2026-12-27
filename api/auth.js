@@ -105,6 +105,21 @@ export default async function handler(req, res) {
 
   if (b.action === 'signout') { await endSession(bearer(req)); return res.status(200).json({ ok: true }); }
 
+  // Test mode: start over as a new customer. Clears the guest count for this network and, for a preview account, its plan and use.
+  if (b.action === 'preview-reset') {
+    if (!isPreview(req)) return res.status(403).json({ error: 'Test mode only.' });
+    const g = 'gx:pv:' + crypto.createHash('sha256').update('perdoor-guest|' + ipOf(req)).digest('base64url').slice(0, 22);
+    const cmds = [['DEL', g]];
+    const pa = await accountFromReq(req).catch(() => null);
+    if (pa && pa.pv) {
+      await setFields(pa.id, { plan: 'free', interval: '', status: '', sub: '', renews: 0, cancelAt: 0, anchor: 0, freeUsed: 0, credits: 0, vault: '0', sync: '0' });
+      cmds.push(['DEL', 'use:' + pa.id + ':' + pa.period.key], ['DEL', 'rpts:' + pa.id]);
+      await vaultAction({ ...pa, vault: true }, { op: 'clear' }, setFields).catch(() => {});
+      await endSession(bearer(req));
+    }
+    await redis(cmds);
+    return res.status(200).json({ ok: true });
+  }
   const a = await accountFromReq(req);
   if (!a) return res.status(401).json({ error: 'signin' });
   // The file vault (see _vault.js). Vercel Blob's upload flow posts {type:'blob.generate-client-token', ...}.

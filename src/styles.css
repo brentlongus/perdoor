@@ -4591,3 +4591,38 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .ofm-vault { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: -4px 0 4px; }
 .ofm-rm { color: #B91C1C !important; }
 .ofm-msg { min-height: 18px; margin: 0 0 8px; font-size: 13px; color: #15803D; }
+
+.pv-acts { display: inline-flex; gap: 8px; flex: none; }
+
+.adm-test { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid #DDE3F0; border-radius: 12px; background: #F5F7FC; }
+.adm-test div { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: #4B5563; }
+.adm-test strong { color: #111827; font-size: 15px; }
+.adm-test .btn { flex: none; }
+
+/* Getting started, above Your properties. */
+.gs { margin: 0 0 14px; padding: 14px 16px 10px; border: 1px solid #DDE3F0; border-radius: 12px; background: #FFFFFF; }
+.gs-head { display: flex; align-items: center; gap: 10px; }
+.gs-head strong { font-size: 15px; color: #111827; }
+.gs-count { font-size: 12.5px; color: #6B7280; }
+.gs-bar { flex: 1; max-width: 220px; height: 5px; border-radius: 4px; background: #E9ECF1; overflow: hidden; }
+.gs-bar i { display: block; height: 100%; background: #1E3A8A; transition: width .3s; }
+.gs-x { margin-left: auto; padding: 2px 6px; border: 0; background: none; font: inherit; font-size: 13px; color: #6B7280; cursor: pointer; }
+.gs-x:hover { color: #1E3A8A; }
+.gs-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 18px; margin: 12px 0 2px; padding: 0; list-style: none; }
+.gs-steps li { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; flex-wrap: wrap; }
+.gs-dot { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 1.5px dashed #9AA6BE; color: #FFFFFF; }
+.gs-steps li.done .gs-dot { border: 0; background: #16A34A; }
+.gs-steps li.next .gs-dot { border-style: solid; border-color: #1E3A8A; }
+.gs-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.gs-t b { font-size: 13.5px; font-weight: 600; color: #111827; }
+.gs-steps li.done .gs-t b { color: #6B7280; font-weight: 500; text-decoration: line-through; text-decoration-color: #C3CAD6; }
+.gs-t small { font-size: 12.5px; color: #6B7280; }
+.gs-go { flex-basis: 100%; margin-left: 27px; font-size: 13px; font-weight: 600; text-align: left; }
+.gs-all { margin: 8px 0 4px; font-size: 14px; color: #4B5563; }
+.gs-done { border-color: #BFE3CB; background: #F3FBF5; }
+/* Welcome and upgrade confirmation. */
+.wl-list { margin: 4px 0 18px; padding: 0; list-style: none; display: grid; gap: 12px; }
+.wl-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: #4B5563; line-height: 1.45; }
+.wl-list strong { display: block; color: #111827; font-size: 15px; margin-bottom: 1px; }
+.wl-ok { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: #1E3A8A; color: #FFFFFF; }
+.wl .nxm-foot { display: flex; align-items: center; justify-content: space-between; }

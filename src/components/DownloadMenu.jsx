@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Chevron, FileI, Table, Printer } from './icons.jsx';
 import { track } from '../lib/track.js';
+import { markOnb } from '../lib/onboard.js';
 import { PD_TILE } from '../xray/pdf.js';
 
 // One Download button with a short menu: PDF report, Spreadsheet (CSV), Print.
@@ -10,6 +11,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, onCopy, printNote
   const [copied, setCopied] = useState(false);
   const showMaking = making === undefined ? busy : making;
   const [open, setOpen] = useState(false);
+  useEffect(() => { if (open) markOnb('dl'); }, [open]);
   const box = useRef(null);
   useEffect(() => {
     if (!open) return undefined;

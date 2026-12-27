@@ -11,7 +11,8 @@ import Pricing from './pages/Pricing.jsx';
 import Account from './pages/Account.jsx';
 import SignIn from './pages/SignIn.jsx';
 import PreviewCheckout from './pages/PreviewCheckout.jsx';
-import { useAccount, stopPreview } from './lib/account.js';
+import Welcome from './components/Welcome.jsx';
+import { useAccount, stopPreview, restartPreview } from './lib/account.js';
 import { startSync } from './lib/sync.js';
 
 startSync();
@@ -45,7 +46,8 @@ export default function App() {
   if (isAdmin) return <Suspense fallback={null}><Admin /></Suspense>;
   return (
     <>
-      {preview ? <div className="pv-bar no-print" role="status"><span><strong>Preview mode.</strong> Only you see this. Sign-in emails and payments are simulated.</span><button type="button" onClick={stopPreview}>Turn off</button></div> : null}
+      {preview ? <div className="pv-bar no-print" role="status"><span><strong>Test mode:</strong> you’re seeing perdoor as a new customer. Sign-in emails and payments are simulated; only you see this.</span><span className="pv-acts"><button type="button" onClick={restartPreview}>Start over</button><button type="button" onClick={stopPreview}>Exit test mode</button></span></div> : null}
+      <Welcome />
       {!isHome && <Header />}
       {isHome ? <Home onFeedback={() => setModal('feedback')} />
         : path === '/r' || /^\/r\/[A-Za-z0-9]{6,16}$/.test(path) ? <Shared key={path + window.location.hash} />

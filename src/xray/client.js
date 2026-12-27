@@ -197,7 +197,7 @@ async function prepareInner(file, onStage) {
   throw new XrayError('That file type isn’t supported. Use a PDF, Excel (.xlsx) or CSV.');
 }
 
-import { authHeader, setAccount } from '../lib/account.js';
+import { authHeader, setAccount, setGuestUsed } from '../lib/account.js';
 
 export async function runXray(prepared, expect, mode, question) {
   let res;
@@ -213,7 +213,7 @@ export async function runXray(prepared, expect, mode, question) {
   let body = null;
   try { body = await res.json(); } catch (e) { /* not JSON */ }
   if (!res.ok || !body || body.error) {
-    if (res.status === 401 && body && body.code === 'signin') throw new XrayError(body.error, 'signin');
+    if (res.status === 401 && body && body.code === 'signin') { if (body.guestUsed) setGuestUsed(body.guestUsed); throw new XrayError(body.error, 'signin'); }
     if (res.status === 402 && body && body.code === 'upgrade') { setAccount(body.account); throw new XrayError(body.error, 'upgrade'); }
     if (res.status === 413) throw new XrayError('That file is too large to send. Try a smaller export, or an Excel version.');
     if (res.status === 504) throw new XrayError('That took too long. Try again, or upload just the key pages.');
@@ -221,6 +221,7 @@ export async function runXray(prepared, expect, mode, question) {
     throw new XrayError((body && body.error) || 'Something went wrong reading that file. Please try again.');
   }
   if (body.account) setAccount(body.account);
+  if (body.guest && body.guest.used) setGuestUsed(body.guest.used);
   return body; // { type, data }
 }
 

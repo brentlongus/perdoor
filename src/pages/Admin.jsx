@@ -97,6 +97,10 @@ function Dashboard({ onOut }) {
       <main className="adm-main">
         <h1 className="sr-only">perdoor admin dashboard</h1>
         {err ? <p className="adm-warn">{err}</p> : null}
+        <section className="adm-test">
+          <div><strong>Test as a new customer</strong><span>Opens perdoor in test mode: a fresh start with your real reports set aside, simulated sign-in emails and payments, and Start over anytime. Exit test mode to get everything back.</span></div>
+          <a className="btn btn-primary" href="/?preview=on" target="_blank" rel="noopener">Start test mode</a>
+        </section>
         {data && !data.store ? <p className="adm-warn">The database isn’t connected, so there’s no activity to show yet.</p> : null}
         {!data ? <p className="adm-muted">Loading…</p> : <>
           <section className="adm-kpis">

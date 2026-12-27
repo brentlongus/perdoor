@@ -7,6 +7,7 @@ import { setPendingDealKey } from '../lib/pending.js';
 import { thumbForDeal } from '../xray/thumbs.js';
 import ChangeAddress from '../xray/ChangeAddress.jsx';
 import RenameProperty from '../xray/RenameProperty.jsx';
+import GettingStarted from './GettingStarted.jsx';
 import OriginalFiles, { filesOf } from '../xray/OriginalFiles.jsx';
 import { removeRecent, toggleStar, openHref, saveCombined, listRecent, updateRecent, isNew, lastHomeVisit, dropOldNotes } from '../xray/recent.js';
 import { openLink } from '../xray/shareLink.js';
@@ -491,6 +492,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       {renaming ? <RenameProperty d={renaming} onClose={() => setRenaming(null)} /> : null}
       {changing ? <ChangeAddress d={changing} onClose={() => setChanging(null)} /> : null}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
+      {!qn && !tagFilter ? <GettingStarted deals={deals} /> : null}
       {list.length && starredList.length && rest.length ? <>
         <h3 className="dl-group">Starred</h3>
         <div className="dl-list">{starredList.map(row)}</div>

@@ -8,7 +8,7 @@ import { saveRecent, saveCombined, openHref } from '../xray/recent.js';
 import { recallProp, rememberProp } from '../xray/props.js';
 import { loadOptions } from '../xray/options.js';
 import { takePendingDeal, takePendingDealKey } from '../lib/pending.js';
-import { accountState, refreshAccount } from '../lib/account.js';
+import { accountState, refreshAccount, guestLeft } from '../lib/account.js';
 import { linkProps, navigate } from '../lib/router.js';
 import { trackUpload } from '../lib/track.js';
 import { recentDetail } from './XRay.jsx';
@@ -110,7 +110,7 @@ export default function DealRun() {
       if (!s.loaded) s = await refreshAccount();
       if (!live.current) return;
       const need = files.length - Object.keys(adopt).length;
-      if (s.paywall && (!s.account || s.account.left < need)) { setGate(s.account ? 'upgrade' : 'signin'); return; }
+      if (s.paywall && (s.account ? s.account.left < need : guestLeft() < need)) { setGate(s.account ? 'upgrade' : 'signin'); return; }
       trackUpload();
       files.forEach((_, i) => runOne(i));
     })();

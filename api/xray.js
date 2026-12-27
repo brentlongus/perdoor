@@ -1,9 +1,12 @@
+import { createHash } from 'node:crypto';
 // POST /api/xray — reads one OM, rent roll or T12 with Claude and returns structured numbers.
 // The file is held in memory only for this request. Nothing is written to disk or a database.
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
 import { locationSnapshot, aerialFor, placesFor, LocError } from './_location.js';
+import { redis } from './_store.js';
+const GUEST_FREE = 3; // X-Rays a guest can run before signing in
 import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
@@ -53,11 +56,19 @@ export default async function handler(req, res) {
   // Email it in runs X-Rays in-process for a known account (api/_inbound.js); HTTP requests can't set this.
   let acct = req.__acct || null;
   if (acct && paywallOn() && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
+  // Guests get GUEST_FREE X-Rays with no account (counted per network, for 90 days); then they sign in (free) to keep going.
+  let guest = null;
   if (!acct && (paywallOn() || isPreview(req))) {
     acct = await accountFromReq(req).catch(() => null);
-    if (!acct) return res.status(401).json({ error: 'Sign in with your email to run an X-Ray.', code: 'signin' });
-    if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });
+    if (!acct) {
+      guest = 'gx:' + (isPreview(req) ? 'pv:' : '') + createHash('sha256').update('perdoor-guest|' + ip).digest('base64url').slice(0, 22);
+      if (!askMode && !sumMode && !chatMode) {
+        const [n] = (await redis([['GET', guest]])) || [];
+        if (Number(n) >= GUEST_FREE) return res.status(401).json({ error: 'You’ve used your ' + GUEST_FREE + ' free X-Rays. Sign in with your email to keep going. It’s free.', code: 'signin', guestUsed: Number(n) });
+      }
+    } else if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });
   }
+  const countGuest = async () => { if (!guest) return null; const r = await redis([['INCR', guest], ['EXPIRE', guest, String(90 * 86400)]]).catch(() => null); return { used: Number(r && r[0]) || 0, free: GUEST_FREE }; };
   // Combined report: a short executive summary written from the figures of the X-Rays being combined.
   // No file is sent, only the reports' own figures and notes, and it doesn't count as an X-Ray.
   if (sumMode) {
@@ -151,7 +162,8 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only:
       await record({ mode: 'location', ok: true, type: 'location' }, null, t0l, { kind: 'address', size: 0 });
       let account;
       if (acct) { await consume(acct, 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
-      return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}) });
+      const g = await countGuest();
+      return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });
     } catch (e) {
       await record({ mode: 'location', ok: false, err: 'loc_' + ((e && e.status) || 'error') }, null, t0l, { kind: 'address', size: 0 });
       return fail(res, e instanceof LocError ? e.status : 502, e instanceof LocError ? e.message : 'We couldn’t build that snapshot. Please try again.');
@@ -236,7 +248,8 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
     await record({ mode: 'xray', ok: true, type, city: place.city || null, state: place.state || null, units: Number(prop.units) > 0 ? Math.round(Number(prop.units)) : null, truncated: msg.stop_reason === 'max_tokens' }, msg, t0, info);
     let account;
     if (acct) { await consume(acct, type).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
-    return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens', ...(account ? { account } : {}) });
+    const g = await countGuest();
+    return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens', ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });
   } catch (err) {
     const status = err && err.status;
     console.error('xray error', status, err && err.message);

@@ -1,4 +1,5 @@
 import { track } from '../lib/track.js';
+import { markOnb } from '../lib/onboard.js';
 import { useEffect, useRef, useState } from 'react';
 import { shortenShareUrl } from '../xray/shareLink.js';
 import { uploadFiles, removeUpload, MAX_ATTACH } from '../xray/attach.js';
@@ -27,6 +28,7 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
   // Questions: people who open the link can ask about it (on unless switched off before sending).
   const [askOn, setAskOn] = useState(true);
   const [open, setOpen] = useState(false);
+  useEffect(() => { if (open) markOnb('share'); }, [open]);
   const [copied, setCopied] = useState(false);
   // Invite from the group chat opens this panel.
   useEffect(() => { if (openKey) setOpen(true); }, [openKey]);

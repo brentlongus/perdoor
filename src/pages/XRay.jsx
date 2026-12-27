@@ -26,7 +26,7 @@ import { takePending, setPendingDeal, takePendingDealKey, takePendingReplace } f
 import { updateRecent } from '../xray/recent.js';
 import Gate from '../xray/Gate.jsx';
 import AddressForm from '../xray/AddressForm.jsx';
-import { accountState, refreshAccount } from '../lib/account.js';
+import { accountState, refreshAccount, guestLeft } from '../lib/account.js';
 
 // One page for all three X-Rays. `tool` is set on /om-xray etc.; it's null on /x-ray (from the home page).
 // The cases saved for the property behind this entry, for the switcher on the report.
@@ -87,7 +87,7 @@ export default function XRay({ tool, sample }) {
     let s = accountState();
     if (!s.loaded) s = await refreshAccount();
     if (!live.current) return;
-    if (s.paywall && (!s.account || s.account.left <= 0)) { gateFile.current = file; setState({ step: 'gate', gate: s.account ? 'upgrade' : 'signin', fileName: file.name }); window.scrollTo(0, 0); return; }
+    if (s.paywall && (s.account ? s.account.left <= 0 : guestLeft() <= 0)) { gateFile.current = file; setState({ step: 'gate', gate: s.account ? 'upgrade' : 'signin', fileName: file.name }); window.scrollTo(0, 0); return; }
     run(file);
   };
   const afterGate = (a) => {

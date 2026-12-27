@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
 import PlanCards, { IntervalSwitch } from '../components/PlanCards.jsx';
 import { FileI, Spinner } from '../components/icons.jsx';
-import { billing, refreshAccount, useAccount, PRICES } from '../lib/account.js';
+import { billing, refreshAccount, useAccount, PRICES, guestUsed, GUEST_FREE } from '../lib/account.js';
 
 // Shown in place of the X-Ray when the person needs to sign in or pick a plan first.
 // The file stays on this page, and the X-Ray starts by itself as soon as it can.
@@ -33,7 +33,7 @@ export default function Gate({ kind, fileName, onReady }) {
     return (
       <section className="gate" aria-label="Sign in to continue">
         {file}
-        <SignInForm title="Sign in to X-Ray this file" blurb={`Your first ${PRICES.free.xrays} X-Rays are free. No password and no card, just your email.`} onDone={(a) => onReady(a)} />
+        <SignInForm title={guestUsed() >= GUEST_FREE ? 'Sign in to keep going' : 'Sign in to X-Ray this file'} blurb={guestUsed() >= GUEST_FREE ? `You’ve used your ${GUEST_FREE} free X-Rays as a guest. Sign in with your email for ${PRICES.free.xrays} more, free. No password and no card.` : `Your first ${PRICES.free.xrays} X-Rays are free. No password and no card, just your email.`} onDone={(a) => onReady(a)} />
       </section>
     );
   }

@@ -8,13 +8,25 @@ const put = (t) => { try { if (t) localStorage.setItem(KEY, t); else localStorag
 
 // Preview mode for this browser: /?preview=on to start, /?preview=off to stop.
 const PV = 'perdoor.preview';
+// Test mode starts fresh, as a brand-new customer: your real saved reports, session and settings in this browser
+// are set aside (perdoor.bk) and come back exactly as they were when you leave test mode.
+const BK = 'perdoor.bk';
+const ownKeys = () => Object.keys(localStorage).filter((k) => k.startsWith('perdoor.') && k !== PV && k !== BK);
+const setAside = () => { const bk = {}; ownKeys().forEach((k) => { bk[k] = localStorage.getItem(k); localStorage.removeItem(k); }); localStorage.setItem(BK, JSON.stringify(bk)); };
+const bringBack = () => { ownKeys().forEach((k) => localStorage.removeItem(k)); let bk = {}; try { bk = JSON.parse(localStorage.getItem(BK) || '{}'); } catch (e) { bk = {}; } Object.entries(bk).forEach(([k, v]) => { if (v != null) localStorage.setItem(k, v); }); localStorage.removeItem(BK); localStorage.removeItem(PV); };
 try {
   const q = new URLSearchParams(window.location.search).get('preview');
-  if (q === 'on') localStorage.setItem(PV, '1');
-  if (q === 'off') localStorage.removeItem(PV);
+  if (q === 'on' && localStorage.getItem(PV) !== '1') { if (!localStorage.getItem(BK)) setAside(); localStorage.setItem(PV, '1'); }
+  if (q === 'off' && localStorage.getItem(PV) === '1') bringBack();
 } catch (e) { /* ignore */ }
 export const previewOn = () => { try { return localStorage.getItem(PV) === '1'; } catch (e) { return false; } };
-export const stopPreview = () => { try { localStorage.removeItem(PV); localStorage.removeItem(KEY); } catch (e) { /* ignore */ } window.location.assign('/'); };
+export const stopPreview = () => { try { bringBack(); } catch (e) { /* ignore */ } window.location.assign('/'); };
+// Start over in test mode: a new customer again (test reports, test account plan and guest X-Rays reset).
+export async function restartPreview() {
+  try { await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ action: 'preview-reset' }) }); } catch (e) { /* still clear locally */ }
+  try { ownKeys().forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  window.location.assign('/');
+}
 
 let state = { loaded: false, paywall: false, preview: false, account: null };
 const subs = new Set();
@@ -24,6 +36,12 @@ const PREP = 'perdoor.prepDefaults';
 const keepPrep = (a) => { try { if (a) localStorage.setItem(PREP, JSON.stringify({ by: a.prepBy || '', for: a.prepFor || '' })); else localStorage.removeItem(PREP); } catch (e) { /* private mode */ } };
 const set = (patch) => { state = { ...state, ...patch }; if ('account' in patch && (patch.account || state.loaded)) keepPrep(patch.account); emit(); };
 
+// Guests: free X-Rays used without an account (the server keeps the real count; this mirrors it for the screens).
+const GU = 'perdoor.guestUsed';
+export const GUEST_FREE = 3;
+export const guestUsed = () => { try { return Number(localStorage.getItem(GU)) || 0; } catch (e) { return 0; } };
+export const setGuestUsed = (n) => { try { localStorage.setItem(GU, String(n)); } catch (e) { /* private mode */ } };
+export const guestLeft = () => Math.max(0, GUEST_FREE - guestUsed());
 export const authHeader = () => { const t = get(); return { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(previewOn() ? { 'X-Perdoor-Preview': '1' } : {}) }; };
 
 let inflight = null;
@@ -53,7 +71,7 @@ const post = async (body) => {
   if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
   return j;
 };
-const signedIn = (j) => { put(j.session); set({ loaded: true, account: j.account }); return j.account; };
+const signedIn = (j) => { put(j.session); try { if (!localStorage.getItem('perdoor.welcomed')) localStorage.setItem('perdoor.welcome', '1'); } catch (e) { /* ignore */ } set({ loaded: true, account: j.account }); return j.account; };
 
 export const startSignIn = (email, mkt) => post({ action: 'start', email, mkt });
 export const signInWithCode = (email, code) => post({ action: 'code', email, code }).then(signedIn);

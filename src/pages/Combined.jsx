@@ -1,6 +1,7 @@
 import PropLine, { propInfo } from '../xray/PropLine.jsx';
 import { createPortal } from 'react-dom';
 import { useDhSlot } from '../lib/dhSlot.js';
+import { markOnb } from '../lib/onboard.js';
 import FileIcon from '../components/FileIcon.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Results from '../xray/Results.jsx';
@@ -136,6 +137,7 @@ function FilesUsed({ parts, prepared }) {
 
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   const dhSlot = useDhSlot();
+  useEffect(() => { markOnb('comb'); }, []);
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
   const activeRoom = GROUP_CHAT ? sharedRoom || ownRoom : null;
   // Invite in the group chat opens the Share panel when there is one; otherwise the chat copies the page link.
