@@ -4562,3 +4562,16 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 @media (min-width: 1100px) {
   section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 76px minmax(0, 1fr) 84px !important; }
 }
+
+/* Original files window. */
+.ofm-note { margin: 0 0 12px; font-size: 14px; color: #4B5563; }
+.ofm-all { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; color: #374151; cursor: pointer; }
+.ofm-list { margin: 0 0 16px; padding: 0; list-style: none; border: 1px solid #E5E7EB; border-radius: 10px; }
+.ofm-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #EEF0F4; }
+.ofm-list li:last-child { border-bottom: 0; }
+.ofm-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.ofm-row input, .ofm-all input { width: 16px; height: 16px; accent-color: #1E3A8A; flex: none; }
+.ofm-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ofm-txt strong { font-size: 14px; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ofm-txt span { font-size: 12.5px; color: #6B7280; }
+.ofm-open { flex: none; font-size: 13px; }

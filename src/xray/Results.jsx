@@ -24,6 +24,7 @@ import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import { whatsMissing } from './missing.js';
 import { useDhSlot } from '../lib/dhSlot.js';
+import OriginalFiles, { filesOf } from './OriginalFiles.jsx';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
 import Look from '../components/Look.jsx';
@@ -633,6 +634,10 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   // "p. 12" next to a figure opens the original PDF at that page, when this browser still has the file.
   const [srcPdf, setSrcPdf] = useState(null);
   const [srcFile, setSrcFile] = useState(null); // the original file, any type, when this browser still has it
+  // A property with several original files: the link opens a window to pick which to download.
+  const [origOpen, setOrigOpen] = useState(false);
+  const origDeal = !embedded && !sample && chatFor ? dealOf(chatFor()) : null;
+  const nOrig = filesOf(origDeal).length;
   // "Original file": a PDF opens in a new tab; Excel or CSV downloads.
   const openOriginal = () => {
     if (!srcFile) return;
@@ -759,7 +764,7 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
       {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your properties.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{dhSlot ? null : tools(false)}</div></div>}
       {!embedded && dhSlot ? createPortal(tools(false), dhSlot) : null}
       {shared && !mine && attach ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Original files attached.</strong> The sender included the source documents with this report.</div> : null}
-      {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current}</b> : null}{srcFile ? <span className="no-print"><button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}<span className="dtrack-meta-acts">{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
+      {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current}</b> : null}{srcFile || nOrig > 1 ? <span className="no-print"><button type="button" className="textlink xr-orig" onClick={nOrig > 1 ? () => setOrigOpen(true) : openOriginal} title={nOrig > 1 ? 'See and download this property\'s original files (kept in this browser)' : 'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>{nOrig > 1 ? 'Original files · ' + nOrig : 'Original file'}</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}<span className="dtrack-meta-acts">{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
       <div className={embedded ? 'xr-headwrap' : 'xr-card' + (tracked ? ' xr-card-flow' : '')}>
       <header className="xr-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -976,6 +981,7 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
       {embedded ? null : <AskNotes notes={notes} onRemove={noteKey ? (i) => removeNote(noteKey, i) : null} onAdd={noteKey && !(shared && !mine) ? (t) => addOwnNote(noteKey, t) : null} onEdit={noteKey ? (i, t) => editNote(noteKey, i, t) : null} />}
       {attach && !embedded ? <Attachments att={attach} /> : null}
 
+      {origOpen && origDeal ? <OriginalFiles d={origDeal} currentId={noteKey} onClose={() => setOrigOpen(false)} /> : null}
       {footNote ? <p className="xr-footnote" data-fn={footNote}>{footNote}</p> : null}
       <PageFootnote text={footNote} page={embedded ? pageName : ''} />
       {embedded ? null : <div className="xr-printfoot-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
