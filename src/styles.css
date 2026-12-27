@@ -4534,3 +4534,11 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 .dh-multi-drop { width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid #EEF0F4; }
 .dh-multi-drop .dh-multi { margin: 0 0 10px; }
 .dh-drop .dh-pane-x { top: -4px; right: 0; }
+
+/* "Have the others too?" stands out, centered under the drop box. */
+.dh-pane .dh-multi-note { display: flex; align-items: center; justify-content: center; gap: 9px; width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 9px 16px; border-radius: 999px; background: #EEF2FB; color: #1E3A8A; font-size: 14px; line-height: 1.4; text-align: center; }
+.dh-pane .dh-multi-note svg { flex: none; }
+.dh-pane .dh-multi-note strong { font-weight: 700; }
+.dh-drop { display: flex; flex-direction: column; }
+@media (max-width: 640px) { .dh-pane .dh-multi-note { border-radius: 12px; font-size: 13px; padding: 9px 12px; } }
+.dh-pane .dh-multi-note strong { color: #1E3A8A !important; } .dh-pane .dh-multi-note { max-width: 640px; }
