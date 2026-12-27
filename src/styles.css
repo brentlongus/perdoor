@@ -4484,3 +4484,40 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 .dh-band:has(.dh-acts .xr-tools) .dh-comb .dh-long { display: none; }
 .dh-band { column-gap: 12px !important; }
 .dh-acts .dl-long { display: none; }
+
+/* Control panel as a property file: four report stops joined by a line, ending at Combined. */
+.dh-steps { display: flex; align-items: flex-start; gap: 0; min-width: 0; }
+.dh-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 66px; padding: 2px 4px 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.dh-dot { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: 600; line-height: 1; transition: box-shadow .15s, background .15s; }
+.dh-lab { font-size: 13px; font-weight: 500; color: #4B5563; white-space: nowrap; }
+.dh-sub { margin-top: -3px; font-size: 11px; color: #6B7280; white-space: nowrap; }
+.dh-step.have .dh-dot { background: #1E3A8A; color: #FFFFFF; }
+.dh-step.have .dh-lab { color: #111827; }
+.dh-step.add .dh-dot { border: 1.5px dashed #9AA6BE; color: #1E3A8A; background: #FFFFFF; }
+.dh-step.add:hover .dh-dot { border-style: solid; border-color: #1E3A8A; background: #EEF2FB; }
+.dh-step.add:hover .dh-lab { color: #1E3A8A; }
+.dh-step.have:hover .dh-dot { box-shadow: 0 0 0 4px #DCE3F3; }
+.dh-step.on .dh-dot { box-shadow: 0 0 0 4px #C7D2EC; }
+.dh-step.on .dh-lab { color: #1E3A8A; font-weight: 700; }
+.dh-step.on::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -10px; height: 2px; border-radius: 2px; background: #1E3A8A; }
+.dh-link { flex: 1 1 24px; min-width: 10px; max-width: 52px; height: 2px; margin-top: 15px; border-radius: 2px; background: #D5DBE6; }
+.dh-link.done { background: #9EAFD6; }
+.dh-step-comb.locked { cursor: default; }
+.dh-step-comb.locked .dh-dot { background: #E9ECF1; color: #9CA3AF; }
+.dh-step-comb.locked .dh-lab { color: #9CA3AF; }
+.dh-step-comb.ready .dh-dot { background: #FFFFFF; color: #1E3A8A; border: 1.5px solid #1E3A8A; }
+.dh-step-comb.ready.on .dh-dot { background: #1E3A8A; color: #FFFFFF; }
+.dh-step-comb.ready .dh-lab { color: #1E3A8A; }
+.dh-step:focus-visible { outline: 2px solid #1E3A8A; outline-offset: 2px; border-radius: 8px; }
+@keyframes dhDotGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(147,168,220,0); } 40%, 60% { box-shadow: 0 0 0 5px #C7D2EC; } }
+.dh-step.add.hl .dh-dot { animation: dhDotGlow 2.2s ease-in-out 2; border-style: solid; }
+.dh-band { padding-bottom: 22px !important; }
+@media (max-width: 640px) {
+  .dh-step { min-width: 0; padding: 2px 2px 0; }
+  .dh-lab { font-size: 11.5px; }
+  .dh-sub { display: none; }
+  .dh-link { min-width: 6px; }
+  .dh-steps { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .dh-step.add.hl .dh-dot { animation: none; box-shadow: 0 0 0 5px #C7D2EC; } }
+@media (min-width: 641px) { .dh-link { flex: 0 0 40px; max-width: none; } }
