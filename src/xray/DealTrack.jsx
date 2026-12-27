@@ -9,6 +9,7 @@ import { navigate } from '../lib/router.js';
 import PlaceFind from './PlaceFind.jsx';
 import ChangeAddress from './ChangeAddress.jsx';
 import RenameProperty from './RenameProperty.jsx';
+import { setDhSlot } from '../lib/dhSlot.js';
 
 // The deal at the top of each of its X-Rays (and its summary): name, facts, then tabs.
 // Summary · OM · Rent Roll · T12 · Location. A filled tab opens that X-Ray; an empty tab is a drop zone.
@@ -108,6 +109,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
       </div>
       {hl ? <span className="dh-hint" aria-live="polite">Add more reports to this property</span> : null}
       {/* The combined report pulls the reports together, so it's its own button, apart from the tabs. */}
+      <span className="dh-arrow" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 6h14M11 1.5L15.5 6 11 10.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
       <button type="button" aria-pressed={cur === 'sum'} className={'dh-comb' + (cur === 'sum' ? ' on' : '') + (have.length < 2 ? ' empty' : '')} onClick={() => tab('sum')} title="The Combined Property Report puts this property's reports together on one page">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z" /><path d="M4 12l8 4 8-4" /><path d="M4 16l8 4 8-4" /></svg>
         <span>Combined<span className="dh-long"> Property Report</span></span><span className="dh-comb-n">{have.length} of 4</span>
@@ -123,6 +125,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
           </ol>
         </div>, document.body) : null}
       </span>
+      <span className="dh-acts" ref={setDhSlot} />
       </div>
       <div className="dh-title">
         <div className="dh-tl">

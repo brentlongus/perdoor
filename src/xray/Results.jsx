@@ -23,6 +23,7 @@ import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
 import { whatsMissing } from './missing.js';
+import { useDhSlot } from '../lib/dhSlot.js';
 import PrintHeader, { PrintFooter } from '../components/PrintHeader.jsx';
 import { Sliders, Back, Printer, Chat } from '../components/icons.jsx';
 import Look from '../components/Look.jsx';
@@ -663,6 +664,7 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   const [link, setLink] = useState(null);
   const artRef = useRef(null);
   const toolsRef = useRef(null);
+  const dhSlot = useDhSlot();
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const el = toolsRef.current;
@@ -754,7 +756,8 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   return (
     <article ref={artRef} onClick={openSrc} className={'xr-result' + (embedded ? ' xr-embedded' : '') + (srcPdf ? ' src-live' : '')} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {embedded ? null : <PrintHeader title={view.title} />}
-      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your properties.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{tools(false)}</div></div>}
+      {embedded ? null : <div className="xr-topbar no-print"><span className="xr-topleft">{shared && !mine ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}{savedNote ? <span className={'uw-saved xr-saved' + (saveState === 'saving' ? ' busy' : '')} aria-live="polite" title="Saved in this browser. Find it on the home page under Your properties.">{saveState === 'saving' ? 'Saving…' : <span>Saved<span className="xr-saved-long"> · {savedWhen}</span></span>}</span> : null}</span><div ref={toolsRef} className="xr-tools-slot">{dhSlot ? null : tools(false)}</div></div>}
+      {!embedded && dhSlot ? createPortal(tools(false), dhSlot) : null}
       {shared && !mine && attach ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Original files attached.</strong> The sender included the source documents with this report.</div> : null}
       {!embedded && !sample && chatFor && !(shared && !mine) ? <DealTrack entryKey={chatFor} address={view.address} notes={notes.length} meta={<>{runAt && !sample ? <span className="xr-dates">{cases && cases.list.length > 1 && capOpen ? <b className="xr-case-now">{cases.current}</b> : null}{srcFile ? <span className="no-print"><button type="button" className="textlink xr-orig" onClick={openOriginal} title={'Open ' + (srcFile.name || 'the original file') + ' (kept in this browser)'}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>Original file</button></span> : null}{ADD_FILES && deal && !embedded ? <> · <button type="button" className="textlink xr-locl no-print" onClick={() => setAdding(!adding)}>Add files to this property</button></> : null}</span> : null}<span className="dtrack-meta-acts">{givenRaw && givenRaw.type === 'om' && onOpts && !embedded && !(shared && !mine) ? <PriceEdit value={myPrice} asking={omAsking} onChange={(n) => onOpts({ ...optsIn, myPrice: n })} /> : null}{onOpts && !embedded && !sample && !(shared && !mine) ? <PreparedEdit by={opts.preparedBy} forWho={opts.preparedFor} onChange={(v) => onOpts({ ...optsIn, preparedBy: v.by, preparedFor: v.forWho })} /> : preparedLine ? <strong>{preparedLine}</strong> : null}</span></>} /> : null}
       <div className={embedded ? 'xr-headwrap' : 'xr-card' + (tracked ? ' xr-card-flow' : '')}>
@@ -978,7 +981,6 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
       {embedded ? null : <div className="xr-printfoot-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
         <PrintFooter />
       </div>}
-      {!embedded && !sample ? <ReportIssue kind={view.kind} figures={(view.kpis || []).map((k) => k.l).concat((view.compare || []).map((r) => r.label)).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 24)} /> : null}
       {shared && !mine && !embedded ? <SharedCta /> : null}
       {embedded || sample || !(shared && !mine) ? null : <p className="xr-privacy no-print"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{shared && !mine ? (attach ? 'Shared with you by link. The original files are attached by the sender, encrypted.' : 'Shared with you by link. The original document was never stored.') : 'Your document was read once and discarded. This report is saved only in this browser.'} <a {...linkProps('/your-data')}>Privacy</a></p>}
 

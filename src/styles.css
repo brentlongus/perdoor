@@ -4460,3 +4460,27 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 /* A little more room between the gray control panel and the property title. */
 @media screen { .dh-title { margin-top: 40px !important; } }
 @media screen and (max-width: 640px) { .dh-title { margin-top: 28px !important; } }
+
+/* Control panel, one row in workflow order: report tabs → Combined (i) … Download, Share. The top line is just the way back. */
+.dh-arrow { display: inline-flex; align-items: center; color: #9CA3AF; }
+.dh-band .dh-comb { margin-left: 0 !important; }
+.dh-acts { margin-left: auto; display: inline-flex; align-items: center; }
+.dh-acts:empty { display: none; }
+.dh-acts .xr-tools { display: flex; align-items: center; gap: 8px; margin: 0; }
+@media (max-width: 640px) {
+  .dh-arrow { display: none; }
+  .dh-acts { margin-left: 0; width: 100%; justify-content: flex-end; }
+}
+
+/* Feedback window: three plain choices. */
+.fb-opts { display: grid; gap: 8px; }
+.fb-opt { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid #E5E7EB; border-radius: 10px; background: #FFFFFF; font: inherit; text-align: left; cursor: pointer; }
+.fb-opt strong { font-size: 15px; color: #111827; }
+.fb-opt span { font-size: 13.5px; color: #6B7280; }
+.fb-opt:hover, .fb-opt:focus-visible { border-color: #1E3A8A; background: #F7F8FA; }
+.fb-mail { margin: 12px 0 0; font-size: 13.5px; color: #6B7280; }
+
+/* One-row control panel fits: shorter Combined label while Download and Share sit in the band. */
+.dh-band:has(.dh-acts .xr-tools) .dh-comb .dh-long { display: none; }
+.dh-band { column-gap: 12px !important; }
+.dh-acts .dl-long { display: none; }

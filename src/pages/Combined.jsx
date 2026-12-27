@@ -1,5 +1,6 @@
 import PropLine, { propInfo } from '../xray/PropLine.jsx';
 import { createPortal } from 'react-dom';
+import { useDhSlot } from '../lib/dhSlot.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Results from '../xray/Results.jsx';
 import { buildView } from '../xray/metrics.js';
@@ -149,6 +150,7 @@ function FilesUsed({ parts, prepared }) {
 }
 
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
+  const dhSlot = useDhSlot();
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
   const activeRoom = GROUP_CHAT ? sharedRoom || ownRoom : null;
   // Invite in the group chat opens the Share panel when there is one; otherwise the chat copies the page link.
@@ -253,22 +255,26 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   };
   const pdf = async () => { setBusy(true); track('download_pdf'); try { await savePdf(artRef.current, 'perdoor-combined-' + slug(name) + '.pdf'); } catch (e) { window.print(); } setBusy(false); };
   const made = new Date(when || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  return (
-    <main className="tool-main">
-      <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <PrintHeader title="Combined Property Report" />
-        <div className="xr-topbar no-print">
-          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
+  const cmbTools = (
           <div className="xr-tools">
             {/* Ask lives in the floating button. */}
             {onAdd && !(chatId && dealOf(chatId)) ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add an X-Ray</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
             {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined Property Report · ' + name} text={'Combined Property Report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>
+  );
+  return (
+    <main className="tool-main">
+      <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+        <PrintHeader title="Combined Property Report" />
+        <div className="xr-topbar no-print">
+          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
+          {dhSlot ? null : cmbTools}
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
         {sharedNote ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared combined report.</strong> Someone sent you this. The original files aren’t included.</div> : null}
         {chatId && mine !== false ? <DealTrack entryKey={chatId} notes={notes.length} /> : null}
+        {dhSlot ? createPortal(cmbTools, dhSlot) : null}
         <header className={'cmb-head' + (chatId && mine !== false && dealOf(chatId) ? ' cmb-head-flow' : '')}>
           <span className="xr-kind">Combined Property Report</span>
           <h1 style={{ margin: '4px 0 6px', lineHeight: 1.15, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--ink2)' }}>{name}</h1>

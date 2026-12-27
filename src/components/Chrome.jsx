@@ -44,7 +44,6 @@ export function Header() {
       <div className="wrap site-head-in">
         <a className="wordmark-btn" aria-label="perdoor Screen home" {...linkProps('/')}><ProductMark width={104} /></a>
         <span className="spacer" />
-        <FeedbackBtn />
         <AccountNav />
       </div>
     </header>
@@ -62,7 +61,7 @@ export function Footer({ onDisclaimer, onAbout, onFeedback, inner }) {
           <span className="foot-copy foot-copy-only">© {new Date().getFullYear()} perdoor</span>
         </span>
         <nav className="foot-links" aria-label="Site">
-          {TOUR && (account || hasRecent()) ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<button type="button" onClick={onAbout}>About</button><a {...linkProps('/help')}>Help</a>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
+          {TOUR && (account || hasRecent()) ? <a className="foot-tour" href="/?tour=1" onClick={tour}>See what perdoor does <span aria-hidden="true">→</span></a> : null}<button type="button" onClick={onAbout}>About</button><button type="button" onClick={() => window.dispatchEvent(new Event('perdoor:feedback'))}>Feedback</button><a {...linkProps('/help')}>Help</a>{paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}<a {...linkProps('/your-data')}>Privacy</a>{FULL_FOOTER ? <><button type="button" onClick={onDisclaimer}>Disclaimer</button>{onFeedback ? <button type="button" onClick={onFeedback}>Feedback</button> : null}</> : null}
           <TellMenu />
         </nav>
       </div>
@@ -123,41 +122,64 @@ export function Disclaimer({ onClose }) {
   );
 }
 
-// "Tell us": opens the person's email app with their note filled in. No server, no stored data.
+// Feedback: one window for everything. On a report it starts with "Something looks off in this report";
+// everywhere it offers "Share an idea" and "Talk to us". Notes go to the admin page; nothing from your documents is sent.
+const ON_REPORT = /^\/((om|rent-roll|t12|location)-xray|combined|r|deal)\b/;
+const FB_MODES = {
+  off: { title: 'Something looks off', lead: 'Which figure, and what should it be? We’ll know which report you’re on.', ph: 'For example: the OM says 118 units, not 120.', kind: 'report' },
+  idea: { title: 'Share an idea', lead: 'A feature you wish we had, or something that would make perdoor easier.', ph: 'Your idea', kind: 'idea' },
+  talk: { title: 'Talk to us', lead: 'A question or a conversation. Leave your email and we’ll write back.', ph: 'What’s on your mind?', kind: 'contact' },
+};
 export function Feedback({ onClose }) {
+  const { account } = useAccount();
+  const onReport = ON_REPORT.test(window.location.pathname);
+  const [mode, setMode] = useState(null);
   const [note, setNote] = useState('');
+  const [email, setEmail] = useState((account && account.email) || '');
   const [err, setErr] = useState('');
   const [state, setState] = useState('');
-  // On a report, say which kind, so the note has its context.
-  const kind = (window.location.pathname.match(/^\/(om|rent-roll|t12|location)-xray|^\/(combined|r|x-ray|deal)\b/) || [])[0] || 'home';
+  const m = mode ? FB_MODES[mode] : null;
+  const where = (window.location.pathname.match(ON_REPORT) || [])[1] || 'home';
   const send = async (e) => {
     e.preventDefault();
     if (note.trim().length < 3) { setErr('Add a few words before sending.'); return; }
+    if (mode === 'talk' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setErr('Add your email so we can write back.'); return; }
     setState('busy'); setErr('');
+    const body = (mode === 'talk' ? 'Reply to: ' + email.trim() + '\n\n' : '') + note.trim();
     try {
-      const r = await fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: { kind: 'feedback', figure: kind.replace(/^\//, ''), note: note.trim(), page: window.location.pathname.slice(0, 40) } }) });
+      const r = await fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: { kind: m.kind, figure: where, note: body.slice(0, 1000), page: window.location.pathname.slice(0, 40) } }) });
       if (!r.ok) throw new Error('send');
       setState('done');
     } catch (x) { setState(''); setErr('That didn’t send. Try again, or email hello@perdoor.com.'); }
   };
+  if (state === 'done') {
+    return (
+      <Modal title="Thank you" onClose={onClose}>
+        <p>{mode === 'talk' ? 'Got it. We’ll write back to ' + email.trim() + '.' : 'Got it. We read every note, and it helps us make perdoor better.'}</p>
+        <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Close</button></div>
+      </Modal>
+    );
+  }
+  if (!m) {
+    const opts = [onReport ? ['off', 'Something looks off in this report', 'A figure, a flag or a section that isn’t right.'] : null, ['idea', 'Share an idea', 'A feature or a fix you’d like.'], ['talk', 'Talk to us', 'A question or a conversation. We’ll write back.']].filter(Boolean);
+    return (
+      <Modal title="Feedback" onClose={onClose}>
+        <div className="fb-opts">{opts.map(([k, t, sub]) => <button key={k} type="button" className="fb-opt" onClick={() => setMode(k)}><strong>{t}</strong><span>{sub}</span></button>)}</div>
+        <p className="fb-mail">Or email <a href="mailto:hello@perdoor.com">hello@perdoor.com</a></p>
+      </Modal>
+    );
+  }
   return (
-    <Modal title={state === 'done' ? 'Thank you' : 'Feedback'} onClose={onClose}>
-      {state === 'done' ? (
-        <>
-          <p>Got it. We read every note, and it helps us make perdoor better.</p>
-          <div className="row"><button type="button" className="btn btn-primary" onClick={onClose}>Close</button></div>
-        </>
-      ) : (
-        <>
-          <p>An idea, something that looks off, or a feature you wish we had.</p>
-          <form onSubmit={send} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label className="lbl" htmlFor="pd-note">Your note</label>
-            <textarea id="pd-note" className="field" rows={5} value={note} maxLength={1000} onChange={(e) => { setNote(e.target.value); setErr(''); }} />
-            {err ? <span role="alert" style={{ fontSize: 13, color: 'var(--err)' }}>{err}</span> : null}
-            <div className="row"><button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button><button type="submit" className="btn btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send'}</button></div>
-          </form>
-        </>
-      )}
+    <Modal title={m.title} onClose={onClose}>
+      <p>{m.lead}</p>
+      <form onSubmit={send} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <label className="sr-only" htmlFor="pd-note">Your note</label>
+        <textarea id="pd-note" className="field" rows={5} autoFocus value={note} maxLength={900} placeholder={m.ph} aria-describedby="pd-err" onChange={(e) => { setNote(e.target.value); setErr(''); }} />
+        {mode === 'talk' ? <><label className="lbl" htmlFor="pd-email">Your email</label><input id="pd-email" className="field" type="email" value={email} aria-describedby="pd-err" onChange={(e) => { setEmail(e.target.value); setErr(''); }} /></> : null}
+        <span id="pd-err" aria-live="polite" style={{ fontSize: 13, color: 'var(--err)', minHeight: 18 }}>{err}</span>
+        <div className="row"><button type="button" className="btn btn-ghost" onClick={() => { setMode(null); setErr(''); }}>Back</button><button type="submit" className="btn btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send'}</button></div>
+        {mode === 'off' ? <small style={{ color: '#6B7280' }}>Sends only what you type here, never your document.</small> : null}
+      </form>
     </Modal>
   );
 }

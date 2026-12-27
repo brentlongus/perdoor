@@ -22,7 +22,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, onCopy, printNote
   return (
     <div ref={box} className="dl" style={{ position: 'relative', display: 'inline-flex' }}>
       <button type="button" className="btn btn-ghost tool-btn" aria-haspopup="menu" aria-label="Download" aria-expanded={open} onClick={() => setOpen((o) => !o)} disabled={busy}>
-        <Download size={17} /><span className="tool-lab">{busy ? 'Making PDF…' : 'Download or print'}</span><Chevron size={14} />
+        <Download size={17} /><span className="tool-lab">{busy ? 'Making PDF…' : <>Download<span className="dl-long"> or print</span></>}</span><Chevron size={14} />
       </button>
       {open ? (
         <div role="menu" className="dl-menu">
