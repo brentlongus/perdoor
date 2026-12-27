@@ -4521,3 +4521,16 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .dh-step.add.hl .dh-dot { animation: none; box-shadow: 0 0 0 5px #C7D2EC; } }
 @media (min-width: 641px) { .dh-link { flex: 0 0 40px; max-width: none; } }
+
+/* Adding a report from the control panel: a clear way to back out. */
+.dh-pane { position: relative; }
+.dh-pane-x { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #D1D5DB; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; z-index: 2; }
+.dh-pane-x span { font-size: 16px; line-height: 1; color: #6B7280; }
+.dh-pane-x:hover { border-color: #1E3A8A; color: #1E3A8A; }
+.dh-pane > strong:first-of-type { padding-right: 100px; }
+
+/* Add panes: a note that several files can go in at once. */
+.dh-multi { display: block; margin-top: 10px; font-size: 13.5px; color: #4B5563; text-align: center; }
+.dh-multi-drop { width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid #EEF0F4; }
+.dh-multi-drop .dh-multi { margin: 0 0 10px; }
+.dh-drop .dh-pane-x { top: -4px; right: 0; }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dealOf, addHrefOf, combineDealHref, KINDS, NAMES, kindOf } from '../components/DealList.jsx';
 import DropZone from '../components/DropZone.jsx';
 import { openHref, RECENT_EVT, staleParts } from './recent.js';
-import { setPending, setPendingDealKey } from '../lib/pending.js';
+import { setPending, setPendingDealKey, setPendingDeal } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
 import PlaceFind from './PlaceFind.jsx';
 import ChangeAddress from './ChangeAddress.jsx';
@@ -48,6 +48,8 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   useEffect(() => { document.body.classList.toggle('dh-adding', !!adding); return () => document.body.classList.remove('dh-adding'); }, [adding]);
 
   const addFile = (f) => { if (!f || !d) return; setPending(f); setPendingDealKey(d.key); navigate('/x-ray'); };
+  // Several files at once (say the OM, rent roll and T12 together): each becomes its own report in this property.
+  const addFiles = (fs) => { if (!fs || !fs.length || !d) return; setPendingDeal(fs); setPendingDealKey(d.key); navigate('/deal'); };
   // A file dropped elsewhere on the page is ignored (and kept from opening in the browser).
   useEffect(() => {
     if (!d) return undefined;
@@ -74,6 +76,13 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
     return () => { clearTimeout(t0); clearTimeout(t1); };
     /* eslint-disable-next-line */
   }, [d && d.key, key]);
+  // Escape backs out of adding a report.
+  useEffect(() => {
+    if (!adding) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setAdding(null); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [adding]);
   if (!d) return null;
   const here = d.all.find((x) => x.id === key || x.url === key);
   const hereKind = here ? kindOf(here) : null; // 'comb' on the summary
@@ -85,12 +94,12 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
   const where = cityOf(d.addr || address);
   const addrLine = d.addr || address || '';
   const builtLine = (d.all.map((x) => (/\bbuilt (\d{4})\b/i.exec(String([x.facts, x.detail].filter(Boolean).join(' '))) || [])[1]).find(Boolean));
-  const openSummary = () => { if (have.length < 2) { setAdding('sum'); return; } go(combFresh ? openHref(comb) : combineDealHref(d)); };
+  const openSummary = () => { if (have.length < 2) { setAdding(adding === 'sum' ? null : 'sum'); return; } go(combFresh ? openHref(comb) : combineDealHref(d)); };
   const tab = (k) => {
     if (k === 'sum') return openSummary();
     const x = d.by[k] && d.by[k][0];
     if (x) { setAdding(null); if (k !== hereKind) go(openHref(x)); return; }
-    setAdding(k);
+    setAdding(adding === k ? null : k); // clicking the same stop again backs out
   };
   const cur = adding || (hereKind === 'comb' ? 'sum' : hereKind);
 
@@ -126,11 +135,11 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
         {meta && !adding ? <div className="dtrack-meta dh-side">{meta}</div> : null}
       </div>
       {adding === 'sum' ? (
-        <div className="dh-pane"><strong>The Combined Property Report builds itself</strong><span>Once this property has two X-Rays, this tab puts them together on one page, with a short read on the property up top.</span></div>
+        <div className="dh-pane"><button type="button" className="dh-pane-x" onClick={() => setAdding(null)} aria-label="Cancel and close">Cancel <span aria-hidden="true">×</span></button><strong>The combined report builds itself</strong><span>Once this property has two reports, the Combined report puts them together on one page, with a short read on the property up top.</span></div>
       ) : adding === 'loc' ? (
-        <div className="dh-pane"><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Type the street address with ZIP, or the property name and pick it from the list.'}</span>{d.addr || address ? <button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>Run the Location X-Ray</button> : <LocFind dealKey={d.key} />}</div>
+        <div className="dh-pane"><button type="button" className="dh-pane-x" onClick={() => setAdding(null)} aria-label="Cancel and close">Cancel <span aria-hidden="true">×</span></button><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Type the street address with ZIP, or the property name and pick it from the list.'}</span>{d.addr || address ? <button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>Run the Location X-Ray</button> : <LocFind dealKey={d.key} />}<div className="dh-multi-drop"><span className="dh-multi">Have the OM, rent roll or T12 too? Add them all at once.</span><DropZone compact onFile={addFile} onFiles={addFiles} title="Drop the files here" chip="PDF, Excel or CSV · up to 4" /></div></div>
       ) : adding ? (
-        <div className="dh-pane dh-drop"><strong>Add {EMPTY[adding]} to this property</strong><DropZone compact onFile={addFile} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV" /></div>
+        <div className="dh-pane dh-drop"><button type="button" className="dh-pane-x" onClick={() => setAdding(null)} aria-label="Cancel and close">Cancel <span aria-hidden="true">×</span></button><strong>Add {EMPTY[adding]} to this property</strong><DropZone compact onFile={addFile} onFiles={addFiles} title={'Drop ' + EMPTY[adding] + ' here'} chip="PDF, Excel or CSV" /><span className="dh-multi">Have the others too? Drop or choose them all at once, up to 4 files. Each one lands in its own spot.</span></div>
       ) : null}
       {over ? <div className="nx-drop dh-over" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to add it to {d.lead.name}</strong><span>OM, rent roll or T12</span></div></div> : null}
     </div>
