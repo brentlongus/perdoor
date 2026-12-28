@@ -4636,3 +4636,11 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
   .xr-topbar:has(+ .dhead), .xr-result > .xr-topbar { position: relative; }
   .xr-topbar:has(.xr-tools-slot:empty) .xr-saved { position: absolute; right: 0; top: calc(50% - 9px); transform: translateY(-50%); margin: 0 !important; padding-left: 0 !important; border-left: 0 !important; }
 }
+/* Gray band without clipping, so the Download and Share menus can open below it.
+   The edge-to-edge gray is a pseudo-element behind the band's content instead of a clipped shadow. */
+@media screen {
+  html { overflow-x: clip; }
+  .dh-band { box-shadow: none !important; clip-path: none !important; background: transparent !important; position: relative; isolation: isolate; z-index: 6; }
+  .dh-band::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: #F7F8FA; border-bottom: 1px solid #E5E7EB; z-index: -1; pointer-events: none; }
+  .dh-band::after { display: none !important; }
+}
