@@ -27,6 +27,8 @@ export function HeroStart({ onFile, onFiles }) {
   const find = useRef(null);
   const input = useRef(null);
   const [over, setOver] = useState(false);
+  // On a phone the wide "Try it free" button leaves room for a one-word placeholder.
+  const [narrow] = useState(() => { try { return window.matchMedia('(max-width: 640px)').matches; } catch (e) { return false; } });
   const pick = (list) => {
     const fs = Array.from(list || []).filter(Boolean);
     if (fs.length > 1) onFiles(fs.slice(0, 4)); else if (fs[0]) onFile(fs[0]);
@@ -42,7 +44,7 @@ export function HeroStart({ onFile, onFiles }) {
         <Upload size={17} color="#1E3A8A" w={2.2} /><span>Upload files</span>
       </label>
       <span className="hs-or" aria-hidden="true">or</span>
-      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} placeholder="Address or property name" button={<button type="submit" className="btn btn-primary hs-go">Go</button>} />}
+      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} placeholder={narrow ? 'Address' : 'Address or property name'} button={<button type="submit" className="btn btn-primary hs-go">Try it free</button>} />}
     </form>
   );
 }

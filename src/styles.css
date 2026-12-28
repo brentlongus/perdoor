@@ -4824,3 +4824,8 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 @media (max-width: 640px) { .hero.hero-solo .hero-copy .lede { margin-top: 0 !important; } .hero.hero-solo .hero-copy h1 { margin-bottom: 26px !important; } }
 .hero.hero-solo .hero-copy .lede { max-width: 720px !important; }
 @media (min-width: 900px) { .hero.hero-solo .hero-copy .lede { max-width: none !important; width: auto !important; white-space: nowrap; } }
+/* No instruction line: the headline, then the start bar. */
+.hero.hero-solo .hero-copy h1 { margin-bottom: 44px !important; }
+.hero.hero-solo .hero-copy .hs-bar { margin-top: 0 !important; }
+@media (max-width: 640px) { .hero.hero-solo .hero-copy h1 { margin-bottom: 28px !important; } }
+.hs-bar .hs-go { padding-left: 20px !important; padding-right: 20px !important; white-space: nowrap; }
