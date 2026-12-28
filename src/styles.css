@@ -4458,8 +4458,8 @@ section.wrap.tools.tools-compact { padding-top: 18px !important; }
 .dh-howpop li strong { color: #111827; }
 
 /* A little more room between the gray control panel and the property title. */
-@media screen { .dh-title { margin-top: 40px !important; } }
-@media screen and (max-width: 640px) { .dh-title { margin-top: 28px !important; } }
+@media screen { .dh-title { margin-top: 56px !important; } }
+@media screen and (max-width: 640px) { .dh-title { margin-top: 36px !important; } }
 
 /* Control panel, one row in workflow order: report tabs → Combined (i) … Download, Share. The top line is just the way back. */
 .dh-arrow { display: inline-flex; align-items: center; color: #9CA3AF; }
