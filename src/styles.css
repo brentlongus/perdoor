@@ -137,7 +137,7 @@ button { font: inherit; }
 /* Print */
 .print-only { display: none !important; }
 @media print {
-  @page { margin: 0.5in; @bottom-left { content: 'perdoor.com  \00B7  hello@perdoor.com'; vertical-align: top; padding-top: 3pt; font-family: Inter, system-ui, sans-serif; font-size: 8pt; color: #1E3A8A; } @bottom-right { content: 'Page ' counter(page) ' of ' counter(pages); vertical-align: top; padding-top: 3pt; font-family: Inter, system-ui, sans-serif; font-size: 8pt; color: #787878; } }
+  @page { margin: 0.5in; @top-left { content: ' '; } @top-center { content: ' '; } @top-right { content: ' '; } @bottom-center { content: ' '; } @bottom-left { content: 'perdoor.com  \00B7  hello@perdoor.com'; vertical-align: top; padding-top: 3pt; font-family: Inter, system-ui, sans-serif; font-size: 8pt; color: #1E3A8A; } @bottom-right { content: 'Page ' counter(page) ' of ' counter(pages); vertical-align: top; padding-top: 3pt; font-family: Inter, system-ui, sans-serif; font-size: 8pt; color: #787878; } }
   .no-print, .site-head, .site-foot { display: none !important; }
   .print-only { display: flex !important; }
   body * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
