@@ -1,4 +1,5 @@
 import { inboxInfo } from '../xray/inbox.js';
+import { EMAIL_IN } from '../lib/features.js';
 import { GROUP_CHAT } from '../lib/features.js';
 import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
@@ -147,7 +148,7 @@ export default function Account({ search }) {
 
       <ReportDefaults a={a} />
 
-      <MailIn />
+      {EMAIL_IN ? <MailIn /> : null}
 
       <section className="acct-card" aria-label="Key date reminders">
         <label className="signin-check"><input type="checkbox" checked={a.remind !== false} onChange={(e) => setPrefs({ remind: e.target.checked }).catch(() => {})} /> Email me the day before a key date</label>

@@ -11,9 +11,11 @@ import PlaceFind from '../xray/PlaceFind.jsx';
 import NewXray from '../components/NewXray.jsx';
 import { HeroStart, HeroPreview, MiniReport, openSampleProperty } from '../components/HeroStart.jsx';
 import { pickUpInbox } from '../xray/inbox.js';
+import { EMAIL_IN } from '../lib/features.js';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
 // Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
+const Ok = () => <svg className="hs-ok" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 function SaveCloud() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
@@ -53,7 +55,7 @@ const ILL = {
 };
 const FEATS = [
   GROUP_CHAT ? { ill: 'share', t: 'Group chat', d: 'Share a link and talk the deal through, with perdoor in the chat.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> } : { ill: 'share', t: 'Share a link', d: 'Send any report as one link, with or without the original files. Anyone can open it, no account needed.', ic: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></> },
-  { ill: 'mail', t: 'Email it in', d: 'Forward any email with an OM, rent roll or T12 attached. The X-Ray lands in your list, and we email you when it’s ready.', ic: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></> },
+  EMAIL_IN ? { ill: 'mail', t: 'Email it in', d: 'Forward any email with an OM, rent roll or T12 attached. The X-Ray lands in your list, and we email you when it’s ready.', ic: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></> } : null,
   { ill: 'loc', t: 'Location resources', d: 'Owner, tax, parcel and listing links for every address. Plus maps, the census profile and what’s nearby.', ic: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> },
   { ill: 'lock', t: 'Private by design', d: 'Your files are read once, then deleted. Never used to train AI.', ic: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></> },
 ];
@@ -105,7 +107,7 @@ export default function Home({ onFeedback }) {
   const [tour, setTour] = useState(false);
   // Email it in: X-Rays from forwarded emails are picked up and saved here when you open perdoor.
   const [fromMail, setFromMail] = useState(0);
-  useEffect(() => { if (!account) return; pickUpInbox().then((n) => { if (n) { setRecent(listRecent()); setFromMail(n); setTimeout(() => setFromMail(0), 8000); } }); }, [account]);
+  useEffect(() => { if (!account || !EMAIL_IN) return; pickUpInbox().then((n) => { if (n) { setRecent(listRecent()); setFromMail(n); setTimeout(() => setFromMail(0), 8000); } }); }, [account]);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const on = () => setScrolled(window.scrollY > 4); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   const compact = returning && !tour;
@@ -166,10 +168,13 @@ export default function Home({ onFeedback }) {
           <div className="hero-copy">
             {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div>}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any deal in&nbsp;90&nbsp;seconds.</h1>}
-            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12, or type an address. Get the full property report.</p>}
+            {returning ? null : <p className="lede">Upload an OM, rent roll or T12, or type an address. Get a clear property report back.</p>}
             {returning ? null : <HeroStart onFile={onFile} onFiles={onFiles} />}
-            {returning ? null : <p className="hs-more"><button type="button" className="hs-sample" onClick={openSampleProperty}>No file handy? Open the sample property <Arrow size={13} /></button><span className="hs-free">{paywall ? 'Your first 3 X-Rays are free' : 'Free to try · No account needed'}</span></p>}
-            {returning ? null : <p className="priv hs-priv"><Lock size={14} color="#D4DAE6" /><span><strong>Private.</strong> Never used to train AI. <a className="priv-link" {...linkProps('/your-data')}>How it works</a></span></p>}
+            {returning ? null : <ul className="hs-trust" aria-label="Good to know">
+              <li><Ok />{paywall ? 'First 3 X-Rays free' : 'Free to try'}</li>
+              <li><Ok />No account needed</li>
+              <li><Lock size={13} color="#C9D3EA" /><a {...linkProps('/your-data')}>Private, never used to train AI</a></li>
+            </ul>}
           </div>
           {returning ? null : <div className="drop-col hp-col"><HeroPreview /></div>}
           {!returning ? null : <div className="drop-col">
@@ -331,7 +336,7 @@ export default function Home({ onFeedback }) {
           </div>
         </section> : null}
         <section className="feat-strip" aria-label="Also included">
-          {FEATS.map((f) => (
+          {FEATS.filter(Boolean).map((f) => (
             <div key={f.t} className="feat">
               <span className="feat-ill" aria-hidden="true"><svg viewBox="0 0 170 76" width="170" height="76">{ILL[f.ill]}</svg></span>
               <strong>{f.t}</strong>

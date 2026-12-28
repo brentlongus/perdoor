@@ -1,4 +1,5 @@
 import { clearFiles } from '../xray/fileStore.js';
+import { EMAIL_IN } from '../lib/features.js';
 import { SPONSORS_ON } from '../lib/sponsors.js';
 import { useState } from 'react';
 import { linkProps, goBack } from '../lib/router.js';
@@ -46,7 +47,7 @@ export default function YourData() {
 
       <section className="xr-sec"><h2>What perdoor keeps</h2>
         <div className="yd-table" role="table" aria-label="What perdoor keeps">
-          {ROWS.map(([a, b, c]) => <div role="row" key={a}><span role="cell"><strong>{a}</strong></span><span role="cell" className="yd-k">{b}</span><span role="cell">{c}</span></div>)}
+          {ROWS.filter(([a]) => EMAIL_IN || a !== 'Emailed-in files').map(([a, b, c]) => <div role="row" key={a}><span role="cell"><strong>{a}</strong></span><span role="cell" className="yd-k">{b}</span><span role="cell">{c}</span></div>)}
         </div>
       </section>
 

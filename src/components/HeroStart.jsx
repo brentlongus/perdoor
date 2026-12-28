@@ -38,9 +38,10 @@ export function HeroStart({ onFile, onFiles }) {
       onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}>
       <label className="hs-file" title="Choose an OM, rent roll or T12 (PDF, Excel or CSV)">
         <input ref={input} type="file" accept={ACCEPT} multiple onChange={(e) => pick(e.target.files)} />
-        <Upload size={17} color="#1E3A8A" w={2.2} /><span>Upload</span>
+        <Upload size={17} color="#1E3A8A" w={2.2} /><span>Upload files</span>
       </label>
-      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} placeholder="or type an address or property name" button={<button type="submit" className="btn btn-primary hs-go">Go</button>} />}
+      <span className="hs-or" aria-hidden="true">or</span>
+      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} placeholder="Address or property name" button={<button type="submit" className="btn btn-primary hs-go">Go</button>} />}
     </form>
   );
 }

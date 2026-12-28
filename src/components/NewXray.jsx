@@ -3,6 +3,7 @@ import { setPendingDealKey } from '../lib/pending.js';
 import { navigate } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
 import { inboxInfo } from '../xray/inbox.js';
+import { EMAIL_IN } from '../lib/features.js';
 import { Modal } from './Chrome.jsx';
 import PlaceFind from '../xray/PlaceFind.jsx';
 
@@ -28,7 +29,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
   const findRef = useRef(null);
   const chooseRef = useRef(null);
   chooseRef.current = nm ? (list) => { const fs = Array.from(list || []).filter(Boolean); if (fs.length) { setChosen((prev) => [...prev, ...fs].slice(0, 4)); setGoMsg(''); } } : null;
-  useEffect(() => { if ((open || zmode === 'mail' || nm) && account && !inbox) inboxInfo(false).then(setInbox).catch(() => setInbox({ address: '', ready: false })); }, [open, zmode, nm, account, inbox]);
+  useEffect(() => { if (EMAIL_IN && (open || zmode === 'mail' || nm) && account && !inbox) inboxInfo(false).then(setInbox).catch(() => setInbox({ address: '', ready: false })); }, [open, zmode, nm, account, inbox]);
   const copy = async () => { try { await navigator.clipboard.writeText(inbox.address); } catch (e) { /* ignore */ } setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const box = useRef(null);
   const input = useRef(null);
@@ -117,10 +118,10 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
             </label>
             <span className="nxz-addr-msg" aria-live="polite">{goMsg}</span>
             <div className="nxm-foot">
-              {account ? <button type="button" className="textlink nxm-mail" onClick={() => setZmode(zmode === 'mail' ? null : 'mail')}>Or email it in</button> : <span />}
+              {account && EMAIL_IN ? <button type="button" className="textlink nxm-mail" onClick={() => setZmode(zmode === 'mail' ? null : 'mail')}>Or email it in</button> : <span />}
               <span className="nxm-acts"><button type="button" className="btn btn-ghost" onClick={close}>Cancel</button><button type="button" className="btn btn-primary" onClick={start}>Go</button></span>
             </div>
-            {zmode === 'mail' ? (
+            {EMAIL_IN && zmode === 'mail' ? (
               <div className="nxz-row nxz-mail">
                 {inbox && inbox.ready && inbox.address
                   ? <><span>Forward any email with an OM, rent roll or T12 attached to</span><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></>
@@ -153,7 +154,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
               <span className="nx-addr-row"><input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Street address and ZIP" aria-label="Street address and ZIP code" maxLength={140} /><button type="submit" className="btn btn-primary" disabled={addr.trim().length < 4}>Go</button></span>
             </span>
           </form>
-          {account ? (
+          {account && EMAIL_IN ? (
             <div className="nx-item nx-mail">
               <span className="nx-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>
               <span className="nx-txt"><strong>Email it in</strong>
