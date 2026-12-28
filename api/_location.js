@@ -154,6 +154,15 @@ async function osmMatch(text, zip) {
   const a = m.address || {};
   return { lat: Number(m.lat), lng: Number(m.lon), matched: m.display_name || '', city: a.city || a.town || a.village || a.hamlet || '', state: stAbbr(a['ISO3166-2-lvl4'] ? a['ISO3166-2-lvl4'].split('-')[1] : a.state), zip: a.postcode || zip, via: 'osm', approx: !a.house_number };
 }
+// The Census geocoder places an address along the street's centerline (interpolated by house number),
+// so its pin lands in the road beside the building. When Geoapify knows the building itself, nearby,
+// use its spot for the pin and the maps; the Census match still supplies the cleaned address.
+async function onRoof(m, text, zip) {
+  const g = await geoapifyMatch(text, zip).catch(() => null);
+  if (!g || g.approx || !isFinite(g.lat) || !isFinite(g.lng)) return m;
+  if (miles(m.lat, m.lng, g.lat, g.lng) > 0.25) return m; // too far apart: not the same place, keep Census
+  return { ...m, lat: g.lat, lng: g.lng, via: 'census+roof' };
+}
 export async function geocode(street, zip) {
   const raw = String(street || '').replace(/\s+/g, ' ').trim();
   const c0 = cleanStreet(raw);
@@ -170,7 +179,7 @@ export async function geocode(street, zip) {
   for (const t of tries) {
     const m = await t();
     if (m && m.down) { down++; continue; }
-    if (m) return m;
+    if (m) return m.via === 'census' ? onRoof(m, raw + (raw.includes(zip) ? '' : ', ' + zip), zip) : m;
   }
   if (down >= 2) throw new LocError('The address services didn’t answer. Please try again in a minute.', 502);
   throw new LocError('We couldn’t find that address. Check the street number and ZIP code, or try the nearest cross street.');
@@ -626,7 +635,7 @@ export async function locationSnapshot(street, zip) {
   } : null;
   return {
     // Census matches are standardized addresses; for the backup services, keep what was typed (they may only match the street).
-    property: pt.via === 'census' && pt.matched
+    property: String(pt.via).startsWith('census') && pt.matched
       ? { name: titleCase(pt.matched.split(',')[0]), address: niceAddress(pt.matched) }
       : { name: cleanStreet(street) || street, address: (cleanStreet(street) || street) + (pt.city ? ', ' + pt.city : '') + (pt.state ? ', ' + pt.state : '') + ' ' + (pt.zip || zip) },
     input: { street, zip },
