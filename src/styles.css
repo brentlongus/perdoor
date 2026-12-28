@@ -4644,3 +4644,8 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
   .dh-band::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: #F7F8FA; border-bottom: 1px solid #E5E7EB; z-index: -1; pointer-events: none; }
   .dh-band::after { display: none !important; }
 }
+/* Tag pills, polished: warm amber with a fine border, a small tag mark and dark amber text. */
+.dl-tag:not(.on) { height: 24px !important; padding: 0 10px 0 8px !important; gap: 5px !important; border: 1px solid #F3D98B !important; background: #FFF7DB !important; color: #6B4A06 !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .005em; box-shadow: 0 1px 0 rgba(146, 102, 4, .06); transition: background .15s, border-color .15s; }
+.dl-tag:not(.on)::before { content: ""; flex: none; width: 11px; height: 11px; background: #C28A06; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; }
+.dl-tag:not(.on):hover { background: #FFEFB8 !important; border-color: #EBC860 !important; }
+.dl-tag:not(.on) button { color: #8A6105 !important; font-size: 14px !important; }
