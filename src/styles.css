@@ -4675,3 +4675,12 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 @media (min-width: 1100px) {
   .dl-row > .dl-main > .dl-kinds { align-content: flex-start !important; align-items: flex-start !important; padding-top: 4px; }
 }
+/* Wide cards: name, figures and report links all start on the same top line. */
+@media (min-width: 1100px) {
+  .dl-row > .dl-main > .dl-nameline { align-self: start !important; }
+  .dl-row > .dl-main > .dl-sub, .dl-row > .dl-main:has(> .dl-due-wide) > .dl-sub { justify-content: flex-start !important; align-self: stretch !important; padding-bottom: 0 !important; }
+  .dl-row > .dl-main:has(> .dl-due-wide) > .dl-sub { grid-row: 1 !important; }
+  .dl-row > .dl-main > .dl-kinds { padding-top: 0 !important; }
+  .dl-row > .dl-main > .dl-sub, .dl-row > .dl-main > .dl-kinds { padding-top: 3px !important; }
+  .dl-row > .dl-main { align-self: start !important; }
+}
