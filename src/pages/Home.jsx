@@ -262,7 +262,7 @@ export default function Home({ onFeedback }) {
           <div className="ix-grid">
             <div className="ix-col">
               <h3 className="ix-h">Chat with your <span className="accent">deal</span></h3>
-              <p className="ix-p">Ask it anything.</p>
+              <p className="ix-p">Ask your documents and the reports anything.</p>
               <AskDemo />
             </div>
             <div className="ix-col">
