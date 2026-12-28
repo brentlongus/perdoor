@@ -4684,3 +4684,10 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
   .dl-row > .dl-main > .dl-sub, .dl-row > .dl-main > .dl-kinds { padding-top: 3px !important; }
   .dl-row > .dl-main { align-self: start !important; }
 }
+/* Balanced wide cards: report links in a 2×2 grid, three even columns. */
+@media (min-width: 1100px) {
+  section.recent .dl .dl-row > .dl-main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .dl-row > .dl-main > .dl-kinds { display: grid !important; grid-template-columns: repeat(2, max-content); column-gap: 26px !important; row-gap: 8px !important; align-content: start !important; }
+  .dl-row > .dl-main > .dl-kinds .dl-k-sum { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
+  section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 116px minmax(0, 1fr) 64px !important; }
+}
