@@ -4743,3 +4743,6 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .xr-back svg { box-sizing: content-box; width: 18px; height: 18px; padding: 9px; border-radius: 50%; background: #1E3A8A; color: #FFFFFF; box-shadow: 0 2px 6px rgba(30,58,138,.25); transition: transform .15s, background .15s; }
 .xr-back:hover svg { transform: translateX(-3px); background: #172E6E; }
 .xr-back:hover { color: #1E3A8A !important; }
+/* Back link: gray round dot, navy arrow. */
+.xr-back svg { background: #E5E8EE !important; color: #1E3A8A !important; box-shadow: none !important; }
+.xr-back:hover svg { background: #D5DAE3 !important; }
