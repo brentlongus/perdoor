@@ -7,7 +7,7 @@ export const XRAYS = [
     formula: 'Cap rate on actuals = T12 NOI ÷ asking price\nGap = broker pro forma ÷ actual − 1\nValue at broker’s cap = T12 NOI ÷ broker cap rate',
     explain: 'AI reads the whole OM and condenses it into an executive summary (the offering, highlights, property, location and business plan), then pulls the price, unit mix, T12 and the broker’s pro forma, and we compare them and flag the biggest gaps. Always confirm the numbers against the source documents.',
     who: 'Buyers, lenders and investment committees use it to get through long offering memorandums fast, brief a meeting on one page and walk into the first call with the right questions.',
-    rows: ['Key metrics summarized', 'Price per door and real cap rate', 'Pro forma vs. actuals', 'Flags and questions to ask'],
+    rows: ['Key metrics summarized', 'Price per door and real cap rate', 'Pro forma vs. actuals', 'Automatic closer look flags'],
     steps: ['Reading the pages…', 'Finding price, units and address…', 'Pulling the broker pro forma…', 'Finding the actual T12 numbers…', 'Comparing pro forma to actuals…', 'Checking for red flags…', 'Writing the executive summary…'],
   },
   {
