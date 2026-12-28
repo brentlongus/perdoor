@@ -257,7 +257,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <PrintHeader title="Combined Property Report" />
         <div className="xr-topbar no-print">
-          <span className="xr-topleft">{isSample ? <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Home</button> : mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
+          <span className="xr-topleft">{isSample ? <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Home</button> : mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />{(() => { try { return JSON.parse(localStorage.getItem('perdoor.recent') || '[]').length; } catch (e) { return 0; } })() ? 'Your properties' : 'Home'}</button>}</span>
           {dhSlot ? null : cmbTools}
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
