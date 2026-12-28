@@ -172,9 +172,8 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any multifamily asset in&nbsp;90&nbsp;seconds.</h1>}
-            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12, or type an address.</p>}
+            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12, or type an address. {paywall ? 'First 3 free' : 'Free to try'}, no account needed.</p>}
             {returning ? null : <HeroStart onFile={onFile} onFiles={onFiles} />}
-            {returning ? null : <p className="hs-line">{paywall ? 'First 3 free' : 'Free to try'} · No account needed · <a {...linkProps('/your-data')}>Private</a></p>}
           </div>
           {!returning ? null : <div className="drop-col">
             <div className="drop-card">
