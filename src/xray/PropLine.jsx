@@ -35,7 +35,8 @@ export function splitFacts(rest) {
 // In a combined report each part names its pages, so each footnote stays on its own part's pages.
 export function PageFootnote({ text, page }) {
   if (!text) return null;
-  const css = '@media print { @page' + (page ? ' ' + page : '') + ' { @bottom-left { content: ' + JSON.stringify(text) + '; font-family: Inter, system-ui, sans-serif; font-size: 7.5pt; color: #6B7280; } } }';
+  // Same layout as the saved PDF: the footnote, then the web address and email under it.
+  const css = '@media print { @page' + (page ? ' ' + page : '') + ' { @bottom-left { content: ' + JSON.stringify(text) + ' "\\A perdoor.com  \\00B7  hello@perdoor.com"; white-space: pre; vertical-align: top; padding-top: 3pt; font-family: Inter, system-ui, sans-serif; font-size: 7.5pt; line-height: 1.5; color: #6B7280; } @bottom-right { padding-top: 14pt; } } }';
   return <style>{css}</style>;
 }
 export function stripProp(facts, ...addresses) {

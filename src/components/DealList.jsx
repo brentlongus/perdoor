@@ -425,17 +425,22 @@ export default function DealList({ recent, setRecent, onChat }) {
           </button>
           {menu === d.key ? (
             <span className="dl-menu" role="menu">
-              {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
-              {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
-              <button type="button" role="menuitem" onClick={pick(() => setTagOpen(d.key))}>{tagsOf(d).length ? 'Edit tags' : 'Add a tag'}</button>
-              {filesOf(d).length ? <button type="button" role="menuitem" onClick={pick(() => setFilesFor(d))}>{'See files (' + filesOf(d).length + ')'}</button> : null}
-              <button type="button" role="menuitem" onClick={pick(() => setRenaming(d))}>Rename</button>
-              <button type="button" role="menuitem" onClick={pick(() => setChanging(d))}>Change the address</button>
+              <span className="dl-menu-h">Reports</span>
               {d.by.comb ? <button type="button" role="menuitem" onClick={pick(() => window.location.assign(openHref(d.by.comb[0])))}>Open the Combined Property Report</button>
                 : have.length >= 2 ? <button type="button" role="menuitem" onClick={pick(() => combine(d))}>Make the Combined Property Report</button> : null}
+              {missing.map((x) => <button key={x} type="button" role="menuitem" onClick={pick(() => { setPendingDealKey(d.key); navigate(addHref(d, x)); })}>Add {x === 'om' ? 'an' : 'a'} {NAMES[x]}{x === 'loc' && d.addr ? ' for this address' : ''}</button>)}
+              {filesOf(d).length ? <button type="button" role="menuitem" onClick={pick(() => setFilesFor(d))}>{'See files (' + filesOf(d).length + ')'}</button> : null}
               {chats ? <button type="button" role="menuitem" onClick={pick(() => onChat(lead.id))}>Open chat ({chats})</button> : null}
               <span className="dl-menu-sep" />
+              <span className="dl-menu-h">Organize</span>
               <button type="button" role="menuitem" onClick={pick(() => star(d))}>{d.starred ? 'Unstar' : 'Star to keep at the top'}</button>
+              {k !== 'comb' ? <button type="button" role="menuitem" onClick={pick(() => setDating(d.key))}>Add a key date</button> : null}
+              <button type="button" role="menuitem" onClick={pick(() => setTagOpen(d.key))}>{tagsOf(d).length ? 'Edit tags' : 'Add a tag'}</button>
+              <span className="dl-menu-sep" />
+              <span className="dl-menu-h">Property</span>
+              <button type="button" role="menuitem" onClick={pick(() => setRenaming(d))}>Rename</button>
+              <button type="button" role="menuitem" onClick={pick(() => setChanging(d))}>Change the address</button>
+              <span className="dl-menu-sep" />
               <button type="button" role="menuitem" className="dl-menu-del" onClick={pick(() => setConfirming(d.key))}>Remove</button>
             </span>
           ) : null}

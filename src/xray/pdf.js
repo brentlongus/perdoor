@@ -1,4 +1,3 @@
-import { TAGLINE } from '../lib/disclaimer.js';
 // One-click PDF of a result: renders the page section to an image and splits it across Letter pages.
 const SCALE = 2;
 // Things a page break shouldn't cut through: charts, maps, images, figure grids, table rows,
@@ -8,7 +7,8 @@ const LETTER = { w: 612, h: 792, margin: 36 };
 
 // Lay the page out the way the PDF sees it (900 px wide) and measure what matters for page breaks.
 function measure(doc) {
-  doc.querySelectorAll('.print-only').forEach((n) => { n.style.setProperty('display', n.classList.contains('print-foot') ? 'none' : 'flex', 'important'); });
+  doc.querySelectorAll('.print-only').forEach((n) => { n.style.setProperty('display', 'flex', 'important'); });
+  doc.querySelectorAll('.xr-printfoot-wrap').forEach((n) => { n.style.setProperty('display', 'flex', 'important'); });
   doc.querySelectorAll('.xr-reveal > *, .pop').forEach((n) => { n.style.animation = 'none'; });
   doc.querySelectorAll('.xr-more-body').forEach((n) => { n.hidden = false; n.style.setProperty('display', 'flex', 'important'); });
   doc.querySelectorAll('.xr-kpi-rest').forEach((n) => { n.style.setProperty('display', 'none', 'important'); });
@@ -138,7 +138,6 @@ export async function savePdf(el, fileName, how) {
     pdf.textWithLink('hello@perdoor.com', fx, fy, { url: 'mailto:hello@perdoor.com' });
     pdf.setTextColor(120);
     pdf.text('Page ' + (page + 1) + ' of ' + total, pageW - margin, fy, { align: 'right' });
-    if (page === total - 1) { pdf.setFontSize(9); pdf.setTextColor(15, 23, 42); pdf.text(TAGLINE, pageW / 2, fy, { align: 'center' }); }
     page += 1;
   }
   if (how && how.open) return pdf.output('bloburl');

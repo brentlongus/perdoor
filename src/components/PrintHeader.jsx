@@ -12,16 +12,11 @@ export default function PrintHeader({ title }) {
   );
 }
 
-// …and the web address and email at the end.
+// …and the tagline at the end. The web address, email and page number sit in every page's footer line.
 export function PrintFooter() {
   return (
     <div className="print-only print-foot" style={{ flexDirection: 'column', alignItems: 'center', gap: 4, paddingTop: 12, borderTop: '1px solid #D7DCE5', fontSize: 12, color: '#55554F' }}>
       <strong style={{ fontSize: 13, color: '#0F172A' }}>{TAGLINE}</strong>
-      <span className="pf-addr" style={{ display: 'flex', gap: 10 }}>
-        <a href="https://perdoor.com" style={{ color: '#1E3A8A', textDecoration: 'none', fontWeight: 600 }}>perdoor.com</a>
-        <span aria-hidden="true">·</span>
-        <a href="mailto:hello@perdoor.com" style={{ color: '#1E3A8A', textDecoration: 'none' }}>hello@perdoor.com</a>
-      </span>
     </div>
   );
 }
