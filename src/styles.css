@@ -4691,3 +4691,33 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
   .dl-row > .dl-main > .dl-kinds .dl-k-sum { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
   section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 116px minmax(0, 1fr) 64px !important; }
 }
+/* Add pane, less crowded: no extra heading, a quiet Cancel inside the drop box, the multi-file hint as one plain line. */
+.dh-pane.dh-drop { margin-top: 18px; }
+.dh-drop .dh-pane-x { top: 12px !important; right: 12px !important; border-color: transparent; background: transparent; color: #6B7280; font-weight: 500; }
+.dh-drop .dh-pane-x:hover { border-color: #D1D5DB; background: #FFFFFF; }
+.dh-pane .dh-multi-note { background: transparent !important; padding: 0 !important; margin-top: 14px !important; font-size: 14px; color: #4B5563 !important; }
+.dh-pane .dh-multi-note svg { color: #1E3A8A; }
+/* Friendlier drop box in the add pane: soft blue card, rounded, with a document badge on top. */
+.dh-drop .drop.compact { border: 1.5px dashed #BFD0F2; border-radius: 20px; background: linear-gradient(180deg, #F7FAFF 0%, #EFF4FE 100%); padding-top: 30px; padding-bottom: 30px; transition: border-color .15s, background .15s, transform .15s; }
+.dh-drop .drop.compact:hover, .dh-drop .drop.compact.is-over { border-color: #1E3A8A; background: #EAF1FF; }
+.dh-drop .drop.compact::before { content: ""; display: block; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231E3A8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3Cpath d='M12 17v-6'/%3E%3Cpath d='m9.5 13.5 2.5-2.5 2.5 2.5'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 2px 8px rgba(30,58,138,.12); }
+.dh-drop .drop.compact .title { font-size: 21px; }
+.dh-drop .drop.compact .cta { border-radius: 999px; padding-left: 22px; padding-right: 24px; }
+/* Bigger "Making your PDF" status card on reports, with a bolder scan across the pd tile. */
+.pdf-making { gap: 18px; padding: 18px 28px 22px 18px; border-radius: 16px; box-shadow: 0 16px 40px rgba(15,23,42,.18); }
+.pdf-making-tile { width: 54px; height: 54px; border-radius: 12px; }
+.pdf-making strong { font-size: 17px; }
+.pdf-making small { font-size: 14px; margin-top: 3px; }
+.pdf-making-bar { height: 5px; }
+.pdf-making-tile .scan, .work-tile .scan { width: 40%; background: linear-gradient(90deg, rgba(167,196,255,0) 0%, rgba(167,196,255,.7) 60%, rgba(255,255,255,.85) 100%); border-right: 3px solid #FFFFFF; box-shadow: 4px 0 12px rgba(190,210,255,.9); animation-duration: 1.8s; }
+@media (max-width: 640px) { .pdf-making { padding: 14px 20px 18px 14px; gap: 14px; } .pdf-making-tile { width: 44px; height: 44px; } .pdf-making strong { font-size: 15.5px; } }
+/* Toasts match the PDF card: white, roomy, with the pd tile and one scan sweep. */
+.dl-toast { gap: 16px; padding: 16px 16px 16px 16px; border-radius: 16px; background: #FFFFFF; color: #111827; border: 1px solid var(--line, #E5E7EB); font-size: 16px; font-weight: 600; box-shadow: 0 16px 40px rgba(15,23,42,.18); }
+.dl-toast-x { color: #9CA3AF; font-size: 22px; }
+.dl-toast-x:hover { color: #111827; }
+.toast-tile { width: 48px !important; height: 48px !important; border-radius: 11px !important; }
+.toast-badge { position: relative; flex: none; display: inline-flex; }
+.toast-tile .scan { animation: pdscan 1.4s ease-in-out 1 both !important; }
+.toast-badge .dl-toast-ok { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border: 2px solid #FFFFFF; box-sizing: border-box; }
+.pdf-making.copied { padding-right: 28px; }
+@media (max-width: 640px) { .dl-toast { font-size: 14.5px; padding: 12px; gap: 12px; } .toast-tile { width: 40px !important; height: 40px !important; } }

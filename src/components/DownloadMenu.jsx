@@ -34,7 +34,7 @@ export default function DownloadMenu({ onPdf, onXlsx, onPrint, onCopy, printNote
           {onPrint ? <button type="button" role="menuitem" onClick={() => { track('print'); pick(onPrint)(); }}><Printer size={17} /><span><strong>Print</strong></span></button> : null}
         </div>
       ) : null}
-      {copied ? createPortal(<div className="pdf-making copied no-print" role="status" aria-live="polite"><span><strong>Inputs copied</strong><small>Paste into Excel or Google Sheets.</small></span></div>, document.body) : null}
+      {copied ? createPortal(<div className="pdf-making copied no-print" role="status" aria-live="polite"><span className="pdf-making-tile toast-tile" aria-hidden="true"><span dangerouslySetInnerHTML={{ __html: PD_TILE }} /><span className="scan" /></span><span><strong>Inputs copied</strong><small>Paste into Excel or Google Sheets.</small></span></div>, document.body) : null}
       {showMaking ? createPortal((
         <div className="pdf-making no-print" role="status" aria-live="polite">
           <span className="pdf-making-tile" aria-hidden="true"><span dangerouslySetInnerHTML={{ __html: PD_TILE }} /><span className="scan" /></span>

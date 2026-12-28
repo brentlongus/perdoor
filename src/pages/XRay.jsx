@@ -52,6 +52,15 @@ export function caseInfo(id) {
   return { current: cur.case || 'Base', list: list.map((x) => ({ id: x.id, name: x.case || 'Base', href: openHref(x), on: x.id === cur.id })) };
 }
 
+// The hint under "More files for this property?" while an X-Ray runs: names only the files not already running.
+const MORE_DOCS = [['om', 'the OM'], ['rent_roll', 'the rent roll'], ['t12', 'the T12']];
+function moreFilesTip(running) {
+  const rest = MORE_DOCS.filter(([t]) => t !== running).map(([, n]) => n);
+  const known = rest.length < MORE_DOCS.length;
+  const names = known ? rest.join(' or ') : 'any other files, like the OM, rent roll or T12,';
+  return 'Drop ' + names + ' here. Each one runs on its own, then they all open together as one report.';
+}
+
 export default function XRay({ tool, sample }) {
   const recentUrl = useRef(null); // id of this run's saved entry
   const dealKey = useRef(takePendingDealKey()); // set when the run was started from a deal's tabs
@@ -211,7 +220,7 @@ export default function XRay({ tool, sample }) {
           <Working fileName={state.fileName} fileSize={state.fileSize} steps={state.steps} started={state.started} docType={state.docType} guessing={state.guessing} known={!!tool} prep={state.prep} expect={state.expect} />
           {state.docType !== 'location' && !(tool && tool.input === 'address') ? (
             <div className="add-more">
-              <DropZone compact onFile={addToDeal} onFiles={addToDeal} title="More files for this property?" chip="Drop the OM, rent roll or T12 here. They run alongside this one and open together as one report." />
+              <DropZone compact onFile={addToDeal} onFiles={addToDeal} title="More files for this property?" chip={moreFilesTip(state.docType)} />
             </div>
           ) : null}
           <SponsorCard slot="xrayWorking" deal={deal} />

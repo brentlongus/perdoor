@@ -16,6 +16,7 @@ import { searchInfo } from '../xray/searchIndex.js';
 import { useAccount, authHeader as authHeaderOf } from '../lib/account.js';
 import { loadChat } from '../xray/askChat.js';
 import { navigate } from '../lib/router.js';
+import { PD_TILE } from '../xray/pdf.js';
 
 // Your X-Rays, one row per deal: every report on the same property together, with icon chips for the
 // ones you have, "+" chips for the ones you don't, the OM's offer date, tabs by report type and a search
@@ -487,7 +488,7 @@ export default function DealList({ recent, setRecent, onChat }) {
       {slots.sort && sortCtl ? createPortal(sortCtl, slots.sort) : null}
       {qn ? <p className="dl-res">{list.length ? list.length + (list.length === 1 ? ' property matches' : ' properties match') + ' “' + q.trim() + '”' : 'Nothing matches “' + q.trim() + '”' + (kind !== 'all' ? ' in ' + NAMES[kind] : '') + '.'}</p> : (kind !== 'all' ? <p className="dl-res">{list.length} {list.length === 1 ? 'property has' : 'properties have'} {kind === 'om' ? 'an' : 'a'} {NAMES[kind]}</p> : null)}
       {tagFilter ? <p className="dl-filter">Showing <button type="button" className="dl-tag on" onClick={() => setTagFilter('')} aria-label={'Stop showing only ' + tagFilter}>{tagFilter} <span aria-hidden="true">×</span></button><span className="dl-filter-n">{list.length} of {deals.length}</span></p> : null}
-      {added ? <div className="dl-toast" role="status" aria-live="polite"><span className="dl-toast-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>{added.text}<button type="button" className="dl-toast-x" aria-label="Dismiss" onClick={() => { setAdded(null); try { sessionStorage.removeItem('perdoor.added'); } catch (e) { /* fine */ } }}>×</button></div> : null}
+      {added ? <div className="dl-toast" role="status" aria-live="polite"><span className="toast-badge" aria-hidden="true"><span className="pdf-making-tile toast-tile"><span dangerouslySetInnerHTML={{ __html: PD_TILE }} /><span className="scan" /></span><span className="dl-toast-ok"><svg width="10" height="10" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg></span></span><span className="dl-toast-text">{added.text}</span><button type="button" className="dl-toast-x" aria-label="Dismiss" onClick={() => { setAdded(null); try { sessionStorage.removeItem('perdoor.added'); } catch (e) { /* fine */ } }}>×</button></div> : null}
       {filesFor ? <OriginalFiles d={filesFor} onClose={() => setFilesFor(null)} /> : null}
       {renaming ? <RenameProperty d={renaming} onClose={() => setRenaming(null)} /> : null}
       {changing ? <ChangeAddress d={changing} onClose={() => setChanging(null)} /> : null}
