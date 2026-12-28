@@ -136,6 +136,8 @@ function FilesUsed({ parts, prepared }) {
 }
 
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
+  // Opened from "Open the full sample" on the home page: a way back and a nudge to try it, instead of "Shared with you".
+  const [isSample] = useState(() => { try { return sessionStorage.getItem('perdoor.sample') === '1' && /sample/i.test(name || ''); } catch (e) { return false; } });
   const dhSlot = useDhSlot();
   useEffect(() => { markOnb('comb'); }, []);
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));
@@ -255,11 +257,12 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
       <article ref={artRef} className="xr-result cmb" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <PrintHeader title="Combined Property Report" />
         <div className="xr-topbar no-print">
-          <span className="xr-topleft">{mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
+          <span className="xr-topleft">{isSample ? <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Home</button> : mine === false || (sharedAsk && !chatId) ? <span className="xr-shared-tag">Shared with you</span> : <button type="button" className="xr-back" onClick={() => navigate('/')}><Back size={20} />Your properties</button>}</span>
           {dhSlot ? null : cmbTools}
         </div>
         {stale ? <div role="note" className="cmb-stale no-print"><span><strong>{stale.n === 1 ? 'The ' + stale.names[0] + ' report has' : stale.n + ' of the reports have'} changed since this was combined.</strong> This combined report still shows the earlier numbers.</span><button type="button" className="btn btn-primary" onClick={stale.onUpdate}>Update</button></div> : null}
-        {sharedNote ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared combined report.</strong> Someone sent you this. The original files aren’t included.</div> : null}
+        {isSample ? <div role="note" className="sample-bar no-print"><span><strong>This is a sample report.</strong> Run the same on your own deal: drop in an OM, rent roll or T12, or type an address.</span><button type="button" className="btn btn-primary" onClick={() => navigate('/')}>Try it on your deal</button></div> : null}
+        {sharedNote && !isSample ? <div role="note" className="no-print" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--navy-soft)', fontSize: 14, color: 'var(--navy)' }}><strong>Shared combined report.</strong> Someone sent you this. The original files aren’t included.</div> : null}
         {chatId && mine !== false ? <DealTrack entryKey={chatId} notes={notes.length} /> : null}
         {dhSlot ? createPortal(cmbTools, dhSlot) : null}
         <header className={'cmb-head' + (chatId && mine !== false && dealOf(chatId) ? ' cmb-head-flow' : '')}>

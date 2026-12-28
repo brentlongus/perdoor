@@ -18,6 +18,7 @@ const kpisOf = (type, data) => { try { return (buildView(type, data).kpis || [])
 // Opens the whole sample property (all four reports) as one Combined Property Report.
 export async function openSampleProperty() {
   const url = await makeCombinedShareUrl({ name: 'Sample Gardens Apartments', parts: SAMPLE_PARTS.map((p) => ({ type: p.type, data: p.data })) });
+  try { sessionStorage.setItem('perdoor.sample', '1'); } catch (e) { /* fine */ }
   window.location.assign(url.replace(/^https?:\/\/[^/]+/, ''));
 }
 
