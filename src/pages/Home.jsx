@@ -161,7 +161,7 @@ export default function Home({ onFeedback }) {
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
       {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><ProductMark width={104} /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
       {compact ? null : <>
-      <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2')} aria-label="Upload a document">
+      <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2 hero-solo')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
         <div className="wrap hero-in">
@@ -175,8 +175,8 @@ export default function Home({ onFeedback }) {
               <li><Ok />No account needed</li>
               <li><Lock size={13} color="#C9D3EA" /><a {...linkProps('/your-data')}>Private, never used to train AI</a></li>
             </ul>}
+            {returning ? null : <button type="button" className="hs-sample3" onClick={openSampleProperty}>No file handy? <strong>See a full sample report</strong> <Arrow size={14} /></button>}
           </div>
-          {returning ? null : <div className="drop-col hp-col"><HeroPreview /></div>}
           {!returning ? null : <div className="drop-col">
             <div className="drop-card">
               <DropZone onFile={onFile} onFiles={onFiles} compact={returning} title={returning ? 'Drop an OM, rent roll or T12' : 'Drop your files here'} chip="PDF, Excel or CSV" />
