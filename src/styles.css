@@ -4649,3 +4649,29 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .dl-tag:not(.on)::before { content: ""; flex: none; width: 11px; height: 11px; background: #C28A06; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z'/%3E%3Ccircle cx='8' cy='8' r='1.6' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; }
 .dl-tag:not(.on):hover { background: #FFEFB8 !important; border-color: #EBC860 !important; }
 .dl-tag:not(.on) button { color: #8A6105 !important; font-size: 14px !important; }
+/* Card pictures: a larger rectangle, in grayscale so the cards stay calm and consistent. */
+@media (min-width: 1100px) {
+  section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 116px minmax(0, 1fr) 84px !important; }
+}
+.dl-photo { width: 116px !important; height: 87px !important; border-radius: 10px !important; }
+.dl-photo img { filter: grayscale(1) contrast(1.05); }
+@media (max-width: 1099px) { section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 116px minmax(0, 1fr) auto 72px !important; } }
+@media (max-width: 640px) {
+  .dl-photo { width: 76px !important; height: 57px !important; border-radius: 8px !important; }
+  section.recent .dl .dl-list > .dl-row:has(> .dl-photo) { grid-template-columns: 76px minmax(0, 1fr) auto !important; }
+}
+/* Hovering the card brings the picture back to color. */
+.dl-photo img { transition: filter .25s ease; }
+.dl-row:hover .dl-photo img, .dl-photo:hover img { filter: none; }
+@media (hover: none) { .dl-photo img { filter: grayscale(1) contrast(1.05); } }
+/* Wide cards: a divider before the figures column too, matching the one before the reports. */
+@media (min-width: 1100px) {
+  section.recent .dl .dl-row > .dl-main { grid-template-columns: minmax(0, 1fr) 218px 330px !important; }
+  .dl-row > .dl-main > .dl-sub { padding-left: 28px; border-left: 1px solid #DDE1E8; align-self: stretch !important; display: flex; flex-direction: column; justify-content: center; }
+  .dl-row > .dl-main:has(> .dl-due-wide) > .dl-sub { justify-content: flex-end; padding-bottom: 2px; }
+  .dl-row > .dl-main > .dl-due-wide { padding-left: 28px !important; border-left: 1px solid #DDE1E8 !important; align-self: stretch !important; margin-top: -8px !important; padding-top: 8px !important; }
+}
+/* Wide cards: report links start at the top of their column instead of centered. */
+@media (min-width: 1100px) {
+  .dl-row > .dl-main > .dl-kinds { align-content: flex-start !important; align-items: flex-start !important; padding-top: 4px; }
+}
