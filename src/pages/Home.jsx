@@ -168,19 +168,13 @@ export default function Home({ onFeedback }) {
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2 hero-solo')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
-        {returning ? null : <div className="wrap hero-nav"><AccountNav dark /></div>}
+        {returning ? null : <div className="wrap hero-nav hero-nav-solo"><div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div><span className="hero-nav-r"><button type="button" className="hero-sample" onClick={openSampleProperty}>See a sample report</button><AccountNav dark /></span></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
-            {returning ? null : <div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div>}
-            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any deal in&nbsp;90&nbsp;seconds.</h1>}
-            {returning ? null : <p className="lede">Upload an OM, rent roll or T12, or type an address. Get a clear property report back.</p>}
+            {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any multifamily asset in&nbsp;90&nbsp;seconds.</h1>}
+            {returning ? null : <p className="lede">Drop in an OM, rent roll or T12, or type an address.</p>}
             {returning ? null : <HeroStart onFile={onFile} onFiles={onFiles} />}
-            {returning ? null : <ul className="hs-trust" aria-label="Good to know">
-              <li><Ok />{paywall ? 'First 3 X-Rays free' : 'Free to try'}</li>
-              <li><Ok />No account needed</li>
-              <li><Lock size={13} color="#C9D3EA" /><a {...linkProps('/your-data')}>Private, never used to train AI</a></li>
-            </ul>}
-            {returning ? null : <button type="button" className="hs-sample3" onClick={openSampleProperty}>No file handy? <strong>See a full sample report</strong> <Arrow size={14} /></button>}
+            {returning ? null : <p className="hs-line">{paywall ? 'First 3 free' : 'Free to try'} · No account needed · <a {...linkProps('/your-data')}>Private</a></p>}
           </div>
           {!returning ? null : <div className="drop-col">
             <div className="drop-card">
