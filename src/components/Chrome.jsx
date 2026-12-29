@@ -2,6 +2,7 @@ import { FULL_FOOTER, TOUR } from '../lib/features.js';
 import { useEffect, useRef, useState } from 'react';
 import Wordmark from './Wordmark.jsx';
 import ProductMark from './ProductMark.jsx';
+import BetaTag from './BetaTag.jsx';
 import { Close, Lock } from './icons.jsx';
 import { linkProps } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
@@ -42,7 +43,7 @@ export function Header() {
   return (
     <header className="site-head no-print">
       <div className="wrap site-head-in">
-        <a className="wordmark-btn" aria-label="perdoor Screen home" {...linkProps('/')}><ProductMark width={104} /></a>
+        <a className="wordmark-btn" aria-label="perdoor Screen home" {...linkProps('/')}><ProductMark width={104} /></a><BetaTag />
         <span className="spacer" />
         <AccountNav />
       </div>

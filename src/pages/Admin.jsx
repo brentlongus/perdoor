@@ -117,6 +117,7 @@ function Dashboard({ onOut }) {
           {(() => { const t = data.days[data.days.length - 1] || {}; const runs = Number(t.runs) || 0, bad = Number(t.fail) || 0; return bad >= 3 && bad / Math.max(1, runs) > 0.2 ? <p className="adm-warn" role="alert">{bad} of today’s {runs} X-Rays didn’t work ({Math.round(bad / runs * 100)}%). Check “Recent X-Rays” below for the reasons.</p> : null; })()}
           <Limits limits={data.limits} today={data.days[data.days.length - 1]} onSaved={load} />
 
+          <PrivateBeta />
           <Accounts />
           <Issues />
           <MarketData />
@@ -228,6 +229,43 @@ function Issues() {
   );
 }
 
+// Private beta: the switch, invite links (one per person or group), and who's using it.
+function PrivateBeta() {
+  const [d, setD] = useState(null);
+  const [label, setLabel] = useState('');
+  const [msg, setMsg] = useState('');
+  const [copied, setCopied] = useState('');
+  const load = () => api('GET', null, '?view=beta').then((r) => { if (!r.error) setD(r); });
+  useEffect(() => { load(); }, []);
+  const act = async (body) => { setMsg(''); const r = await api('POST', { action: 'beta', ...body }); if (r.error) setMsg(r.error); else if (r.beta) setD(r.beta); return r; };
+  const linkOf = (code) => window.location.origin + '/?invite=' + code;
+  const copy = async (code) => { try { await navigator.clipboard.writeText(linkOf(code)); } catch (e) { /* ignore */ } setCopied(code); setTimeout(() => setCopied(''), 1500); };
+  if (!d) return null;
+  return (
+    <Card title="Private beta" note={d.on ? 'On: only people with an invite link (or an account) can run X-Rays or sign up.' : 'Off: anyone can use perdoor.'}>
+      <p style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px' }}>
+        <button type="button" className={'btn ' + (d.on ? 'btn-ghost' : 'btn-primary')} onClick={() => act({ op: d.on ? 'off' : 'on' })}>{d.on ? 'Turn the beta off' : 'Turn the beta on'}</button>
+        <span className="adm-muted">{d.on ? 'The home page and header show “Private beta”.' : 'Turn it on before you send invites.'}</span>
+      </p>
+      <form style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }} onSubmit={async (e) => { e.preventDefault(); const r = await act({ op: 'invite', label }); if (r.code) { setLabel(''); copy(r.code); } }}>
+        <input className="field" style={{ flex: '1 1 240px' }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Who it’s for, e.g. Jane Smith or Berkadia team" maxLength={60} />
+        <button type="submit" className="btn btn-primary">Make an invite link</button>
+      </form>
+      {msg ? <p className="adm-warn">{msg}</p> : null}
+      {d.codes.length ? <div style={{ overflowX: 'auto' }}><table className="adm-table"><thead><tr><th>For</th><th>Signed up</th><th>X-Rays</th><th>Last used</th><th /></tr></thead><tbody>
+        {d.codes.map((c) => <tr key={c.code} style={c.off ? { opacity: 0.5 } : null}>
+          <td><strong>{c.label}</strong><br /><small className="adm-muted">{c.code}</small></td>
+          <td>{c.emails.length ? c.emails.join(', ') : <span className="adm-muted">not yet</span>}</td>
+          <td>{c.runs}</td>
+          <td>{c.last ? when(c.last) : <span className="adm-muted">never</span>}</td>
+          <td style={{ whiteSpace: 'nowrap' }}><button type="button" className="btn btn-ghost" onClick={() => copy(c.code)}>{copied === c.code ? 'Copied' : 'Copy link'}</button> <button type="button" className="btn btn-ghost" onClick={() => act({ op: 'toggle-invite', code: c.code })}>{c.off ? 'Turn back on' : 'Pause'}</button></td>
+        </tr>)}
+      </tbody></table></div> : <p className="adm-muted">No invites yet. Make one per person (or per group) so you can see who’s using it.</p>}
+      <p className="adm-muted" style={{ marginTop: 10 }}>“Something’s off” reports from the end of each report show under Issues.</p>
+    </Card>
+  );
+}
+
 function Accounts() {
   const [d, setD] = useState(null);
   useEffect(() => { api('GET', null, '?view=accounts').then((r) => { if (!r.error) setD(r); }); }, []);
@@ -256,7 +294,7 @@ function Accounts() {
         <button type="button" className="btn btn-ghost" onClick={listCsv} disabled={!optedIn.length}>Download email list ({optedIn.length}: {subs.length} newsletter sign-ups, {optedIn.length - subs.length} more from accounts)</button>
         <button type="button" className="btn btn-ghost" onClick={() => csv(true)} disabled={!a.length}>All accounts</button>
       </p>
-      {a.length ? <div style={{ overflowX: "auto", marginTop: 12 }}><table className="adm-table"><thead><tr><th>Email</th><th>Plan</th><th>Signed up</th><th>Free used</th></tr></thead><tbody>{a.slice(0, 12).map((x) => <tr key={x.email}><td>{x.email}</td><td>{x.plan === 'plus' ? 'Pro Plus' : x.plan === 'pro' ? 'Pro' : 'Free'}{x.interval ? ' · ' + (x.interval === 'year' ? 'annual' : 'monthly') : ''}</td><td>{when(x.created)}</td><td>{x.freeUsed}</td></tr>)}</tbody></table></div> : null}
+      {a.length ? <div style={{ overflowX: "auto", marginTop: 12 }}><table className="adm-table"><thead><tr><th>Email</th><th>Plan</th><th>Signed up</th><th>X-Rays</th><th>Last X-Ray</th></tr></thead><tbody>{a.slice(0, 40).map((x) => <tr key={x.email}><td>{x.email}</td><td>{x.plan === 'plus' ? 'Pro Plus' : x.plan === 'pro' ? 'Pro' : 'Free'}{x.interval ? ' · ' + (x.interval === 'year' ? 'annual' : 'monthly') : ''}</td><td>{when(x.created)}</td><td>{x.runs}</td><td>{x.lastRun ? when(x.lastRun) : '—'}</td></tr>)}</tbody></table></div> : null}
     </Card>
   );
 }

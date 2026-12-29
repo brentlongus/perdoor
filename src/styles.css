@@ -4864,3 +4864,21 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .hb-priv strong { color: #374151; }
 .hb-priv a { color: #1E3A8A; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 640px) { .hb-priv { justify-content: flex-start; text-align: left; } }
+/* Private beta tag beside the logo. */
+.beta-tag { display: inline-flex; align-items: center; height: 20px; margin-left: 10px; padding: 0 8px; border-radius: 999px; background: #EEF2FB; color: #1E3A8A; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; }
+.beta-tag.dark { background: rgba(255,255,255,.16); color: #FFFFFF; border: 1px solid rgba(255,255,255,.3); }
+.hero-logo { display: inline-flex; align-items: center; }
+.site-head .wordmark-btn + .beta-tag { margin-left: 8px; }
+/* "Was this report accurate?" at the end of each report. */
+.acc-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 8px; padding: 16px 20px; border: 1px solid #E3E8F2; border-radius: 14px; background: #F8FAFD; font-size: 15px; }
+.acc-ask strong { color: #0F172A; }
+.acc-ask .acc-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.acc-ask .acc-sub { flex-basis: 100%; margin-top: -6px; font-size: 13.5px; color: #6B7280; }
+.acc-ask textarea { flex-basis: 100%; font: inherit; font-size: 14.5px; resize: vertical; }
+.acc-ask .acc-err { flex-basis: 100%; color: #B42318; font-size: 13.5px; }
+.acc-ask:has(textarea) .acc-acts { margin-left: 0; }
+.acc-ask.done { color: #15803D; font-weight: 600; }
+/* "Private beta" pill above the headline (only while the beta switch is on). */
+.hero-beta { display: inline-flex; align-items: center; gap: 8px; margin-top: 64px; margin-bottom: -48px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.hero-beta-dot { width: 7px; height: 7px; border-radius: 50%; background: #8FE3B0; box-shadow: 0 0 0 3px rgba(143,227,176,.25); }
+@media (max-width: 640px) { .hero-beta { margin-top: 32px; margin-bottom: -26px; align-self: flex-start; font-size: 12px; } }

@@ -1,6 +1,7 @@
 import Subscribe from '../components/Subscribe.jsx';
 import Wordmark from '../components/Wordmark.jsx';
 import ProductMark from '../components/ProductMark.jsx';
+import BetaTag from '../components/BetaTag.jsx';
 import DropZone from '../components/DropZone.jsx';
 import { Lock, Check, Arrow, Close, Chat } from '../components/icons.jsx';
 import AskChat from '../xray/AskChat.jsx';
@@ -13,7 +14,7 @@ import { HeroStart, HeroButtonStart, HeroPreview, MiniReport, openSampleProperty
 // The button-first start (a single "Try it free" that opens the drop area). ?start=bar shows the older one-line start bar.
 const buttonStart = () => { try { return new URLSearchParams(window.location.search).get('start') !== 'bar'; } catch (e) { return true; } };
 import { pickUpInbox } from '../xray/inbox.js';
-import { EMAIL_IN } from '../lib/features.js';
+import { EMAIL_IN, NEWSLETTER } from '../lib/features.js';
 import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
 // Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
@@ -93,7 +94,7 @@ const when = (t) => {
 };
 
 export default function Home({ onFeedback }) {
-  const { paywall, account } = useAccount();
+  const { paywall, account, beta } = useAccount();
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const onFiles = (fs) => { setPendingDeal(fs); navigate('/deal'); };
   const [recent, setRecent] = useState(listRecent);
@@ -166,13 +167,14 @@ export default function Home({ onFeedback }) {
     <main>
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
       {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
-      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><ProductMark width={104} /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
+      {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><ProductMark width={104} /><BetaTag /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2 hero-solo')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
         {returning ? null : <div className="wrap hero-nav hero-nav-solo"><div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div><span className="hero-nav-r"><button type="button" className="hero-sample" onClick={openSampleProperty}>See a sample report</button><AccountNav dark /></span></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
+            {!returning && beta ? <span className="hero-beta"><span className="hero-beta-dot" aria-hidden="true" />Private beta</span> : null}
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any multifamily asset in&nbsp;90&nbsp;seconds.</h1>}
             {returning ? null : buttonStart() ? <HeroButtonStart onFile={onFile} onFiles={onFiles} /> : <HeroStart onFile={onFile} onFiles={onFiles} />}
           </div>
@@ -342,7 +344,7 @@ export default function Home({ onFeedback }) {
             </div>
           ))}
         </section>
-        <Subscribe src="home" />
+        {NEWSLETTER ? <Subscribe src="home" /> : null}
         {returning ? <div className="home-tour home-tour-end"><button type="button" className="btn btn-ghost" onClick={hideTour}><span aria-hidden="true">↑</span> Back to Your properties</button></div> : null}
         </>}
 

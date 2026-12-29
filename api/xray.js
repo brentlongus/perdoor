@@ -8,6 +8,7 @@ import { locationSnapshot, aerialFor, placesFor, LocError } from './_location.js
 import { redis } from './_store.js';
 const GUEST_FREE = 3; // X-Rays a guest can run before signing in
 import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
+import { betaOn, inviteOf, inviteOk, countUse } from './_beta.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const MAX_TEXT = 400000;
@@ -68,6 +69,12 @@ export default async function handler(req, res) {
       }
     } else if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });
   }
+  // Private beta: X-Rays and questions need an invite or an account. Lookups (places, aerials) above stay open.
+  const invite = inviteOf(req, body);
+  // Who ran it, for the beta usage counts only (never used to charge: that's acct above, and only with paid plans on).
+  const who = acct || await accountFromReq(req).catch(() => null);
+  if (!req.__acct && !who && await betaOn() && !isPreview(req) && !(await inviteOk(invite))) return res.status(403).json({ error: 'perdoor is in private beta right now. If you have an invite link, open it again on this device. To ask for one, email hello@perdoor.com.', code: 'beta' });
+  const countBeta = () => (!askMode && !sumMode && !chatMode ? countUse(invite, who && who.id) : null);
   const countGuest = async () => { if (!guest) return null; const r = await redis([['INCR', guest], ['EXPIRE', guest, String(90 * 86400)]]).catch(() => null); return { used: Number(r && r[0]) || 0, free: GUEST_FREE }; };
   // Combined report: a short executive summary written from the figures of the X-Rays being combined.
   // No file is sent, only the reports' own figures and notes, and it doesn't count as an X-Ray.
@@ -161,6 +168,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only:
       const data = await locationSnapshot(street, zip);
       await record({ mode: 'location', ok: true, type: 'location' }, null, t0l, { kind: 'address', size: 0 });
       let account;
+      await countBeta();
       if (acct) { await consume(acct, 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
       const g = await countGuest();
       return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });
@@ -247,6 +255,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
     const place = placeOf(prop.address);
     await record({ mode: 'xray', ok: true, type, city: place.city || null, state: place.state || null, units: Number(prop.units) > 0 ? Math.round(Number(prop.units)) : null, truncated: msg.stop_reason === 'max_tokens' }, msg, t0, info);
     let account;
+    await countBeta();
     if (acct) { await consume(acct, type).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
     const g = await countGuest();
     return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens', ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });

@@ -2,6 +2,7 @@
 // GET  ?view=me | ?view=summary&days=30
 // POST {action:'login', password} | {action:'logout'} | {action:'sponsors', sponsors:[...]}
 import crypto from 'node:crypto';
+import { setBeta, makeInvite, stopInvite, betaView } from './_beta.js';
 import { refreshRdc, rdcMeta } from './_rdc.js';
 import { redis, hasStore, day, getSponsors, saveSponsors, getLimits, saveLimits, LIMIT_DEFAULTS } from './_store.js';
 
@@ -64,6 +65,15 @@ export default async function handler(req, res) {
     return (await saveSponsors(clean)) ? res.status(200).json({ ok: true, sponsors: clean }) : res.status(502).json({ error: 'Couldn’t save. Try again.' });
   }
 
+  // Private beta: the switch, new invites, and pausing an invite.
+  if (req.method === 'POST' && b.action === 'beta') {
+    if (!hasStore()) return res.status(503).json({ error: 'The database isn’t connected yet.' });
+    if (b.op === 'on' || b.op === 'off') await setBeta(b.op === 'on');
+    else if (b.op === 'invite') { const code = await makeInvite(b.label); return res.status(200).json({ ok: true, code, beta: await betaView() }); }
+    else if (b.op === 'toggle-invite') await stopInvite(b.code);
+    return res.status(200).json({ ok: true, beta: await betaView() });
+  }
+
   if (req.method === 'POST' && b.action === 'limits') {
     const n = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
     const l = { capUsd: n(b.capUsd, 0, 10000, LIMIT_DEFAULTS.capUsd), perDay: Math.round(n(b.perDay, 1, 1000, LIMIT_DEFAULTS.perDay)), asksPerDay: Math.round(n(b.asksPerDay, 1, 5000, LIMIT_DEFAULTS.asksPerDay)) };
@@ -75,6 +85,7 @@ export default async function handler(req, res) {
     const view = String((req.query && req.query.view) || 'me');
     if (view === 'me') return res.status(200).json({ ok: true, store: hasStore() });
     if (view === 'rdc') return res.status(200).json({ meta: await rdcMeta() });
+    if (view === 'beta') return res.status(200).json(await betaView());
     if (view === 'issues') {
       const [l] = (await redis([['LRANGE', 'issues', '0', '99']])) || [[]];
       return res.status(200).json({ issues: (l || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) });
@@ -84,7 +95,7 @@ export default async function handler(req, res) {
       const list = (ids || []).slice(0, 20000);
       const rows = list.length ? (await redis(list.map((id) => ['HGETALL', 'acct:' + id]))) || [] : [];
       const toO = (a) => { const o = {}; if (Array.isArray(a)) for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1]; else if (a) Object.assign(o, a); return o; };
-      const accounts = rows.map(toO).filter((a) => a.email).map((a) => ({ email: a.email, plan: a.plan || 'free', interval: a.interval || '', created: Number(a.created) || 0, last: Number(a.last) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0, mkt: a.mkt !== '0', status: a.status || '', pv: a.pv === '1' }))
+      const accounts = rows.map(toO).filter((a) => a.email).map((a) => ({ email: a.email, plan: a.plan || 'free', interval: a.interval || '', created: Number(a.created) || 0, last: Number(a.last) || 0, freeUsed: Number(a.freeUsed) || 0, credits: Number(a.credits) || 0, mkt: a.mkt !== '0', status: a.status || '', pv: a.pv === '1', runs: Number(a.runs) || 0, lastRun: Number(a.lastRun) || 0 }))
         .sort((x, y) => y.created - x.created);
       // Newsletter sign-ups from the site ("Get deal insights by email").
       const [subRaw] = (await redis([['HGETALL', 'subs']])) || [null];

@@ -28,7 +28,7 @@ export async function restartPreview() {
   window.location.assign('/');
 }
 
-let state = { loaded: false, paywall: false, preview: false, account: null };
+let state = { loaded: false, beta: false, paywall: false, preview: false, account: null };
 const subs = new Set();
 const emit = () => subs.forEach((f) => f(state));
 // While signed in, the account's "Prepared by / for" defaults are kept here so new reports can fill them in.
@@ -42,14 +42,22 @@ export const GUEST_FREE = 3;
 export const guestUsed = () => { try { return Number(localStorage.getItem(GU)) || 0; } catch (e) { return 0; } };
 export const setGuestUsed = (n) => { try { localStorage.setItem(GU, String(n)); } catch (e) { /* private mode */ } };
 export const guestLeft = () => Math.max(0, GUEST_FREE - guestUsed());
-export const authHeader = () => { const t = get(); return { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(previewOn() ? { 'X-Perdoor-Preview': '1' } : {}) }; };
+// Private beta: an invite link (?invite=CODE) is kept in this browser and sent with X-Rays and sign-ups.
+const INV = 'perdoor.invite';
+try {
+  const u = new URL(window.location.href);
+  const c = u.searchParams.get('invite');
+  if (c) { localStorage.setItem(INV, c.trim().toUpperCase().slice(0, 24)); u.searchParams.delete('invite'); window.history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
+} catch (e) { /* private mode */ }
+export const inviteCode = () => { try { return localStorage.getItem(INV) || ''; } catch (e) { return ''; } };
+export const authHeader = () => { const t = get(); const inv = inviteCode(); return { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(previewOn() ? { 'X-Perdoor-Preview': '1' } : {}), ...(inv ? { 'X-Perdoor-Invite': inv } : {}) }; };
 
 let inflight = null;
 export function refreshAccount() {
   if (inflight) return inflight;
   inflight = fetch('/api/auth', { headers: authHeader() })
     .then((r) => r.json())
-    .then((j) => { if (!j.account && get()) put(''); set({ loaded: true, paywall: !!j.paywall, preview: !!j.preview, account: j.account || null }); return state; })
+    .then((j) => { if (!j.account && get()) put(''); set({ loaded: true, beta: !!j.beta, paywall: !!j.paywall, preview: !!j.preview, account: j.account || null }); return state; })
     .catch(() => { set({ loaded: true }); return state; })
     .finally(() => { inflight = null; });
   return inflight;
@@ -73,7 +81,7 @@ const post = async (body) => {
 };
 const signedIn = (j) => { put(j.session); try { if (!localStorage.getItem('perdoor.welcomed')) localStorage.setItem('perdoor.welcome', '1'); } catch (e) { /* ignore */ } set({ loaded: true, account: j.account }); return j.account; };
 
-export const startSignIn = (email, mkt) => post({ action: 'start', email, mkt });
+export const startSignIn = (email, mkt) => post({ action: 'start', email, mkt, invite: inviteCode() || undefined });
 export const signInWithCode = (email, code) => post({ action: 'code', email, code }).then(signedIn);
 export const signInWithLink = (token) => post({ action: 'link', token }).then(signedIn);
 export const setPrefs = (prefs) => post({ action: 'prefs', ...prefs }).then((j) => { set({ account: j.account }); return j.account; });

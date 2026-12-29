@@ -17,3 +17,5 @@ export const TOUR = false;
 // EMAIL_IN: "Email it in" (a private forwarding address per account) on the New property window, the home page and Account.
 // The server side (api/_inbound.js) stays dormant until INBOUND_DOMAIN and RESEND_WEBHOOK_SECRET are set.
 export const EMAIL_IN = false;
+// NEWSLETTER: "Get deal insights by email" sign-up on the home page (the Subscribe box). Parked for now.
+export const NEWSLETTER = false;

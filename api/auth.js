@@ -17,7 +17,8 @@ import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
 import { vaultAction, vaultUploadToken, vaultReady } from './_vault.js';
 import { inboxAddress, takeInbox, inboundReady } from './_inbound.js';
-import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf } from './_account.js';
+import { betaOn, inviteOf, inviteOk, noteSignup } from './_beta.js';
+import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf, idOf } from './_account.js';
 
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
@@ -43,7 +44,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     const a = await accountFromReq(req);
-    return res.status(200).json({ paywall: paywallOn() || isPreview(req), preview: isPreview(req), account: publicAccount(a), plans: { pro: PLANS.pro, plus: PLANS.plus, free: PLANS.free } });
+    return res.status(200).json({ beta: await betaOn(), paywall: paywallOn() || isPreview(req), preview: isPreview(req), account: publicAccount(a), plans: { pro: PLANS.pro, plus: PLANS.plus, free: PLANS.free } });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
@@ -74,6 +75,15 @@ export default async function handler(req, res) {
     const ke = 'rl:se:' + hash(email), ki = 'rl:si:' + hash(ipOf(req));
     const r = await redis([['INCR', ke], ['EXPIRE', ke, '3600', 'NX'], ['INCR', ki], ['EXPIRE', ki, '3600', 'NX']]);
     if (r && (r[0] > 5 || r[2] > 15)) return res.status(429).json({ error: 'Too many sign-in emails. Please wait a bit and try again.' });
+    // Private beta: a new account needs an invite. People who already have an account can always sign in.
+    if (!pv && await betaOn()) {
+      const known = await getAccount(idOf(email, false)).catch(() => null);
+      if (!known) {
+        const inv = await inviteOk(inviteOf(req, b));
+        if (!inv) return res.status(403).json({ error: 'perdoor is in private beta right now. Open your invite link on this device first, or email hello@perdoor.com to ask for one.', code: 'beta' });
+        await noteSignup(email, inv.code);
+      }
+    }
     const { link, code, poll } = await startSignIn(email, b.mkt !== false, pv);
     const url = siteUrl(req) + '/signin?t=' + encodeURIComponent(link);
     // Preview: nothing is emailed; the page shows the code and link instead.

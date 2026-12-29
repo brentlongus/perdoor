@@ -1,4 +1,5 @@
 import { searchInfo } from './searchIndex.js';
+import AccuracyAsk from './AccuracyAsk.jsx';
 import { createPortal } from 'react-dom';
 // A visitor looking at a sample, or with nothing saved yet, goes back "Home" rather than to "Your properties".
 const hasProps = () => { try { return JSON.parse(localStorage.getItem('perdoor.recent') || '[]').length > 0; } catch (e) { return false; } };
@@ -984,6 +985,7 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
       {attach && !embedded ? <Attachments att={attach} /> : null}
 
       {origOpen && origDeal ? <OriginalFiles d={origDeal} currentId={noteKey} onClose={() => setOrigOpen(false)} /> : null}
+      {!embedded && !sample && !(shared && !mine) ? <AccuracyAsk kind={view.title} title={view.title + ' · ' + view.name} /> : null}
       {footNote ? <p className="xr-footnote" data-fn={footNote}>{footNote}</p> : null}
       <PageFootnote text={footNote} page={embedded ? pageName : ''} />
       {embedded ? null : <div className="xr-printfoot-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 18, breakInside: 'avoid' }}>
