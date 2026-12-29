@@ -25,9 +25,9 @@ function schedule(from = 0) {
 }
 const DONE = { turn: TURNS.length - 1, phase: 'answered', typed: 0 };
 
-export default function AskDemo() {
+export default function AskDemo({ simple = false }) {
   const ref = useRef(null);
-  const still = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = simple || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   // It opens with the first question already answered, so the window is never an empty box.
   const [st, setSt] = useState(still ? DONE : { turn: 0, phase: 'answered', typed: 0 });
   const first = useRef(true);
@@ -63,7 +63,7 @@ export default function AskDemo() {
       <div className="ad-bar" aria-hidden="true"><span>perdoor · Ask</span><b className="ad-x"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg></b></div>
       <div className="ask-demo-top"><strong>Sample Gardens Apartments</strong><em><b>PDF</b>OM</em><em><b>XLSX</b>Rent Roll</em><em><b>XLSX</b>T12</em></div>
       <div className="ask-demo-body">
-        {TURNS.map((t, i) => (
+        {(simple ? TURNS.slice(0, 1) : TURNS).map((t, i) => (
           <div key={i} className="ad-turn">
             <div className={'chat-q' + (asked(i) ? ' ad-in' : ' ad-hide')}>{t.q}</div>
             <div className={'chat-arow' + (asked(i) ? '' : ' ad-hide')}>

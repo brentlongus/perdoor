@@ -270,7 +270,7 @@ export default function Home({ onFeedback }) {
             <div className="ix-col">
               <h3 className="ix-h">Chat with your <span className="accent">deal</span></h3>
               <p className="ix-p">Ask your documents and the reports anything.</p>
-              <AskDemo />
+              <AskDemo simple />
             </div>
             <div className="ix-col">
               <h3 className="ix-h">Closer Look <span className="accent">flags</span></h3>

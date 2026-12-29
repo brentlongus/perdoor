@@ -4991,3 +4991,17 @@ html[data-uw="c"] .uw-line { gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .uw-track i { animation: none; width: 100%; } }
 html[data-uw="b"] .uw-flow { width: 100%; max-width: 520px; margin-top: 28px; }
 html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
+.ask-band .ad-input { display: none !important; }
+/* Dig into the deal: no windows. The example sits right on the blue: two chat bubbles, three flag pills. */
+.ask-band .ask-demo, .fl-card { background: transparent !important; box-shadow: none !important; border: 0 !important; overflow: visible; }
+.ask-band .ask-demo-top, .fl-head { display: none !important; }
+.ask-band .ask-demo-body { min-height: 0 !important; padding: 4px 0 0 !important; background: transparent !important; }
+.ask-band .chat-a { background: #FFFFFF !important; }
+.fl-list { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 4px 0 0; }
+.fl-list li { padding: 10px 18px 10px 10px; border: 0 !important; border-radius: 999px; background: #FFFFFF; align-items: center; gap: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.fl-list span { display: none; }
+.fl-list b { margin: 0; font-size: 15px; }
+.fl-f { width: 28px; height: 28px; }
+.ask-band .ix-col > .ask-demo, .ask-band .ix-col > .fl-card { flex: 0 0 auto; }
+.ask-band .chat-q { background: #4C6FD6 !important; color: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.ask-band .chat-a { box-shadow: 0 8px 22px rgba(0,0,0,.18); }
