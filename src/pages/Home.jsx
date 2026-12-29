@@ -10,7 +10,7 @@ import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
 import PlaceFind from '../xray/PlaceFind.jsx';
 import NewXray from '../components/NewXray.jsx';
-import { HeroStart, HeroButtonStart, HeroPreview, MiniReport, openSampleProperty } from '../components/HeroStart.jsx';
+import { HeroStart, HeroButtonStart, HeroPreview, MiniReport, MiniCombined, openSampleProperty } from '../components/HeroStart.jsx';
 // The button-first start (a single "Try it free" that opens the drop area). ?start=bar shows the older one-line start bar.
 const buttonStart = () => { try { return new URLSearchParams(window.location.search).get('start') !== 'bar'; } catch (e) { return true; } };
 import { pickUpInbox } from '../xray/inbox.js';
@@ -171,7 +171,7 @@ export default function Home({ onFeedback }) {
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2 hero-solo')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
-        {returning ? null : <div className="wrap hero-nav hero-nav-solo"><div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div><span className="hero-nav-r"><button type="button" className="hero-sample" onClick={openSampleProperty}>See a sample report</button><AccountNav dark /></span></div>}
+        {returning ? null : <div className="wrap hero-nav hero-nav-solo"><div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div><span className="hero-nav-r"><AccountNav dark /></span></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
             {!returning && beta ? <span className="hero-beta"><span className="hero-beta-dot" aria-hidden="true" />Private beta</span> : null}
@@ -257,6 +257,19 @@ export default function Home({ onFeedback }) {
               </article>
             ))}
           </div>
+          {/* The four reports flow into one: the Combined Property Report. */}
+          <svg className="cmb-flow" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V22H350V0M150 0V22M250 0V22M200 22V44" fill="none" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" /></svg>
+          <article className="pcard pcard-comb">
+            <div className="pcard-comb-l">
+              <div className="pcard-head"><span className="pcard-name"><b className="pcard-main">Combined</b> <span className="xr">Property Report</span></span></div>
+              <p className="pcard-comb-sub">Add two or more reports to a property and perdoor puts them together on one page, with a short read on the deal up top.</p>
+              <ul className="checks">{['Pro forma vs. actuals, side by side', 'Every closer look in one list', 'A short read on the property up top', 'Download or share it as one report'].map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
+            </div>
+            <button type="button" className="pcard-prev pcard-comb-prev" onClick={openSampleProperty} aria-label="See the sample Combined Property Report">
+              <MiniCombined />
+              <span className="pcard-sample">See the full sample <Arrow size={13} /></span>
+            </button>
+          </article>
         </section>
         <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />

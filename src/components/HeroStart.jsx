@@ -127,3 +127,16 @@ export function HeroButtonStart({ onFile, onFiles }) {
     </div>
   );
 }
+
+// The combined report, in small: one column per report with its top figures, and the flags pulled into one line.
+export function MiniCombined() {
+  const cols = SAMPLE_PARTS.map((p) => ({ label: p.label, k: kpisOf(p.type, p.data).slice(0, 2) }));
+  const flags = SAMPLE_PARTS.reduce((n, p) => n + kpisOf(p.type, p.data).filter((x) => x.tone === 'warn').length, 0);
+  return (
+    <span className="mc" aria-hidden="true">
+      <span className="mc-top"><span className="mc-kick">Combined Property Report</span><b>Sample Gardens Apartments</b><span>2401 Sample Ave, Phoenix, AZ · 120 units</span></span>
+      <span className="mc-cols">{cols.map((c) => <span key={c.label} className="mc-col"><span className="mc-h">{c.label}</span>{c.k.map((x) => <span key={x.l} className="mc-row"><span>{x.l}</span><b>{x.v}</b></span>)}</span>)}</span>
+      <span className="mc-flag">⚑ {flags || 3} closer looks across all four reports, in one list</span>
+    </span>
+  );
+}

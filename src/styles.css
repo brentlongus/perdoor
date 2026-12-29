@@ -4882,3 +4882,28 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .hero-beta { display: inline-flex; align-items: center; gap: 8px; margin-top: 64px; margin-bottom: -48px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .hero-beta-dot { width: 7px; height: 7px; border-radius: 50%; background: #8FE3B0; box-shadow: 0 0 0 3px rgba(143,227,176,.25); }
 @media (max-width: 640px) { .hero-beta { margin-top: 32px; margin-bottom: -26px; align-self: flex-start; font-size: 12px; } }
+/* Combined Property Report card under the four X-Ray cards, with lines showing the four flow into one. */
+.cmb-flow { display: block; width: calc(100% - 0px); height: 44px; margin: -12px 0 -12px; }
+.pcard-comb { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 0; border: 1.5px solid #C9D5F0 !important; box-shadow: 0 10px 30px rgba(30,58,138,.08) !important; }
+.pcard-comb-l { display: flex; flex-direction: column; gap: 10px; padding: 26px 28px; }
+.pcard-comb .pcard-head { justify-content: flex-start !important; text-align: left !important; padding: 0 !important; border: 0 !important; }
+.pcard-comb .pcard-name { text-align: left !important; }
+.pcard-comb-sub { margin: 0; font-size: 15px; line-height: 1.55; color: #4B5563; }
+.pcard-comb .checks { margin: 4px 0 0; }
+.pcard-comb-prev { all: unset; box-sizing: border-box; cursor: pointer; display: flex !important; flex-direction: column; justify-content: center; padding: 22px 24px !important; background: #F7F9FD !important; border-left: 1px solid var(--line); }
+.pcard-comb-prev:hover .pcard-sample { color: var(--navy); }
+.pcard-comb-prev:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.mc { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #E3E8F2; border-left: 3px solid #1E3A8A; border-radius: 10px; background: #FFFFFF; }
+.mc-top { display: flex; flex-direction: column; gap: 2px; }
+.mc-kick { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #1E3A8A; }
+.mc-top b { font-size: 15px; color: #0F172A; }
+.mc-top span:last-child { font-size: 12px; color: #6B7280; }
+.mc-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mc-col { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 8px; background: #F4F6FB; min-width: 0; }
+.mc-h { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #1E3A8A; }
+.mc-row { display: flex; flex-direction: column; min-width: 0; }
+.mc-row span { font-size: 10.5px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-row b { font-size: 12.5px; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-flag { font-size: 12px; font-weight: 600; color: #1E3A8A; }
+@media (max-width: 1000px) { .cmb-flow { display: none; } .pcard-comb { grid-template-columns: 1fr; } .pcard-comb-prev { border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 640px) { .mc-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pcard-comb-l { padding: 20px; } }
