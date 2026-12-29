@@ -4853,3 +4853,9 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 @media (max-width: 640px) { .hb-cta { align-self: flex-start; padding: 15px 26px; font-size: 17px; } .hb-panel { padding: 16px; } }
 .hb-panel { padding-top: 40px; }
 .hb-close { top: 8px; right: 14px; }
+/* Shorter drop area in the button-first panel. */
+.hb-panel .drop { padding-top: 26px !important; padding-bottom: 26px !important; min-height: 0 !important; gap: 8px !important; }
+.hb-panel .drop .title { font-size: 21px !important; }
+.hb-panel .drop .cta { margin-top: 4px !important; }
+.hb-panel { padding-top: 36px; }
+@media (max-width: 640px) { .hb-panel .drop { padding-top: 20px !important; padding-bottom: 20px !important; } .hb-panel .drop .title { font-size: 18px !important; } }
