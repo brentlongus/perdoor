@@ -5066,3 +5066,6 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 .tools-band .pcard-comb .pcs-link { border-color: #AFC2EA !important; color: #1E3A8A !important; font-weight: 600 !important; }
 .tools-band .prev-grid { margin-bottom: 0 !important; }
 .tools-band .pcard-comb { margin-top: -14px !important; }
+/* Try it free: amber on the navy hero. */
+.hb-cta { background: #FFC845; color: #0F172A; }
+.hb-cta:hover { background: #FFD46B; }
