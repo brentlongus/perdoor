@@ -16,7 +16,7 @@ export default function GettingStarted({ deals }) {
   const steps = [
     { k: 'run', t: 'Run your first report', done: true },
     { k: 'add', t: 'Add a second report to a property', sub: 'A rent roll, T12 or location for the same property', done: !!multi, act: () => go(openHref(first.lead)), actT: 'Open ' + (first.lead.name || 'it') },
-    { k: 'comb', t: 'Open its Combined report', sub: 'All of a property’s reports on one page', done: !!o.comb || deals.some((d) => d.by.comb), act: multi ? () => go(combineDealHref(multi)) : null, actT: 'Open it' },
+    { k: 'comb', t: 'Open its Combined report', sub: 'All of a property’s reports in one document', done: !!o.comb || deals.some((d) => d.by.comb), act: multi ? () => go(combineDealHref(multi)) : null, actT: 'Open it' },
     { k: 'share', t: 'Share or download a report', sub: 'One link or one PDF', done: !!(o.share || o.dl), act: () => go(openHref(first.lead)), actT: 'Open a report' },
   ];
   if (paywall && !account) steps.push({ k: 'acct', t: 'Create your free account', sub: 'Keeps going after your free reports', done: false, act: () => go('/signin'), actT: 'Sign in' });

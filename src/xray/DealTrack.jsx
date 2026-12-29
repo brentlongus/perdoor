@@ -121,7 +121,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
           </button>,
           <span key={k + '-l'} className={'dh-link' + (d.by[k] ? ' done' : '')} aria-hidden="true" />,
         ])}
-        <button type="button" aria-current={cur === 'sum' ? 'page' : undefined} className={'dh-step dh-step-comb' + (have.length >= 2 ? ' ready' : ' locked') + (cur === 'sum' ? ' on' : '')} onClick={() => tab('sum')} title={have.length >= 2 ? 'Open the Combined Property Report: all of this property\'s reports on one page' : 'The Combined Property Report unlocks once the property has two reports'}>
+        <button type="button" aria-current={cur === 'sum' ? 'page' : undefined} className={'dh-step dh-step-comb' + (have.length >= 2 ? ' ready' : ' locked') + (cur === 'sum' ? ' on' : '')} onClick={() => tab('sum')} title={have.length >= 2 ? 'Open the Combined Property Report: all of this property\'s reports in one document' : 'The Combined Property Report unlocks once the property has two reports'}>
           <span className="dh-dot" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4l8 4-8 4-8-4z" /><path d="M4 12l8 4 8-4" /><path d="M4 16l8 4 8-4" /></svg></span>
           <span className="dh-lab">Combined report</span>
           <span className="dh-sub">{have.length >= 2 ? have.length + ' of 4 reports' : 'Available at 2 or more reports'}</span>
@@ -138,7 +138,7 @@ export default function DealTrack({ entryKey, address, notes = 0, meta = null })
         {meta && !adding ? <div className="dtrack-meta dh-side">{meta}</div> : null}
       </div>
       {adding === 'sum' ? (
-        <div className="dh-pane"><button type="button" className="dh-pane-x" onClick={() => setAdding(null)} aria-label="Cancel and close">Cancel <span aria-hidden="true">×</span></button><strong>The combined report builds itself</strong><span>Once this property has two reports, the Combined report puts them together on one page, with a short read on the property up top.</span></div>
+        <div className="dh-pane"><button type="button" className="dh-pane-x" onClick={() => setAdding(null)} aria-label="Cancel and close">Cancel <span aria-hidden="true">×</span></button><strong>The combined report builds itself</strong><span>Once this property has two reports, the Combined report puts them together in one document, with a short read on the property up top.</span></div>
       ) : adding === 'loc' ? (
         <div className="dh-pane"><button type="button" className="dh-pane-x" onClick={() => setAdding(null)} aria-label="Cancel and close">Cancel <span aria-hidden="true">×</span></button><strong>Add a Location X-Ray to this property</strong><span>{d.addr || address ? 'From the address: ' + (d.addr || address) + '. Demographics, jobs, nearby places and maps, back in seconds.' : 'Type the street address with ZIP, or the property name and pick it from the list.'}</span>{d.addr || address ? <button type="button" className="btn btn-primary" onClick={() => { setPendingDealKey(d.key); navigate(addHrefOf(d, 'loc', address)); }}>Run the Location X-Ray</button> : <LocFind dealKey={d.key} />}{others.length ? <div className="dh-multi-drop"><span className="dh-multi">Have {listOf(others)} too? Add {others.length === 1 ? 'it' : 'them all at once'} here.</span><DropZone compact onFile={addFile} onFiles={addFiles} title="Drop the files here" chip="PDF, Excel or CSV" /></div> : null}</div>
       ) : adding ? (

@@ -32,7 +32,7 @@ export default function Welcome() {
         ['Questions and combined reports don’t count', 'Ask about any report and combine a property’s reports as often as you like.']]
       : [['One more X-Ray added', 'It’s ready whenever you are. Credits don’t expire.']])
     : [[(account.left || 0) + ' reports ready', 'Drop in an OM, rent roll or T12, or type an address for a location report.'],
-      ['Everything groups by property', 'Add a property’s other reports, then open its Combined report: one page, one link.'],
+      ['Everything groups by property', 'Add a property’s other reports, then open its Combined report: one document, one link.'],
       ['Keep it on every device', 'In your account, turn on “Keep my reports” and, if you like, your original files too.']];
   return (
     <Modal title={kind === 'paid' ? (paidPlan ? 'You’re on ' + account.planName : 'Thanks for your purchase') : 'Welcome to perdoor'} className="wl" onClose={close}>
