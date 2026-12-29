@@ -290,7 +290,7 @@ export default function Home({ onFeedback }) {
               <AskDemo simple />
             </div>
             <div className="ix-col">
-              <h3 className="ix-h">Closer Look <span className="accent">flags</span></h3>
+              <h3 className="ix-h">Automatic closer look <span className="accent">flags</span></h3>
               <p className="ix-p">The numbers worth a second look, with the questions to ask.</p>
               <div className="fl-card" aria-label="Example: Closer Look flags on a report">
                 <div className="fl-head"><strong>Sample Gardens Apartments</strong><span>3 closer looks</span></div>
