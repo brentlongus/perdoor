@@ -138,6 +138,7 @@ function FilesUsed({ parts, prepared }) {
 export function CombinedView({ have, onAdd, stale, name, when, count, parts: rawParts, failed = 0, summary: summary0, onSummary, canWrite, mine, canShare, sharedNote, prepared: prepared0, onPrepared, getFiles, attach, chatId, sharedAsk, notes: givenNotes, room: sharedRoom }) {
   // Opened from "Open the full sample" on the home page: a way back and a nudge to try it, instead of "Shared with you".
   const [isSample] = useState(() => { try { return sessionStorage.getItem('perdoor.sample') === '1' && /sample/i.test(name || ''); } catch (e) { return false; } });
+  useEffect(() => { if (!isSample) return undefined; document.documentElement.classList.add('is-sample'); return () => document.documentElement.classList.remove('is-sample'); }, [isSample]);
   const dhSlot = useDhSlot();
   useEffect(() => { markOnb('comb'); }, []);
   const [ownRoom, setOwnRoom] = useState(() => (chatId ? (findRecent(chatId) || {}).room || null : null));

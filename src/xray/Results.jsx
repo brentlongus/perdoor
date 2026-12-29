@@ -524,6 +524,8 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   const noteKey = chatFor ? chatFor() : null;
   useEffect(() => { if (noteKey && !(shared && !mine)) markSeen(noteKey); }, [noteKey]);
   // Saved reports show the doc tracker; the run date, price and names move into it.
+  // A sample report hides the site header: the Home button in the report's own top bar is the way back.
+  useEffect(() => { if (!sample || embedded) return undefined; document.documentElement.classList.add('is-sample'); return () => document.documentElement.classList.remove('is-sample'); }, [sample, embedded]);
   const tracked = !embedded && !sample && !!chatFor && !(shared && !mine) && !!dealOf(chatFor());
   const notes = noteKey ? notesOf(noteKey) : givenNotes || [];
   const [chatId, setChatId] = useState(null);
