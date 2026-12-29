@@ -104,7 +104,7 @@ export function About({ onClose }) {
   return (
     <Modal title="About perdoor" head={head} className="about about-clean" onClose={onClose}>
       <div className="ab-logo"><Wordmark width="100%" per="#6B7280" door="#1E3A8A" label="perdoor" /></div>
-      <h2 className="ab-title">Tools for multifamily pros</h2>
+      <h2 className="ab-title">Simple tools for multifamily pros</h2>
       <p className="ab-lead">perdoor makes simple, fast tools and platforms for the people who buy, sell, finance and run apartments.</p>
       <p className="ab-first">Introducing</p>
       <div className="ab-prod on"><h3>perdoor Screen <span className="ab-live">Live</span></h3><p>Property reports in 90 seconds. Drop in an OM, rent roll or T12 and get the numbers, the flags and the questions to ask. Private by design: files are read once, then deleted. <a {...linkProps('/your-data')} onClick={onClose}>How it works</a></p></div>
