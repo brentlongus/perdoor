@@ -260,7 +260,7 @@ export default function Home({ onFeedback }) {
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Screen it four ways" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Screen it <span className="accent">four ways</span></h2><p className="tools-sub">Run one, or add more and get the Combined Property Report.</p></div>
+          <div className="tools-lead"><h2 className="h2-big">Screen it <span className="accent">four ways</span></h2></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard pcard-simple">
@@ -275,7 +275,7 @@ export default function Home({ onFeedback }) {
           <article className="pcard pcard-comb">
             <div className="pcard-comb-l">
               <span className="pcs-comb-head"><span className="pcs-ic pcs-ic-comb" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="11" width="13" height="13" rx="2.5" fill="#FFFFFF" fillOpacity=".25" /><rect x="5.5" y="7.5" width="13" height="13" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeOpacity=".5" strokeWidth="1.4" /><rect x="9" y="4" width="13" height="13" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeOpacity=".75" strokeWidth="1.4" /><rect x="12.5" y="0.75" width="12.75" height="12.75" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeWidth="1.6" /><path d="M16 5h6M16 7.5h6M16 10h4" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" /></svg></span><h3 className="pcs-name"><b>Combined</b> <span className="pcs-x pcs-x-comb">Property Report</span></h3></span>
-              <p className="pcard-comb-sub">Every report for the property in one document, with a short read on the deal.</p>
+              <p className="pcard-comb-sub">Run two or more reports on the same property and they combine into one document, with a short read on the deal.</p>
               <button type="button" className="pcs-link" onClick={openSampleProperty}>Combined sample <Arrow size={13} /></button>
             </div>
           </article>
