@@ -6,7 +6,7 @@ import SponsorCard from '../components/SponsorCard.jsx';
 import { loadOptions, saveOptions } from '../xray/options.js';
 import { makeShareUrl } from '../xray/shareLink.js';
 import { newFileKey, putFile, getFiles } from '../xray/fileStore.js';
-import { saveRecent, setRecentUnits, findRecent, listCases, openHref, saveCombined, removeEntry } from '../xray/recent.js';
+import { saveRecent, setRecentUnits, findRecent, listCases, openHref, saveCombined, removeEntry, savedPin } from '../xray/recent.js';
 import { track, trackUpload } from '../lib/track.js';
 import Results from '../xray/Results.jsx';
 import { prepareFile, runXray, readHints, dealFromAddress } from '../xray/client.js';
@@ -111,7 +111,8 @@ export default function XRay({ tool, sample }) {
     prepRef.current = null;
     setState({ step: 'working', fileName: label, fileSize: 0, started: Date.now(), steps: tool.steps.slice(), docType: 'location', guessing: false, expect: 30 });
     try {
-      const out = await runXray({ street: q.street, zip: q.zip }, null, 'location');
+      const pin = savedPin(q.street, q.zip);
+      const out = await runXray({ street: q.street, zip: q.zip, ...(pin ? { at: pin } : {}) }, null, 'location');
       if (!live.current) return;
       setShown(tool);
       const v = buildView('location', out.data);

@@ -1,3 +1,4 @@
+import { savedPin } from './recent.js';
 // Property photos for the cards on Your properties. Kept in this browser only (IndexedDB), never sent anywhere.
 // Source, in order: the OM's cover (its first page, skipped when it's mostly text), then the site aerial
 // from a Location X-Ray. A property with neither shows no picture.
@@ -103,7 +104,7 @@ export function aerialForAddress(addr) {
     const t = await getThumb(key);
     if (t) return t.src || '';
     try {
-      const r = await fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'aerial', street, zip }) });
+      const r = await fetch('/api/xray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'aerial', street, zip, ...(savedPin(street, zip) ? { at: savedPin(street, zip) } : {}) }) });
       const j = r.ok ? await r.json() : null;
       const src = (j && j.url) || '';
       if (r.ok) await putThumb(key, { src, kind: 'aerial' });

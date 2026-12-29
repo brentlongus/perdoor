@@ -616,13 +616,22 @@ function withEmployers(near, jobs) {
 }
 
 // Just the site aerial for an address (for the property's picture on Your properties): a small satellite view, no report.
-export async function aerialFor(street, zip) {
-  const pt = await geocode(street, zip);
+export async function aerialFor(street, zip, at) {
+  const pt = withPin(await geocode(street, zip), at);
   const m = pt ? maps(pt, 0) : null;
   return m && m.site ? m.site.replace(/\/\d+x\d+@2x\?/, '/240x180@2x?') : '';
 }
-export async function locationSnapshot(street, zip) {
-  const pt = await geocode(street, zip);
+// A spot the user set by clicking the building on the aerial. It must be near the address (it's a fix, not a new place).
+const PIN_MAX_MI = 0.5;
+function withPin(pt, at) {
+  if (!at || !pt) return pt;
+  const lat = Number(at.lat), lng = Number(at.lng);
+  if (!isFinite(lat) || !isFinite(lng)) return pt;
+  if (miles(pt.lat, pt.lng, lat, lng) > PIN_MAX_MI) throw new LocError('That spot is too far from the address. Click the building itself, close to the pin.', 400);
+  return { ...pt, lat, lng, pinned: true };
+}
+export async function locationSnapshot(street, zip, at) {
+  const pt = withPin(await geocode(street, zip), at);
   const [drives, near, about] = await Promise.all([driveTimes(pt).catch(() => null), places(pt.lat, pt.lng).catch(() => null), aboutPlace(pt).catch(() => ({}))]);
   const reach = farthest(pt, drives);
   const groups = await blockGroups(pt.lat, pt.lng, reach);
@@ -639,7 +648,7 @@ export async function locationSnapshot(street, zip) {
       ? { name: titleCase(pt.matched.split(',')[0]), address: niceAddress(pt.matched) }
       : { name: cleanStreet(street) || street, address: (cleanStreet(street) || street) + (pt.city ? ', ' + pt.city : '') + (pt.state ? ', ' + pt.state : '') + ' ' + (pt.zip || zip) },
     input: { street, zip },
-    point: { lat: pt.lat, lng: pt.lng },
+    point: { lat: pt.lat, lng: pt.lng, ...(pt.pinned ? { pinned: true } : {}) },
     place: { city: pt.city, state: pt.state, zip: pt.zip || zip, ...about },
     acsYear: year,
     rings: rings(groups, rows),

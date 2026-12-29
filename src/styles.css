@@ -5126,3 +5126,18 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .dl-arch-acts .dl-arch-del { color: #B42318; }
 .dl-arch-q { color: #B42318; }
 .dl-archnote { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 32px)); margin: 0; box-shadow: 0 16px 40px rgba(15,23,42,.3); }
+/* Fix the pin. */
+.fp-open { all: unset; cursor: pointer; margin-left: 10px; font-size: 12.5px; font-weight: 600; color: #1E3A8A; text-decoration: underline; text-underline-offset: 2px; }
+.fixpin .modal-card, .fixpin { max-width: 760px; }
+.fp-h { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0F172A; }
+.fp-sub { margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; color: #4B5563; }
+.fp-wrap { display: flex; justify-content: center; }
+.fp-map { position: relative; width: min(100%, calc(58vh * 1.6)); aspect-ratio: 640 / 400; border-radius: 12px; overflow: hidden; cursor: crosshair; background: #E5E7EB; }
+.fp-map img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
+.fp-new { position: absolute; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.fp-key { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13px; color: #6B7280; }
+.fp-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.fp-dot.old { background: #1E3A8A; }
+.fp-dot.new { background: #FFC845; border: 1.5px solid #0F172A; margin-left: 10px; }
+.fp-err { margin: 10px 0 0; color: #B42318; font-size: 14px; }
+.fp-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

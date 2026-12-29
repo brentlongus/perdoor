@@ -214,3 +214,13 @@ export function markSeen(k) {
   const x = findRecent(k);
   if (x && x.seen === false) updateRecent(x.id, { seen: Date.now() });
 }
+
+// Fixed pins: the spot a user clicked on the aerial, kept per address so later Location runs start there.
+const PINS = 'perdoor.pins';
+const pinKey = (street, zip) => String(street || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + '|' + String(zip || '').slice(0, 5);
+export function savedPin(street, zip) {
+  try { const p = JSON.parse(localStorage.getItem(PINS) || '{}')[pinKey(street, zip)]; return p && isFinite(p.lat) && isFinite(p.lng) ? { lat: p.lat, lng: p.lng } : null; } catch (e) { return null; }
+}
+export function keepPin(street, zip, at) {
+  try { const all = JSON.parse(localStorage.getItem(PINS) || '{}'); all[pinKey(street, zip)] = { lat: at.lat, lng: at.lng, when: Date.now() }; localStorage.setItem(PINS, JSON.stringify(all)); } catch (e) { /* storage off */ }
+}

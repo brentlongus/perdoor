@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   if (mode === 'aerial') {
     const street = String(body.street || '').trim().slice(0, 120), zip = String(body.zip || '').replace(/[^0-9]/g, '').slice(0, 5);
     if (street.length < 4 || zip.length !== 5) return fail(res, 400, 'Need a street address and ZIP.');
-    try { return res.status(200).json({ url: await aerialFor(street, zip) }); }
+    try { const at = body.at && isFinite(Number(body.at.lat)) && isFinite(Number(body.at.lng)) ? { lat: Number(body.at.lat), lng: Number(body.at.lng) } : null; return res.status(200).json({ url: await aerialFor(street, zip, at) }); }
     catch (e) { return res.status(200).json({ url: '' }); }
   }
   const askMode = mode === 'ask';
@@ -50,24 +50,26 @@ export default async function handler(req, res) {
   // Daily limits keep the free tool free: a cap per visitor and a site-wide AI spend cap.
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || '';
   if (chatMode && (typeof question !== 'string' || question.trim().length < 2)) return fail(res, 400, 'Type a question first.');
-  const blocked = await checkLimits(ip, askMode || sumMode || chatMode ? 'ask' : 'xray').catch(() => null);
+  // A pin fix on a Location report re-runs the same address; it's treated like a question for limits (not a new report).
+  const pinFix = mode === 'location' && !!body.repin && !!body.at;
+  const blocked = await checkLimits(ip, askMode || sumMode || chatMode || pinFix ? 'ask' : 'xray').catch(() => null);
   if (blocked === 'cap') return fail(res, 429, 'perdoor has hit its daily limit for free reports. Please come back tomorrow. Sorry about that.');
   if (blocked === 'person') return fail(res, 429, askMode || chatMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free reports. Please come back tomorrow.');
   // Paid plans: every X-Ray needs a signed-in account with an X-Ray left. Questions need sign-in but aren't counted.
   // Email it in runs X-Rays in-process for a known account (api/_inbound.js); HTTP requests can't set this.
   let acct = req.__acct || null;
-  if (acct && paywallOn() && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
+  if (acct && paywallOn() && !pinFix && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
   // Guests get GUEST_FREE X-Rays with no account (counted per network, for 90 days); then they sign in (free) to keep going.
   let guest = null;
   if (!acct && (paywallOn() || isPreview(req))) {
     acct = await accountFromReq(req).catch(() => null);
     if (!acct) {
       guest = 'gx:' + (isPreview(req) ? 'pv:' : '') + createHash('sha256').update('perdoor-guest|' + ip).digest('base64url').slice(0, 22);
-      if (!askMode && !sumMode && !chatMode) {
+      if (!askMode && !sumMode && !chatMode && !pinFix) {
         const [n] = (await redis([['GET', guest]])) || [];
         if (Number(n) >= GUEST_FREE) return res.status(401).json({ error: 'You’ve used your ' + GUEST_FREE + ' free reports. Sign in with your email to keep going. It’s free.', code: 'signin', guestUsed: Number(n) });
       }
-    } else if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports.', code: 'upgrade', account: publicAccount(acct) });
+    } else if (!askMode && !sumMode && !chatMode && !pinFix && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports.', code: 'upgrade', account: publicAccount(acct) });
   }
   // Private beta: X-Rays and questions need an invite or an account. Lookups (places, aerials) above stay open.
   const invite = inviteOf(req, body);
@@ -165,12 +167,15 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only:
     const street = String(body.street || '').trim().slice(0, 120), zip = String(body.zip || '').replace(/[^0-9]/g, '').slice(0, 5);
     if (street.length < 4 || zip.length !== 5) return fail(res, 400, 'Enter a street address and a 5-digit ZIP code.');
     try {
-      const data = await locationSnapshot(street, zip);
+      // A pin fix (body.at, the spot clicked on the aerial) re-runs the same address from the corrected spot. It isn't a new report, so it doesn't count.
+      const at = body.at && isFinite(Number(body.at.lat)) && isFinite(Number(body.at.lng)) ? { lat: Number(body.at.lat), lng: Number(body.at.lng) } : null;
+      const repin = !!(at && body.repin);
+      const data = await locationSnapshot(street, zip, at);
       await record({ mode: 'location', ok: true, type: 'location' }, null, t0l, { kind: 'address', size: 0 });
       let account;
-      await countBeta();
-      if (acct) { await consume(acct, 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
-      const g = await countGuest();
+      if (!repin) await countBeta();
+      if (acct && !repin) { await consume(acct, 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+      const g = repin ? null : await countGuest();
       return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });
     } catch (e) {
       await record({ mode: 'location', ok: false, err: 'loc_' + ((e && e.status) || 'error') }, null, t0l, { kind: 'address', size: 0 });

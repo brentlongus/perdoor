@@ -22,6 +22,9 @@ import { putThumb } from './thumbs.js';
 import { findRecent as findRecentT } from './recent.js';
 import { dealOf } from '../components/DealList.jsx';
 import { makeShareUrl } from './shareLink.js';
+import FixPin from './FixPin.jsx';
+import { runXray } from './client.js';
+import { openHref, keepPin } from './recent.js';
 import { DEFAULT_OPTIONS } from './options.js';
 import { buildView, compareBases, buildT12 } from './metrics.js';
 import Underwrite, { uwDefaults, uwCsv } from './Underwrite.jsx';
@@ -622,6 +625,24 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
   const view = applyOpts(rawView, opts);
   // Keep the number of Closer Look flags with the saved report, for the badge on its card.
   const lookList = lookItems(rawView), lookSig = JSON.stringify(lookList);
+  // Fix the pin (Location reports you own): click the building on the aerial; the report re-runs from that spot,
+  // replaces this saved report, and every report of the property remembers the spot for next time.
+  const [fixing, setFixing] = useState(false);
+  const pinInput = raw && raw.type === 'location' && raw.data && raw.data.input;
+  const canFixPin = !embedded && !sample && !(shared && !mine) && !!chatFor && !!pinInput && !!(view.maps && view.maps.site) && !!view.point;
+  const savePin = async (at) => {
+    const out = await runXray({ street: pinInput.street, zip: pinInput.zip, at, repin: true }, null, 'location');
+    keepPin(pinInput.street, pinInput.zip, at);
+    const url = await makeShareUrl('location', out.data, opts);
+    const cur = findRecentT(chatFor());
+    if (!cur) throw new Error('This report isn’t saved in this browser, so the pin can’t be updated here.');
+    updateRecent(cur.id, { url });
+    const d = dealOf(cur.id);
+    (d ? d.all : [cur]).forEach((x) => updateRecent(x.id, { pin: at }));
+    if (out.data.maps && out.data.maps.site) putThumb(cur.id, { src: String(out.data.maps.site).replace(/\/\d+x\d+@2x\?/, '/240x180@2x?'), kind: 'aerial' });
+    const fresh = findRecentT(cur.id);
+    window.location.assign(openHref(fresh || cur));
+  };
   // Rename: the saved report's name (shown on its card and here). The document's own name stays in shared links.
   const canRename = !!noteKey && !embedded && !sample && !(shared && !mine);
   const [nm, setNm] = useState(() => (canRename && (findRecent(noteKey) || {}).name) || '');
@@ -861,7 +882,8 @@ export default function Results({ pageName, deal, embedded, view: givenView, opt
       {view.kind === 'location' && <>
         {view.maps && view.maps.site ? <Section title="Aerials" keep>
           <div className={'loc-aerials' + (view.maps.area10 ? '' : view.maps.area3 ? ' three' : '')}>
-            <figure><img src={view.maps.site} alt={'Aerial of ' + (view.address || 'the site')} crossOrigin="anonymous" loading="eager" /><figcaption>The site</figcaption></figure>
+            <figure><img src={view.maps.site} alt={'Aerial of ' + (view.address || 'the site')} crossOrigin="anonymous" loading="eager" /><figcaption>The site{canFixPin ? <button type="button" className="fp-open no-print" onClick={() => setFixing(true)}>Pin off? Fix it</button> : null}</figcaption></figure>
+            {fixing ? <FixPin site={view.maps.site} point={view.point} onSave={savePin} onClose={() => setFixing(false)} /> : null}
             <figure><img src={view.maps.area} alt="Aerial of the surrounding area" crossOrigin="anonymous" loading="eager" /><figcaption>About 1 mile around</figcaption></figure>
             {view.maps.area3 ? <figure><img src={view.maps.area3} alt="Aerial of about 3 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 3 miles around</figcaption></figure> : null}
             {view.maps.area10 ? <figure><img src={view.maps.area10} alt="Aerial of about 10 miles around" crossOrigin="anonymous" loading="eager" /><figcaption>About 10 miles around</figcaption></figure> : null}
