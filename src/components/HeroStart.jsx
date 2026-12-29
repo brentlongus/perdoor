@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import PlaceFind from '../xray/PlaceFind.jsx';
 import DropZone from './DropZone.jsx';
-import { Upload, Arrow } from './icons.jsx';
-import { navigate } from '../lib/router.js';
+import { Upload, Arrow, Lock } from './icons.jsx';
+import { navigate, linkProps } from '../lib/router.js';
 import { buildView } from '../xray/metrics.js';
 import { makeCombinedShareUrl } from '../xray/shareLink.js';
 import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xray/samples.js';
@@ -122,6 +122,7 @@ export function HeroButtonStart({ onFile, onFiles }) {
       <form className="hb-addr" onSubmit={(e) => { e.preventDefault(); go(); }}>
         <PlaceFind ref={find} id="hb" onEnter={go} autoFocus={false} placeholder="Address or property name" button={<button type="submit" className="btn btn-primary">Go</button>} />
       </form>
+      <p className="hb-priv"><Lock size={13} color="#6B7280" /><span><strong>Private.</strong> Your files are read once, then deleted. Never used to train AI. <a {...linkProps('/your-data')}>How it works</a></span></p>
       <button type="button" className="hb-close" aria-label="Close" onClick={() => setOpen(false)}>×</button>
     </div>
   );
