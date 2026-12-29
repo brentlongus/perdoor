@@ -261,7 +261,7 @@ export default function Home({ onFeedback }) {
               <button type="button" className="pcs-link" onClick={openSampleProperty}>See the full sample <Arrow size={13} /></button>
             </div>
           </article>
-          <p className="uw-start"><span className="uw-start-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span><span><strong>A fast start on full underwriting.</strong> Screen the deal in minutes, then download the numbers to Excel and pick up your model from there. No retyping.</span></p>
+<p className="uw-line"><span className="uw-gauge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.2 17.5a9 9 0 1 1 15.6 0" /><path d="M12 14l4.5-5" /><circle cx="12" cy="14" r="1.6" fill="currentColor" /><path d="M6.5 11.2l1.2.6M12 6.2v1.3M17.5 11.2l-1.2.6" /></svg></span>perdoor | Screen gives you a fast screen on any asset, and a head start on full underwriting when the deal calls for it.</p>
         </section>
         <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
