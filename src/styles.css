@@ -5058,3 +5058,11 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 .tools-band .pcard-simple::after { bottom: -15px; transform: translate(-50%, 50%); }
 .tools-band .pcard-comb { margin-top: 14px !important; }
 .tools-band .pcard-simple::after { bottom: -21px; }
+/* No arrows; the combined row sits just under the four, with a little more weight. */
+.tools-band .pcard-simple::after { display: none !important; }
+.tools-band .pcard-comb { margin-top: 12px !important; background: #EEF3FD !important; border: 1.5px solid #AFC2EA !important; box-shadow: 0 8px 24px rgba(30,58,138,.08) !important; }
+.tools-band .pcard-comb .pcs-name b { font-size: 28px !important; }
+.tools-band .pcard-comb .pcard-comb-sub { color: #1F2A44; font-size: 15.5px; }
+.tools-band .pcard-comb .pcs-link { border-color: #AFC2EA !important; color: #1E3A8A !important; font-weight: 600 !important; }
+.tools-band .prev-grid { margin-bottom: 0 !important; }
+.tools-band .pcard-comb { margin-top: -14px !important; }
