@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import PlaceFind from '../xray/PlaceFind.jsx';
+import DropZone from './DropZone.jsx';
 import { Upload, Arrow } from './icons.jsx';
 import { navigate } from '../lib/router.js';
 import { buildView } from '../xray/metrics.js';
@@ -30,13 +31,21 @@ export function HeroStart({ onFile, onFiles }) {
   // On a phone the wide "Try it free" button leaves room for a one-word placeholder.
   const [narrow] = useState(() => { try { return window.matchMedia('(max-width: 640px)').matches; } catch (e) { return false; } });
   const pick = (list) => {
+    setHint(false);
     const fs = Array.from(list || []).filter(Boolean);
     if (fs.length > 1) onFiles(fs.slice(0, 4)); else if (fs[0]) onFile(fs[0]);
     if (input.current) input.current.value = '';
   };
-  const go = async () => { const r = find.current && await find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); };
+  // "Try it free" with nothing typed: explain the two ways to start instead of showing an address error.
+  const [hint, setHint] = useState(false);
+  const go = async () => {
+    if (find.current && find.current.isEmpty()) { setHint(true); return; }
+    setHint(false);
+    const r = find.current && await find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip);
+  };
   return (
-    <form className={'hs-bar' + (over ? ' is-over' : '')} role="search" aria-label="Start with a file or an address" onSubmit={(e) => { e.preventDefault(); go(); }}
+    <>
+    <form className={'hs-bar' + (over ? ' is-over' : '') + (hint ? ' hs-hinting' : '')} role="search" aria-label="Start with a file or an address" onSubmit={(e) => { e.preventDefault(); go(); }}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}>
       <label className="hs-file" title="Choose an OM, rent roll or T12 (PDF, Excel or CSV)">
@@ -44,8 +53,20 @@ export function HeroStart({ onFile, onFiles }) {
         <Upload size={17} color="#1E3A8A" w={2.2} /><span>Upload files</span>
       </label>
       <span className="hs-or" aria-hidden="true">or</span>
-      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} placeholder={narrow ? 'Address' : 'Address or property name'} button={<button type="submit" className="btn btn-primary hs-go">Try it free</button>} />}
+      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} onType={() => setHint(false)} placeholder={narrow ? 'Address' : 'Address or property name'} button={<button type="submit" className="btn btn-primary hs-go">Try it free</button>} />}
     </form>
+    {hint ? (
+      <div className="hs-hint" role="status">
+        <strong>To get started</strong>
+        <span><b>Upload</b> an OM, rent roll or T12, or <b>type</b> an address or property name above.</span>
+        <span className="hs-hint-acts">
+          <button type="button" className="btn btn-primary" onClick={() => { setHint(false); input.current && input.current.click(); }}>Upload files</button>
+          <button type="button" className="btn btn-ghost" onClick={openSampleProperty}>See a sample report</button>
+          <button type="button" className="hs-hint-x" aria-label="Close" onClick={() => setHint(false)}>×</button>
+        </span>
+      </div>
+    ) : null}
+    </>
   );
 }
 
@@ -83,5 +104,25 @@ export function MiniReport({ type }) {
       <span className="mr-bl">Bottom line</span>
       {k.map((x) => <span key={x.l} className="mr-row"><span>{x.l}</span><b>{x.v}</b></span>)}
     </span>
+  );
+}
+
+// Button-first start: one "Try it free" button; tapping it opens the drop area and the address lookup.
+export function HeroButtonStart({ onFile, onFiles }) {
+  const [open, setOpen] = useState(false);
+  const find = useRef(null);
+  // Dragging a file onto the page opens the drop area by itself.
+  useEffect(() => { if (open) return undefined; const on = (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) setOpen(true); }; window.addEventListener('dragenter', on); return () => window.removeEventListener('dragenter', on); }, [open]);
+  const go = async () => { const r = find.current && await find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); };
+  if (!open) return <button type="button" className="hb-cta" onClick={() => setOpen(true)}>Try it free <Arrow size={16} /></button>;
+  return (
+    <div className="hb-panel" role="region" aria-label="Start a report">
+      <DropZone onFile={onFile} onFiles={onFiles} title="Drop your OM, rent roll or T12" chip="PDF, Excel or CSV · up to 4 files at once" />
+      <div className="hb-or"><span>or look up a property</span></div>
+      <form className="hb-addr" onSubmit={(e) => { e.preventDefault(); go(); }}>
+        <PlaceFind ref={find} id="hb" onEnter={go} autoFocus={false} placeholder="Address or property name" button={<button type="submit" className="btn btn-primary">Go</button>} />
+      </form>
+      <button type="button" className="hb-close" aria-label="Close" onClick={() => setOpen(false)}>×</button>
+    </div>
   );
 }

@@ -9,7 +9,9 @@ import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
 import PlaceFind from '../xray/PlaceFind.jsx';
 import NewXray from '../components/NewXray.jsx';
-import { HeroStart, HeroPreview, MiniReport, openSampleProperty } from '../components/HeroStart.jsx';
+import { HeroStart, HeroButtonStart, HeroPreview, MiniReport, openSampleProperty } from '../components/HeroStart.jsx';
+// The button-first start (a single "Try it free" that opens the drop area). ?start=bar shows the older one-line start bar.
+const buttonStart = () => { try { return new URLSearchParams(window.location.search).get('start') !== 'bar'; } catch (e) { return true; } };
 import { pickUpInbox } from '../xray/inbox.js';
 import { EMAIL_IN } from '../lib/features.js';
 import { roomCount, seenOf } from '../xray/room.js';
@@ -172,7 +174,7 @@ export default function Home({ onFeedback }) {
         <div className="wrap hero-in">
           <div className="hero-copy">
             {returning ? <h1 className="sr-only">perdoor</h1> : <h1>Screen any multifamily asset in&nbsp;90&nbsp;seconds.</h1>}
-            {returning ? null : <HeroStart onFile={onFile} onFiles={onFiles} />}
+            {returning ? null : buttonStart() ? <HeroButtonStart onFile={onFile} onFiles={onFiles} /> : <HeroStart onFile={onFile} onFiles={onFiles} />}
           </div>
           {!returning ? null : <div className="drop-col">
             <div className="drop-card">
