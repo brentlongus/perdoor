@@ -5005,3 +5005,14 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 .ask-band .ix-col > .ask-demo, .ask-band .ix-col > .fl-card { flex: 0 0 auto; }
 .ask-band .chat-q { background: #4C6FD6 !important; color: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
 .ask-band .chat-a { box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+/* Report cards, simplest: a title, one line, a sample link. */
+.pcs-blurb { margin: 0; font-size: 15.5px; line-height: 1.5; color: #4B5563; }
+.pcard.pcard-simple { gap: 10px; padding: 26px 26px 24px; }
+/* Report names stand out: big bold name, small "X-Ray" beside it. */
+.pcs-name { font-size: 17px !important; font-weight: 500 !important; color: #6B7280 !important; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pcs-name b { font-size: 30px; font-weight: 800; color: #1E3A8A; letter-spacing: -.02em; line-height: 1.1; }
+.pcard-comb-l .pcs-name b { font-size: 24px; }
+@media (max-width: 640px) { .pcs-name b { font-size: 26px; } .pcard-comb-l .pcs-name b { font-size: 22px; } }
+/* "X-Ray" as a small label above each report name. */
+.pcs-name { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+.pcs-x { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8B97B0; }

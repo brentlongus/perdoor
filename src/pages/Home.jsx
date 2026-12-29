@@ -60,6 +60,13 @@ const ILL = {
   loc: <><rect x="10" y="8" width="150" height="60" rx="6" fill="#fff" stroke="#D5DCEB" /><path d="M10 46c30-10 50 8 80-4s50-6 70-2" stroke="#D9DFEC" strokeWidth="7" fill="none" /><path d="M58 8v60M112 8v60" stroke="#EEF2FA" strokeWidth="5" /><rect x="22" y="16" width="20" height="14" rx="2" fill="#EEF2FA" /><rect x="122" y="18" width="26" height="16" rx="2" fill="#EEF2FA" /><circle cx="85" cy="34" r="20" fill="#1E3A8A" fillOpacity=".08" /><path d="M85 46s-9-7.6-9-14a9 9 0 0 1 18 0c0 6.4-9 14-9 14z" fill="#1E3A8A" /><circle cx="85" cy="31.5" r="3.2" fill="#fff" /></>,
   lock: <><rect x="36" y="10" width="50" height="58" rx="5" fill="#fff" stroke="#D5DCEB" /><rect x="44" y="20" width="26" height="4" rx="2" fill="#C9D5F0" /><rect x="44" y="30" width="34" height="3" rx="1.5" fill="#E3E8F2" /><rect x="44" y="37" width="30" height="3" rx="1.5" fill="#E3E8F2" /><rect x="44" y="44" width="32" height="3" rx="1.5" fill="#E3E8F2" /><path d="M98 38h14" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="3 3" /><path d="M128 16l18 7v13c0 11-8 18-18 22-10-4-18-11-18-22V23z" fill="#1E3A8A" /><rect x="121" y="32" width="14" height="11" rx="2" fill="#fff" /><path d="M124 32v-3a4 4 0 0 1 8 0v3" stroke="#fff" strokeWidth="2" fill="none" /></>,
 };
+// One line per report card on the home page.
+const BLURB = {
+  om: 'Price per door, the real cap rate and what to question.',
+  rent_roll: 'Occupancy, rents vs. market and loss to lease.',
+  t12: 'NOI, expenses per door and loan sizing.',
+  location: 'Maps, people, incomes and rents nearby.',
+};
 const FEATS = [
   { ill: 'flags', t: 'Catch the key issues right away', d: 'Every report flags the numbers that don’t add up, lists what’s missing, and gives you the questions to ask the seller.' },
   { ill: 'comb', t: 'One property, one combined report', d: 'Add the OM, rent roll and T12 and they line up on one page, so you see where the pro forma and the actuals disagree.' },
@@ -242,12 +249,12 @@ export default function Home({ onFeedback }) {
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Screen it four ways" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Screen it <span className="accent">four ways</span></h2><p className="tools-sub">Run just one report, or add more for the same property and get them all together in the Combined Property Report.</p></div>
+          <div className="tools-lead"><h2 className="h2-big">Screen it <span className="accent">four ways</span></h2><p className="tools-sub">Run one, or add more and get the Combined Property Report.</p></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard pcard-simple">
-                <h3 className="pcs-name"><b>{t.main}</b> X-Ray</h3>
-                <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={16} color="#1E3A8A" />{r}</li>)}</ul>
+                <h3 className="pcs-name"><b>{t.main}</b> <span className="pcs-x">X-Ray</span></h3>
+                <p className="pcs-blurb">{BLURB[t.type]}</p>
                 <a className="pcs-link" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>See a sample <Arrow size={13} /></a>
               </article>
             ))}
@@ -256,8 +263,8 @@ export default function Home({ onFeedback }) {
           <svg className="cmb-flow" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V22H350V0M150 0V22M250 0V22M200 22V44" fill="none" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" /></svg>
           <article className="pcard pcard-comb">
             <div className="pcard-comb-l">
-              <h3 className="pcs-name"><b>Combined</b> Property Report</h3>
-              <p className="pcard-comb-sub">Two or more reports for the same property come together on one page: pro forma next to actuals, every closer look in one list, and a short read on the deal.</p>
+              <h3 className="pcs-name"><b>Combined</b> <span className="pcs-x pcs-x-comb">Property Report</span></h3>
+              <p className="pcard-comb-sub">Every report for the property on one page, with a short read on the deal.</p>
               <button type="button" className="pcs-link" onClick={openSampleProperty}>See the full sample <Arrow size={13} /></button>
             </div>
           </article>
