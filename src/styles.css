@@ -5024,3 +5024,19 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 /* Black icon tiles with white icons. */
 .pcs-ic { background: #111827 !important; color: #FFFFFF !important; }
 .pcs-time { display: none !important; }
+/* Report cards: icon left of the name, an outline "See a sample" button, and the whole card opens the sample. */
+.tools-band .pcard-simple { display: grid !important; grid-template-columns: 46px minmax(0, 1fr); column-gap: 14px; row-gap: 12px; align-items: center; }
+.tools-band .pcard-simple .pcs-ic { margin: 0; grid-column: 1; grid-row: 1; }
+.tools-band .pcard-simple .pcs-name { grid-column: 2; grid-row: 1; }
+.tools-band .pcard-simple .pcs-name b { font-size: 26px; }
+.tools-band .pcard-simple .pcs-blurb, .tools-band .pcard-simple .pcs-link { grid-column: 1 / -1; }
+.tools-band .pcard-simple .pcs-link { justify-self: start; align-self: start; padding: 8px 14px; margin-top: 4px; border: 1px solid #C9D5F0; border-radius: 999px; background: #FFFFFF; transition: background .15s, border-color .15s; }
+.tools-band .pcard-simple .pcs-link:hover { background: #1E3A8A; border-color: #1E3A8A; color: #FFFFFF; text-decoration: none; }
+
+.tools-band .pcard-simple .pcs-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.tools-band .pcard-simple { transition: background .15s, box-shadow .15s, transform .15s; cursor: pointer; }
+.tools-band .pcard-simple:hover { background: #FAFBFE !important; }
+.tools-band .pcard-simple:hover .pcs-link { background: #1E3A8A; border-color: #1E3A8A; color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .tools-band .pcard-simple { transition: none; } }
+.pcard-comb-l .pcs-link { padding: 8px 14px; border: 1px solid #C9D5F0; border-radius: 999px; background: #FFFFFF; transition: background .15s, border-color .15s, color .15s; }
+.pcard-comb-l .pcs-link:hover { background: #1E3A8A; border-color: #1E3A8A; color: #FFFFFF; text-decoration: none; }
