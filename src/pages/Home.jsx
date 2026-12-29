@@ -267,9 +267,7 @@ export default function Home({ onFeedback }) {
         </section>
         <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
-          <div className="ix-head">
-            <h2 id="ask-band-h" className="h2-big">Dig into the deal</h2>
-          </div>
+          <h2 id="ask-band-h" className="sr-only">Dig into the deal</h2>
           <div className="ix-grid">
             <div className="ix-col">
               <h3 className="ix-h">Chat with your <span className="accent">deal</span></h3>
@@ -278,28 +276,14 @@ export default function Home({ onFeedback }) {
             </div>
             <div className="ix-col">
               <h3 className="ix-h">Closer Look <span className="accent">flags</span></h3>
-              <p className="ix-p">Spots what’s unusual.</p>
-              <div className="fd-window" aria-label="Example: a report with Closer Look flags">
-                <div className="ad-bar" aria-hidden="true"><span>perdoor · OM X-Ray</span></div>
-                <div className="fd-body" aria-hidden="true">
-                  <div className="fd-name"><strong>Sample Gardens Apartments</strong><span className="fd-badge"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>4</span></div>
-                  <div className="fd-kpis">
-                    <div className="fd-k"><span>Broker cap rate</span><b>6.25%</b></div>
-                    <div className="fd-k on"><span>Cap rate on actuals<i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i></span><b>5.70%</b>
-                    </div>
-                    <div className="fd-k on"><span>NOI gap<i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i></span><b>$132,699</b></div>
-                    <div className="fd-k"><span>Occupancy</span><b>93.3%</b></div>
-                  </div>
-                  <div className="fd-rows">
-                    <div className="fd-r"><span>Item</span><span>Pro forma</span><span>Actual</span></div>
-                    <div className="fd-r on"><span><i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i>Average rent</span><span>$1,825</span><span>$1,648</span></div>
-                    <div className="fd-r"><span>Other income / door</span><span>$62</span><span>$59</span></div>
-                    <div className="fd-r"><span>Payroll / door</span><span>$1,050</span><span>$1,062</span></div>
-                    <div className="fd-r on fd-tipped"><span><i className="fd-f"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i>Real estate taxes</span><span>$260,000</span><span>$260,000</span>
-                      <div className="fd-tip"><strong>Closer look</strong>Pro forma taxes are flat to actual. A sale often triggers a reassessment, so taxes can rise after closing.</div>
-                    </div>
-                  </div>
-                </div>
+              <p className="ix-p">The numbers worth a second look, with the questions to ask.</p>
+              <div className="fl-card" aria-label="Example: Closer Look flags on a report">
+                <div className="fl-head"><strong>Sample Gardens Apartments</strong><span>3 closer looks</span></div>
+                <ul className="fl-list">
+                  <li><i className="fl-f"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i><div><b>Cap rate on actuals is 5.70%</b><span>The broker’s 6.25% is built on pro forma income, not what’s collected today.</span></div></li>
+                  <li><i className="fl-f"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i><div><b>Pro forma rent is 11% above actual</b><span>$1,825 in the OM vs $1,648 on the rent roll. Ask how many units already lease at that rent.</span></div></li>
+                  <li><i className="fl-f"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 14.5V2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M3.5 2.6h8.2l-1.9 3 1.9 3H3.5" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></i><div><b>Taxes held flat after a sale</b><span>A sale often triggers a reassessment, so taxes can rise after closing.</span></div></li>
+                </ul>
               </div>
             </div>
           </div>
