@@ -5040,3 +5040,6 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { .tools-band .pcard-simple { transition: none; } }
 .pcard-comb-l .pcs-link { padding: 8px 14px; border: 1px solid #C9D5F0; border-radius: 999px; background: #FFFFFF; transition: background .15s, border-color .15s, color .15s; }
 .pcard-comb-l .pcs-link:hover { background: #1E3A8A; border-color: #1E3A8A; color: #FFFFFF; text-decoration: none; }
+/* Subtler sample buttons: gray outline and text until hover. */
+.tools-band .pcard-simple .pcs-link, .pcard-comb-l .pcs-link { border-color: #E2E6EE !important; color: #6B7280 !important; background: #FFFFFF; font-weight: 500 !important; font-size: 13.5px !important; }
+.tools-band .pcard-simple:hover .pcs-link, .pcard-comb-l .pcs-link:hover { background: #F3F5F9 !important; border-color: #CBD2DE !important; color: #111827 !important; }
