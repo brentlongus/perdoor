@@ -125,7 +125,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
               <div className="nxz-row nxz-mail">
                 {inbox && inbox.ready && inbox.address
                   ? <><span>Forward any email with an OM, rent roll or T12 attached to</span><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></>
-                  : <span>{inbox ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up here.' : 'Loading…'}</span>}
+                  : <span>{inbox ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the report shows up here.' : 'Loading…'}</span>}
               </div>
             ) : null}
           </Modal>
@@ -160,7 +160,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
               <span className="nx-txt"><strong>Email it in</strong>
                 {inbox && inbox.ready && inbox.address
                   ? <><small>Forward any email with an OM, rent roll or T12 attached. We’ll email you when it’s ready.</small><span className="nx-addr-row"><code className="nx-code">{inbox.address}</code><button type="button" className="btn btn-ghost nx-copy" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></span></>
-                  : <small>{inbox ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up here.' : 'Loading…'}</small>}
+                  : <small>{inbox ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the report shows up here.' : 'Loading…'}</small>}
               </span>
             </div>
           ) : null}
@@ -169,7 +169,7 @@ export default function NewXray({ onFile, onFiles, zone = false }) {
       ) : null}
       {over && document.querySelector('.dl-row') ? (
         <div className="nx-drop nx-drop-bar" aria-hidden="true"><div>{onCard ? <><strong>Drop to add it to {onCard.name}</strong><span>It runs and joins this property.</span></> : <><strong>Drop on a property to add to it</strong><span>Or drop anywhere else to start a new property.</span></>}</div></div>
-      ) : over ? <div className="nx-drop" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to run an X-Ray</strong><span>OM, rent roll or T12</span></div></div> : null}
+      ) : over ? <div className="nx-drop" aria-hidden="true"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg><strong>Drop to run a report</strong><span>OM, rent roll or T12</span></div></div> : null}
     </div>
   );
 }

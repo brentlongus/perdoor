@@ -53,7 +53,7 @@ export function HeroStart({ onFile, onFiles }) {
         <Upload size={17} color="#1E3A8A" w={2.2} /><span>Upload files</span>
       </label>
       <span className="hs-or" aria-hidden="true">or</span>
-      {over ? <span className="hs-over">Drop to start the X-Ray</span> : <PlaceFind ref={find} id="hs" onEnter={go} onType={() => setHint(false)} placeholder={narrow ? 'Address' : 'Address or property name'} button={<button type="submit" className="btn btn-primary hs-go">Try it free</button>} />}
+      {over ? <span className="hs-over">Drop to start the report</span> : <PlaceFind ref={find} id="hs" onEnter={go} onType={() => setHint(false)} placeholder={narrow ? 'Address' : 'Address or property name'} button={<button type="submit" className="btn btn-primary hs-go">Try it free</button>} />}
     </form>
     {hint ? (
       <div className="hs-hint" role="status">

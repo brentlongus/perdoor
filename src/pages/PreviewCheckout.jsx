@@ -3,10 +3,10 @@ import { useAccount, previewBilling, refreshAccount, PRICES } from '../lib/accou
 import { navigate, linkProps } from '../lib/router.js';
 
 const ITEMS = {
-  pro_month: ['perdoor Pro', '$' + PRICES.pro.month + ' a month', '10 X-Rays a month'],
-  pro_year: ['perdoor Pro', '$' + PRICES.pro.year + ' a year', '10 X-Rays a month'],
-  plus_month: ['perdoor Pro Plus', '$' + PRICES.plus.month + ' a month', '50 X-Rays a month'],
-  plus_year: ['perdoor Pro Plus', '$' + PRICES.plus.year + ' a year', '50 X-Rays a month'],
+  pro_month: ['perdoor Pro', '$' + PRICES.pro.month + ' a month', '10 reports a month'],
+  pro_year: ['perdoor Pro', '$' + PRICES.pro.year + ' a year', '10 reports a month'],
+  plus_month: ['perdoor Pro Plus', '$' + PRICES.plus.month + ' a month', '50 reports a month'],
+  plus_year: ['perdoor Pro Plus', '$' + PRICES.plus.year + ' a year', '50 reports a month'],
   single: ['One perdoor X-Ray', '$' + PRICES.single, 'Never expires'],
 };
 const safe = (s) => (s && /^\/[A-Za-z0-9/_?=&.%-]*$/.test(s) && !s.startsWith('//') ? s : '/account');

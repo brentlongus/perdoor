@@ -27,13 +27,13 @@ export default function Welcome() {
   const renews = account.renews ? new Date(account.renews).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
   const items = kind === 'paid'
     ? (paidPlan
-      ? [[account.monthly + ' X-Rays a month', renews ? 'Your plan renews ' + renews + '. Manage it anytime in your account.' : 'Manage it anytime in your account.'],
-        ['Your properties, on every device', 'Turn on “Keep my X-Rays in my account” to see them wherever you sign in.'],
+      ? [[account.monthly + ' reports a month', renews ? 'Your plan renews ' + renews + '. Manage it anytime in your account.' : 'Manage it anytime in your account.'],
+        ['Your properties, on every device', 'Turn on “Keep my reports in my account” to see them wherever you sign in.'],
         ['Questions and combined reports don’t count', 'Ask about any report and combine a property’s reports as often as you like.']]
       : [['One more X-Ray added', 'It’s ready whenever you are. Credits don’t expire.']])
-    : [[(account.left || 0) + ' X-Rays ready', 'Drop in an OM, rent roll or T12, or type an address for a location report.'],
+    : [[(account.left || 0) + ' reports ready', 'Drop in an OM, rent roll or T12, or type an address for a location report.'],
       ['Everything groups by property', 'Add a property’s other reports, then open its Combined report: one page, one link.'],
-      ['Keep it on every device', 'In your account, turn on “Keep my X-Rays” and, if you like, your original files too.']];
+      ['Keep it on every device', 'In your account, turn on “Keep my reports” and, if you like, your original files too.']];
   return (
     <Modal title={kind === 'paid' ? (paidPlan ? 'You’re on ' + account.planName : 'Thanks for your purchase') : 'Welcome to perdoor'} className="wl" onClose={close}>
       <ul className="wl-list">{items.map(([t, d]) => <li key={t}><span className="wl-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span><span><strong>{t}</strong>{d}</span></li>)}</ul>

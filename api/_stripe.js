@@ -37,7 +37,7 @@ export const CATALOG = {
   plus_year: { plan: 'plus', product: 'perdoor Pro Plus', amount: PLANS.plus.price.year, interval: 'year' },
   single: { plan: null, product: 'One perdoor X-Ray', amount: SINGLE_PRICE, interval: null },
 };
-const DESC = { 'perdoor Pro': '10 X-Rays a month', 'perdoor Pro Plus': '50 X-Rays a month, your branding on reports', 'One perdoor X-Ray': 'One X-Ray, never expires' };
+const DESC = { 'perdoor Pro': '10 reports a month', 'perdoor Pro Plus': '50 reports a month, your branding on reports', 'One perdoor X-Ray': 'One report, never expires' };
 export const planOfLookup = (k) => (CATALOG[k] && CATALOG[k].plan) || null;
 
 let cache = null;

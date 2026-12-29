@@ -88,7 +88,7 @@ export default function AddToDeal({ have, onDone, onClose }) {
   const Icon = ({ s }) => (s === 'done' ? <span className="dr-ic ok"><Check size={12} color="#FFFFFF" /></span> : s === 'fail' ? <span className="dr-ic bad"><Close size={11} color="#FFFFFF" /></span> : <span className="dr-ic spin" />);
 
   return (
-    <section className="add-deal no-print" aria-label="Add an X-Ray">
+    <section className="add-deal no-print" aria-label="Add a report">
       <div className="add-deal-head"><strong>Add to this property</strong><button type="button" className="textlink" onClick={onClose}>Close</button></div>
       <DropZone compact onFile={addFiles} onFiles={addFiles} title="Drop the OM, rent roll or T12" chip="Each file runs as its own X-Ray, is saved to Your properties and joins this report." />
       {rows.length ? (

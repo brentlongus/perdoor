@@ -247,7 +247,7 @@ export function CombinedView({ have, onAdd, stale, name, when, count, parts: raw
   const cmbTools = (
           <div className="xr-tools">
             {/* Ask lives in the floating button. */}
-            {onAdd && !(chatId && dealOf(chatId)) ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add an X-Ray</span></button> : null}
+            {onAdd && !(chatId && dealOf(chatId)) ? <button type="button" className={'btn btn-ghost tool-btn' + (adding ? ' on' : '')} aria-expanded={adding} onClick={() => setAdding(!adding)}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>+</span><span className="tool-lab">Add a report</span></button> : null}
             <DownloadMenu onPdf={pdf} onPrint={printPdf} onXlsx={parts ? xlsx : null} onCopy={parts ? () => copyText(inputsTsv(parts)) : null} printNote="Opens the PDF, ready to print" busy={busy || !parts} making={busy} />
             {canShare ? <Share openKey={inviteKey} onRoom={() => setRoomOpen(true)} align="right" title={'Combined Property Report · ' + name} text={'Combined Property Report: ' + name + (parts ? ' (' + parts.map((p) => SHORT[p.type] || p.view.title).join(', ') + ')' : '')} url={link} getFiles={getFiles} carry={attach ? '~a' + attach.id + '.' + attach.k : ''} askable getRoom={getRoom} carryRoom={GROUP_CHAT && sharedRoom ? roomTag(sharedRoom) : ''} note="Anyone with this link can see these reports and the summary. Your files are never included, and the link is encrypted so perdoor can’t read it." /> : null}
           </div>

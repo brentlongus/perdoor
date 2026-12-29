@@ -23,7 +23,7 @@ function SaveCloud() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
   const go = async () => { setBusy(true); setErr(false); try { await setSync(true); await pullNow(); } catch (e) { setErr(true); } setBusy(false); };
-  return <button type="button" className="textlink save-cloud" disabled={busy} onClick={go} aria-describedby="save-cloud-tip">{busy ? 'Saving…' : err ? 'Try again' : 'Save to the cloud'}<span id="save-cloud-tip" role="tooltip" aria-hidden="true" className="sc-tip">Right now your X-Rays are saved only in this browser. Save them to your account to see them on your phone and other computers. Your original files stay on this device.</span></button>;
+  return <button type="button" className="textlink save-cloud" disabled={busy} onClick={go} aria-describedby="save-cloud-tip">{busy ? 'Saving…' : err ? 'Try again' : 'Save to the cloud'}<span id="save-cloud-tip" role="tooltip" aria-hidden="true" className="sc-tip">Right now your reports are saved only in this browser. Save them to your account to see them on your phone and other computers. Your original files stay on this device.</span></button>;
 }
 
 // Look up an address or a property name for a Location X-Ray (same finder as the New property window).
@@ -166,7 +166,7 @@ export default function Home({ onFeedback }) {
   return (
     <main>
       {review ? <div className="rv-bar no-print" role="group" aria-label="Review the home page as"><span>View as</span>{[['', 'Automatic'], ['new', 'New visitor'], ['returning', 'Returning']].map(([v, l]) => <button key={v} type="button" className={viewAs === v ? 'on' : ''} aria-pressed={viewAs === v} onClick={() => pickView(v)}>{l}</button>)}<a href="/?review=off">Hide</a></div> : null}
-      {/* Signed-in home: a slim header that stays at the top while the X-Rays scroll under it. */}
+      {/* Signed-in home: a slim header that stays at the top while the reports scroll under it. */}
       {returning ? <header className={'home-head no-print' + (scrolled ? ' scrolled' : '')}><div className="wrap home-head-in"><span className="hero-logo"><ProductMark width={104} /><BetaTag /></span><span className="home-head-r"><FeedbackBtn /><AccountNav /></span></div></header> : null}
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2 hero-solo')} aria-label="Upload a document">
@@ -191,11 +191,11 @@ export default function Home({ onFeedback }) {
       <HomeSponsor />
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
-          <section className="recent" aria-label="Your recent X-Rays">
-            <div className="recent-head rh-clean"><h2 className="rh-title">Your properties<span id="rh-count" className="rh-count" /></h2><span className="rh-right"><span id="rh-sort" /><NewXray zone onFile={onFile} onFiles={onFiles} />{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' X-Rays from your email were added.'}</p> : null}
+          <section className="recent" aria-label="Your recent reports">
+            <div className="recent-head rh-clean"><h2 className="rh-title">Your properties<span id="rh-count" className="rh-count" /></h2><span className="rh-right"><span id="rh-sort" /><NewXray zone onFile={onFile} onFiles={onFiles} />{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' reports from your email were added.'}</p> : null}
             {combining ? <p className="recent-hint">Tick the reports to put together, then make one report from them. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
-            {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your properties" aria-label="Search your X-Rays" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
+            {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your properties" aria-label="Search your reports" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}
             {(combining ? [shown.filter((g) => g.r.starred), shown.filter((g) => !g.r.starred)] : []).filter((part) => part.length).map((part, pi) => (
             <div key={pi} className="recent-part">
             {!pi && part[0].r.starred ? <p className="recent-group">Starred</p> : null}
@@ -214,7 +214,7 @@ export default function Home({ onFeedback }) {
                     <button type="button" className={'recent-star' + (r.starred ? ' on' : '')} aria-pressed={!!r.starred} aria-label={(r.starred ? 'Unstar ' : 'Star ') + r.name} title={r.starred ? 'Starred: kept at the front' : 'Star to keep it'} onClick={() => setRecent(toggleStar(r.id))}>
                       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9z" fill={r.starred ? '#1E3A8A' : 'none'} stroke={r.starred ? '#1E3A8A' : 'currentColor'} strokeWidth="1.8" strokeLinejoin="round" /></svg>
                     </button>
-                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent X-Rays'} title="Remove" onClick={() => setConfirming(r.id)}><Close size={13} /></button>
+                    <button type="button" className="recent-x" aria-label={'Remove ' + r.name + ' from recent reports'} title="Remove" onClick={() => setConfirming(r.id)}><Close size={13} /></button>
                     </>}
                     {confirming === r.id ? (
                       <div className="recent-confirm" role="alertdialog" aria-label={'Remove ' + r.name + '?'} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>
@@ -241,8 +241,8 @@ export default function Home({ onFeedback }) {
         {!recent.length && compact ? <section className="recent" aria-label="Your properties"><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2><span className="rh-right"><NewXray zone onFile={onFile} onFiles={onFiles} /></span></div><p className="recent-empty">Your reports will show here after you run one. Press New property to start with an OM, rent roll, T12 or an address.</p></section> : null}
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
-        <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2><p className="tools-sub">Run just one report, or add more for the same property and get them all together in the Combined Property Report.</p></div>
+        <section className="tools-band" aria-label="Screen it four ways" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <div className="tools-lead"><h2 className="h2-big">Screen it <span className="accent">four ways</span></h2><p className="tools-sub">Run just one report, or add more for the same property and get them all together in the Combined Property Report.</p></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard pcard-simple">

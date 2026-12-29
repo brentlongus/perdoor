@@ -55,7 +55,7 @@ export default function OriginalFiles({ d, currentId, onClose }) {
   const remove = async () => { setBusy('rm'); setMsg(''); try { await vaultDelete(toRemove.map((f) => f.fk)); setMsg('Removed from your account. ' + (toRemove.some((f) => f.local) ? 'This browser still has its copy.' : '')); } catch (e) { setMsg('That didn’t remove. Try again.'); } setBusy(''); setTick(tick + 1); };
   return (
     <Modal title="Original files" className="ofm" onClose={onClose}>
-      {!files ? <p className="ofm-note">Looking for the files…</p> : !files.length ? <p className="ofm-note">The original files aren’t in this browser. They’re on the device that ran the X-Rays{vs && vs.ready && !vs.on ? ', unless you turn on Keep my original files in your account' : ''}.</p> : <>
+      {!files ? <p className="ofm-note">Looking for the files…</p> : !files.length ? <p className="ofm-note">The original files aren’t in this browser. They’re on the device that ran the reports{vs && vs.ready && !vs.on ? ', unless you turn on Keep my original files in your account' : ''}.</p> : <>
         <p className="ofm-note">{vaultOn ? 'Check the ones you want. Files kept in your account open on any device where you sign in.' : vs && vs.ready ? <>Kept in this browser only. To have them on any device, turn on <a className="textlink" {...linkProps('/account')} onClick={onClose}>Keep my original files</a> in your account.</> : 'Kept in this browser only. Check the ones you want.'}</p>
         {files.length > 1 ? <label className="ofm-all"><input type="checkbox" checked={!!all} onChange={() => setPick(all ? {} : Object.fromEntries(files.map((f) => [f.id, true])))} />Select all</label> : null}
         <ul className="ofm-list">

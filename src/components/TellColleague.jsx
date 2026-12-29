@@ -8,7 +8,7 @@ const SITE = 'https://perdoor.com';
 const MSG_FREE = 'Free tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Run it on perdoor.com.';
 export default function TellColleague() {
   const { paywall } = useAccount();
-  const MSG = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 X-Rays are free. Run it on perdoor.com.' : MSG_FREE;
+  const MSG = paywall ? 'Tool I’ve been using: drop in an OM, rent roll or T12 and get a clean summary in about 90 seconds. Your first 3 reports are free. Run it on perdoor.com.' : MSG_FREE;
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
   const copy = async () => {

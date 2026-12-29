@@ -154,8 +154,8 @@ export default function DealRun() {
 
           {gate ? (
             <div className="dr-gate">
-              <strong>{gate === 'signin' ? 'Sign in to run these X-Rays.' : 'You don’t have enough X-Rays left for every file.'}</strong>
-              <span>{gate === 'signin' ? 'Use your email; it takes a minute.' : 'This property needs ' + files.length + ' X-Rays.'} <a className="textlink" {...linkProps(gate === 'signin' ? '/signin' : '/pricing')}>{gate === 'signin' ? 'Sign in' : 'See plans'}</a></span>
+              <strong>{gate === 'signin' ? 'Sign in to run these reports.' : 'You don’t have enough reports left for every file.'}</strong>
+              <span>{gate === 'signin' ? 'Use your email; it takes a minute.' : 'This property needs ' + files.length + ' reports.'} <a className="textlink" {...linkProps(gate === 'signin' ? '/signin' : '/pricing')}>{gate === 'signin' ? 'Sign in' : 'See plans'}</a></span>
             </div>
           ) : null}
 

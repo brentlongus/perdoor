@@ -33,7 +33,7 @@ export default function Gate({ kind, fileName, onReady }) {
     return (
       <section className="gate" aria-label="Sign in to continue">
         {file}
-        <SignInForm title={guestUsed() >= GUEST_FREE ? 'Sign in to keep going' : 'Sign in to X-Ray this file'} blurb={guestUsed() >= GUEST_FREE ? `You’ve used your ${GUEST_FREE} free X-Rays as a guest. Sign in with your email for ${PRICES.free.xrays} more, free. No password and no card.` : `Your first ${PRICES.free.xrays} X-Rays are free. No password and no card, just your email.`} onDone={(a) => onReady(a)} />
+        <SignInForm title={guestUsed() >= GUEST_FREE ? 'Sign in to keep going' : 'Sign in to run this file'} blurb={guestUsed() >= GUEST_FREE ? `You’ve used your ${GUEST_FREE} free reports as a guest. Sign in with your email for ${PRICES.free.xrays} more, free. No password and no card.` : `Your first ${PRICES.free.xrays} reports are free. No password and no card, just your email.`} onDone={(a) => onReady(a)} />
       </section>
     );
   }
@@ -42,13 +42,13 @@ export default function Gate({ kind, fileName, onReady }) {
     <section className="gate wide" aria-label="Pick a plan to continue">
       {file}
       <div className="gate-head">
-        <h2>{free ? `You’ve used your ${PRICES.free.xrays} free X-Rays` : 'You’ve used this month’s X-Rays'}</h2>
+        <h2>{free ? `You’ve used your ${PRICES.free.xrays} free reports` : 'You’ve used this month’s reports'}</h2>
         <p>{free ? 'Pick a plan to X-Ray this file, or buy just this one.' : 'Buy one more X-Ray, or move up a plan.'} Checkout opens in a new tab, and this page carries on by itself when you’re done.</p>
       </div>
       {waiting ? <p className="signin-wait"><Spinner size={14} /> Waiting for your payment to go through…</p> : null}
       <div className="gate-single">
-        <span><strong>Just this file</strong> · one X-Ray for ${PRICES.single}, no subscription</span>
-        <button type="button" className="btn btn-primary" disabled={busy === 'single'} onClick={() => pick('single')}>{busy === 'single' ? 'Opening…' : 'Buy one X-Ray · $' + PRICES.single}</button>
+        <span><strong>Just this file</strong> · one report for ${PRICES.single}, no subscription</span>
+        <button type="button" className="btn btn-primary" disabled={busy === 'single'} onClick={() => pick('single')}>{busy === 'single' ? 'Opening…' : 'Buy one report · $' + PRICES.single}</button>
       </div>
       <div className="gate-plans-head"><strong>Or pick a plan</strong><IntervalSwitch value={interval} onChange={setIvl} /></div>
       <PlanCards interval={interval} current={account ? account.plan : 'free'} onPick={pick} busy={busy} compact hideFree />

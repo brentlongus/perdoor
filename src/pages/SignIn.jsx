@@ -40,7 +40,7 @@ export default function SignIn({ search }) {
         <div className="signin done">
           <span className="signin-ic ok"><Check size={20} color="#FFFFFF" /></span>
           <h2>You’re signed in</h2>
-          <p>If you started an X-Ray in another tab, it’s carrying on there now. You can close this tab.</p>
+          <p>If you started a report in another tab, it’s carrying on there now. You can close this tab.</p>
           <div className="signin-row"><a className="btn btn-primary" {...linkProps('/')}>Go to perdoor</a><a className="btn btn-ghost" {...linkProps('/account')}>Your account</a></div>
         </div>
       </main>

@@ -96,9 +96,9 @@ export default function Share({ title, text, url, note, align, getFiles, carry, 
     <div ref={box} style={{ position: 'relative', display: 'inline-flex' }}>
       <button type="button" className="btn btn-primary" onClick={() => { if (!open) track('share_open'); setOpen((o) => !o); }} aria-expanded={open} disabled={!url}><ShareI size={17} /><span className="tool-lab">{url ? 'Share' : 'Preparing link…'}</span></button>
       {open && (
-        <div role="dialog" aria-label="Share this X-Ray" className={'share-pop' + (align === 'right' ? ' right' : '')}>
+        <div role="dialog" aria-label="Share this report" className={'share-pop' + (align === 'right' ? ' right' : '')}>
           <div className="sh-head">
-            <div><strong>Share this X-Ray</strong><span>{title}</span></div>
+            <div><strong>Share this report</strong><span>{title}</span></div>
             <button type="button" className="btn-reset sh-x" aria-label="Close" onClick={() => setOpen(false)}><Close size={15} /></button>
           </div>
           {mustSignIn ? (

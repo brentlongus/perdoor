@@ -6,7 +6,7 @@ import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
 import { locationSnapshot, aerialFor, placesFor, LocError } from './_location.js';
 import { redis } from './_store.js';
-const GUEST_FREE = 3; // X-Rays a guest can run before signing in
+const GUEST_FREE = 3; // reports a guest can run before signing in
 import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
 import { betaOn, inviteOf, inviteOk, countUse } from './_beta.js';
 
@@ -51,12 +51,12 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || '';
   if (chatMode && (typeof question !== 'string' || question.trim().length < 2)) return fail(res, 400, 'Type a question first.');
   const blocked = await checkLimits(ip, askMode || sumMode || chatMode ? 'ask' : 'xray').catch(() => null);
-  if (blocked === 'cap') return fail(res, 429, 'perdoor has hit its daily limit for free X-Rays. Please come back tomorrow. Sorry about that.');
-  if (blocked === 'person') return fail(res, 429, askMode || chatMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free X-Rays. Please come back tomorrow.');
+  if (blocked === 'cap') return fail(res, 429, 'perdoor has hit its daily limit for free reports. Please come back tomorrow. Sorry about that.');
+  if (blocked === 'person') return fail(res, 429, askMode || chatMode ? 'You’ve reached today’s limit for questions. Please come back tomorrow.' : 'You’ve reached today’s limit for free reports. Please come back tomorrow.');
   // Paid plans: every X-Ray needs a signed-in account with an X-Ray left. Questions need sign-in but aren't counted.
   // Email it in runs X-Rays in-process for a known account (api/_inbound.js); HTTP requests can't set this.
   let acct = req.__acct || null;
-  if (acct && paywallOn() && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
+  if (acct && paywallOn() && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
   // Guests get GUEST_FREE X-Rays with no account (counted per network, for 90 days); then they sign in (free) to keep going.
   let guest = null;
   if (!acct && (paywallOn() || isPreview(req))) {
@@ -65,9 +65,9 @@ export default async function handler(req, res) {
       guest = 'gx:' + (isPreview(req) ? 'pv:' : '') + createHash('sha256').update('perdoor-guest|' + ip).digest('base64url').slice(0, 22);
       if (!askMode && !sumMode && !chatMode) {
         const [n] = (await redis([['GET', guest]])) || [];
-        if (Number(n) >= GUEST_FREE) return res.status(401).json({ error: 'You’ve used your ' + GUEST_FREE + ' free X-Rays. Sign in with your email to keep going. It’s free.', code: 'signin', guestUsed: Number(n) });
+        if (Number(n) >= GUEST_FREE) return res.status(401).json({ error: 'You’ve used your ' + GUEST_FREE + ' free reports. Sign in with your email to keep going. It’s free.', code: 'signin', guestUsed: Number(n) });
       }
-    } else if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your X-Rays.', code: 'upgrade', account: publicAccount(acct) });
+    } else if (!askMode && !sumMode && !chatMode && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports.', code: 'upgrade', account: publicAccount(acct) });
   }
   // Private beta: X-Rays and questions need an invite or an account. Lookups (places, aerials) above stay open.
   const invite = inviteOf(req, body);
@@ -87,7 +87,7 @@ export default async function handler(req, res) {
       const msg = await client.messages.create({
         model: MODEL,
         max_tokens: 900,
-        system: `You write the executive summary for a combined perdoor.com report on one multifamily property. You get the figures and notes from several perdoor X-Rays of the same deal (any of: OM, rent roll, T12, location snapshot).
+        system: `You write the executive summary for a combined perdoor.com report on one multifamily property. You get the figures and notes from several perdoor reports of the same deal (any of: OM, rent roll, T12, location snapshot).
 Write for a lender, broker or buyer who wants the deal on one screen:
 - First, one paragraph of 3 to 5 sentences: what the property is and where, the price and price per door if known, what the actual operations show, and how the location supports it.
 - Then a line that says exactly "What stands out" followed by 3 to 5 lines that each start with "- ". Favor points that only show up by reading the reports together: the OM's claims against the T12 or rent roll (NOI, occupancy, rents, units), rents against the area's median rent and incomes, and figures that don't agree between reports.

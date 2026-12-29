@@ -11,13 +11,13 @@ const STEPS = [
   ['Your browser prepares the file', 'Large PDFs are compressed on your own device. Spreadsheets are turned into plain text there too.'],
   ['The AI reads it once', 'perdoor sends the file to Anthropic’s AI to read the numbers. perdoor does not save the file anywhere.'],
   ['perdoor does the math', 'The AI only pulls out the figures. Every calculation (cap rates, per-door figures, gaps) runs in your browser.'],
-  ['The summary comes back to you', 'It is kept in this browser, in your recent X-Rays, until you remove it or clear your data below. If you sign in and turn on “Keep my X-Rays in my account”, a copy is kept in your account too.'],
+  ['The summary comes back to you', 'It is kept in this browser, in your recent reports, until you remove it or clear your data below. If you sign in and turn on “Keep my reports in my account”, a copy is kept in your account too.'],
 ];
 const ROWS = [
   ['Your uploaded file', 'Not stored by perdoor', 'Read once to build your summary, then discarded. A copy stays in this browser with your saved report, so you can attach it when sharing if you choose'],
   ['Kept original files', 'Only if you turn it on', 'With “Keep my original files in my account” on, each file is encrypted in your browser with your account’s own key before it’s uploaded, so storage holds only scrambled bytes. Only you, signed in, can open them. Up to 1 GB. Delete one from Original files, or all of them in your account, anytime'],
-  ['Your report', 'In this browser', 'Saved in your recent X-Rays on this device. perdoor has no copy unless you sign in and turn on “Keep my X-Rays in my account”, so they show on your other devices. Original files are kept only if you also turn on “Keep my original files”'],
-  ['Your account', 'Only if you sign in', 'Your email, your plan, how many X-Rays you’ve used and a short activity list: the type of report and the date, never the property or figures'],
+  ['Your report', 'In this browser', 'Saved in your recent reports on this device. perdoor has no copy unless you sign in and turn on “Keep my reports in my account”, so they show on your other devices. Original files are kept only if you also turn on “Keep my original files”'],
+  ['Your account', 'Only if you sign in', 'Your email, your plan, how many reports you’ve used and a short activity list: the type of report and the date, never the property or figures'],
   ['Shared links', 'Encrypted copy', 'Only when you press Share. Scrambled in your browser with a key that stays in the link, so perdoor can’t read it. The card preview text (property name and two headline figures) is readable so link previews work'],
   ['Attached files', 'Encrypted, 30 days', 'Only if you switch on “Include the original files” when sharing. Scrambled in your browser with a key that stays in the link, so perdoor can’t read them. Deleted after 30 days, or right away if you switch it off'],
   ['Emailed-in files', 'Not stored by perdoor', 'Only if you forward an email to your perdoor address. Each file is read once and discarded. The X-Ray result is kept encrypted until you next open perdoor (at most 7 days), then it becomes a normal saved report and perdoor’s copy is deleted'],
@@ -56,7 +56,7 @@ export default function YourData() {
       </section>
 
       <section className="xr-sec"><h2>Clear my data</h2>
-        <p className="ex-p">Removes your recent X-Rays, the original files kept with them, and the unit counts and addresses perdoor remembered for your properties, from this browser. It can’t be undone. Shared links you already sent keep working.</p>
+        <p className="ex-p">Removes your recent reports, the original files kept with them, and the unit counts and addresses perdoor remembered for your properties, from this browser. It can’t be undone. Shared links you already sent keep working.</p>
         <div style={{ marginTop: 14 }}>{cleared ? <p role="status" className="yd-done">Cleared. Nothing from perdoor is left in this browser.</p> : <button type="button" className="btn btn-primary" onClick={clear}>Clear my data</button>}</div>
       </section>
 

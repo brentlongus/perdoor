@@ -13,12 +13,12 @@ const fmtDate = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'sh
 const firstOfNext = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const shortDate = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const KIND = { om: 'OM X-Ray', rent_roll: 'Rent roll X-Ray', t12: 'T12 X-Ray', location: 'Location X-Ray' };
-const FROM = { free: 'free X-Ray', plan: 'monthly X-Ray', credit: 'single X-Ray you bought' };
+const FROM = { free: 'free report', plan: 'monthly report', credit: 'single report you bought' };
 const money = (c) => (c ? '$' + (c / 100).toFixed(c % 100 ? 2 : 0) : '');
 const PLAN_NAMES = { pro: 'Pro', plus: 'Pro Plus' };
 function activityText(e) {
   if (e.ev === 'xray') return [KIND[e.kind] || 'X-Ray', 'Used a ' + (FROM[e.from] || 'X-Ray')];
-  if (e.ev === 'single') return ['Bought one X-Ray', money(e.amount || 500)];
+  if (e.ev === 'single') return ['Bought one report', money(e.amount || 500)];
   if (e.ev === 'plan') return ['Started ' + (PLAN_NAMES[e.plan] || 'a plan'), e.interval === 'year' ? 'Annual' : e.interval === 'month' ? 'Monthly' : ''];
   if (e.ev === 'ended') return [(PLAN_NAMES[e.plan] || 'Plan') + ' ended', 'Back on Free'];
   if (e.ev === 'paid') return [e.reason === 'subscription_cycle' ? 'Plan renewed' : 'Plan payment', money(e.amount)];
@@ -60,7 +60,7 @@ function MailIn() {
       {info && info.ready && info.address ? <>
         <p className="acct-line muted" style={{ margin: '4px 0 10px' }}>Forward any email with an OM, rent roll or T12 attached to your private address. The X-Ray shows up in Your properties and we email you when it’s ready. Only email from your sign-in address is read, and files aren’t kept.</p>
         <div className="mailin-row"><code className="nx-code">{info.address}</code><button type="button" className="btn btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
-      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the X-Ray shows up in Your properties.' : 'Loading…'}</p>}
+      </> : <p className="acct-line muted" style={{ margin: '4px 0 0' }}>{info ? 'Coming soon: forward an email with an OM, rent roll or T12 attached, and the report shows up in Your properties.' : 'Loading…'}</p>}
     </section>
   );
 }
@@ -91,7 +91,7 @@ export default function Account({ search }) {
   const saveName = async (e) => { e.preventDefault(); try { await setPrefs({ name: String(nameIn || '').trim() }); setNameSaved(true); setTimeout(() => setNameSaved(false), 2000); } catch (x) { /* ignore */ } };
   const toggleSync = async (want) => {
     setSyncErr('');
-    if (!want && !window.confirm('Stop keeping your X-Rays in your account? The copy in your account is deleted. The X-Rays in this browser stay.')) return;
+    if (!want && !window.confirm('Stop keeping your reports in your account? The copy in your account is deleted. The reports in this browser stay.')) return;
     setSyncBusy(true);
     try { await setSync(want); if (want) await pullNow(); } catch (e) { setSyncErr(e.message); }
     setSyncBusy(false);
@@ -107,13 +107,13 @@ export default function Account({ search }) {
   const a = account;
   const isFree = a.plan === 'free';
   const usedLine = isFree
-    ? `${Math.max(0, a.freeTotal - a.freeUsed)} of ${a.freeTotal} free X-Rays left`
-    : `${a.planLeft} of ${a.monthly} X-Rays left this month · resets ${a.resets ? shortDate(a.resets) : firstOfNext()}`;
+    ? `${Math.max(0, a.freeTotal - a.freeUsed)} of ${a.freeTotal} free reports left`
+    : `${a.planLeft} of ${a.monthly} reports left this month · resets ${a.resets ? shortDate(a.resets) : firstOfNext()}`;
   const pct = isFree ? Math.min(1, a.freeUsed / a.freeTotal) : Math.min(1, a.usedMonth / Math.max(1, a.monthly));
 
   return (
     <main className="tool-main narrow acct">
-      {paid ? <p className="acct-paid" role="status"><span className="signin-ic ok sm"><Check size={14} color="#FFFFFF" /></span>Thanks, your payment went through. If you were in the middle of an X-Ray, go back to that tab: it carries on by itself.</p> : null}
+      {paid ? <p className="acct-paid" role="status"><span className="signin-ic ok sm"><Check size={14} color="#FFFFFF" /></span>Thanks, your payment went through. If you were in the middle of a report, go back to that tab: it carries on by itself.</p> : null}
       <h1 className="page-title">Your account</h1>
       <p className="page-blurb">{a.email}</p>
 
@@ -127,20 +127,20 @@ export default function Account({ search }) {
         </div>
         <div className="acct-meter" aria-hidden="true"><span style={{ width: (pct * 100).toFixed(1) + '%' }} /></div>
         <p className="acct-line">{usedLine}</p>
-        {a.credits > 0 ? <p className="acct-line">{a.credits} single X-Ray{a.credits === 1 ? '' : 's'} saved, used after your {isFree ? 'free' : 'monthly'} X-Rays. They never expire.</p> : null}
+        {a.credits > 0 ? <p className="acct-line">{a.credits} single report{a.credits === 1 ? '' : 's'} saved, used after your {isFree ? 'free' : 'monthly'} reports. They never expire.</p> : null}
         {!isFree && a.renews ? <p className="acct-line muted">{a.cancelAt ? `Your plan ends ${fmtDate(a.cancelAt)}.` : `Renews ${fmtDate(a.renews)}.`}{a.status === 'past_due' ? ' Your last payment didn’t go through. Update your card under Billing.' : ''}</p> : null}
         <div className="acct-actions">
-          <button type="button" className="btn btn-ghost" disabled={busy === 'checkoutsingle'} onClick={() => go('checkout', 'single')}>{busy === 'checkoutsingle' ? 'Opening…' : `Buy one X-Ray · $${PRICES.single}`}</button>
+          <button type="button" className="btn btn-ghost" disabled={busy === 'checkoutsingle'} onClick={() => go('checkout', 'single')}>{busy === 'checkoutsingle' ? 'Opening…' : `Buy one report · $${PRICES.single}`}</button>
           {a.billing ? <button type="button" className="btn btn-ghost" disabled={busy === 'portal'} onClick={() => go('portal')}>{busy === 'portal' ? 'Opening…' : 'Billing and receipts'}</button> : null}
         </div>
         {err ? <p className="signin-err" role="alert">{err}</p> : null}
       </section>
 
-      <section className="acct-card" aria-label="Your X-Rays on other devices">
-        <label className="signin-check"><input type="checkbox" checked={!!a.sync} disabled={syncBusy} onChange={(e) => toggleSync(e.target.checked)} /> Keep my X-Rays in my account</label>
+      <section className="acct-card" aria-label="Your reports on other devices">
+        <label className="signin-check"><input type="checkbox" checked={!!a.sync} disabled={syncBusy} onChange={(e) => toggleSync(e.target.checked)} /> Keep my reports in my account</label>
         <p className="acct-line muted">{a.sync
-          ? 'Your X-Rays show on any device where you sign in. Your account keeps the reports, your underwriting and notes. Original files are kept only if you turn that on below. Turn this off to delete that copy.'
-          : 'Off: your X-Rays stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes. Original files are kept only if you turn that on below.'}</p>
+          ? 'Your reports show on any device where you sign in. Your account keeps the reports, your underwriting and notes. Original files are kept only if you turn that on below. Turn this off to delete that copy.'
+          : 'Off: your reports stay in this browser only. Turn it on to see them on your other devices. Your account would keep the reports, your underwriting and notes. Original files are kept only if you turn that on below.'}</p>
         {syncErr ? <p className="signin-err" role="alert">{syncErr}</p> : null}
       </section>
 
@@ -167,7 +167,7 @@ export default function Account({ search }) {
       <section className="acct-card" aria-label="Activity">
         <p className="sec-label" style={{ margin: 0 }}>Activity</p>
         {activity == null ? <p className="acct-line muted"><Spinner size={14} /> Loading…</p>
-          : !activity.length ? <p className="acct-line muted">Your X-Rays and purchases will show here.</p>
+          : !activity.length ? <p className="acct-line muted">Your reports and purchases will show here.</p>
           : <>
             <ul className="acct-act">
               {(allAct ? activity : activity.slice(0, 8)).map((e, i) => { const [what, how] = activityText(e); return <li key={i}><span className="acct-act-d">{shortDate(e.t)}</span><span className="acct-act-w">{what}</span><span className="acct-act-h">{how}</span></li>; })}

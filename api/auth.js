@@ -156,7 +156,7 @@ export default async function handler(req, res) {
       const list = Array.isArray(b.put.list) ? b.put.list.slice(0, 60) : [];
       const gone = Array.isArray(b.put.gone) ? b.put.gone.slice(-200).map((g) => ({ k: String((g && g.k) || '').slice(0, 300), at: Number(g && g.at) || 0 })) : [];
       const json = JSON.stringify({ list, gone, at: Date.now() });
-      if (json.length > 900000) return res.status(413).json({ error: 'Too much to keep in your account. Remove a few X-Rays and try again.' });
+      if (json.length > 900000) return res.status(413).json({ error: 'Too much to keep in your account. Remove a few reports and try again.' });
       await redis([['SET', 'rpts:' + a.id, json]]);
       return res.status(200).json({ ok: true });
     }
@@ -187,7 +187,7 @@ function signInHtml(url, code) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border:1px solid #E4E8F0;border-radius:12px">
 <tr><td style="padding:32px 32px 8px;font-size:20px;font-weight:700;letter-spacing:-0.02em"><span style="color:#4B5563">per</span><span style="color:#1E3A8A">door</span></td></tr>
-<tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.55;color:#1F2937">Click below to sign in to perdoor. If you started an X-Ray, it carries on in the tab you left open.</td></tr>
+<tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.55;color:#1F2937">Click below to sign in to perdoor. If you started a report, it carries on in the tab you left open.</td></tr>
 <tr><td style="padding:24px 32px"><a href="${esc(url)}" style="display:inline-block;background:#1E3A8A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px">Sign in to perdoor</a></td></tr>
 <tr><td style="padding:0 32px 8px;font-size:14px;color:#55554F">Or enter this code:</td></tr>
 <tr><td style="padding:0 32px 24px;font-size:28px;font-weight:700;letter-spacing:0.18em;color:#0F172A">${esc(code)}</td></tr>
