@@ -78,10 +78,10 @@ const BLURB = {
   location: 'Maps, people, incomes and rents nearby.',
 };
 const FEATS = [
-  { ill: 'flags', t: 'Catch the key issues right away', d: 'Every report flags the numbers that don’t add up, lists what’s missing, and gives you the questions to ask the seller.' },
-  { ill: 'speed', t: 'Fast screen, head start on underwriting', d: 'Screen any asset in about 90 seconds. When the deal calls for it, download the numbers to Excel and pick up your full underwriting from there.' },
-  { ill: 'share', t: GROUP_CHAT ? 'Share a live link and collaborate' : 'Share it in one link', d: GROUP_CHAT ? 'Send any report as one link. Your team opens it with no account, and talks the deal through right on the report.' : 'Send any report as one link, with or without the original files. Anyone can open it, no account needed.' },
-  { ill: 'loc', t: 'Location resources built in', d: 'Owner, tax, parcel and listing links for every address, plus maps, the census profile and what’s nearby.' },
+  { ill: 'flags', t: 'Catch the key issues right away', d: 'Every report flags the numbers that don’t add up and the questions to ask.' },
+  { ill: 'speed', t: 'Fast screen, head start on underwriting', d: 'Screen in about 90 seconds, then take the numbers to Excel for full underwriting.' },
+  { ill: 'share', t: GROUP_CHAT ? 'Share a live link and collaborate' : 'Share it in one link', d: GROUP_CHAT ? 'Send any report as one link. Your team opens it with no account, and talks the deal through right on the report.' : 'Send any report as one link. Anyone can open it, no account needed.' },
+  { ill: 'loc', t: 'Location resources built in', d: 'Owner, tax, parcel and listing links for every address, plus maps and demographics.' },
   EMAIL_IN ? { ill: 'mail', t: 'Email it in', d: 'Forward any email with an OM, rent roll or T12 attached. The X-Ray lands in your list, and we email you when it’s ready.' } : null,
 ];
 const SAMPLE_ASK = { key: 'sample:deal', sample: true, name: 'Sample Gardens Apartments', title: 'Sample deal', att: null, obj: { t: 'combined', p: [{ t: 'om', d: SAMPLE_OM }, { t: 'rent_roll', d: SAMPLE_RENT_ROLL }, { t: 't12', d: SAMPLE_T12 }, { t: 'location', d: SAMPLE_LOCATION }] } };
@@ -341,7 +341,8 @@ export default function Home({ onFeedback }) {
             </div>
           </div>
         </section> : null}
-        <section className="feat-strip" aria-label="Also included">
+        <h2 className="feat-head">Built for how deals actually move</h2>
+        <section className="feat-strip" aria-label="Built for how deals actually move">
           {FEATS.filter(Boolean).map((f) => (
             <div key={f.t} className="feat">
               <span className="feat-ill" aria-hidden="true"><svg viewBox="0 0 170 76" width="170" height="76">{ILL[f.ill]}</svg></span>
@@ -351,6 +352,13 @@ export default function Home({ onFeedback }) {
           ))}
         </section>
         {NEWSLETTER ? <Subscribe src="home" /> : null}
+        {!returning ? (
+          <section className="end-cta" aria-labelledby="end-cta-h">
+            <h2 id="end-cta-h">Ready to screen your next deal?</h2>
+            <p className="end-cred">Built by a multifamily veteran with 35 years of deals behind it.</p>
+            <button type="button" className="hb-cta" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); window.dispatchEvent(new Event('perdoor:start')); }}>Try it free <Arrow size={16} /></button>
+          </section>
+        ) : null}
         {returning ? <div className="home-tour home-tour-end"><button type="button" className="btn btn-ghost" onClick={hideTour}><span aria-hidden="true">↑</span> Back to Your properties</button></div> : null}
         </>}
 

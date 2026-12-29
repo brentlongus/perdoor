@@ -111,6 +111,8 @@ export function MiniReport({ type }) {
 export function HeroButtonStart({ onFile, onFiles }) {
   const [open, setOpen] = useState(false);
   const find = useRef(null);
+  // "Try it free" at the bottom of the page scrolls up and opens the drop area here.
+  useEffect(() => { const on = () => setOpen(true); window.addEventListener('perdoor:start', on); return () => window.removeEventListener('perdoor:start', on); }, []);
   // Dragging a file onto the page opens the drop area by itself.
   useEffect(() => { if (open) return undefined; const on = (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) setOpen(true); }; window.addEventListener('dragenter', on); return () => window.removeEventListener('dragenter', on); }, [open]);
   const go = async () => { const r = find.current && await find.current.submit(); if (r) navigate('/location-xray?street=' + encodeURIComponent(r.street) + '&zip=' + r.zip); };

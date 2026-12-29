@@ -5069,3 +5069,17 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 /* Try it free: amber on the navy hero. */
 .hb-cta { background: #FFC845; color: #0F172A; }
 .hb-cta:hover { background: #FFD46B; }
+/* Features heading. */
+.feat-head { margin: 8px 0 -4px; font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.02em; color: #0F172A; }
+.feat > span:last-child { min-height: 3em; }
+/* Closing call to action before the footer. */
+.end-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 24px 0 8px; padding: 48px 24px 52px; border-radius: 24px; background: linear-gradient(160deg, #1E3A8A 0%, #172E6E 100%); text-align: center; color: #FFFFFF; }
+.end-cta h2 { margin: 0; font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.02em; color: #FFFFFF; }
+.end-cred { margin: 0 0 14px; font-size: 15.5px; color: #C9D3EA; }
+@media (max-width: 640px) { .end-cta { padding: 36px 20px 40px; border-radius: 18px; } .end-cta .hb-cta { align-self: center; } }
+/* Chat example: a little lower and wider so it balances the flags. */
+.ask-band .ask-demo-body { padding-top: 14px !important; }
+.ask-band .chat-arow .ad-ans { max-width: 100% !important; flex: 1; }
+.ask-band .chat-a { max-width: 100% !important; }
+.feat-head + .feat-strip { padding-top: 0 !important; margin-top: -24px !important; padding-bottom: 8px !important; }
+.end-cta { margin-top: 8px !important; }
