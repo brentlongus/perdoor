@@ -265,7 +265,7 @@ export default function Home({ onFeedback }) {
               <article key={t.id} className="pcard pcard-simple">
                 <span className="pcs-ic" aria-hidden="true">{ICON[t.type]}</span><h3 className="pcs-name"><b>{t.main}</b> <span className="pcs-x">X-Ray</span></h3>
                 <p className="pcs-blurb">{BLURB[t.type]}</p>
-                <a className="pcs-link" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>See a sample <Arrow size={13} /></a>
+                <a className="pcs-link" {...linkProps(t.path + '?sample=1')} aria-label={'Open the sample ' + t.name}>{t.main} sample <Arrow size={13} /></a>
               </article>
             ))}
           </div>
@@ -275,7 +275,7 @@ export default function Home({ onFeedback }) {
             <div className="pcard-comb-l">
               <span className="pcs-comb-head"><span className="pcs-ic pcs-ic-comb" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="11" width="13" height="13" rx="2.5" fill="#FFFFFF" fillOpacity=".25" /><rect x="5.5" y="7.5" width="13" height="13" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeOpacity=".5" strokeWidth="1.4" /><rect x="9" y="4" width="13" height="13" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeOpacity=".75" strokeWidth="1.4" /><rect x="12.5" y="0.75" width="12.75" height="12.75" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeWidth="1.6" /><path d="M16 5h6M16 7.5h6M16 10h4" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" /></svg></span><h3 className="pcs-name"><b>Combined</b> <span className="pcs-x pcs-x-comb">Property Report</span></h3></span>
               <p className="pcard-comb-sub">Every report for the property in one document, with a short read on the deal.</p>
-              <button type="button" className="pcs-link" onClick={openSampleProperty}>See the full sample <Arrow size={13} /></button>
+              <button type="button" className="pcs-link" onClick={openSampleProperty}>Combined sample <Arrow size={13} /></button>
             </div>
           </article>
 
