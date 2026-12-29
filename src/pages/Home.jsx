@@ -60,6 +60,14 @@ const ILL = {
   loc: <><rect x="10" y="8" width="150" height="60" rx="6" fill="#fff" stroke="#D5DCEB" /><path d="M10 46c30-10 50 8 80-4s50-6 70-2" stroke="#D9DFEC" strokeWidth="7" fill="none" /><path d="M58 8v60M112 8v60" stroke="#EEF2FA" strokeWidth="5" /><rect x="22" y="16" width="20" height="14" rx="2" fill="#EEF2FA" /><rect x="122" y="18" width="26" height="16" rx="2" fill="#EEF2FA" /><circle cx="85" cy="34" r="20" fill="#1E3A8A" fillOpacity=".08" /><path d="M85 46s-9-7.6-9-14a9 9 0 0 1 18 0c0 6.4-9 14-9 14z" fill="#1E3A8A" /><circle cx="85" cy="31.5" r="3.2" fill="#fff" /></>,
   lock: <><rect x="36" y="10" width="50" height="58" rx="5" fill="#fff" stroke="#D5DCEB" /><rect x="44" y="20" width="26" height="4" rx="2" fill="#C9D5F0" /><rect x="44" y="30" width="34" height="3" rx="1.5" fill="#E3E8F2" /><rect x="44" y="37" width="30" height="3" rx="1.5" fill="#E3E8F2" /><rect x="44" y="44" width="32" height="3" rx="1.5" fill="#E3E8F2" /><path d="M98 38h14" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="3 3" /><path d="M128 16l18 7v13c0 11-8 18-18 22-10-4-18-11-18-22V23z" fill="#1E3A8A" /><rect x="121" y="32" width="14" height="11" rx="2" fill="#fff" /><path d="M124 32v-3a4 4 0 0 1 8 0v3" stroke="#fff" strokeWidth="2" fill="none" /></>,
 };
+// Small line icons for the report cards.
+const ic = (d) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+const ICON = {
+  om: ic(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>),
+  rent_roll: ic(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 4v16" /></>),
+  t12: ic(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
+  location: ic(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>),
+};
 // One line per report card on the home page.
 const BLURB = {
   om: 'Price per door, the real cap rate and what to question.',
@@ -253,7 +261,7 @@ export default function Home({ onFeedback }) {
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
               <article key={t.id} className="pcard pcard-simple">
-                <h3 className="pcs-name"><b>{t.main}</b> <span className="pcs-x">X-Ray</span></h3>
+                <span className="pcs-ic" aria-hidden="true">{ICON[t.type]}</span><h3 className="pcs-name"><b>{t.main}</b> <span className="pcs-x">X-Ray</span></h3>
                 <p className="pcs-blurb">{BLURB[t.type]}</p>
                 <a className="pcs-link" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>See a sample <Arrow size={13} /></a>
               </article>
