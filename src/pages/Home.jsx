@@ -97,7 +97,7 @@ import { useAccount, setSync } from '../lib/account.js';
 import { pullNow } from '../lib/sync.js';
 import { GROUP_CHAT, TOUR } from '../lib/features.js';
 
-import { AccountNav, FeedbackBtn } from '../components/Chrome.jsx';
+import { AccountNav, FeedbackBtn, About } from '../components/Chrome.jsx';
 import { listRecent, removeRecent, toggleStar, groupOf, openHref, saveCombined, RECENT_EVT, updateRecent } from '../xray/recent.js';
 
 // Units for a saved run: what was typed, else what the summary line recorded.
@@ -112,6 +112,7 @@ const when = (t) => {
 
 export default function Home({ onFeedback }) {
   const { paywall, account, beta } = useAccount();
+  const [aboutOpen, setAboutOpen] = useState(false);
   const onFile = (f) => { setPending(f); navigate('/x-ray'); };
   const onFiles = (fs) => { setPendingDeal(fs); navigate('/deal'); };
   const [recent, setRecent] = useState(listRecent);
@@ -188,7 +189,7 @@ export default function Home({ onFeedback }) {
       {compact ? null : <>
       <section className={'hero' + (returning ? ' hero-compact hero-light' : ' hero-v2 hero-solo')} aria-label="Upload a document">
         <div className="hero-photo" aria-hidden="true" />
-        {returning ? null : <div className="wrap hero-nav hero-nav-solo"><div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div><span className="hero-nav-r"><AccountNav dark /></span></div>}
+        {returning ? null : <div className="wrap hero-nav hero-nav-solo"><div className="hero-lockup"><div className="hero-mark"><Wordmark width="100%" per="rgba(255,255,255,0.62)" door="#FFFFFF" label="perdoor" /><span className="scan" aria-hidden="true" /></div><span className="hero-sep" aria-hidden="true" /><span className="hero-prod">Screen</span></div><span className="hero-nav-r"><button type="button" className="hero-about" onClick={() => setAboutOpen(true)}>About</button><AccountNav dark /></span></div>}
         <div className="wrap hero-in">
           <div className="hero-copy">
             {!returning && beta ? <span className="hero-beta"><span className="hero-beta-dot" aria-hidden="true" />Private beta</span> : null}
@@ -364,6 +365,7 @@ export default function Home({ onFeedback }) {
 
 
       </section>
+      {aboutOpen ? <About onClose={() => setAboutOpen(false)} /> : null}
       {chatId === 'sample' ? <AskChat shared={SAMPLE_ASK} onClose={() => setChatId(null)} /> : chatId ? <AskChat id={chatId} onClose={() => { setChatId(null); setChatTick((n) => n + 1); }} /> : null}
     </main>
   );

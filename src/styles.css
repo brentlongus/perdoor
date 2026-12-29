@@ -5097,3 +5097,9 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 .ab-logo { width: 150px; margin: 2px 0 6px; }
 .ab-first { margin: 4px 0 -6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6B7280; }
 .about .ab-logo { margin-top: 14px !important; }
+/* "About" link in the hero's top bar, left of the account button. */
+.hero-about { all: unset; cursor: pointer; padding: 6px 4px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.85); }
+.hero-about:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
+.hero-about:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; border-radius: 4px; }
+.hero-nav-solo { position: relative; z-index: 5; }
+.hero .hero-nav.hero-nav-solo { position: relative !important; z-index: 6 !important; }
