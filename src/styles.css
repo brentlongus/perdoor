@@ -5105,3 +5105,24 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 .hero .hero-nav.hero-nav-solo { position: relative !important; z-index: 6 !important; }
 html.is-sample .site-head { display: none !important; }
 html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { display: none !important; }
+/* Archive: a short "Undo" note, and an Archived section at the bottom of Your properties. */
+.dl-archnote { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: #111827; color: #FFFFFF; font-size: 14.5px; }
+.dl-archnote button { all: unset; cursor: pointer; font-weight: 700; color: #FFC845; }
+.dl-arch { margin-top: 28px; border-top: 1px solid var(--line, #E5E7EB); padding-top: 14px; }
+.dl-arch-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; color: #4B5563; }
+.dl-arch-toggle:hover { color: #111827; }
+.dl-arch-toggle:focus-visible { outline: 2px solid #1E3A8A; outline-offset: 3px; border-radius: 4px; }
+.dl-arch-chev { font-size: 11px; color: #9CA3AF; }
+.dl-arch-list { list-style: none; margin: 12px 0 0; padding: 0; border: 1px solid var(--line, #E5E7EB); border-radius: 12px; background: #FFFFFF; }
+.dl-arch-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
+.dl-arch-list li + li { border-top: 1px solid #F1F4F8; }
+.dl-arch-name { display: flex; flex-direction: column; min-width: 0; }
+.dl-arch-name strong { color: #374151; font-weight: 600; }
+.dl-arch-name small { color: #9CA3AF; font-size: 12.5px; }
+.dl-arch-acts { display: inline-flex; align-items: center; gap: 14px; font-size: 13.5px; }
+.dl-arch-acts button { all: unset; cursor: pointer; color: #6B7280; font-weight: 600; }
+.dl-arch-acts button:hover { color: #111827; text-decoration: underline; }
+.dl-arch-acts .dl-arch-restore { color: #1E3A8A; }
+.dl-arch-acts .dl-arch-del { color: #B42318; }
+.dl-arch-q { color: #B42318; }
+.dl-archnote { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 32px)); margin: 0; box-shadow: 0 16px 40px rgba(15,23,42,.3); }

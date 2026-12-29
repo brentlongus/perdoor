@@ -271,7 +271,13 @@ export default function DealList({ recent, setRecent, onChat }) {
   const [renaming, setRenaming] = useState(null);
   const [filesFor, setFilesFor] = useState(null);
   useEffect(() => { if (dropOldNotes()) setRecent(listRecent()); /* eslint-disable-next-line */ }, []);
-  const deals = useMemo(() => toDeals(recent), [recent]);
+  // Archived properties drop out of the list but stay saved, ready to restore.
+  const allDeals = useMemo(() => toDeals(recent), [recent]);
+  const deals = useMemo(() => allDeals.filter((d) => !d.all.every((x) => x.arch)), [allDeals]);
+  const archived = useMemo(() => allDeals.filter((d) => d.all.every((x) => x.arch)).sort((a, b) => (b.lead.arch || 0) - (a.lead.arch || 0)), [allDeals]);
+  const [showArch, setShowArch] = useState(false);
+  const [archNote, setArchNote] = useState(null); // the deal just archived, for "Undo"
+  const [purging, setPurging] = useState(null);
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [qOpen, setQOpen] = useState(false);
@@ -330,7 +336,9 @@ export default function DealList({ recent, setRecent, onChat }) {
   const kindsHere = KINDS.filter((k) => deals.some((d) => d.by[k]));
 
   const star = (d) => { let out; if (d.starred) d.all.filter((x) => x.starred).forEach((x) => { out = toggleStar(x.id); }); else out = toggleStar(d.lead.id); if (out) setRecent(out); };
-  const remove = (d) => { d.all.forEach((x) => removeRecent(x.id)); setRecent(listRecent()); setConfirming(null); };
+  const archive = (d) => { const at = Date.now(); d.all.forEach((x) => updateRecent(x.id, { arch: at })); setRecent(listRecent()); setArchNote(d); setTimeout(() => setArchNote((n) => (n === d ? null : n)), 8000); };
+  const restore = (d) => { d.all.forEach((x) => updateRecent(x.id, { arch: undefined })); setRecent(listRecent()); setArchNote(null); };
+  const purge = (d) => { d.all.forEach((x) => removeRecent(x.id)); setRecent(listRecent()); setPurging(null); };
   const combine = (d) => {
     const parts = KINDS.filter((k) => d.by[k]).map((k) => d.by[k][0]);
     const lead = parts.find((x) => kindOf(x) !== 'loc') || parts[0];
@@ -441,14 +449,14 @@ export default function DealList({ recent, setRecent, onChat }) {
               <button type="button" role="menuitem" onClick={pick(() => setRenaming(d))}>Rename</button>
               <button type="button" role="menuitem" onClick={pick(() => setChanging(d))}>Change the address</button>
               <span className="dl-menu-sep" />
-              <button type="button" role="menuitem" className="dl-menu-del" onClick={pick(() => setConfirming(d.key))}>Remove</button>
+              <button type="button" role="menuitem" className="dl-menu-del dl-menu-arch" onClick={pick(() => archive(d))}>Archive</button>
             </span>
           ) : null}
         </span>
         {confirming === d.key ? (
           <div className="recent-confirm dl-confirm" role="alertdialog" aria-label={'Remove ' + lead.name + '?'} onClick={stop} onKeyDown={(e) => { if (e.key === 'Escape') setConfirming(null); }}>
             <span>Remove <strong>{lead.name}</strong>{d.all.length > 1 ? ' and its ' + d.all.length + ' reports' : ''}? This can’t be undone.</span>
-            <button type="button" className="rc-yes" autoFocus onClick={() => remove(d)}>Remove</button>
+            <button type="button" className="rc-yes" autoFocus onClick={() => purge(d)}>Remove</button>
             <button type="button" className="rc-no" onClick={() => setConfirming(null)}>Cancel</button>
           </div>
         ) : null}
@@ -505,6 +513,22 @@ export default function DealList({ recent, setRecent, onChat }) {
         <h3 className="dl-group dl-group-rest">Other properties</h3>
         <div className="dl-list">{rest.map(row)}</div>
       </> : list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
+      {archNote ? <div className="dl-archnote" role="status" aria-live="polite"><span>Archived <strong>{archNote.lead.name}</strong>. Find it any time under Archived.</span><button type="button" onClick={() => restore(archNote)}>Undo</button></div> : null}
+      {archived.length ? (
+        <div className="dl-arch">
+          <button type="button" className="dl-arch-toggle" aria-expanded={showArch} onClick={() => setShowArch(!showArch)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" /></svg>
+            Archived · {archived.length}<span className="dl-arch-chev" aria-hidden="true">{showArch ? '▴' : '▾'}</span>
+          </button>
+          {showArch ? <ul className="dl-arch-list">{archived.map((d) => (
+            <li key={d.key}>
+              <span className="dl-arch-name"><strong>{d.lead.name}</strong><small>{d.all.length} report{d.all.length === 1 ? '' : 's'}{d.lead.arch ? ' · archived ' + new Date(d.lead.arch).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}</small></span>
+              {purging === d.key ? <span className="dl-arch-acts"><span className="dl-arch-q">Delete for good? This can’t be undone.</span><button type="button" className="dl-arch-del" onClick={() => purge(d)}>Delete</button><button type="button" onClick={() => setPurging(null)}>Cancel</button></span>
+                : <span className="dl-arch-acts"><button type="button" className="dl-arch-restore" onClick={() => restore(d)}>Restore</button><button type="button" onClick={() => setPurging(d.key)}>Delete for good</button></span>}
+            </li>
+          ))}</ul> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
