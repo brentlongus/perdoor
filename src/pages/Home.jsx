@@ -242,18 +242,13 @@ export default function Home({ onFeedback }) {
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Full reports in 90 seconds" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2></div>
+          <div className="tools-lead"><h2 className="h2-big">Full reports in <span className="accent">90 seconds</span></h2><p className="tools-sub">Run just one report, or add more for the same property and get them all together in the Combined Property Report.</p></div>
           <div className="prev-grid">
             {XRAYS.filter((t) => !t.hidden).map((t) => (
-              <article key={t.id} className="pcard">
-                <div className="pcard-head"><span className="pcard-name"><b className="pcard-main">{t.main}</b> <span className="xr">X-Ray</span></span></div>
-                <a className="pcard-prev" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>
-                  <MiniReport type={t.type} />
-                  <span className="pcard-sample">See a sample <Arrow size={13} /></span>
-                </a>
-                <div className="pcard-body">
-                  <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
-                </div>
+              <article key={t.id} className="pcard pcard-simple">
+                <h3 className="pcs-name"><b>{t.main}</b> X-Ray</h3>
+                <ul className="checks">{t.rows.map((r) => <li key={r}><Check size={16} color="#1E3A8A" />{r}</li>)}</ul>
+                <a className="pcs-link" {...linkProps(t.path + '?sample=1')} aria-label={'See a sample ' + t.name}>See a sample <Arrow size={13} /></a>
               </article>
             ))}
           </div>
@@ -261,13 +256,12 @@ export default function Home({ onFeedback }) {
           <svg className="cmb-flow" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V22H350V0M150 0V22M250 0V22M200 22V44" fill="none" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" /></svg>
           <article className="pcard pcard-comb">
             <div className="pcard-comb-l">
-              <div className="pcard-head"><span className="pcard-name"><b className="pcard-main">Combined</b> <span className="xr">Property Report</span></span></div>
-              <p className="pcard-comb-sub">Add two or more reports to a property and perdoor puts them together on one page, with a short read on the deal up top.</p>
-              <ul className="checks">{['Pro forma vs. actuals, side by side', 'Every closer look in one list', 'A short read on the property up top', 'Download or share it as one report'].map((r) => <li key={r}><Check size={18} color="#1E3A8A" />{r}</li>)}</ul>
+              <h3 className="pcs-name"><b>Combined</b> Property Report</h3>
+              <p className="pcard-comb-sub">Two or more reports for the same property come together on one page: pro forma next to actuals, every closer look in one list, and a short read on the deal.</p>
+              <button type="button" className="pcs-link" onClick={openSampleProperty}>See the full sample <Arrow size={13} /></button>
             </div>
             <button type="button" className="pcard-prev pcard-comb-prev" onClick={openSampleProperty} aria-label="See the sample Combined Property Report">
               <MiniCombined />
-              <span className="pcard-sample">See the full sample <Arrow size={13} /></span>
             </button>
           </article>
         </section>

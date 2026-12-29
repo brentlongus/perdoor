@@ -4907,3 +4907,31 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .mc-flag { font-size: 12px; font-weight: 600; color: #1E3A8A; }
 @media (max-width: 1000px) { .cmb-flow { display: none; } .pcard-comb { grid-template-columns: 1fr; } .pcard-comb-prev { border-left: 0; border-top: 1px solid var(--line); } }
 @media (max-width: 640px) { .mc-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pcard-comb-l { padding: 20px; } }
+.tools-sub { margin: 10px 0 0; max-width: 640px; font-size: 17px; line-height: 1.55; color: #4B5563; }
+@media (max-width: 640px) { .tools-sub { font-size: 15.5px; } }
+/* X-Ray cards without the bottom-line preview: just the "See a sample" link under the title. */
+.prev-grid .pcard-prev { padding: 12px 18px !important; }
+.prev-grid .pcard-prev .pcard-sample { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Simpler report cards: title, checks, a sample link. No inner dividers. */
+.pcard.pcard-simple { display: flex; flex-direction: column; gap: 14px; padding: 24px 24px 22px; border: 1px solid #E5E8EF !important; border-radius: 16px; box-shadow: none !important; background: #FFFFFF; }
+.pcs-name { margin: 0; font-size: 20px; font-weight: 500; color: #0F172A; letter-spacing: -.01em; }
+.pcs-name b { font-weight: 800; }
+.pcard-simple .checks { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; }
+.pcard-simple .checks li { gap: 9px !important; line-height: 1.4; }
+.pcs-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 600; color: #1E3A8A; }
+.pcs-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pcs-link:focus-visible { outline: 2px solid #1E3A8A; outline-offset: 3px; border-radius: 4px; }
+.pcard-comb { border: 1px solid #C9D5F0 !important; box-shadow: none !important; }
+.pcard-comb-l { justify-content: center; gap: 12px !important; padding: 28px !important; }
+.pcard-comb-l .pcs-link { margin-top: 4px; }
+.pcard-comb-prev { cursor: pointer; }
+.cmb-flow path { stroke: #C3CEE6; }
+/* One panel. The four reports are columns in one box, and the combined report is its footer. */
+.tools-band .prev-grid { gap: 0 !important; border: 1px solid #DCE3F0; border-bottom: 0; border-radius: 16px 16px 0 0; background: #FFFFFF; overflow: hidden; }
+.tools-band .pcard-simple { border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+.tools-band .pcard-simple + .pcard-simple { border-left: 1px solid #E8ECF3 !important; }
+.tools-band .cmb-flow { display: none; }
+.tools-band .pcard-comb { margin-top: -28px; border-radius: 0 0 16px 16px !important; border: 1px solid #DCE3F0 !important; background: #F7F9FD !important; }
+.tools-band .pcard-comb-l { background: transparent; }
+.tools-band .pcard-comb-prev { background: transparent !important; border-left: 0 !important; }
+@media (max-width: 980px) { .tools-band .pcard-simple + .pcard-simple { border-left: 0 !important; border-top: 1px solid #E8ECF3 !important; } }
