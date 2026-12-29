@@ -4954,3 +4954,16 @@ section.recent .dl .dl-row .dl-when { font-size: 13px !important; color: #9CA3AF
 .ask-band .ix-col { display: flex; flex-direction: column; }
 .ask-band .ix-col > .ask-demo, .ask-band .ix-col > .fl-card { flex: 1 1 auto; }
 .fl-head span { white-space: nowrap; flex: none; }
+/* "A fast start on full underwriting" under the reports panel. */
+.uw-start { display: flex; align-items: center; gap: 14px; margin: 4px 0 0; padding: 16px 20px; border-radius: 14px; background: #EEF3FD; color: #1F2A44; font-size: 15.5px; line-height: 1.5; }
+.uw-start strong { color: #1E3A8A; }
+.uw-start-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #1E3A8A; color: #FFFFFF; }
+@media (max-width: 640px) { .uw-start { align-items: flex-start; font-size: 14.5px; padding: 14px 16px; } }
+/* Combined report row without the preview: one line of text and the sample link. */
+.pcard-comb { grid-template-columns: 1fr !important; }
+.pcard-comb-l { flex-direction: row !important; flex-wrap: wrap; align-items: center; column-gap: 28px !important; padding: 22px 28px !important; }
+.pcard-comb-l .pcs-name { flex: none; }
+.pcard-comb-l .pcard-comb-sub { flex: 1 1 380px; }
+.pcard-comb-l .pcs-link { margin-top: 0; padding-top: 0; flex: none; }
+.pcard-comb-l, .pcard-comb-l .pcs-name, .pcard-comb-l .pcard-comb-sub { text-align: left !important; justify-content: flex-start !important; }
+@media (max-width: 640px) { .pcard-comb-l { padding: 22px 24px !important; row-gap: 8px; } }

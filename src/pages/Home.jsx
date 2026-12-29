@@ -260,10 +260,8 @@ export default function Home({ onFeedback }) {
               <p className="pcard-comb-sub">Two or more reports for the same property come together on one page: pro forma next to actuals, every closer look in one list, and a short read on the deal.</p>
               <button type="button" className="pcs-link" onClick={openSampleProperty}>See the full sample <Arrow size={13} /></button>
             </div>
-            <button type="button" className="pcard-prev pcard-comb-prev" onClick={openSampleProperty} aria-label="See the sample Combined Property Report">
-              <MiniCombined />
-            </button>
           </article>
+          <p className="uw-start"><span className="uw-start-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span><span><strong>A fast start on full underwriting.</strong> Screen the deal in minutes, then download the numbers to Excel and pick up your model from there. No retyping.</span></p>
         </section>
         <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
