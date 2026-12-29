@@ -5043,3 +5043,18 @@ html[data-uw="b"] .uw-track { height: 3px; margin: 0 10px; border-radius: 3px; }
 /* Subtler sample buttons: gray outline and text until hover. */
 .tools-band .pcard-simple .pcs-link, .pcard-comb-l .pcs-link { border-color: #E2E6EE !important; color: #6B7280 !important; background: #FFFFFF; font-weight: 500 !important; font-size: 13.5px !important; }
 .tools-band .pcard-simple:hover .pcs-link, .pcard-comb-l .pcs-link:hover { background: #F3F5F9 !important; border-color: #CBD2DE !important; color: #111827 !important; }
+/* Combined row: a stacked-tiles icon left of the name. */
+.pcs-comb-head { display: inline-flex; align-items: center; gap: 14px; flex: none; }
+.pcs-ic-comb { display: inline-flex; margin: 0 !important; }
+/* The four flow into the combined report: a small down-arrow under each card, sitting on the dividing line. */
+.tools-band .prev-grid { overflow: visible !important; position: relative; z-index: 2; }
+.tools-band .pcard-simple::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 26px; height: 26px; transform: translate(-50%, 50%); border-radius: 50%; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231E3A8A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E") center / 14px no-repeat; border: 1px solid #DCE3F0; z-index: 3; pointer-events: none; }
+@media (max-width: 980px) { .tools-band .pcard-simple::after { display: none; } .tools-band .pcard-simple:last-child::after { display: block; } }
+.tools-band .pcard-simple { overflow: visible !important; }
+.tools-band .pcard-comb { position: relative; z-index: 1; }
+/* A little room between the four reports and the combined row; the arrows sit in the gap. */
+.tools-band .prev-grid { border-bottom: 1px solid #DCE3F0 !important; border-radius: 16px !important; }
+.tools-band .pcard-comb { margin-top: 30px !important; border-radius: 16px !important; }
+.tools-band .pcard-simple::after { bottom: -15px; transform: translate(-50%, 50%); }
+.tools-band .pcard-comb { margin-top: 14px !important; }
+.tools-band .pcard-simple::after { bottom: -21px; }

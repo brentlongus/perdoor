@@ -51,6 +51,8 @@ import { SAMPLE_OM, SAMPLE_RENT_ROLL, SAMPLE_T12, SAMPLE_LOCATION } from '../xra
 
 // Small illustrations for the feature cards (drawn here, 170x76).
 const ILL = {
+  // A speedometer with the needle up, and a sheet of numbers beside it.
+  speed: <><path d="M14 58a34 34 0 1 1 68 0" fill="none" stroke="#D5DCEB" strokeWidth="8" strokeLinecap="round" /><path d="M14 58a34 34 0 0 1 56-26" fill="none" stroke="#1E3A8A" strokeWidth="8" strokeLinecap="round" /><path d="M48 58 66 34" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" /><circle cx="48" cy="58" r="5" fill="#0F172A" /><rect x="102" y="16" width="56" height="50" rx="6" fill="#fff" stroke="#D5DCEB" /><rect x="102" y="16" width="56" height="11" rx="6" fill="#0E7C3A" /><rect x="102" y="23" width="56" height="4" fill="#0E7C3A" /><path d="M110 37h40M110 45h40M110 53h40M124 30v31M138 30v31" stroke="#D9DFEC" strokeWidth="1.5" /><path d="M86 42h10" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="3 3" /></>,
   // A report with a red flag and a "missing" row: the issues stand out.
   flags: <><rect x="10" y="8" width="96" height="60" rx="6" fill="#fff" stroke="#D5DCEB" /><rect x="18" y="16" width="30" height="5" rx="2" fill="#1E3A8A" /><rect x="18" y="28" width="52" height="3" rx="1.5" fill="#D9DFEC" /><rect x="80" y="27" width="18" height="5" rx="2.5" fill="#D9DFEC" /><rect x="15" y="37" width="86" height="11" rx="3" fill="#FDECEC" /><rect x="20" y="40.5" width="40" height="4" rx="2" fill="#E8A3A3" /><rect x="80" y="40" width="18" height="5" rx="2.5" fill="#B42318" /><rect x="18" y="55" width="44" height="3" rx="1.5" fill="#D9DFEC" /><rect x="80" y="54" width="18" height="5" rx="2.5" fill="#D9DFEC" /><path d="M110 42h12" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="3 3" /><circle cx="143" cy="42" r="17" fill="#B42318" /><path d="M137 51V33M137 34h11l-2.5 4 2.5 4h-11" stroke="#fff" strokeWidth="2" fill="#fff" strokeLinejoin="round" /></>,
   // Three files flowing into one report.
@@ -77,7 +79,7 @@ const BLURB = {
 };
 const FEATS = [
   { ill: 'flags', t: 'Catch the key issues right away', d: 'Every report flags the numbers that don’t add up, lists what’s missing, and gives you the questions to ask the seller.' },
-  { ill: 'comb', t: 'One property, one combined report', d: 'Add the OM, rent roll and T12 and they line up on one page, so you see where the pro forma and the actuals disagree.' },
+  { ill: 'speed', t: 'Fast screen, head start on underwriting', d: 'Screen any asset in about 90 seconds. When the deal calls for it, download the numbers to Excel and pick up your full underwriting from there.' },
   { ill: 'share', t: GROUP_CHAT ? 'Share a live link and collaborate' : 'Share it in one link', d: GROUP_CHAT ? 'Send any report as one link. Your team opens it with no account, and talks the deal through right on the report.' : 'Send any report as one link, with or without the original files. Anyone can open it, no account needed.' },
   { ill: 'loc', t: 'Location resources built in', d: 'Owner, tax, parcel and listing links for every address, plus maps, the census profile and what’s nearby.' },
   EMAIL_IN ? { ill: 'mail', t: 'Email it in', d: 'Forward any email with an OM, rent roll or T12 attached. The X-Ray lands in your list, and we email you when it’s ready.' } : null,
@@ -271,12 +273,12 @@ export default function Home({ onFeedback }) {
           <svg className="cmb-flow" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V22H350V0M150 0V22M250 0V22M200 22V44" fill="none" stroke="#9DB0DA" strokeWidth="1.6" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" /></svg>
           <article className="pcard pcard-comb">
             <div className="pcard-comb-l">
-              <h3 className="pcs-name"><b>Combined</b> <span className="pcs-x pcs-x-comb">Property Report</span></h3>
+              <span className="pcs-comb-head"><span className="pcs-ic pcs-ic-comb" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="11" width="13" height="13" rx="2.5" fill="#FFFFFF" fillOpacity=".25" /><rect x="5.5" y="7.5" width="13" height="13" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeOpacity=".5" strokeWidth="1.4" /><rect x="9" y="4" width="13" height="13" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeOpacity=".75" strokeWidth="1.4" /><rect x="12.5" y="0.75" width="12.75" height="12.75" rx="2.5" fill="#111827" stroke="#FFFFFF" strokeWidth="1.6" /><path d="M16 5h6M16 7.5h6M16 10h4" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" /></svg></span><h3 className="pcs-name"><b>Combined</b> <span className="pcs-x pcs-x-comb">Property Report</span></h3></span>
               <p className="pcard-comb-sub">Every report for the property on one page, with a short read on the deal.</p>
               <button type="button" className="pcs-link" onClick={openSampleProperty}>See the full sample <Arrow size={13} /></button>
             </div>
           </article>
-<p className="uw-line"><span className="uw-gauge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.2 17.5a9 9 0 1 1 15.6 0" /><path d="M12 14l4.5-5" /><circle cx="12" cy="14" r="1.6" fill="currentColor" /><path d="M6.5 11.2l1.2.6M12 6.2v1.3M17.5 11.2l-1.2.6" /></svg></span>perdoor | Screen gives you a fast screen on any asset, and a head start on full underwriting when the deal calls for it.</p>
+
         </section>
         <section className="ask-band ix" aria-labelledby="ask-band-h">
           <div className="ask-photo" aria-hidden="true" />
