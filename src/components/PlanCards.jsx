@@ -7,20 +7,20 @@ const per = (total, n) => '$' + (total / n).toFixed(2).replace(/\.00$/, '');
 
 const PLAN_LIST = [
   {
-    id: 'free', name: 'Free', tag: 'Try it on a live deal',
-    features: ['3 reports to start', 'OM, rent roll and T12', 'Chat with your deal', 'Excel, PDF and CSV downloads', 'Saved reports and private share links'],
+    id: 'free', name: 'Free', tag: 'Try it on a real deal',
+    features: ['1 property, free', 'Every X-Ray: OM, rent roll, T12 and location', 'One combined report, plus chat', 'Print, share or save as PDF'],
   },
   {
-    id: 'pro', name: 'Pro', tag: 'For brokers, buyers and lenders who see deals every week', best: true,
-    features: ['10 reports a month', 'Everything in Free', 'Extra reports $5 each', 'Cancel anytime'],
+    id: 'pro', name: 'Pro', tag: 'For anyone who looks at deals every week', best: true,
+    features: ['10 properties a month', 'Everything in Free', 'Need more? Add 5 for $10', 'Cancel anytime'],
   },
   {
     id: 'plus', name: 'Pro Plus', tag: 'For teams and high-volume deal flow',
-    features: ['50 reports a month', 'Everything in Pro', ['Your firm’s name and logo on reports', 'Coming soon'], 'Priority email support'],
+    features: ['50 properties a month', 'Everything in Pro', ['Your firm’s name and logo on reports', 'Coming soon'], 'Priority email support'],
   },
 ];
 
-// The three plans side by side. `onPick(item)` gets 'free', 'pro_month', 'plus_year' and so on.
+// The plans side by side (Free and Pro; Pro Plus only when it's switched on). `onPick(item)` gets 'free', 'pro_month', 'plus_year' and so on.
 export default function PlanCards({ interval, current, onPick, busy, compact, hideFree }) {
   return (
     <div className={'plans' + (compact ? ' compact' : '') + (hideFree || !PLUS_PLAN ? ' two' : '')}>
@@ -35,11 +35,11 @@ export default function PlanCards({ interval, current, onPick, busy, compact, hi
             <h3 className="plan-name">{p.name}</h3>
             {!compact ? <p className="plan-tag">{p.tag}</p> : null}
             <div className="plan-price">
-              {p.id === 'free' ? <><strong>$0</strong><span>3 reports to try it</span></>
+              {p.id === 'free' ? <><strong>$0</strong><span>your first property</span></>
                 : yearly ? <><strong>{money(Math.round((price.year / 12) * 100) / 100)}</strong><span>a month, billed {money(price.year)} a year</span></>
                   : <><strong>{money(price.month)}</strong><span>a month</span></>}
             </div>
-            <p className="plan-unit">{p.id === 'free' ? 'No card needed. Just your email.' : `${price.xrays} reports a month · about ${per(yearly ? price.year / 12 : price.month, price.xrays)} each`}</p>
+            <p className="plan-unit">{p.id === 'free' ? 'No card needed. Just your email.' : `${price.props} properties a month · about ${per(yearly ? price.year / 12 : price.month, price.props)} each`}</p>
             <button type="button" className={'btn ' + (p.best ? 'btn-primary' : 'btn-ghost') + ' plan-cta'} disabled={mine || busy === item} onClick={() => onPick(item)}>
               {mine ? 'Your plan' : busy === item ? 'Opening…' : p.id === 'free' ? 'Start free' : 'Choose ' + p.name}
             </button>

@@ -6,8 +6,8 @@ import { SYSTEM, TOOLS } from './_xray-schema.js';
 import { logRun, usageOf, placeOf, checkLimits } from './_store.js';
 import { locationSnapshot, aerialFor, placesFor, LocError } from './_location.js';
 import { redis } from './_store.js';
-const GUEST_FREE = 3; // reports a guest can run before signing in
-import { isPreview, paywallOn, accountFromReq, allowance, consume, getAccount, publicAccount } from './_account.js';
+const GUEST_FREE = 4; // X-Rays a guest can run before signing in: one property's worth (OM, rent roll, T12, location)
+import { isPreview, paywallOn, accountFromReq, allowance, getAccount, publicAccount, propKeys, knownProperty, chargeProperty } from './_account.js';
 import { betaOn, inviteOf, inviteOk, countUse } from './_beta.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
@@ -58,7 +58,10 @@ export default async function handler(req, res) {
   // Paid plans: every X-Ray needs a signed-in account with an X-Ray left. Questions need sign-in but aren't counted.
   // Email it in runs X-Rays in-process for a known account (api/_inbound.js); HTTP requests can't set this.
   let acct = req.__acct || null;
-  if (acct && paywallOn() && !pinFix && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports. Upgrade on perdoor.com to keep going.', code: 'upgrade' });
+  // The property this X-Ray belongs to, when the browser knows it (run from a deal, or files dropped together).
+  const propToken = String(body.prop || '').slice(0, 60);
+  const outOf = async (a) => !allowance(a).next && !(await knownProperty(a, propKeys({ token: propToken, name: body.propName, address: body.propAddr })));
+  if (acct && paywallOn() && !pinFix && await outOf(acct)) return res.status(402).json({ error: 'You’ve used this month’s properties. Add more on perdoor.com to keep going.', code: 'upgrade' });
   // Guests get GUEST_FREE X-Rays with no account (counted per network, for 90 days); then they sign in (free) to keep going.
   let guest = null;
   if (!acct && (paywallOn() || isPreview(req))) {
@@ -69,7 +72,7 @@ export default async function handler(req, res) {
         const [n] = (await redis([['GET', guest]])) || [];
         if (Number(n) >= GUEST_FREE) return res.status(401).json({ error: 'You’ve used your ' + GUEST_FREE + ' free reports. Sign in with your email to keep going. It’s free.', code: 'signin', guestUsed: Number(n) });
       }
-    } else if (!askMode && !sumMode && !chatMode && !pinFix && !allowance(acct).next) return res.status(402).json({ error: 'You’ve used all your reports.', code: 'upgrade', account: publicAccount(acct) });
+    } else if (!askMode && !sumMode && !chatMode && !pinFix && await outOf(acct)) return res.status(402).json({ error: 'You’ve used this month’s properties.', code: 'upgrade', account: publicAccount(acct) });
   }
   // Private beta: X-Rays and questions need an invite or an account. Lookups (places, aerials) above stay open.
   const invite = inviteOf(req, body);
@@ -174,7 +177,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only:
       await record({ mode: 'location', ok: true, type: 'location' }, null, t0l, { kind: 'address', size: 0 });
       let account;
       if (!repin) await countBeta();
-      if (acct && !repin) { await consume(acct, 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+      if (acct && !repin) { await chargeProperty(acct, propKeys({ token: propToken, address: street }), 'location').catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
       const g = repin ? null : await countGuest();
       return res.status(200).json({ type: 'location', data, ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });
     } catch (e) {
@@ -261,7 +264,7 @@ Be brief: 1 to 4 sentences, or a short list when listing items. Plain text only,
     await record({ mode: 'xray', ok: true, type, city: place.city || null, state: place.state || null, units: Number(prop.units) > 0 ? Math.round(Number(prop.units)) : null, truncated: msg.stop_reason === 'max_tokens' }, msg, t0, info);
     let account;
     await countBeta();
-    if (acct) { await consume(acct, type).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
+    if (acct) { await chargeProperty(acct, propKeys({ token: propToken, name: prop.name, address: prop.address }), type).catch(() => {}); account = publicAccount(await getAccount(acct.id).catch(() => null)); }
     const g = await countGuest();
     return res.status(200).json({ type, data: call.input, truncated: msg.stop_reason === 'max_tokens', ...(account ? { account } : {}), ...(g ? { guest: g } : {}) });
   } catch (err) {

@@ -2,7 +2,7 @@
 // The products and prices are created in Stripe the first time they're needed, each with a lookup key,
 // so nothing has to be set up by hand in the Stripe dashboard.
 import crypto from 'node:crypto';
-import { env, PLANS, SINGLE_PRICE } from './_account.js';
+import { env, PLANS, SINGLE_PRICE, TOPUP } from './_account.js';
 
 export const stripeReady = () => !!env('STRIPE_SECRET_KEY');
 const BASE = () => env('STRIPE_BASE') || 'https://api.stripe.com';
@@ -29,24 +29,29 @@ export async function stripe(method, path, params) {
   return j;
 }
 
-// The catalog, by lookup key.
+// The catalog: the item name the site uses, and the Stripe lookup key of its price. A new price gets a new
+// lookup key (pro_month_29…), so the older $19 Pro price is left alone in Stripe.
 export const CATALOG = {
-  pro_month: { plan: 'pro', product: 'perdoor Pro', amount: PLANS.pro.price.month, interval: 'month' },
-  pro_year: { plan: 'pro', product: 'perdoor Pro', amount: PLANS.pro.price.year, interval: 'year' },
+  pro_month: { plan: 'pro', product: 'perdoor Pro', amount: PLANS.pro.price.month, interval: 'month', lookup: 'pro_month_29' },
+  pro_year: { plan: 'pro', product: 'perdoor Pro', amount: PLANS.pro.price.year, interval: 'year', lookup: 'pro_year_290' },
   plus_month: { plan: 'plus', product: 'perdoor Pro Plus', amount: PLANS.plus.price.month, interval: 'month' },
   plus_year: { plan: 'plus', product: 'perdoor Pro Plus', amount: PLANS.plus.price.year, interval: 'year' },
-  single: { plan: null, product: 'One perdoor X-Ray', amount: SINGLE_PRICE, interval: null },
+  topup5: { plan: null, product: 'perdoor extra properties', amount: TOPUP.price, interval: null, lookup: 'topup5_10', adds: TOPUP.n },
+  single: { plan: null, product: 'One perdoor X-Ray', amount: SINGLE_PRICE, interval: null, adds: 1, legacy: true },
 };
-const DESC = { 'perdoor Pro': '10 reports a month', 'perdoor Pro Plus': '50 reports a month, your branding on reports', 'One perdoor X-Ray': 'One report, never expires' };
-export const planOfLookup = (k) => (CATALOG[k] && CATALOG[k].plan) || null;
+const DESC = { 'perdoor Pro': '10 properties a month, every X-Ray included', 'perdoor Pro Plus': '50 properties a month, your branding on reports', 'perdoor extra properties': '5 more properties, never expire', 'One perdoor X-Ray': 'One report, never expires' };
+const lookupOf = (k) => CATALOG[k].lookup || k;
+export const planOfLookup = (lk) => { const e = Object.values(CATALOG).find((c) => (c.lookup || '') === lk) || CATALOG[lk]; return (e && e.plan) || (/^pro_(month|year)$/.test(lk || '') ? 'pro' : null); };
 
 let cache = null;
 export async function priceIds() {
   if (cache) return cache;
-  const keys = Object.keys(CATALOG);
-  const found = await stripe('GET', 'prices', { lookup_keys: keys, active: 'true', limit: 20 });
+  const keys = Object.keys(CATALOG).filter((k) => !CATALOG[k].legacy);
+  const found = await stripe('GET', 'prices', { lookup_keys: keys.map(lookupOf), active: 'true', limit: 20 });
+  const byLookup = {};
+  for (const p of found.data || []) if (p.lookup_key) byLookup[p.lookup_key] = p.id;
   const ids = {};
-  for (const p of found.data || []) if (p.lookup_key) ids[p.lookup_key] = p.id;
+  for (const k of keys) if (byLookup[lookupOf(k)]) ids[k] = byLookup[lookupOf(k)];
   const products = {};
   for (const k of keys) {
     if (ids[k]) continue;
@@ -55,7 +60,7 @@ export async function priceIds() {
       const ex = await stripe('GET', 'products/search', { query: `name:'${c.product}' AND active:'true'` }).catch(() => ({ data: [] }));
       products[c.product] = (ex.data && ex.data[0] && ex.data[0].id) || (await stripe('POST', 'products', { name: c.product, description: DESC[c.product] })).id;
     }
-    const p = await stripe('POST', 'prices', { product: products[c.product], currency: 'usd', unit_amount: c.amount, lookup_key: k, ...(c.interval ? { recurring: { interval: c.interval } } : {}) });
+    const p = await stripe('POST', 'prices', { product: products[c.product], currency: 'usd', unit_amount: c.amount, lookup_key: lookupOf(k), ...(c.interval ? { recurring: { interval: c.interval } } : {}) });
     ids[k] = p.id;
   }
   cache = ids;

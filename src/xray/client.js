@@ -199,13 +199,16 @@ async function prepareInner(file, onStage) {
 
 import { authHeader, setAccount, setGuestUsed } from '../lib/account.js';
 
-export async function runXray(prepared, expect, mode, question) {
+// prop: the property this X-Ray belongs to, when known ({ key, name, address }), so more X-Rays of a property
+// that's already counted are included instead of using another property.
+export async function runXray(prepared, expect, mode, question, prop) {
+  const p = prop || {};
   let res;
   try {
     res = await fetch('/api/xray', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeader() },
-      body: JSON.stringify({ ...prepared, expect: expect || null, mode: mode || null, question: question || undefined }),
+      body: JSON.stringify({ ...prepared, expect: expect || null, mode: mode || null, question: question || undefined, prop: p.key || undefined, propName: p.name || undefined, propAddr: p.address || undefined }),
     });
   } catch (e) {
     throw new XrayError('We couldn’t reach perdoor. Check your connection and try again.');

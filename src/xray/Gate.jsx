@@ -3,6 +3,7 @@ import SignInForm from '../components/SignInForm.jsx';
 import PlanCards, { IntervalSwitch } from '../components/PlanCards.jsx';
 import { FileI, Spinner } from '../components/icons.jsx';
 import { billing, refreshAccount, useAccount, PRICES, guestUsed, GUEST_FREE } from '../lib/account.js';
+import TopUp from '../components/TopUp.jsx';
 
 // Shown in place of the X-Ray when the person needs to sign in or pick a plan first.
 // The file stays on this page, and the X-Ray starts by itself as soon as it can.
@@ -33,7 +34,7 @@ export default function Gate({ kind, fileName, onReady }) {
     return (
       <section className="gate" aria-label="Sign in to continue">
         {file}
-        <SignInForm title={guestUsed() >= GUEST_FREE ? 'Sign in to keep going' : 'Sign in to run this file'} blurb={guestUsed() >= GUEST_FREE ? `You’ve used your ${GUEST_FREE} free reports as a guest. Sign in with your email for ${PRICES.free.xrays} more, free. No password and no card.` : `Your first ${PRICES.free.xrays} reports are free. No password and no card, just your email.`} onDone={(a) => onReady(a)} />
+        <SignInForm title={guestUsed() >= GUEST_FREE ? 'Sign in to keep going' : 'Sign in to run this file'} blurb={guestUsed() >= GUEST_FREE ? 'You’ve tried a free property as a guest. Sign in with your email to run this one, free. No password and no card.' : 'Your first property is free. Sign in with your email to run this file. No password and no card.'} onDone={() => refreshAccount().then((s) => onReady(s.account))} />
       </section>
     );
   }
@@ -42,18 +43,18 @@ export default function Gate({ kind, fileName, onReady }) {
     <section className="gate wide" aria-label="Pick a plan to continue">
       {file}
       <div className="gate-head">
-        <h2>{free ? `You’ve used your ${PRICES.free.xrays} free reports` : 'You’ve used this month’s reports'}</h2>
-        <p>{free ? 'Pick a plan to X-Ray this file, or buy just this one.' : 'Buy one more X-Ray, or move up a plan.'} Checkout opens in a new tab, and this page carries on by itself when you’re done.</p>
+        <h2>{free ? 'You’ve used your free property' : 'You’ve used this month’s properties'}</h2>
+        <p>{free ? 'Pick Pro to keep going, or add a few properties without a plan.' : `Add ${PRICES.topup.n} more properties to keep going. This page carries on by itself.`}</p>
       </div>
       {waiting ? <p className="signin-wait"><Spinner size={14} /> Waiting for your payment to go through…</p> : null}
       <div className="gate-single">
-        <span><strong>Just this file</strong> · one report for ${PRICES.single}, no subscription</span>
-        <button type="button" className="btn btn-primary" disabled={busy === 'single'} onClick={() => pick('single')}>{busy === 'single' ? 'Opening…' : 'Buy one report · $' + PRICES.single}</button>
+        <span><strong>Add {PRICES.topup.n} properties</strong> · ${PRICES.topup.price}, never expire</span>
+        <TopUp back="/account" newTab primary={!free} onAdded={(acct) => { if (acct) refreshAccount(); else setWaiting(true); }} />
       </div>
-      <div className="gate-plans-head"><strong>Or pick a plan</strong><IntervalSwitch value={interval} onChange={setIvl} /></div>
-      <PlanCards interval={interval} current={account ? account.plan : 'free'} onPick={pick} busy={busy} compact hideFree />
+      {free ? <><div className="gate-plans-head"><strong>Or pick Pro</strong><IntervalSwitch value={interval} onChange={setIvl} /></div>
+        <PlanCards interval={interval} current={account ? account.plan : 'free'} onPick={pick} busy={busy} compact hideFree /></> : null}
       {err ? <p className="signin-err" role="alert">{err}</p> : null}
-      <p className="gate-small"><a className="ulink" href="/pricing" target="_blank" rel="noopener">Compare plans in detail</a></p>
+      <p className="gate-small"><a className="ulink" href="/pricing" target="_blank" rel="noopener">See pricing</a></p>
     </section>
   );
 }

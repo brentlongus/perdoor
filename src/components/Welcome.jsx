@@ -27,7 +27,7 @@ export default function Welcome() {
   const renews = account.renews ? new Date(account.renews).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
   const items = kind === 'paid'
     ? (paidPlan
-      ? [[account.monthly + ' reports a month', renews ? 'Your plan renews ' + renews + '. Manage it anytime in your account.' : 'Manage it anytime in your account.'],
+      ? [[account.monthly + ' properties a month', renews ? 'Your plan renews ' + renews + '. Manage it anytime in your account.' : 'Manage it anytime in your account.'],
         ['Your properties, on every device', 'Turn on “Keep my reports in my account” to see them wherever you sign in.'],
         ['Questions and combined reports don’t count', 'Ask about any report and combine a property’s reports as often as you like.']]
       : [['One more X-Ray added', 'It’s ready whenever you are. Credits don’t expire.']])

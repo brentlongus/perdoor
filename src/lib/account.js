@@ -38,7 +38,7 @@ const set = (patch) => { state = { ...state, ...patch }; if ('account' in patch 
 
 // Guests: free X-Rays used without an account (the server keeps the real count; this mirrors it for the screens).
 const GU = 'perdoor.guestUsed';
-export const GUEST_FREE = 3;
+export const GUEST_FREE = 4; // one property's worth
 export const guestUsed = () => { try { return Number(localStorage.getItem(GU)) || 0; } catch (e) { return 0; } };
 export const setGuestUsed = (n) => { try { localStorage.setItem(GU, String(n)); } catch (e) { /* private mode */ } };
 export const guestLeft = () => Math.max(0, GUEST_FREE - guestUsed());
@@ -130,9 +130,25 @@ export async function billing(action, item, back, newTab) {
 }
 
 // Prices shown on the site (the server holds the real ones).
+// Usage is by property: each property includes every X-Ray (OM, rent roll, T12, location).
 export const PRICES = {
-  pro: { name: 'Pro', month: 19, year: 190, xrays: 10 },
-  plus: { name: 'Pro Plus', month: 39, year: 390, xrays: 50 },
-  free: { name: 'Free', xrays: 3 },
-  single: 5,
+  pro: { name: 'Pro', month: 29, year: 290, props: 10 },
+  plus: { name: 'Pro Plus', month: 39, year: 390, props: 50 },
+  free: { name: 'Free', props: 1 },
+  topup: { n: 5, price: 10 },
 };
+
+// Add 5 properties. Step one asks what it would charge (the card on file, or a checkout page);
+// step two charges it. Returns { card } / { checkout }, then { account } or opens checkout.
+export async function topUp(confirm, back, newTab) {
+  const win = confirm && newTab ? window.open('', '_blank') : null;
+  try {
+    const r = await fetch('/api/billing', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify({ action: 'topup', confirm: !!confirm, back }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error === 'signin' ? 'Please sign in first.' : j.error || 'We couldn’t add properties. Please try again.');
+    if (j.account) { if (win) win.close(); set({ account: j.account }); return j; }
+    if (j.url) { if (win) win.location.href = j.url; else window.location.assign(j.url); return j; }
+    if (win) win.close();
+    return j;
+  } catch (e) { if (win) win.close(); throw e; }
+}

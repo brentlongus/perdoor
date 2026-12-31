@@ -33,6 +33,8 @@ const PREPS = new WeakMap();
 
 export default function DealRun() {
   const [dealKey] = useState(() => takePendingDealKey()); // dropped on a deal card: everything joins that deal
+  // Files dropped together are one property, so they count as one (the deal's key when dropped on a deal).
+  const [propKey] = useState(() => dealKey || 'b:' + Math.random().toString(36).slice(2, 12));
   const [pend] = useState(() => { const d = takePendingDeal(); return Array.isArray(d) ? { files: d, adopt: {} } : d || { files: [], adopt: {} }; });
   const files = pend.files;
   const adopt = pend.adopt || {};
@@ -67,7 +69,7 @@ export default function DealRun() {
   const runLocation = async (place) => {
     setLoc({ status: 'run', place });
     try {
-      const out = await runXray({ street: place.street, zip: place.zip }, null, 'location');
+      const out = await runXray({ street: place.street, zip: place.zip }, null, 'location', undefined, { key: propKey });
       const s = await save('location', out.data);
       if (live.current) setLoc({ status: 'done', place, saved: s });
     } catch (e) {
@@ -82,7 +84,7 @@ export default function DealRun() {
       // A file that was already running when more were added: wait for that run instead of starting again.
       const job = adopt[i];
       delete adopt[i];
-      const out = job ? await job : await runXray(await prepareFile(f, () => {}).then((d) => { PREPS.set(f, d); return d; }), null);
+      const out = job ? await job : await runXray(await prepareFile(f, () => {}).then((d) => { PREPS.set(f, d); return d; }), null, undefined, undefined, { key: propKey });
       if (out.data && !out.data.property) out.data.property = {};
       const p = (out.data && out.data.property) || {};
       if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; p.units_by = 'derived'; } }
@@ -110,7 +112,7 @@ export default function DealRun() {
       if (!s.loaded) s = await refreshAccount();
       if (!live.current) return;
       const need = files.length - Object.keys(adopt).length;
-      if (s.paywall && (s.account ? s.account.left < need : guestLeft() < need)) { setGate(s.account ? 'upgrade' : 'signin'); return; }
+      if (s.paywall && (s.account ? s.account.left < 1 : guestLeft() < need)) { setGate(s.account ? 'upgrade' : 'signin'); return; }
       trackUpload();
       files.forEach((_, i) => runOne(i));
     })();
@@ -154,8 +156,8 @@ export default function DealRun() {
 
           {gate ? (
             <div className="dr-gate">
-              <strong>{gate === 'signin' ? 'Sign in to run these reports.' : 'You don’t have enough reports left for every file.'}</strong>
-              <span>{gate === 'signin' ? 'Use your email; it takes a minute.' : 'This property needs ' + files.length + ' reports.'} <a className="textlink" {...linkProps(gate === 'signin' ? '/signin' : '/pricing')}>{gate === 'signin' ? 'Sign in' : 'See plans'}</a></span>
+              <strong>{gate === 'signin' ? 'Sign in to run this property.' : 'You’ve used this month’s properties.'}</strong>
+              <span>{gate === 'signin' ? 'Use your email; it takes a minute.' : 'All of these files count as one property.'} <a className="textlink" {...linkProps(gate === 'signin' ? '/signin' : '/pricing')}>{gate === 'signin' ? 'Sign in' : 'Add more'}</a></span>
             </div>
           ) : null}
 

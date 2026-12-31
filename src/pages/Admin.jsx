@@ -235,6 +235,7 @@ function PrivateBeta() {
   const [label, setLabel] = useState('');
   const [msg, setMsg] = useState('');
   const [copied, setCopied] = useState('');
+  const [emails, setEmails] = useState('');
   const load = () => api('GET', null, '?view=beta').then((r) => { if (!r.error) setD(r); });
   useEffect(() => { load(); }, []);
   const act = async (body) => { setMsg(''); const r = await api('POST', { action: 'beta', ...body }); if (r.error) setMsg(r.error); else if (r.beta) setD(r.beta); return r; };
@@ -242,11 +243,27 @@ function PrivateBeta() {
   const copy = async (code) => { try { await navigator.clipboard.writeText(linkOf(code)); } catch (e) { /* ignore */ } setCopied(code); setTimeout(() => setCopied(''), 1500); };
   if (!d) return null;
   return (
-    <Card title="Private beta" note={d.on ? 'On: only people with an invite link (or an account) can run X-Rays or sign up.' : 'Off: anyone can use perdoor.'}>
+    <Card title="Private beta" note={d.on ? 'On: only approved emails, invite links and existing accounts can sign up or run X-Rays.' : 'Off: anyone can use perdoor.'}>
       <p style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px' }}>
         <button type="button" className={'btn ' + (d.on ? 'btn-ghost' : 'btn-primary')} onClick={() => act({ op: d.on ? 'off' : 'on' })}>{d.on ? 'Turn the beta off' : 'Turn the beta on'}</button>
         <span className="adm-muted">{d.on ? 'The home page and header show “Private beta”.' : 'Turn it on before you send invites.'}</span>
       </p>
+      <h3 className="adm-sub">Approved emails</h3>
+      <p className="adm-muted" style={{ margin: '0 0 8px' }}>People on this list sign in with their email and they’re in: no invite link needed, on any device. Payments are off while PAYWALL is off, so they use everything free.</p>
+      <form style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 10px' }} onSubmit={async (e) => { e.preventDefault(); const r = await act({ op: 'allow', emails }); if (r.ok) setEmails(''); }}>
+        <input className="field" style={{ flex: '1 1 320px' }} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder="Emails, separated by commas or spaces" />
+        <button type="submit" className="btn btn-primary">Approve</button>
+      </form>
+      {(d.allowed || []).length ? <div style={{ overflowX: 'auto', margin: '0 0 18px' }}><table className="adm-table"><thead><tr><th>Email</th><th>Signed in</th><th>X-Rays</th><th>Last used</th><th /></tr></thead><tbody>
+        {d.allowed.map((x) => <tr key={x.email}>
+          <td><strong>{x.email}</strong></td>
+          <td>{x.joined ? 'Yes' : <span className="adm-muted">not yet</span>}</td>
+          <td>{x.runs}</td>
+          <td>{x.last ? when(x.last) : <span className="adm-muted">never</span>}</td>
+          <td><button type="button" className="btn btn-ghost" onClick={() => act({ op: 'drop', email: x.email })}>Remove</button></td>
+        </tr>)}
+      </tbody></table></div> : <p className="adm-muted" style={{ margin: '0 0 18px' }}>No approved emails yet.</p>}
+      <h3 className="adm-sub">Invite links</h3>
       <form style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }} onSubmit={async (e) => { e.preventDefault(); const r = await act({ op: 'invite', label }); if (r.code) { setLabel(''); copy(r.code); } }}>
         <input className="field" style={{ flex: '1 1 240px' }} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Who it’s for, e.g. Jane Smith or Berkadia team" maxLength={60} />
         <button type="submit" className="btn btn-primary">Make an invite link</button>

@@ -15,11 +15,16 @@ export const isPreview = (req) => !paywallOn() && String((req && req.headers && 
 
 // The plans. Prices are in cents.
 export const PLANS = {
-  free: { name: 'Free', monthly: 0, total: 3 },
-  pro: { name: 'Pro', monthly: 10, price: { month: 1900, year: 19000 } },
+  free: { name: 'Free', monthly: 0, total: 1 },
+  pro: { name: 'Pro', monthly: 10, price: { month: 2900, year: 29000 } },
   plus: { name: 'Pro Plus', monthly: 50, price: { month: 3900, year: 39000 } },
 };
-export const SINGLE_PRICE = 500;
+export const SINGLE_PRICE = 500; // the old one-report credit (kept only so older payments still work)
+// Extra properties: one top-up adds TOPUP.n properties for TOPUP.price cents. They never expire.
+export const TOPUP = { n: 5, price: 1000 };
+// Usage is counted by property: the first X-Ray of a property uses one, and the rest of that property's X-Rays
+// (OM, rent roll, T12, location, again or updated) are included, up to PROP_RUNS, so one "property" can't cover many.
+export const PROP_RUNS = 12;
 
 const SESSION_DAYS = 180;
 const LINK_MIN = 20;
@@ -98,8 +103,8 @@ async function sendWelcome(email, id) {
   const site = env('SITE_URL') || 'https://perdoor.com';
   const sample = site + '/om-xray?sample=1';
   const unsub = site + '/api/auth?unsub=' + encodeURIComponent(unsubToken(id));
-  const text = `Welcome to perdoor.\n\nYour first 3 reports are free. Drop in an OM, rent roll or T12 and you'll have a full property report in about 90 seconds.\n\nTwo tips:\n- Drop the OM, rent roll and T12 together and perdoor combines them into one report.\n- Open Closer Look first: it lists everything that looks unusual, with the questions to ask.\n\nSee a sample report: ${sample}\nRun your first deal: ${site}\n\nReply to this email anytime. It comes straight to me.\n\nBrent\nperdoor\n\nDon't want emails like this? ${unsub}`;
-  const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:32px auto;color:#0F172A;font-size:15px;line-height:1.55"><p style="font-size:20px;font-weight:700;margin:0 0 12px">Welcome to perdoor.</p><p>Your first 3 reports are free. Drop in an OM, rent roll or T12 and you’ll have a full property report in about 90 seconds.</p><p style="margin:16px 0 6px"><b>Two tips</b></p><ul style="margin:0 0 16px;padding-left:20px"><li>Drop the OM, rent roll and T12 together and perdoor combines them into one report.</li><li>Open Closer Look first: it lists everything that looks unusual, with the questions to ask.</li></ul><p><a href="${site}" style="display:inline-block;background:#1E3A8A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Run your first deal</a>&nbsp;&nbsp;<a href="${sample}" style="color:#1E3A8A">See a sample report</a></p><p>Reply to this email anytime. It comes straight to me.</p><p>Brent<br>perdoor</p><p style="font-size:12px;color:#6B7280;margin-top:24px"><a href="${unsub}" style="color:#6B7280">Don’t want emails like this?</a></p></div>`;
+  const text = `Welcome to perdoor.\n\nYour first property is free, with every X-Ray included. Drop in an OM, rent roll or T12 and you'll have a full report in about 90 seconds.\n\nTwo tips:\n- Drop the OM, rent roll and T12 together and perdoor combines them into one report.\n- Open Closer Look first: it lists everything that looks unusual, with the questions to ask.\n\nSee a sample report: ${sample}\nRun your first deal: ${site}\n\nReply to this email anytime. It comes straight to me.\n\nBrent\nperdoor\n\nDon't want emails like this? ${unsub}`;
+  const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:32px auto;color:#0F172A;font-size:15px;line-height:1.55"><p style="font-size:20px;font-weight:700;margin:0 0 12px">Welcome to perdoor.</p><p>Your first property is free, with every X-Ray included. Drop in an OM, rent roll or T12 and you’ll have a full report in about 90 seconds.</p><p style="margin:16px 0 6px"><b>Two tips</b></p><ul style="margin:0 0 16px;padding-left:20px"><li>Drop the OM, rent roll and T12 together and perdoor combines them into one report.</li><li>Open Closer Look first: it lists everything that looks unusual, with the questions to ask.</li></ul><p><a href="${site}" style="display:inline-block;background:#1E3A8A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Run your first deal</a>&nbsp;&nbsp;<a href="${sample}" style="color:#1E3A8A">See a sample report</a></p><p>Reply to this email anytime. It comes straight to me.</p><p>Brent<br>perdoor</p><p style="font-size:12px;color:#6B7280;margin-top:24px"><a href="${unsub}" style="color:#6B7280">Don’t want emails like this?</a></p></div>`;
   await sendEmail({ to: email, subject: 'Welcome to perdoor', text, html });
 }
 
@@ -117,7 +122,7 @@ export function allowance(a) {
   return { plan: a.plan, planLeft, credits: a.credits, left: planLeft + a.credits, next: planLeft > 0 ? 'plan' : a.credits > 0 ? 'credit' : null };
 }
 
-// Count one finished X-Ray against the account: the plan's allowance first, then a $5 credit.
+// Use one property from the account: the plan's allowance first, then an extra property.
 export async function consume(a, kind) {
   const al = allowance(a);
   if (al.next === 'plan') {
@@ -127,6 +132,37 @@ export async function consume(a, kind) {
     await redis([['HINCRBY', 'acct:' + a.id, 'credits', '-1']]);
   }
   if (al.next) await logActivity(a.id, { ev: 'xray', kind: String(kind || '').slice(0, 20), from: al.next === 'credit' ? 'credit' : a.plan === 'free' ? 'free' : 'plan' });
+}
+
+// Property keys for one X-Ray: the deal it was run from (sent by the browser), and its name and street,
+// so an OM and a rent roll for the same property match even when run separately.
+const norm = (v) => String(v || '').toLowerCase().replace(/\b(the|apartments?|apts?|homes|residences|community|llc|lp)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80);
+export function propKeys({ token, name, address } = {}) {
+  const out = [];
+  const t = String(token || '').replace(/[^A-Za-z0-9:_|.-]/g, '').slice(0, 60);
+  if (t) out.push('t:' + t);
+  const n = norm(name); if (n.length >= 3) out.push('n:' + n);
+  const st = norm(String(address || '').split(',')[0]); if (st.length >= 5 && /\d/.test(st)) out.push('a:' + st);
+  return out;
+}
+const propHash = (a) => 'props:' + a.id + ':' + (a.plan === 'free' ? 'free' : periodOf(a.anchor).key);
+// Is this property already counted (and under its run cap)? Lets more X-Rays of it run with nothing left.
+export async function knownProperty(a, keys) {
+  if (!a || !keys.length) return false;
+  const r = await redis([['HMGET', propHash(a), ...keys]]).catch(() => null);
+  return ((r && r[0]) || []).some((v) => Number(v) > 0 && Number(v) < PROP_RUNS);
+}
+// Count one finished X-Ray by property: a new property uses one (plan first, then extra properties); the same one is included.
+// HINCRBY is atomic, so files dropped together (all running at once) still count as one property.
+export async function chargeProperty(a, keys, kind) {
+  const h = propHash(a);
+  if (!keys.length) { await consume(a, kind); return 'new'; }
+  const r = (await redis([...keys.map((k) => ['HINCRBY', h, k, '1']), ['EXPIRE', h, String(400 * 86400)]]).catch(() => null)) || [];
+  const vals = keys.map((_, i) => Number(r[i]) || 0);
+  if (vals.some((v) => v > 1 && v <= PROP_RUNS)) return 'same';
+  await consume(a, kind);
+  if (vals.some((v) => v > PROP_RUNS)) await redis([['HSET', h, ...keys.flatMap((k) => [k, '1'])]]).catch(() => {});
+  return 'new';
 }
 
 // ---- Sessions: a random token kept in the browser (localStorage, not a cookie), sent as a Bearer header ----

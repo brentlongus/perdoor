@@ -5141,3 +5141,13 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .fp-dot.new { background: #FFC845; border: 1.5px solid #0F172A; margin-left: 10px; }
 .fp-err { margin: 10px 0 0; color: #B42318; font-size: 14px; }
 .fp-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+/* Pricing by property: the four X-Rays every property includes, and the add-more button */
+.pr-xrays { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 4px 0 22px; padding: 0; }
+.pr-xrays li { padding: 6px 14px; border-radius: 999px; background: #EEF2FF; color: #1E3A8A; font-size: 13px; font-weight: 600; }
+.pr-topup-note { font-size: 13px; color: var(--muted2); }
+.topup-confirm { display: flex; flex-direction: column; gap: 10px; }
+.topup-confirm p { margin: 0; font-size: 14px; color: var(--ink2); }
+.topup-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.topup-done { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: #15803D; }
+.adm-sub { margin: 6px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink2); }

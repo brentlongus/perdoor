@@ -2,7 +2,7 @@
 // GET  ?view=me | ?view=summary&days=30
 // POST {action:'login', password} | {action:'logout'} | {action:'sponsors', sponsors:[...]}
 import crypto from 'node:crypto';
-import { setBeta, makeInvite, stopInvite, betaView } from './_beta.js';
+import { setBeta, makeInvite, stopInvite, betaView, allowEmails, dropEmail } from './_beta.js';
 import { refreshRdc, rdcMeta } from './_rdc.js';
 import { redis, hasStore, day, getSponsors, saveSponsors, getLimits, saveLimits, LIMIT_DEFAULTS } from './_store.js';
 
@@ -71,6 +71,8 @@ export default async function handler(req, res) {
     if (b.op === 'on' || b.op === 'off') await setBeta(b.op === 'on');
     else if (b.op === 'invite') { const code = await makeInvite(b.label); return res.status(200).json({ ok: true, code, beta: await betaView() }); }
     else if (b.op === 'toggle-invite') await stopInvite(b.code);
+    else if (b.op === 'allow') { const n = await allowEmails(b.emails, b.name); if (!n) return res.status(400).json({ error: 'Type one or more email addresses.' }); }
+    else if (b.op === 'drop') await dropEmail(b.email);
     return res.status(200).json({ ok: true, beta: await betaView() });
   }
 

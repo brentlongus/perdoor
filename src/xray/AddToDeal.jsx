@@ -22,6 +22,9 @@ const placeOf = (addr) => {
   return zip && /^\d+\s+\S/.test(street) ? { street, zip } : null;
 };
 
+// The deal being added to, so its new X-Rays are included with the property already counted.
+const propOf = (have) => { const x = (have || [])[0] || {}; return { key: x.deal || '', name: x.name || '' }; };
+
 export default function AddToDeal({ have, onDone, onClose }) {
   const [rows, setRows] = useState([]); // { k, label, status, saved?, err? }
   const [picked, setPicked] = useState([]);
@@ -50,12 +53,12 @@ export default function AddToDeal({ have, onDone, onClose }) {
   const runPlace = async (place) => {
     const k = 'loc';
     setRows((rs) => [...rs, { k, label: place.street + ', ' + place.zip, status: 'run', kind: 'Location' }]);
-    try { const out = await runXray({ street: place.street, zip: place.zip }, null, 'location'); const s = await save('location', out.data); if (live.current) patch(k, { status: 'done', saved: s }); } catch (e) { if (live.current) patch(k, { status: 'fail', err: (e && e.message) || 'The location snapshot didn’t work.' }); }
+    try { const out = await runXray({ street: place.street, zip: place.zip }, null, 'location', undefined, propOf(have)); const s = await save('location', out.data); if (live.current) patch(k, { status: 'done', saved: s }); } catch (e) { if (live.current) patch(k, { status: 'fail', err: (e && e.message) || 'The location snapshot didn’t work.' }); }
   };
   const runFile = async (f, k) => {
     patch(k, { status: 'run', err: '' });
     try {
-      const out = await runXray(await prepareFile(f, () => {}), null);
+      const out = await runXray(await prepareFile(f, () => {}), null, undefined, undefined, propOf(have));
       if (out.data && !out.data.property) out.data.property = {};
       const p = out.data.property;
       if (!(p.units > 0) && out.type === 't12') { const u = unitsFromPerUnit(out.data); if (u) { p.units = u; p.units_by = 'derived'; } }

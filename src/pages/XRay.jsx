@@ -112,7 +112,7 @@ export default function XRay({ tool, sample }) {
     setState({ step: 'working', fileName: label, fileSize: 0, started: Date.now(), steps: tool.steps.slice(), docType: 'location', guessing: false, expect: 30 });
     try {
       const pin = savedPin(q.street, q.zip);
-      const out = await runXray({ street: q.street, zip: q.zip, ...(pin ? { at: pin } : {}) }, null, 'location');
+      const out = await runXray({ street: q.street, zip: q.zip, ...(pin ? { at: pin } : {}) }, null, 'location', undefined, { key: dealKey.current });
       if (!live.current) return;
       setShown(tool);
       const v = buildView('location', out.data);
@@ -144,7 +144,7 @@ export default function XRay({ tool, sample }) {
       }
       // Fill "About this deal" from the file, never over what the person typed.
       if (live.current) setDeal((d) => ({ city: d.city || hints.city || '', state: d.state || hints.state || '', units: d.units || hints.units || '', auto: !!(hints.city || hints.units) }));
-      const job = runXray(prepared, t ? t.type : null);
+      const job = runXray(prepared, t ? t.type : null, undefined, undefined, { key: dealKey.current });
       jobRef.current = { file, job };
       const out = await job;
       if (!live.current) return;

@@ -17,7 +17,7 @@ import crypto from 'node:crypto';
 import { redis, hasStore } from './_store.js';
 import { vaultAction, vaultUploadToken, vaultReady } from './_vault.js';
 import { inboxAddress, takeInbox, inboundReady } from './_inbound.js';
-import { betaOn, inviteOf, inviteOk, noteSignup } from './_beta.js';
+import { betaOn, inviteOf, inviteOk, noteSignup, emailAllowed } from './_beta.js';
 import { isPreview, paywallOn, cleanEmail, startSignIn, useLink, useCode, checkPoll, accountFromReq, getAccount, publicAccount, endSession, bearer, setFields, sendEmail, emailReady, siteUrl, unsubToken, unsubId, PLANS, activityOf, idOf } from './_account.js';
 
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -79,8 +79,8 @@ export default async function handler(req, res) {
     if (!pv && await betaOn()) {
       const known = await getAccount(idOf(email, false)).catch(() => null);
       if (!known) {
-        const inv = await inviteOk(inviteOf(req, b));
-        if (!inv) return res.status(403).json({ error: 'perdoor is in private beta right now. Open your invite link on this device first, or email hello@perdoor.com to ask for one.', code: 'beta' });
+        const inv = await inviteOk(inviteOf(req, b)) || (await emailAllowed(email) ? { code: 'APPROVED' } : null);
+        if (!inv) return res.status(403).json({ error: 'perdoor is in private beta right now. Use the email address your invite went to, or open your invite link on this device. To ask for an invite, email hello@perdoor.com.', code: 'beta' });
         await noteSignup(email, inv.code);
       }
     }

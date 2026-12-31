@@ -4,7 +4,8 @@ import { GROUP_CHAT } from '../lib/features.js';
 import { useEffect, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
 import { Check, Spinner } from '../components/icons.jsx';
-import { useAccount, refreshAccount, billing, signOut, setMarketing, setSync, setPrefs, getActivity, PRICES } from '../lib/account.js';
+import { useAccount, refreshAccount, billing, signOut, setMarketing, setSync, setPrefs, getActivity } from '../lib/account.js';
+import TopUp from '../components/TopUp.jsx';
 import { pullNow } from '../lib/sync.js';
 import VaultCard from '../components/VaultCard.jsx';
 import { navigate, linkProps } from '../lib/router.js';
@@ -13,12 +14,13 @@ const fmtDate = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'sh
 const firstOfNext = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const shortDate = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const KIND = { om: 'OM X-Ray', rent_roll: 'Rent roll X-Ray', t12: 'T12 X-Ray', location: 'Location X-Ray' };
-const FROM = { free: 'free report', plan: 'monthly report', credit: 'single report you bought' };
+const FROM = { free: 'your free property', plan: 'a monthly property', credit: 'an extra property' };
 const money = (c) => (c ? '$' + (c / 100).toFixed(c % 100 ? 2 : 0) : '');
 const PLAN_NAMES = { pro: 'Pro', plus: 'Pro Plus' };
 function activityText(e) {
-  if (e.ev === 'xray') return [KIND[e.kind] || 'X-Ray', 'Used a ' + (FROM[e.from] || 'X-Ray')];
+  if (e.ev === 'xray') return [KIND[e.kind] || 'X-Ray', 'New property · used ' + (FROM[e.from] || 'a property')];
   if (e.ev === 'single') return ['Bought one report', money(e.amount || 500)];
+  if (e.ev === 'topup') return ['Added ' + (e.n || 5) + ' properties', money(e.amount || 1000)];
   if (e.ev === 'plan') return ['Started ' + (PLAN_NAMES[e.plan] || 'a plan'), e.interval === 'year' ? 'Annual' : e.interval === 'month' ? 'Monthly' : ''];
   if (e.ev === 'ended') return [(PLAN_NAMES[e.plan] || 'Plan') + ' ended', 'Back on Free'];
   if (e.ev === 'paid') return [e.reason === 'subscription_cycle' ? 'Plan renewed' : 'Plan payment', money(e.amount)];
@@ -107,8 +109,8 @@ export default function Account({ search }) {
   const a = account;
   const isFree = a.plan === 'free';
   const usedLine = isFree
-    ? `${Math.max(0, a.freeTotal - a.freeUsed)} of ${a.freeTotal} free reports left`
-    : `${a.planLeft} of ${a.monthly} reports left this month · resets ${a.resets ? shortDate(a.resets) : firstOfNext()}`;
+    ? (a.freeUsed >= a.freeTotal ? 'You’ve used your free property' : 'Your first property is free')
+    : `${a.planLeft} of ${a.monthly} properties left this month · resets ${a.resets ? shortDate(a.resets) : firstOfNext()}`;
   const pct = isFree ? Math.min(1, a.freeUsed / a.freeTotal) : Math.min(1, a.usedMonth / Math.max(1, a.monthly));
 
   return (
@@ -127,10 +129,10 @@ export default function Account({ search }) {
         </div>
         <div className="acct-meter" aria-hidden="true"><span style={{ width: (pct * 100).toFixed(1) + '%' }} /></div>
         <p className="acct-line">{usedLine}</p>
-        {a.credits > 0 ? <p className="acct-line">{a.credits} single report{a.credits === 1 ? '' : 's'} saved, used after your {isFree ? 'free' : 'monthly'} reports. They never expire.</p> : null}
+        {a.credits > 0 ? <p className="acct-line">Plus {a.credits} extra propert{a.credits === 1 ? 'y' : 'ies'}, used after your {isFree ? 'free one' : 'monthly ones'}. They never expire.</p> : null}
         {!isFree && a.renews ? <p className="acct-line muted">{a.cancelAt ? `Your plan ends ${fmtDate(a.cancelAt)}.` : `Renews ${fmtDate(a.renews)}.`}{a.status === 'past_due' ? ' Your last payment didn’t go through. Update your card under Billing.' : ''}</p> : null}
         <div className="acct-actions">
-          <button type="button" className="btn btn-ghost" disabled={busy === 'checkoutsingle'} onClick={() => go('checkout', 'single')}>{busy === 'checkoutsingle' ? 'Opening…' : `Buy one report · $${PRICES.single}`}</button>
+          <TopUp back="/account" />
           {a.billing ? <button type="button" className="btn btn-ghost" disabled={busy === 'portal'} onClick={() => go('portal')}>{busy === 'portal' ? 'Opening…' : 'Billing and receipts'}</button> : null}
         </div>
         {err ? <p className="signin-err" role="alert">{err}</p> : null}

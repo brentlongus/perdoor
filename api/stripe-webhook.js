@@ -3,7 +3,7 @@
 // customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid.
 import { redis } from './_store.js';
 import { setFields, getAccount, logActivity } from './_account.js';
-import { stripe, verifySig, planOfLookup } from './_stripe.js';
+import { stripe, verifySig, planOfLookup, CATALOG } from './_stripe.js';
 
 async function rawBody(req) {
   if (typeof req.rawBody === 'string') return req.rawBody;
@@ -25,7 +25,7 @@ async function acctOf(obj) {
 async function applySub(id, sub) {
   const item = sub.items && sub.items.data && sub.items.data[0];
   const price = item && item.price;
-  const plan = planOfLookup(price && price.lookup_key) || (price && price.unit_amount >= 3900 ? 'plus' : 'pro');
+  const plan = planOfLookup(price && price.lookup_key) || (price && [3900, 39000].includes(price.unit_amount) ? 'plus' : 'pro');
   const live = ['active', 'trialing', 'past_due'].includes(sub.status);
   const end = (item && item.current_period_end) || sub.current_period_end || 0;
   // X-Rays count per billing month from the day the plan started.
@@ -58,9 +58,12 @@ export default async function handler(req, res) {
 
     if (ev.type === 'checkout.session.completed') {
       if (obj.mode === 'payment' && obj.payment_status === 'paid') {
-        const n = obj.metadata && obj.metadata.item === 'single' ? 1 : 0;
+        const item = (obj.metadata && obj.metadata.item) || '';
+        const n = (CATALOG[item] && !CATALOG[item].plan && CATALOG[item].adds) || 0;
+        // A top-up paid off-session is credited when it's charged (api/billing.js); this is the checkout path.
+        if (n && obj.payment_intent) { const r = await redis([['SET', 'pi:' + obj.payment_intent, '1', 'NX', 'EX', String(90 * 86400)]]); if (r && r[0] !== 'OK') return res.status(200).json({ ok: true, dup: true }); }
         if (n) await redis([['HINCRBY', 'acct:' + id, 'credits', String(n)]]);
-        if (n) await logActivity(id, { ev: 'single', amount: obj.amount_total || null });
+        if (n) await logActivity(id, { ev: item === 'single' ? 'single' : 'topup', n, amount: obj.amount_total || null });
       } else if (obj.mode === 'subscription' && obj.subscription) {
         await applySub(id, await stripe('GET', 'subscriptions/' + obj.subscription));
       }
