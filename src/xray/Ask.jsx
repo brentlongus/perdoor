@@ -40,7 +40,7 @@ export default function Ask({ kind, onAsk, onClose }) {
           ))}
         </ol>
       ) : (
-        <div className="ask-ideas no-print">{(IDEAS[kind] || []).map((t) => <button key={t} type="button" onClick={() => send(t)} disabled={busy}>{t}</button>)}</div>
+        null
       )}
       <form className="ask-form no-print" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <label className="sr" htmlFor="ask-q">Your question</label>

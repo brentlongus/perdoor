@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Close, FileI } from '../components/icons.jsx';
 import { useRoom, postRoom, myName, setMyName } from './room.js';
-import { chatContext, sharedContext, askChat, loadChat, saveChat, ideasFor } from './askChat.js';
+import { chatContext, sharedContext, askChat, loadChat, saveChat } from './askChat.js';
 import { findRecent, addNote, notesOf, onNotes, sameNote } from './recent.js';
 import { Answer } from './AskNotes.jsx';
 import PdAvatar from '../components/PdAvatar.jsx';
@@ -139,7 +139,6 @@ export default function AskChat({ id, shared, onClose, initial, room }) {
           )) : (
             <div className="chat-empty">
               <p>Ask anything about this property.</p>
-              <ul className="chat-ideas">{ideasFor(ctx).map((t) => <li key={t}><button type="button" disabled={!ctx || busy} onClick={() => send(t)}><span>{t}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button></li>)}</ul>
             </div>
           )}
         </div>
