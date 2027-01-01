@@ -1,26 +1,23 @@
 import { useState } from 'react';
-import PlanCards, { IntervalSwitch } from '../components/PlanCards.jsx';
 import TopUp from '../components/TopUp.jsx';
 import { Lock } from '../components/icons.jsx';
 import { useAccount, billing, PRICES } from '../lib/account.js';
 import { navigate, linkProps } from '../lib/router.js';
 
-// Kept deliberately short: two plans, one way to add more, and the few questions people actually ask.
 const FAQ = [
-  ['What counts as a property?', 'One building or deal. Every X-Ray for it is included: the OM, rent roll, T12 and location, plus the combined report and chat. Running a file again or adding a newer one doesn’t use another property.'],
-  ['What if I run out?', `Tap “Add ${PRICES.topup.n} properties · $${PRICES.topup.price}” on your account or when you run out. It’s charged to the card you already use, and the extra properties never expire.`],
-  ['Can I cancel?', 'Yes, anytime from your account. You keep Pro until the end of the period you paid for.'],
-  ['Are my files kept?', 'No. Each file is read once to build your report, then deleted, and it’s never used to train AI.'],
+  ['What’s a property?', 'One building. All its X-Rays are included.'],
+  ['What if I run out?', 'Add 5 more for $10. They never expire.'],
+  ['Can I cancel?', 'Yes, anytime.'],
+  ['Are my files kept?', 'No. They’re read once, then deleted.'],
 ];
 
-const XRAYS = ['OM', 'Rent roll', 'T12', 'Location'];
-
+// As simple as it gets: one line on what a property includes, two plans, one line on adding more.
 export default function Pricing() {
   const { account } = useAccount();
-  const [interval, setIvl] = useState('month');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
-  const current = account ? account.plan : null;
+  const plan = account ? account.plan : null;
+  const pro = PRICES.pro, t = PRICES.topup;
 
   const pick = async (item) => {
     setErr('');
@@ -31,39 +28,42 @@ export default function Pricing() {
   };
 
   return (
-    <main className="pricing">
-      <section className="pr-head wrap">
-        <p className="sec-label">Pricing</p>
-        <h1>Simple pricing, by property.</h1>
-        <p className="pr-lede">Your first property is free. Every property includes all four X-Rays.</p>
-        <ul className="pr-xrays" aria-label="Included with every property">
-          {XRAYS.map((x) => <li key={x}>{x}</li>)}
-        </ul>
-        <IntervalSwitch value={interval} onChange={setIvl} />
+    <main className="pricing sp">
+      <section className="wrap sp-head">
+        <h1>Simple pricing.</h1>
+        <p>Pay by property. Each one includes every X{"\u2011"}Ray: OM, rent roll, T12 and location.</p>
       </section>
 
-      <section className="wrap pr-cards" aria-label="Plans">
-        <PlanCards interval={interval} current={current} onPick={pick} busy={busy} />
-        {err ? <p className="pr-err" role="alert">{err}</p> : null}
-      </section>
-
-      <section className="wrap pr-single" aria-label="Need more properties?">
-        <div className="single-in">
-          <div>
-            <h2>Need more in a busy month?</h2>
-            <p>Add {PRICES.topup.n} more properties for ${PRICES.topup.price}. One tap, and they never expire.</p>
-          </div>
-          {account ? <TopUp back="/pricing" /> : <span className="pr-topup-note">Available on any plan · {PRICES.topup.n} for ${PRICES.topup.price}</span>}
+      <section className="wrap sp-cards" aria-label="Plans">
+        <div className="sp-card">
+          <h2>Free</h2>
+          <p className="sp-price"><strong>$0</strong></p>
+          <p className="sp-what">Your first property</p>
+          {plan === 'free' ? <span className="sp-current">Your plan</span>
+            : <button type="button" className="btn btn-ghost sp-btn" onClick={() => pick('free')} disabled={plan === 'pro'}>{plan === 'pro' ? 'Included' : 'Start free'}</button>}
+          <p className="sp-note">No card needed</p>
+        </div>
+        <div className="sp-card sp-best">
+          <h2>Pro</h2>
+          <p className="sp-price"><strong>${pro.month}</strong><span>a month</span></p>
+          <p className="sp-what">{pro.props} properties a month</p>
+          {plan === 'pro' ? <span className="sp-current">Your plan</span>
+            : <button type="button" className="btn btn-primary sp-btn" disabled={!!busy} onClick={() => pick('pro_month')}>{busy === 'pro_month' ? 'Opening…' : 'Choose Pro'}</button>}
+          <p className="sp-note">{plan === 'pro' ? 'Cancel anytime from your account' : <>Cancel anytime · or <button type="button" className="sp-link" disabled={!!busy} onClick={() => pick('pro_year')}>${pro.year} a year</button> (2 months free)</>}</p>
         </div>
       </section>
+      {err ? <p className="wrap pr-err" role="alert">{err}</p> : null}
 
-      <section className="wrap pr-faq" aria-label="Questions">
-        <h2>Questions</h2>
-        <dl>
-          {FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
-        </dl>
-        <p className="pr-foot"><Lock size={14} color="#1E3A8A" /><span>Payments are handled by Stripe. Questions? <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>Privacy</a></span></p>
+      <section className="wrap sp-more" aria-label="Need more?">
+        <p>Need more? Add {t.n} properties for ${t.price} anytime. They never expire.</p>
+        {account ? <TopUp back="/pricing" /> : null}
       </section>
+
+      <section className="wrap sp-faq" aria-label="Questions">
+        <dl>{FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+      </section>
+
+      <p className="wrap sp-foot"><Lock size={13} color="#1E3A8A" /><span>Payments by Stripe. Questions? <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>Privacy</a></span></p>
     </main>
   );
 }

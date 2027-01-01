@@ -5151,3 +5151,31 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .topup-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .topup-done { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: #15803D; }
 .adm-sub { margin: 6px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+
+/* Pricing, simplified: two cards and one line */
+.sp { padding-bottom: 56px; }
+.sp-head { text-align: center; padding: 64px 0 36px; }
+.sp-head h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 44px); letter-spacing: -0.02em; color: var(--ink); }
+.sp-head p { margin: 0 auto; max-width: 520px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.sp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 720px; margin: 0 auto; }
+.sp-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 32px 28px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.sp-best { border: 2px solid #1E3A8A; box-shadow: 0 12px 32px rgba(30, 58, 138, 0.10); }
+.sp-card h2 { margin: 0 0 14px; font-size: 18px; color: var(--ink); }
+.sp-price { display: flex; align-items: baseline; gap: 6px; margin: 0; }
+.sp-price strong { font-size: 48px; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+.sp-price span { font-size: 15px; color: var(--muted); }
+.sp-what { margin: 10px 0 22px; font-size: 16px; font-weight: 600; color: var(--ink2); }
+.sp-btn { width: 100%; }
+.sp-current { display: block; width: 100%; padding: 11px 0; border-radius: 10px; background: #EEF2FF; color: #1E3A8A; font-weight: 600; font-size: 14px; }
+.sp-note { margin: 12px 0 0; font-size: 13px; color: var(--muted2); }
+.sp-link { padding: 0; border: 0; background: none; font: inherit; color: #1E3A8A; text-decoration: underline; cursor: pointer; }
+.sp-more { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; margin-top: 28px; }
+.sp-more p { margin: 0; font-size: 15px; color: var(--ink2); }
+.sp-foot { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 44px; font-size: 13px; color: var(--muted2); text-align: center; }
+.sp-foot a { color: inherit; }
+@media (max-width: 640px) { .sp-cards { grid-template-columns: 1fr; } .sp-head { padding: 40px 0 28px; } }
+.sp-faq { max-width: 720px; margin: 48px auto 0; }
+.sp-faq dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; margin: 0; }
+.sp-faq dt { font-size: 15px; font-weight: 600; color: var(--ink); }
+.sp-faq dd { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+@media (max-width: 640px) { .sp-faq dl { grid-template-columns: 1fr; } }
