@@ -20,6 +20,22 @@ import { roomCount, seenOf } from '../xray/room.js';
 // "3 new" on a report's card when its group chat has posts you haven't seen.
 // Signed in, reports only in this browser: one click keeps them in the cloud (the account's "Keep my X-Rays" switch).
 const Ok = () => <svg className="hs-ok" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+// No properties yet: this is the welcome. One line on what they get, three steps, one button.
+function EmptyWelcome({ paywall, beta, account, onFile, onFiles }) {
+  const first = account && account.name ? account.name.trim().split(/\s+/)[0] : '';
+  const lede = !paywall ? (beta ? 'You’re in the private beta. Everything is free while it runs.' : 'Everything is free for now.')
+    : account && account.plan !== 'free' ? `You have ${account.monthly} properties a month.` : 'Your first property is free.';
+  const steps = [['Drop in a file', 'An OM, rent roll or T12. Or type an address.'], ['Get your X-Ray', 'Ready in about 90 seconds.'], ['Combine and share', 'Put a property’s reports together, then share, print or save as PDF.']];
+  return (
+    <div className="ew">
+      <h3>{first ? 'Welcome, ' + first + '.' : 'Welcome to perdoor.'}</h3>
+      <p className="ew-lede">{lede}</p>
+      <ol className="ew-steps">{steps.map(([t, d], i) => <li key={t}><span className="wl-num" aria-hidden="true">{i + 1}</span><div><strong>{t}</strong><span>{d}</span></div></li>)}</ol>
+      <div className="ew-go"><NewXray zone onFile={onFile} onFiles={onFiles} /></div>
+    </div>
+  );
+}
+
 function SaveCloud() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
@@ -257,7 +273,7 @@ export default function Home({ onFeedback }) {
             ) : null}
           </section>
         ) : null}
-        {!recent.length && compact ? <section className="recent" aria-label="Your properties"><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2><span className="rh-right"><NewXray zone onFile={onFile} onFiles={onFiles} /></span></div><p className="recent-empty">Your reports will show here after you run one. Press New property to start with an OM, rent roll, T12 or an address.</p></section> : null}
+        {!recent.length && compact ? <section className="recent" aria-label="Your properties"><div className="recent-head rh-clean"><h2 className="rh-title">Your properties</h2></div><EmptyWelcome paywall={paywall} beta={beta} account={account} onFile={onFile} onFiles={onFiles} /></section> : null}
         {TOUR && returning && (tour || !(account || recent.length)) ? <div className="home-tour"><button type="button" className="textlink" onClick={tour ? hideTour : showTour} aria-expanded={tour}>{tour ? <>Hide what perdoor does <span aria-hidden="true">↑</span></> : <>See what perdoor does <span aria-hidden="true">→</span></>}</button></div> : null}
         {compact ? null : <>
         <section className="tools-band" aria-label="Screen it four ways" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>

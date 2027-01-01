@@ -5246,3 +5246,25 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .acct-about-row label { display: grid; gap: 4px; flex: 1 1 200px; }
 .acct-about-row label span { font-size: 12.5px; color: #6B7280; }
 .acct-about-row input { height: 38px; padding: 0 10px; border: 1px solid #D1D5DB; border-radius: 8px; font: inherit; font-size: 14px; }
+/* Sign-up steps: Email · Code · About you */
+.sg-steps { display: flex; gap: 18px; margin: 0 0 4px; padding: 0; list-style: none; font-size: 12.5px; font-weight: 600; color: #9CA3AF; }
+.sg-steps li { display: inline-flex; align-items: center; gap: 6px; }
+.sg-steps li span { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #F3F4F6; font-size: 11px; }
+.sg-steps li.on { color: #1E3A8A; } .sg-steps li.on span { background: #1E3A8A; color: #FFFFFF; }
+.sg-steps li.done { color: #6B7280; } .sg-steps li.done span { background: #EEF2FF; color: #1E3A8A; }
+.ay-form label { display: grid; gap: 6px; }
+.ay-form label span { font-size: 13.5px; font-weight: 600; color: #111827; }
+.ay-form .signin-input { flex: none; width: 100%; box-sizing: border-box; }
+.ay .modal-back, .ay { }
+.modal.ay { padding-top: 8px; }
+.modal.ay .signin { margin-top: 0; border: 0; padding: 8px 4px 4px; }
+/* Empty Your properties: the welcome */
+.ew { margin-top: 8px; padding: 36px 32px; border: 1px solid #E0E7FF; border-radius: 16px; background: #F8FAFF; text-align: center; }
+.ew h3 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.01em; color: #111827; }
+.ew-lede { margin: 0 0 24px; font-size: 16px; color: #4B5563; }
+.ew-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 760px; margin: 0 auto 28px; padding: 0; list-style: none; text-align: left; }
+.ew-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.ew-steps strong { display: block; margin-bottom: 2px; font-size: 15px; color: #111827; }
+.ew-steps li div span { font-size: 14px; line-height: 1.45; color: #6B7280; }
+.ew-go { display: flex; justify-content: center; }
+@media (max-width: 760px) { .ew { padding: 28px 20px; } .ew-steps { grid-template-columns: 1fr; } }

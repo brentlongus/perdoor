@@ -19,7 +19,8 @@ export default function Welcome() {
       window.history.replaceState(null, '', window.location.pathname + (s ? '?' + s : '') + window.location.hash);
       return;
     }
-    try { if (localStorage.getItem(DUE) === '1') setKind('welcome'); } catch (e) { /* ignore */ }
+    // First sign-in no longer opens a window: the empty Your properties page welcomes them instead.
+    try { localStorage.removeItem(DUE); } catch (e) { /* ignore */ }
   }, [account]);
   if (!kind || !account || !account.name || !account.company) return null; // About you comes first
   const close = () => { try { localStorage.removeItem(DUE); localStorage.setItem(SEEN, '1'); } catch (e) { /* ignore */ } setKind(null); };

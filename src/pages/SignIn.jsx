@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import SignInForm from '../components/SignInForm.jsx';
+import { AboutYouCard, needsAbout } from '../components/AboutYou.jsx';
 import { Check, Spinner } from '../components/icons.jsx';
 import { signInWithLink, billing, useAccount } from '../lib/account.js';
 import { navigate, linkProps } from '../lib/router.js';
@@ -18,10 +19,13 @@ export default function SignIn({ search }) {
   const [linkState, setLinkState] = useState(t ? 'working' : '');
   const [err, setErr] = useState('');
   const ran = useRef(false);
+  // Signing in on this page: keep the card up through every step (About you included) before moving on.
+  const [flow, setFlow] = useState(false);
+  useEffect(() => { if (loaded && !account) setFlow(true); }, [loaded, account]);
 
   const after = async () => {
     if (buy) { try { await billing('checkout', buy, '/account'); return; } catch (e) { setErr(e.message); return; } }
-    navigate(next || '/account', { replace: true });
+    navigate(next || '/', { replace: true }); // straight to Your properties, where the welcome is
   };
 
   useEffect(() => {
@@ -31,9 +35,10 @@ export default function SignIn({ search }) {
   }, [t]);
 
   // Already signed in and not here from an email link: carry on.
-  useEffect(() => { if (!t && loaded && account && !linkState) after(); /* eslint-disable-next-line */ }, [loaded, !!account]);
+  useEffect(() => { if (!t && loaded && account && !linkState && !flow) after(); /* eslint-disable-next-line */ }, [loaded, !!account]);
 
   if (linkState === 'working') return <main className="tool-main narrow"><p className="signin-wait" style={{ marginTop: 48 }}><Spinner size={16} /> Signing you in…</p></main>;
+  if (linkState === 'done' && needsAbout(account)) return <main className="tool-main narrow"><AboutYouCard /></main>;
   if (linkState === 'done') {
     return (
       <main className="tool-main narrow">
@@ -49,7 +54,7 @@ export default function SignIn({ search }) {
   return (
     <main className="tool-main narrow">
       {linkState === 'failed' ? <p className="signin-err" role="alert" style={{ marginTop: 24 }}>{err} Enter your email below for a new one.</p> : null}
-      {!account ? <SignInForm onDone={after} title={buy ? 'Sign in to continue to checkout' : 'Sign in to perdoor'} blurb={buy ? 'Enter your email. We send you a link and a code, then take you to checkout.' : 'No password. We email you a link and a code.'} /> : <p className="signin-wait" style={{ marginTop: 48 }}><Spinner size={16} /> One moment…</p>}
+      {!account || flow ? <SignInForm onDone={after} title={buy ? 'Sign in to continue to checkout' : 'Sign in to perdoor'} blurb={buy ? 'Enter your email. We send you a link and a code, then take you to checkout.' : 'No password. We email you a link and a code.'} /> : <p className="signin-wait" style={{ marginTop: 48 }}><Spinner size={16} /> One moment…</p>}
       {err && linkState !== 'failed' ? <p className="signin-err" role="alert">{err}</p> : null}
     </main>
   );

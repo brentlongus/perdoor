@@ -69,6 +69,9 @@ function MailIn() {
 
 export default function Account({ search }) {
   const { account, loaded } = useAccount();
+  // Signing in right here: keep the sign-in card up through About you, then show the account.
+  const [signing, setSigning] = useState(false);
+  useEffect(() => { if (loaded && !account) setSigning(true); }, [loaded, account]);
   const paid = search.get('paid') === '1';
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -105,7 +108,7 @@ export default function Account({ search }) {
   };
 
   if (!loaded) return <main className="tool-main narrow"><p className="signin-wait" style={{ marginTop: 48 }}><Spinner size={16} /> Loading…</p></main>;
-  if (!account) return <main className="tool-main narrow"><SignInForm title="Sign in to your account" onDone={() => {}} /></main>;
+  if (!account || signing) return <main className="tool-main narrow"><SignInForm title="Sign in to your account" onDone={() => setSigning(false)} /></main>;
 
   const a = account;
   const isFree = a.plan === 'free';
