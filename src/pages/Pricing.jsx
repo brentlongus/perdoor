@@ -31,7 +31,7 @@ export default function Pricing() {
     <main className="pricing sp">
       <section className="wrap sp-head">
         <h1>Simple pricing.</h1>
-        <p className="sp-lede">Pay by property. Every X{"\u2011"}Ray is included.</p>
+        <p className="sp-lede">Every X{"\u2011"}Ray is included.</p>
         <p className="sp-list">OM · Rent roll · T12 · Location</p>
       </section>
 
