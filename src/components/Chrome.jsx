@@ -17,9 +17,10 @@ const hasRecent = () => { try { return listRecent().length > 0; } catch (e) { re
 // The person's initials in a circle, top right. Links to their account page (signed out: a plain person icon).
 export function Avatar({ dark }) {
   const { account } = useAccount();
-  const src = account ? String(account.name || account.email || '').trim() : '';
-  const words = src.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
-  const ini = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '').slice(0, 2);
+  // With a first and last name: both initials (first and last word, so "Brent A. Long" is BL).
+  // Without a name: the first letter of the email.
+  const words = account ? String(account.name || '').trim().split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean) : [];
+  const ini = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words.length ? words[0][0] : account ? String(account.email || '').trim().charAt(0) : '';
   return (
     <a className={'avatar' + (dark ? ' dark' : '') + (account ? '' : ' out')} {...linkProps('/account')} aria-label={account ? 'Your account' : 'Sign in'} title={account ? (account.name || account.email) : 'Sign in'}>
       {account && ini ? ini.toUpperCase() : <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>}
