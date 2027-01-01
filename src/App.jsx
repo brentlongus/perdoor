@@ -11,6 +11,7 @@ import Pricing from './pages/Pricing.jsx';
 import Account from './pages/Account.jsx';
 import SignIn from './pages/SignIn.jsx';
 import PreviewCheckout from './pages/PreviewCheckout.jsx';
+import AboutYou from './components/AboutYou.jsx';
 import Welcome from './components/Welcome.jsx';
 import Terms from './pages/Terms.jsx';
 import { useAccount, stopPreview, restartPreview } from './lib/account.js';
@@ -48,6 +49,7 @@ export default function App() {
   return (
     <>
       {preview ? <div className="pv-bar no-print" role="status"><span><strong>Test mode:</strong> you’re seeing perdoor as a new customer. Sign-in emails and payments are simulated; only you see this.</span><span className="pv-acts"><button type="button" onClick={restartPreview}>Start over</button><button type="button" onClick={stopPreview}>Exit test mode</button></span></div> : null}
+      <AboutYou />
       <Welcome />
       {!isHome && <Header />}
       {isHome ? <Home onFeedback={() => setModal('feedback')} />

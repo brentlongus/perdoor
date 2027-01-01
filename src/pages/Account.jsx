@@ -90,7 +90,8 @@ export default function Account({ search }) {
   useEffect(() => { if (email) getActivity().then(setActivity).catch(() => setActivity([])); }, [email, account && account.left]);
   const [nameIn, setNameIn] = useState(null);
   const [nameSaved, setNameSaved] = useState(false);
-  const saveName = async (e) => { e.preventDefault(); try { await setPrefs({ name: String(nameIn || '').trim() }); setNameSaved(true); setTimeout(() => setNameSaved(false), 2000); } catch (x) { /* ignore */ } };
+  const [coIn, setCoIn] = useState(null);
+  const saveName = async (e) => { e.preventDefault(); try { await setPrefs({ name: String(nameIn == null ? a.name || '' : nameIn).trim(), company: String(coIn == null ? a.company || '' : coIn).trim() }); setNameIn(null); setCoIn(null); setNameSaved(true); setTimeout(() => setNameSaved(false), 2000); } catch (x) { /* ignore */ } };
   const toggleSync = async (want) => {
     setSyncErr('');
     if (!want && !window.confirm('Stop keeping your reports in your account? The copy in your account is deleted. The reports in this browser stay.')) return;
@@ -157,12 +158,16 @@ export default function Account({ search }) {
         <p className="acct-line muted">Offer dates from OMs and any key dates you add to a property.</p>
       </section>
 
-      {GROUP_CHAT ? <section className="acct-card" aria-label="Your name">
-        <form className="acct-name" onSubmit={saveName}>
-          <label htmlFor="acct-name"><strong>Your name</strong><span>Shown to others in group chats.</span></label>
-          <div><input id="acct-name" value={nameIn == null ? a.name || '' : nameIn} onChange={(e) => setNameIn(e.target.value)} placeholder="First and last name" maxLength={40} /><button type="submit" className="btn btn-ghost" disabled={nameIn == null || nameIn.trim() === (a.name || '')}>{nameSaved ? 'Saved' : 'Save'}</button></div>
+      <section className="acct-card" aria-label="About you">
+        <form className="acct-about" onSubmit={saveName}>
+          <strong>About you</strong>
+          <div className="acct-about-row">
+            <label><span>Name</span><input value={nameIn == null ? a.name || '' : nameIn} onChange={(e) => setNameIn(e.target.value)} placeholder="First and last name" maxLength={60} autoComplete="name" /></label>
+            <label><span>Company</span><input value={coIn == null ? a.company || '' : coIn} onChange={(e) => setCoIn(e.target.value)} placeholder="Company" maxLength={80} autoComplete="organization" /></label>
+            <button type="submit" className="btn btn-ghost" disabled={nameIn == null && coIn == null}>{nameSaved ? 'Saved' : 'Save'}</button>
+          </div>
         </form>
-      </section> : null}
+      </section>
 
       <p><button type="button" className="textlink acct-moreset" aria-expanded={moreSet} onClick={() => setMoreSet(!moreSet)}>{moreSet ? 'Fewer settings' : 'More settings'}</button></p>
       {moreSet ? <>

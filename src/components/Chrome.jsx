@@ -75,7 +75,7 @@ export function Modal({ title, head, className = '', onClose, children }) {
   const ref = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
-    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    const key = (e) => { if (e.key === 'Escape' && onClose) onClose(); }; // onClose null: a step that must be finished
     document.addEventListener('keydown', key);
     const first = ref.current && ref.current.querySelector('button, a, textarea, input');
     if (first) first.focus();
@@ -83,11 +83,11 @@ export function Modal({ title, head, className = '', onClose, children }) {
     return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; if (prev && prev.focus) prev.focus(); };
   }, [onClose]);
   return (
-    <div className="modal-back no-print" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="modal-back no-print" onMouseDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
       <div className={'modal ' + className} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           {head || <h2>{title}</h2>}
-          <button type="button" className="btn-reset" aria-label="Close" onClick={onClose} style={{ padding: 8, color: 'var(--muted)' }}><Close size={16} /></button>
+          {onClose ? <button type="button" className="btn-reset" aria-label="Close" onClick={onClose} style={{ padding: 8, color: 'var(--muted)' }}><Close size={16} /></button> : null}
         </div>
         {children}
       </div>

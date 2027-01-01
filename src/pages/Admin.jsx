@@ -300,7 +300,7 @@ function Accounts() {
     const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'perdoor-email-list-' + new Date().toISOString().slice(0, 10) + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
   };
   const csv = (all) => {
-    const rows = [['email', 'plan', 'billing', 'signed_up', 'free_used', 'credits', 'product_news']].concat(a.filter((x) => all || x.mkt).map((x) => [x.email, x.plan, x.interval, new Date(x.created).toISOString().slice(0, 10), x.freeUsed, x.credits, x.mkt ? 'yes' : 'no']));
+    const rows = [['name', 'company', 'email', 'plan', 'billing', 'signed_up', 'free_used', 'credits', 'product_news']].concat(a.filter((x) => all || x.mkt).map((x) => [x.name || '', x.company || '', x.email, x.plan, x.interval, new Date(x.created).toISOString().slice(0, 10), x.freeUsed, x.credits, x.mkt ? 'yes' : 'no']));
     const blob = new Blob([rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
     const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'perdoor-accounts-' + new Date().toISOString().slice(0, 10) + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
   };
@@ -311,7 +311,7 @@ function Accounts() {
         <button type="button" className="btn btn-ghost" onClick={listCsv} disabled={!optedIn.length}>Download email list ({optedIn.length}: {subs.length} newsletter sign-ups, {optedIn.length - subs.length} more from accounts)</button>
         <button type="button" className="btn btn-ghost" onClick={() => csv(true)} disabled={!a.length}>All accounts</button>
       </p>
-      {a.length ? <div style={{ overflowX: "auto", marginTop: 12 }}><table className="adm-table"><thead><tr><th>Email</th><th>Plan</th><th>Signed up</th><th>X-Rays</th><th>Last X-Ray</th></tr></thead><tbody>{a.slice(0, 40).map((x) => <tr key={x.email}><td>{x.email}</td><td>{x.plan === 'plus' ? 'Pro Plus' : x.plan === 'pro' ? 'Pro' : 'Free'}{x.interval ? ' · ' + (x.interval === 'year' ? 'annual' : 'monthly') : ''}</td><td>{when(x.created)}</td><td>{x.runs}</td><td>{x.lastRun ? when(x.lastRun) : '—'}</td></tr>)}</tbody></table></div> : null}
+      {a.length ? <div style={{ overflowX: "auto", marginTop: 12 }}><table className="adm-table"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Plan</th><th>Signed up</th><th>X-Rays</th><th>Last X-Ray</th></tr></thead><tbody>{a.slice(0, 40).map((x) => <tr key={x.email}><td>{x.name || <span className="adm-muted">—</span>}</td><td>{x.company || <span className="adm-muted">—</span>}</td><td>{x.email}</td><td>{x.plan === 'plus' ? 'Pro Plus' : x.plan === 'pro' ? 'Pro' : 'Free'}{x.interval ? ' · ' + (x.interval === 'year' ? 'annual' : 'monthly') : ''}</td><td>{when(x.created)}</td><td>{x.runs}</td><td>{x.lastRun ? when(x.lastRun) : '—'}</td></tr>)}</tbody></table></div> : null}
     </Card>
   );
 }

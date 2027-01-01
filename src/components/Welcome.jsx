@@ -21,7 +21,7 @@ export default function Welcome() {
     }
     try { if (localStorage.getItem(DUE) === '1') setKind('welcome'); } catch (e) { /* ignore */ }
   }, [account]);
-  if (!kind || !account) return null;
+  if (!kind || !account || !account.name || !account.company) return null; // About you comes first
   const close = () => { try { localStorage.removeItem(DUE); localStorage.setItem(SEEN, '1'); } catch (e) { /* ignore */ } setKind(null); };
   const go = () => { close(); navigate('/'); };
   const paidPlan = account.plan && account.plan !== 'free';

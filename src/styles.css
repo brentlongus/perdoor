@@ -5233,3 +5233,16 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .rh-clean .save-cloud:hover { background: #EEF2FF; }
 .rh-search .sm-btn { width: 40px; height: 40px; border: 0; background: none; border-radius: 50%; }
 .rh-search .sm-btn:hover { background: #EEF2FF; border-color: transparent; }
+/* Tell us about you (after sign-up) */
+.ay { max-width: 440px; }
+.ay-form { display: grid; gap: 14px; margin-top: 4px; }
+.ay-lede { margin: -4px 0 4px; font-size: 15px; color: #4B5563; }
+.ay-form label { display: grid; gap: 6px; }
+.ay-form label span { font-size: 13.5px; font-weight: 600; color: #111827; }
+.ay-go { margin-top: 4px; width: 100%; }
+/* Account: About you */
+.acct-about { display: grid; gap: 10px; }
+.acct-about-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.acct-about-row label { display: grid; gap: 4px; flex: 1 1 200px; }
+.acct-about-row label span { font-size: 12.5px; color: #6B7280; }
+.acct-about-row input { height: 38px; padding: 0 10px; border: 1px solid #D1D5DB; border-radius: 8px; font: inherit; font-size: 14px; }

@@ -141,7 +141,8 @@ export default async function handler(req, res) {
   if (b.action === 'prefs') {
     const f = {};
     if (typeof b.mkt === 'boolean') f.mkt = b.mkt ? '1' : '0';
-    if (typeof b.name === 'string') f.name = b.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+    if (typeof b.name === 'string') f.name = b.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 60);
+    if (typeof b.company === 'string') f.company = b.company.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80);
     if (typeof b.notify === 'boolean') f.notify = b.notify ? '1' : '0';
     if (typeof b.prepBy === 'string') f.prepBy = b.prepBy.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80);
     if (typeof b.prepFor === 'string') f.prepFor = b.prepFor.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80);
