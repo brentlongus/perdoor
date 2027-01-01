@@ -5225,3 +5225,6 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .gs-steps li { padding: 2px 0; }
 .gs-head strong, .gs-head .gs-count, .gs-head .gs-go { white-space: nowrap; }
 .gs-head .gs-bar { flex: 0 0 160px; }
+/* Header: a little more room top and bottom (a bit less on phones) */
+.site-head-in, .site-head .wrap.site-head-in, .home-head-in { padding-top: 22px !important; padding-bottom: 22px !important; }
+@media (max-width: 640px) { .site-head-in, .site-head .wrap.site-head-in, .home-head-in { padding-top: 16px !important; padding-bottom: 16px !important; } }
