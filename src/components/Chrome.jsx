@@ -32,7 +32,6 @@ export function AccountNav({ dark }) {
   const { path } = useLocation(); // on Your properties, search sits next to New property instead
   return (
     <nav className={'acct-nav' + (dark ? ' dark' : '')} aria-label="Account">
-      {paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}
       {paywall ? (account ? <a className="acct-pill" {...linkProps('/account')}>{account.plan === 'free' ? Math.max(0, account.left) + ' free left' : account.planName}</a> : null) : null}
       {hasRecent() && path !== '/' ? <SearchBtn dark={dark} /> : null}
       <Avatar dark={dark} />
