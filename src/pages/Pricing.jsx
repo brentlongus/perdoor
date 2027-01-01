@@ -37,7 +37,7 @@ export default function Pricing() {
         <div className="sp-card">
           <h2>Free</h2>
           <p className="sp-price"><strong>$0</strong></p>
-          <p className="sp-what">Your first property</p>
+          <p className="sp-what">Your first property<sup>*</sup></p>
           {plan === 'free' ? <span className="sp-current">Your plan</span>
             : <button type="button" className="btn btn-ghost sp-btn" onClick={() => pick('free')} disabled={plan === 'pro'}>{plan === 'pro' ? 'Included' : 'Start free'}</button>}
           <p className="sp-note">No card needed</p>
@@ -45,13 +45,14 @@ export default function Pricing() {
         <div className="sp-card sp-best">
           <h2>Pro</h2>
           <p className="sp-price"><strong>${pro.month}</strong><span>a month</span></p>
-          <p className="sp-what">{pro.props} properties a month</p>
+          <p className="sp-what">{pro.props} properties a month<sup>*</sup></p>
           {plan === 'pro' ? <span className="sp-current">Your plan</span>
             : <button type="button" className="btn btn-primary sp-btn" disabled={!!busy} onClick={() => pick('pro_month')}>{busy === 'pro_month' ? 'Opening…' : 'Choose Pro'}</button>}
           <p className="sp-note">{plan === 'pro' ? 'Cancel anytime from your account' : <>Cancel anytime · or <button type="button" className="sp-link" disabled={!!busy} onClick={() => pick('pro_year')}>${pro.year} a year</button> (2 months free)</>}</p>
         </div>
       </section>
       {err ? <p className="wrap pr-err" role="alert">{err}</p> : null}
+      <p className="wrap sp-fn"><sup>*</sup>A property is one building. Each includes every X{"\u2011"}Ray (OM, rent roll, T12 and location), the combined report, and chat.</p>
 
       <section className="wrap sp-more" aria-label="Need more?">
         <p><strong>Need more?</strong> Add {t.n} properties for ${t.price}. Just tap “Add {t.n} properties” on your Account page, or when you run out. They never expire.</p>
