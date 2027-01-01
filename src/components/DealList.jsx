@@ -506,13 +506,13 @@ export default function DealList({ recent, setRecent, onChat }) {
       {renaming ? <RenameProperty d={renaming} onClose={() => setRenaming(null)} /> : null}
       {changing ? <ChangeAddress d={changing} onClose={() => setChanging(null)} /> : null}
       {/* One list: starred deals first (their solid star shows it), then the rest. */}
-      {!qn && !tagFilter ? <GettingStarted deals={deals} /> : null}
       {list.length && starredList.length && rest.length ? <>
         <h3 className="dl-group">Starred</h3>
         <div className="dl-list">{starredList.map(row)}</div>
         <h3 className="dl-group dl-group-rest">Other properties</h3>
         <div className="dl-list">{rest.map(row)}</div>
       </> : list.length ? <div className="dl-list">{starredList.concat(rest).map(row)}</div> : null}
+      {!qn && !tagFilter ? <GettingStarted deals={deals} /> : null}
       {archNote ? <div className="dl-archnote" role="status" aria-live="polite"><span>Archived <strong>{archNote.lead.name}</strong>. Find it any time under Archived.</span><button type="button" onClick={() => restore(archNote)}>Undo</button></div> : null}
       {archived.length ? (
         <div className="dl-arch">

@@ -5217,3 +5217,11 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .rh-search .sm-btn { width: 44px; height: 44px; border: 1px solid #D1D5DB; border-radius: 10px; background: #FFFFFF; color: #1E3A8A; }
 .rh-search .sm-btn:hover { background: #EEF2FF; border-color: #A5B4FC; color: #1E3A8A; }
 .rh-search .sb-in { height: 44px; }
+/* Getting started, slim and below the list */
+.gs { margin: 18px 0 0; padding: 12px 16px; border: 1px dashed #C7D2FE; background: #F8FAFF; }
+.gs-head .gs-go { margin-left: auto; font-size: 13px; font-weight: 600; }
+.gs-head .gs-go + .gs-x { margin-left: 8px; }
+.gs-steps { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 10px 0 0; }
+.gs-steps li { padding: 2px 0; }
+.gs-head strong, .gs-head .gs-count, .gs-head .gs-go { white-space: nowrap; }
+.gs-head .gs-bar { flex: 0 0 160px; }
