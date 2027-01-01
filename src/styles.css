@@ -5228,3 +5228,8 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 /* Header: a little more room top and bottom (a bit less on phones) */
 .site-head-in, .site-head .wrap.site-head-in, .home-head-in { padding-top: 22px !important; padding-bottom: 22px !important; }
 @media (max-width: 640px) { .site-head-in, .site-head .wrap.site-head-in, .home-head-in { padding-top: 16px !important; padding-bottom: 16px !important; } }
+/* Subtle: no boxes around Save to the cloud and search; just text and an icon, with a soft hover */
+.rh-clean .save-cloud { height: 40px; padding: 0 10px; border: 0 !important; background: none; color: #1E3A8A; border-radius: 8px; text-decoration: none; }
+.rh-clean .save-cloud:hover { background: #EEF2FF; }
+.rh-search .sm-btn { width: 40px; height: 40px; border: 0; background: none; border-radius: 50%; }
+.rh-search .sm-btn:hover { background: #EEF2FF; border-color: transparent; }
