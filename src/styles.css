@@ -5199,3 +5199,4 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 @media (max-width: 520px) { .sp-faq dl { grid-template-columns: 1fr; } }
 .sp-head .sp-lede { font-size: 19px; color: var(--ink2); }
 .sp-head .sp-list { margin-top: 8px; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; color: #1E3A8A; }
+.sp-more p { max-width: 560px; line-height: 1.5; }

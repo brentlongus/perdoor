@@ -6,7 +6,7 @@ import { navigate, linkProps } from '../lib/router.js';
 
 const FAQ = [
   ['What’s a property?', 'One building. All its X-Rays are included.'],
-  ['What if I run out?', 'Add 5 more for $10. They never expire.'],
+  ['What if I run out?', 'Tap “Add 5 properties” ($10) on your Account page.'],
   ['Can I cancel?', 'Yes, anytime.'],
   ['Are my files kept?', 'No. They’re read once, then deleted.'],
 ];
@@ -56,7 +56,7 @@ export default function Pricing() {
       {err ? <p className="wrap pr-err" role="alert">{err}</p> : null}
 
       <section className="wrap sp-more" aria-label="Need more?">
-        <p>Need more? Add {t.n} properties for ${t.price} anytime. They never expire.</p>
+        <p><strong>Need more?</strong> Add {t.n} properties for ${t.price}. Just tap “Add {t.n} properties” on your Account page, or when you run out. They never expire.</p>
         {account ? <TopUp back="/pricing" /> : null}
       </section>
 
