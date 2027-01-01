@@ -5191,3 +5191,9 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .sp-card:not(.sp-best) { border: 1.5px solid #A5B4FC; background: #F8FAFF; box-shadow: 0 6px 18px rgba(30, 58, 138, 0.06); }
 .sp-card:not(.sp-best) .sp-btn { border: 1.5px solid #1E3A8A; color: #1E3A8A; background: #fff; }
 .sp-card:not(.sp-best) .sp-btn:hover { background: #EEF2FF; }
+/* Questions in four columns under the cards (two on tablets, one on phones) */
+.sp-faq { max-width: 880px; }
+.sp-faq dl { grid-template-columns: repeat(4, 1fr); gap: 18px 24px; }
+.sp-faq dl > div { padding-top: 14px; border-top: 2px solid #E0E7FF; }
+@media (max-width: 860px) { .sp-faq dl { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .sp-faq dl { grid-template-columns: 1fr; } }
