@@ -5213,3 +5213,7 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .wl-steps li { display: flex; gap: 14px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: #4B5563; }
 .wl-steps strong { display: block; margin-bottom: 1px; font-size: 15.5px; color: #111827; }
 .wl-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #EEF2FF; color: #1E3A8A; font-size: 14px; font-weight: 700; }
+/* Search next to New property on Your properties: an outlined button the same height as New property */
+.rh-search .sm-btn { width: 44px; height: 44px; border: 1px solid #D1D5DB; border-radius: 10px; background: #FFFFFF; color: #1E3A8A; }
+.rh-search .sm-btn:hover { background: #EEF2FF; border-color: #A5B4FC; color: #1E3A8A; }
+.rh-search .sb-in { height: 44px; }

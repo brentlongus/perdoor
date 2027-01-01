@@ -10,6 +10,7 @@ import AskBadge from '../components/AskBadge.jsx';
 import DealList from '../components/DealList.jsx';
 import PlaceFind from '../xray/PlaceFind.jsx';
 import NewXray from '../components/NewXray.jsx';
+import SearchBtn from '../components/SearchModal.jsx';
 import { HeroStart, HeroButtonStart, HeroPreview, MiniReport, MiniCombined, openSampleProperty } from '../components/HeroStart.jsx';
 // The button-first start (a single "Try it free" that opens the drop area). ?start=bar shows the older one-line start bar.
 const buttonStart = () => { try { return new URLSearchParams(window.location.search).get('start') !== 'bar'; } catch (e) { return true; } };
@@ -210,7 +211,7 @@ export default function Home({ onFeedback }) {
       <section className={'wrap tools' + (recent.length && returning ? '' : ' no-recent') + (returning ? ' tools-compact' : '')} aria-label="Tools">
         {recent.length && returning ? (
           <section className="recent" aria-label="Your recent reports">
-            <div className="recent-head rh-clean"><h2 className="rh-title">Your properties<span id="rh-count" className="rh-count" /></h2><span className="rh-right"><span id="rh-sort" /><NewXray zone onFile={onFile} onFiles={onFiles} />{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' reports from your email were added.'}</p> : null}
+            <div className="recent-head rh-clean"><h2 className="rh-title">Your properties<span id="rh-count" className="rh-count" /></h2><span className="rh-right"><span id="rh-sort" /><span className="rh-search"><SearchBtn /></span><NewXray zone onFile={onFile} onFiles={onFiles} />{account && !account.sync ? <SaveCloud /> : null}</span></div>{fromMail ? <p className="from-mail" role="status">✓ {fromMail === 1 ? '1 X-Ray from your email was added.' : fromMail + ' reports from your email were added.'}</p> : null}
             {combining ? <p className="recent-hint">Tick the reports to put together, then make one report from them. Your originals stay as they are.</p> : null}
             {!combining ? <DealList recent={recent} setRecent={setRecent} onChat={(id) => setChatId(id)} /> : null}
             {combining && groups.length > 10 ? <div className="recent-search"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your properties" aria-label="Search your reports" />{qn && !shown.length ? <span>No reports match “{q.trim()}”.</span> : null}</div> : null}

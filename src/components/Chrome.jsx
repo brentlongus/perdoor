@@ -4,7 +4,7 @@ import Wordmark from './Wordmark.jsx';
 import ProductMark from './ProductMark.jsx';
 import BetaTag from './BetaTag.jsx';
 import { Close, Lock } from './icons.jsx';
-import { linkProps } from '../lib/router.js';
+import { linkProps, useLocation } from '../lib/router.js';
 import { useAccount } from '../lib/account.js';
 import { navigate } from '../lib/router.js';
 import TellMenu from './TellMenu.jsx';
@@ -29,11 +29,12 @@ export function Avatar({ dark }) {
 
 export function AccountNav({ dark }) {
   const { paywall, account } = useAccount();
+  const { path } = useLocation(); // on Your properties, search sits next to New property instead
   return (
     <nav className={'acct-nav' + (dark ? ' dark' : '')} aria-label="Account">
       {paywall ? <a {...linkProps('/pricing')}>Pricing</a> : null}
       {paywall ? (account ? <a className="acct-pill" {...linkProps('/account')}>{account.plan === 'free' ? Math.max(0, account.left) + ' free left' : account.planName}</a> : null) : null}
-      {hasRecent() ? <SearchBtn dark={dark} /> : null}
+      {hasRecent() && path !== '/' ? <SearchBtn dark={dark} /> : null}
       <Avatar dark={dark} />
     </nav>
   );
