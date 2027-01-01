@@ -5179,3 +5179,11 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .sp-faq dt { font-size: 15px; font-weight: 600; color: var(--ink); }
 .sp-faq dd { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
 @media (max-width: 640px) { .sp-faq dl { grid-template-columns: 1fr; } }
+.sp-faq { text-align: left; }
+.sp-faq summary { display: flex; justify-content: center; align-items: center; gap: 6px; width: max-content; margin: 0 auto; padding: 8px 14px; border-radius: 999px; list-style: none; cursor: pointer; font-size: 15px; font-weight: 600; color: #1E3A8A; }
+.sp-faq summary::-webkit-details-marker { display: none; }
+.sp-faq summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.sp-faq[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.sp-faq summary:hover { background: #EEF2FF; }
+.sp-faq[open] dl { margin-top: 20px; }
+.sp-faq { margin-top: 36px; }

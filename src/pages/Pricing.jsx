@@ -59,11 +59,12 @@ export default function Pricing() {
         {account ? <TopUp back="/pricing" /> : null}
       </section>
 
-      <section className="wrap sp-faq" aria-label="Questions">
+      <details className="wrap sp-faq">
+        <summary>Questions?</summary>
         <dl>{FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
-      </section>
+      </details>
 
-      <p className="wrap sp-foot"><Lock size={13} color="#1E3A8A" /><span>Payments by Stripe. Questions? <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>Privacy</a></span></p>
+      <p className="wrap sp-foot"><Lock size={13} color="#1E3A8A" /><span>Payments by Stripe · <a href="mailto:hello@perdoor.com?subject=perdoor%20billing">hello@perdoor.com</a> · <a {...linkProps('/your-data')}>Privacy</a></span></p>
     </main>
   );
 }
