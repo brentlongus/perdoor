@@ -5207,3 +5207,9 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .sp-what { margin-bottom: 6px; }
 .sp-inc { max-width: 290px; margin: 0 0 22px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .sp-inc { max-width: 340px; }
+/* Welcome: one line on what they get, three numbered steps */
+.wl-lede { margin: -4px 0 20px; font-size: 16px; line-height: 1.5; color: #374151; }
+.wl-steps { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 14px; }
+.wl-steps li { display: flex; gap: 14px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: #4B5563; }
+.wl-steps strong { display: block; margin-bottom: 1px; font-size: 15.5px; color: #111827; }
+.wl-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #EEF2FF; color: #1E3A8A; font-size: 14px; font-weight: 700; }
