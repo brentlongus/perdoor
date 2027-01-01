@@ -5204,3 +5204,6 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .sp-more { margin-top: 48px; }
 .sp-what sup, .sp-fn sup { font-size: 0.7em; color: #1E3A8A; margin-left: 1px; }
 .sp-fn { max-width: 720px; margin: 16px auto 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted2); }
+.sp-what { margin-bottom: 6px; }
+.sp-inc { max-width: 290px; margin: 0 0 22px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.sp-inc { max-width: 340px; }
