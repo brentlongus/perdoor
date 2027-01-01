@@ -5201,3 +5201,4 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .sp-head .sp-list { margin-top: 8px; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; color: #1E3A8A; }
 .sp-more p { max-width: 560px; line-height: 1.5; }
 .sp-head h1 { margin-bottom: 0; }
+.sp-more { margin-top: 48px; }
