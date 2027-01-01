@@ -5187,3 +5187,7 @@ html.is-sample .xr-topbar .xr-tools, html.is-sample .xr-topbar .xr-tools-slot { 
 .sp-faq summary:hover { background: #EEF2FF; }
 .sp-faq[open] dl { margin-top: 20px; }
 .sp-faq { margin-top: 36px; }
+/* Free: noticeable, one step quieter than Pro (light navy border, soft tint, outlined navy button) */
+.sp-card:not(.sp-best) { border: 1.5px solid #A5B4FC; background: #F8FAFF; box-shadow: 0 6px 18px rgba(30, 58, 138, 0.06); }
+.sp-card:not(.sp-best) .sp-btn { border: 1.5px solid #1E3A8A; color: #1E3A8A; background: #fff; }
+.sp-card:not(.sp-best) .sp-btn:hover { background: #EEF2FF; }
